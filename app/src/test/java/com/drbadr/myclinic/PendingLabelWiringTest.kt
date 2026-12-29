@@ -53,7 +53,7 @@ class PendingLabelWiringTest {
 
     @Test
     fun fillRecordsWhatTheCloudSaysAboutEachDocument() {
-        val fill = flat(bodyOf(source(), "private fun fill(name: String, docs: List<DocumentSnapshot>)"))
+        val fill = flat(bodyOf(source(), "private fun fill(name: String, docs: List<DocumentSnapshot>"))
         assertTrue(
             "fill() لازم تسجّل SnapshotMetadata.hasPendingWrites لكل مستند — من غيرها مفيش مصدر للحالة بعد إعادة التشغيل",
             fill.contains("metadata.hasPendingWrites()")

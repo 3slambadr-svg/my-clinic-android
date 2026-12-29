@@ -1385,7 +1385,13 @@ private fun BookingFormDialog(
             cancelKind = editing?.cancelKind ?: ""
         )
         if (editing != null) {
-            val receipt = state.repo.updateBooking(booking)
+            // **من غير صلاحية «الحسابات» الفلوس مابتتكتبش.** المساعد بياخد الحجز من نسخة
+            // بلا فلوس (`BOOKING_BRIEF`)، فالسعر في إيده صفر — والحفظ العادي كان بيكتب
+            // `price = 0` على الحجز الحقيقي ويشيل الخدمة من حساب المريض. `updateBooking`
+            // بيبعت السعر والخصم والبنود؛ `updateBookingKeepingMoney` بيبعت اللي المساعد
+            // شايفه بس (المريض، الميعاد، الخدمة، الملاحظات) وبيسيب فلوس المستند زي ما هي.
+            val receipt = if (canMoney) state.repo.updateBooking(booking)
+                else state.repo.updateBookingKeepingMoney(booking)
             if (receipt.state == WriteState.FAILED) {
                 error = "التعديل متحفظش — جرّب تاني"
                 attempt.end()

@@ -1126,7 +1126,13 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     // مع تغييره والتطبيق مفتوح — على أندرويد 15 دي الحاجة الوحيدة اللي بتحدد إذا
     // كان الشريط مقروء، لأن ألوانه بقت متجاهلة.
     // ولون الشريط من اللوحة كمان، فبيتغيّر مع الوضع زي باقي الشاشة.
-    SystemBarIcons(dark, background = LocalPalette.current.bg)
+    // اللوحة بتتحسب هنا صريحة، مش من `LocalPalette.current`: السطر ده والـBox اللي
+    // تحت بيترسموا **برّه** `MyClinicTheme` (المزوّد جوه)، فـ`LocalPalette.current`
+    // هنا لسه على قيمته الافتراضية = اللوحة النهارية. النتيجة كانت شريط حالة
+    // `#F5F6F8` فوق تطبيق `#0C171D` في الوضع الليلي (صورة الدكتور ٢٩/١٢، مقيسة:
+    // صفوف ٠-١٢٠ = 245,246,248 وصف ١٣٠ = 12,23,29). نفس التعبير اللي الثيم بيستخدمه.
+    val rootPalette = if (dark) DarkPalette else LightPalette
+    SystemBarIcons(dark, background = rootPalette.bg)
     // «تقليل الحركة» (SPEC 2.7): لو الحركة مقفولة على الجهاز — خيارات المطوّر أو
     // إعدادات إمكانية الوصول — كل حاجة فورية. بتتقري كل مرة التطبيق يرجع للشاشة،
     // لأن الإعداد بيتغيّر والتطبيق شغال.
@@ -1135,7 +1141,14 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     }
     // حاوية واحدة فوق التطبيق كله: اللقطة القديمة بتترسم فوقه طول حركة تبديل الوضع.
     val themeReveal = androidx.compose.runtime.remember { ThemeRevealState() }
-    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+    // **الشريط اللي فوق بلون التطبيق، من غير ما نعتمد على النافذة.** الدكتور بعت
+    // سكرين شوت ٢٩/١٢: شريط الحالة أبيض والتطبيق غامق. التطبيق edge-to-edge، فالشريط
+    // بيبان منه اللي *ورا* المحتوى — وخلفية النافذة لوحدها مش كفاية على كل الأجهزة.
+    // الصندوق ده بيغطي الشاشة كلها بلون اللوحة، فمهما كانت خلفية النافذة، اللي تحت
+    // الساعة والأيقونات هو لون التطبيق.
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxSize().background(rootPalette.bg)
+    ) {
     // «تقليل الحركة» بيوصل للحوارات من هنا كمان: الحوار بيترسم في نافذة تانية بس
     // الـCompositionLocal بيعدي معاه، فمفيش حوار بيقرا الإعداد بنفسه.
     // اللقطة اللي الزجاج بيضبّبها: شجرة الـView بتاعت التطبيق، مش الشاشة (Frost.kt).
@@ -1573,8 +1586,12 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
  * شاشة رفض. الفلتر في مكان واحد، والاختبار بيقيسه (MoreScreenPermissionTest).
  */
 fun moreScreenRoutes(can: (String) -> Boolean): List<Route> = listOf(
-    Route.Home, Route.Bookings, Route.Patients, Route.Accounts, Route.AccountsToday, Route.Payments,
-    Route.Expenses, Route.Supplies, Route.Prescriptions, Route.Reports,
+    // الرئيسية · الحجوزات · المرضى · التقارير **مش هنا** (قراره ٢٧/١٢ 23:49:47 و٢٨/١٢
+    // 23:19:47): مكانهم الشريط السفلي، ووجودهم في «المزيد» كان بيلخبطه — قالها تلات
+    // مرات. الدرج المنسحب (Shell.kt) اتشالوا منه قبل كده، وصفحة «المزيد» دي هي اللي
+    // بيفتحها من تاب «المزيد»، وكانت لسه فيهم.
+    Route.Accounts, Route.AccountsToday, Route.Payments,
+    Route.Expenses, Route.Supplies, Route.Prescriptions,
     Route.Notifications, Route.DiagnosticsScreen, Route.Settings
 ).filter { r -> r.perm?.let(can) ?: true }
 

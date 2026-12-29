@@ -26,8 +26,8 @@ class MoreScreenPermissionTest {
     @Test
     fun assistantSeesOnlyWhatHeCanOpen() {
         val list = shown(assistant)
-        assertTrue("الحجوزات معاه", list.contains(Route.Bookings))
-        assertTrue("المرضى معاه", list.contains(Route.Patients))
+        // الحجوزات والمرضى مش في «المزيد» من ٢٩/١٢ (مكانهم الشريط السفلي)، فالفحص
+        // بقيس اللي لسه موجود منها: الروشتات — وبيتأكد إن المحجوب لسه محجوب.
         assertTrue("الروشتات معاه", list.contains(Route.Prescriptions))
         listOf(
             Route.Accounts, Route.AccountsToday, Route.Payments, Route.Expenses,
@@ -39,22 +39,24 @@ class MoreScreenPermissionTest {
 
     @Test
     fun assistantKeepsTheOpenScreens() {
-        assertEquals(listOf(Route.Home, Route.Notifications), shown(assistant).filter { it.perm == null })
+        // «الرئيسية» مش في «المزيد» من ٢٩/١٢ (مكانها الشريط السفلي)، فالمفتوح
+        // للكل بقى «الإشعارات» بس.
+        assertEquals(listOf(Route.Notifications), shown(assistant).filter { it.perm == null })
     }
 
     /** الدكتور مدير: كل حاجة، بنفس الترتيب، والإعدادات آخر واحدة (SPEC 130). */
     @Test
     fun adminSeesEveryScreenInOrder() {
         val all = moreScreenRoutes { true }
-        assertEquals(13, all.size)
-        assertEquals(Route.Home, all.first())
+        // ١٣ − ٤ (الرئيسية · الحجوزات · المرضى · التقارير) = ٩ صفوف في «المزيد».
+        assertEquals(9, all.size)
         assertEquals(Route.Settings, all.last())
     }
 
     /** حساب مالوش أي مفتاح: الرئيسية والإشعارات بس، مش ليستة فاضية. */
     @Test
-    fun anAccountWithNoKeysStillHasHomeAndNotifications() {
-        assertEquals(listOf(Route.Home, Route.Notifications), shown(emptySet()))
+    fun anAccountWithNoKeysStillSeesNotifications() {
+        assertEquals(listOf(Route.Notifications), shown(emptySet()))
     }
 
     /**
@@ -63,8 +65,8 @@ class MoreScreenPermissionTest {
      * الحالة التانية: مسار بيحتاج صلاحية واتكتب `null` بالغلط.
      */
     @Test
-    fun onlyHomeAndNotificationsAreOpenToEveryone() {
+    fun onlyNotificationsIsOpenToEveryone() {
         val open = moreScreenRoutes { true }.filter { it.perm == null }
-        assertEquals(listOf(Route.Home, Route.Notifications), open)
+        assertEquals(listOf(Route.Notifications), open)
     }
 }

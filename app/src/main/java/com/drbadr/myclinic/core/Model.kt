@@ -278,7 +278,13 @@ data class Supply(
      * ملاحظة على الصنف — `note` عند الصفحة (app.js:5635). الاسم بالحرف زي الصفحة:
      * هي اللي بتقراها وبتكتبها، فحقل باسم تاني كان هيبقى نفس ضياع الملاحظة في الاتجاه التاني.
      */
-    val note: String = ""
+    val note: String = "",
+    /**
+     * الاستور اللي الصنف اتنقل منه، ووقت النقل — `movedFrom` / `movedAt` عند الصفحة
+     * (app.js:5461). بيتكتبوا مع النقل بس، وبيعيشوا على الصنف زي ما الصفحة بتسيبهم.
+     */
+    val movedFrom: String = "",
+    val movedAt: String = ""
 ) {
     val low: Boolean get() = qty <= minQty
 }
@@ -525,6 +531,17 @@ interface ClinicRepo {
      * الافتراضي فشل مش نجاح: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
      */
     fun updateBooking(b: Booking): WriteReceipt = WriteReceipt("bookings", b.id, WriteState.FAILED)
+
+    /**
+     * تعديل حجز من غير صلاحية «الحسابات»: المريض والميعاد والخدمة والملاحظات — **والفلوس زي ما هي**.
+     *
+     * المساعد بيقرا الحجز من نسخة بلا فلوس (`BOOKING_BRIEF`)، فالسعر اللي في الفورم عنده صفر.
+     * لو التعديل كتب `price`، الكتابة بتمسح سعر الحجز الحقيقي وتخليه صفر على السحابة. القاعدة
+     * إن اللي مش شايف الفلوس مايكتبهاش: التعديل ده مابيبعتش `price`/`discount`/`serviceGross`/`items`
+     * خالص، فالمستند بيسيب اللي فيه.
+     */
+    fun updateBookingKeepingMoney(b: Booking): WriteReceipt = updateBooking(b)
+
     fun addPayment(p: Payment): WriteReceipt
 
     /**
@@ -951,7 +968,9 @@ class DemoRepo(
      */
     override fun balance(patientId: String): Double {
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
-        val paid = paymentList.filter { it.patientId == patientId }.sumOf { it.amount }
+        // الملغاة مش فلوس — نفس قاعدة المستودع الحقيقي، وإلا نسخة العرض بتقيس رقم
+        // الدكتور بيشوفه غلط (الدفعة الملغاة كانت بتقلل الرصيد هنا وبتخرج منه هناك).
+        val paid = paymentList.filter { it.patientId == patientId && !it.isVoided }.sumOf { it.amount }
         val discounts = discountList.filter { it.patientId == patientId }.sumOf { it.amount }
         return visits - paid - discounts
     }
@@ -1090,7 +1109,7 @@ class DemoRepo(
     override fun setSupplyStore(itemId: String, storeId: String): WriteReceipt {
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
-        supplyList[idx] = supplyList[idx].copy(storeId = storeId)
+        supplyList[idx] = SupplyMove.applied(supplyList[idx], storeId, Instant.now().toString())
         queue("supplies", itemId)
         return WriteReceipt("supplies", itemId, WriteState.QUEUED)
     }

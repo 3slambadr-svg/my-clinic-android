@@ -29,6 +29,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Surface
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Button
@@ -106,6 +109,9 @@ import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.launch
 
 /** الكارت بقى كارت التطبيق القديم: نصف قطر 16، حد 1dp، حشو 16، ارتفاع 4. */
+/** «عليه» و«سدد» و«فاضل» بيتبنوا في سطر الميتا، والعلامة دي بتخلّي القارئ يعرفهم */
+private const val MONEY_MARK = "\u0001"
+
 @Composable
 private fun CardBox(content: @Composable () -> Unit) {
     ClinicCard { content() }
@@ -686,9 +692,31 @@ fun HomeScreen(state: AppState) {
                                 // واللي تحت الكارت كان «متحوّل من 18/12 · اتأجل 4 مرات» —
                                 // فالدكتور مايعرفش الميعاد إمتى (طلبه 28/12 23:19).
                                 add("الميعاد " + Fmt.date(f.due))
+                                // التاريخ الأصلي معلومة، مش مكان: المتابعة بترجع
+                                // النهاردة (قرار ٢٩/١٢) وأصلها بيفضل مكتوب جانبها.
+                                f.prevDate?.takeIf { it != f.due }?.let {
+                                    add("الميعاد الأصلي " + Fmt.date(it))
+                                }
                                 if (f.note.isNotBlank()) add(f.note)
-                                val bal = Money(state.repo).balance(f.patientId)
-                                if (canSeeMoney && bal > 0L) add("عليه " + Money(state.repo).text(bal))
+                                // **تلات أرقام بدل رقم واحد** (طلبه ٢٩/١٢): «عليه» اللي
+                                // اتطلب منه، «سدد» اللي دفع، «فاضل» اللي لسه. الرقم الواحد
+                                // كان بيقول الفاضل بس، فالدكتور مايعرفش من الشاشة لو
+                                // المريض دفع حاجة ولا لأ.
+                                //
+                                // العرض بس: نفس دوال `Money` اللي الكارت كان بيقرا منها.
+                                // «عليه» = المستحق بعد الخصم (`charges − discountTotal`)
+                                // عشان «عليه − سدد = فاضل» يطلع صح بالعين؛ لو حطيت
+                                // `charges` قبل الخصم كان الفرق بين الرقمين هيبان خصم
+                                // مش موجود.
+                                if (canSeeMoney) {
+                                    val m = Money(state.repo)
+                                    val charged = m.charges(f.patientId) - m.discountTotal(f.patientId)
+                                    val paid = m.paid(f.patientId)
+                                    val left = m.balance(f.patientId)
+                                    if (charged > 0L) add(MONEY_MARK + "عليه " + m.text(charged))
+                                    if (paid > 0L) add(MONEY_MARK + "سدد " + m.text(paid))
+                                    if (left > 0L) add(MONEY_MARK + "فاضل " + m.text(left))
+                                }
                                 // الميعاد مابقاش يتنقل لوحده (قراره 28/12)، فالمتابعة اللي
                                 // فات يومها بتفضل في القايمة — لازم يبان فات عليها قد إيه.
                                 if (f.due.isBefore(today)) add(Fmt.relativeDay(f.due, today))
@@ -699,10 +727,27 @@ fun HomeScreen(state: AppState) {
                                         (if (f.rollCount > 1) " · اتأجل " + Ar.times(f.rollCount) else "")
                                 )
                             }
-                            if (bits.isNotEmpty()) Text(
-                                bits.joinToString(" · "),
-                                style = TextStyle(fontSize = TS.meta, color = p.muted)
-                            )
+                            if (bits.isNotEmpty()) {
+                                // **المبلغ بوزن ولون مختلفين** (طلبه ٢٩/١٢): التلات أرقام
+                                // كانت بنفس ستايل «الميعاد» و«غاب ٢ مرات»، فعينه مالقيتهمش.
+                                // كل بند عليه علامة داخلية `MONEY_MARK`، واللي عليه العلامة
+                                // بيتطبع بولد وبلون النص الأساسي — والباقي زي ما هو.
+                                val metaStyle = TextStyle(fontSize = TS.meta, color = p.muted)
+                                val moneyStyle = TextStyle(
+                                    fontSize = TS.meta, color = p.text, fontWeight = FontWeight.Bold
+                                )
+                                val styled = buildAnnotatedString {
+                                    bits.forEachIndexed { i, b ->
+                                        if (i > 0) append(" · ")
+                                        if (b.startsWith(MONEY_MARK)) {
+                                            withStyle(SpanStyle(color = moneyStyle.color, fontWeight = moneyStyle.fontWeight)) {
+                                                append(b.removePrefix(MONEY_MARK))
+                                            }
+                                        } else append(b)
+                                    }
+                                }
+                                Text(styled, style = metaStyle)
+                            }
                             // السبب على الكارت، مش Toast تحت: «لم يحضر» قبل يوم الميعاد
                             // ممنوع (نفس قاعدة الصفحة)، والزرار بيبان مقفول فوق.
                             if (!canMiss) Text(
@@ -772,11 +817,11 @@ fun HomeScreen(state: AppState) {
                                     modifier = Modifier.padding(vertical = 3.dp),
                                     enabled = canMiss,
                                     onClick = {
-                                    // «لم يحضر»: الغياب بيتسجل والميعاد **مابيتنقلش** (قراره
-                                    // 28/12) — المتابعة تفضل في القايمة «متأخرة» لحد ما هو يحدد
-                                    // ميعاد جديد أو يشيلها. وقبل الميعاد ممنوع: الصفحة بترفض
-                                    // (app.js:5158)، والحكم في `followupMissAllowed` والمقارنة
-                                    // على تاريخ مش نص.
+                                    // «لم يحضر»: الغياب بيتسجل **والميعاد بيرجع لليوم اللي بعده**
+                                    // (طلبه ٢٩/١٢ ١٣:٣٧: «زي الأول»). قبل كده كان الغياب بيتسجل
+                                    // والميعاد ثابت، فالمتابعة تقعد «متأخرة» لحد ما يحدد ميعاد
+                                    // بإيده. وقبل الميعاد ممنوع: الصفحة بترفض (app.js:5158)،
+                                    // والحكم في `followupMissAllowed` والمقارنة على تاريخ مش نص.
                                     if (!com.drbadr.myclinic.core.followupMissAllowed(f.due, today)) {
                                         android.widget.Toast.makeText(
                                             ctx,
@@ -784,19 +829,13 @@ fun HomeScreen(state: AppState) {
                                             android.widget.Toast.LENGTH_SHORT
                                         ).show()
                                     } else {
-                                        // `missedOn` = يوم ما الغياب اتسجل، والصفحة بتقراها
-                                        // عشان «رجّعه النهاردة» (`fuUndoable`، `app.js:1831`).
-                                        // `prevDate` مابتتكتبش: الصفحة بتحطها «التاريخ اللي كان
-                                        // قبل النقل» (`app.js:5253`)، ومفيش نقل هنا.
+                                        // النقلة نفسها في `followUpAfterMiss` (زي
+                                        // `followUpAfterAttend`): `due + 1`، و`prevDate` التاريخ
+                                        // القديم، و`rolledAt` في نفس الـ`copy` عشان الترحيل
+                                        // التلقائي ماينقلهاش خطوة تانية نفس اليوم. الحكم في الكور
+                                        // عشان يتفحص من غير أندرويد.
                                         state.repo.addFollowUp(
-                                            f.copy(
-                                                missedCount = f.missedCount + 1,
-                                                missedOn = today,
-                                                // «لم يحضر» كمان بتتسجل بنفس الحقلين زي الصفحة
-                                                // (`app.js:5242`) — الغياب إجراء على المتابعة.
-                                                lastAction = FollowUp.MISSED,
-                                                lastActionAt = Instant.now()
-                                            )
+                                            com.drbadr.myclinic.core.followUpAfterMiss(f, today, Instant.now())
                                         )
                                         state.bumpRevision()
                                     }
@@ -822,7 +861,12 @@ fun HomeScreen(state: AppState) {
                                                 lastAction = com.drbadr.myclinic.core.FollowUp.RESTORED,
                                                 lastActionAt = Instant.now(),
                                                 missedOn = null,
-                                                prevDate = null
+                                                prevDate = null,
+                                                // **العلامة بتتشال مع الرجوع**: `rolledAt` بتاعة
+                                                // «لم يحضر» كانت هتخلّي الترحيل التلقائي يتخطى
+                                                // المتابعة النهاردة وهي راجعة على النهاردة —
+                                                // يعني «رجّعه» تبقى نص رجوع.
+                                                rolledAt = null
                                             )
                                         )
                                         state.bumpRevision()
@@ -1015,8 +1059,12 @@ fun HomeScreen(state: AppState) {
     // بتفضل لأنها حساب، ودفعاتها مابتتلمسش.
     val doomed = bookingToDelete
     if (doomed != null) {
-        val pointing = state.repo.followUps().filter { it.bookingId == doomed.id }
-        val fromFollowUp = pointing.firstOrNull()
+        // **بندوّر بالطريقة اللي «حضر» بيكتب بيها فعلًا.** «حضر» بيحط معرّف المتابعة
+        // على **الحجز** (`followUpId`)، ومابيكتبش `bookingId` على المتابعة — فالبحث
+        // القديم (`followUps.filter { it.bookingId == doomed.id }`) كان بيرجع فاضي
+        // دايمًا، والحوار يقول «حجز عادي» ويخبّي الوعد اللي المسح بيعمله فعلًا.
+        val fromFollowUp = state.repo.followUps().firstOrNull { it.id == doomed.followUpId }
+            ?: state.repo.followUps().firstOrNull { it.bookingId == doomed.id }
         val visitsFromIt = state.repo.visitsOf(doomed.patientId).filter { it.bookingId == doomed.id }
         val paysOnThem = state.repo.paymentsOf(doomed.patientId).count { pay -> visitsFromIt.any { it.id == pay.visitId } }
         GlassAlertDialog(

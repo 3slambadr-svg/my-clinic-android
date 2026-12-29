@@ -227,6 +227,15 @@ fun SuppliesTab(state: AppState) {
                     if (notArrived.isNotEmpty()) {
                         OutlinedButton(onClick = { arriveAllAt = s }) { Text("الكل وصل") }
                     }
+                    // «نقل الباقي للمحل التاني» (طلب الدكتور 20/12): نقل الاستور كله مرة
+                    // واحدة بدل صنف صنف. الزرار بيختفي لوحده لما مايبقاش فيه حاجة تتنقل
+                    // أو مايبقاش فيه استور تاني — التفاصيل في `SupplyTransferRest.kt`.
+                    TransferRestButton(
+                        local = local,
+                        store = s,
+                        items = storeItems,
+                        onDone = { message = it; state.bumpRevision() }
+                    )
                 }
                 SupplyDivider()
                 // الصفوف: اللي لسه ما وصلش، **و** اللي وصل وتحت الحد الأدنى (محتاج
@@ -445,7 +454,9 @@ fun SuppliesTab(state: AppState) {
             title = { Text("مسح الاستور") },
             confirmButton = {
                 TextButton(onClick = {
-                    its.forEach { item -> local.setStore(item, other?.id ?: "") }
+                    // الأصناف بتمشي مع الاستور اللي فاضل بالحالة اللي هي عليها (تاريخ الإرسال
+                    // مابيتفضّاش) — مسار المسح مختلف عن النقل بإرادة، زي الصفحة.
+                    its.forEach { item -> local.carryOver(item, other?.id ?: "") }
                     local.deleteStore(s.id)
                     state.bumpRevision()
                     local.load { }

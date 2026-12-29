@@ -144,6 +144,13 @@ class SuppliesLocal(private val repo: ClinicRepo) {
 
     fun setStore(item: Supply, storeId: String): WriteReceipt = repo.setSupplyStore(item.id, storeId)
 
+    /**
+     * الصنف بيمشي مع استور اتشال — مسار مسح الاستور (`app.js:5473`): بيتغيّر الاستور بس،
+     * والحالة وتاريخ الإرسال بيفضلوا زي ما هما. النقل **بإرادة** حاجة تانية ([setStore]).
+     */
+    fun carryOver(item: Supply, storeId: String): WriteReceipt =
+        saveItem(item.copy(storeId = storeId, movedFrom = item.storeId, movedAt = Instant.now().toString()))
+
     fun addPay(
         storeId: String, amount: Double, at: Instant,
         note: String = "", attemptId: String = ""

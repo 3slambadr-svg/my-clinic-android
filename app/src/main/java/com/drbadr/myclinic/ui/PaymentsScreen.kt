@@ -171,7 +171,12 @@ fun PaymentsScreen(state: AppState) {
         }
 
         PaymentBox {
-            Text(Ar.paymentsRecorded(rows.size), style = MaterialTheme.typography.titleMedium)
+            // العدّاد بيعدّ الدفعات اللي **فلوس** بس: الملغاة سطرها ظاهر تحت ومعلّم
+            // «ملغاة»، ومابتدخلش في العدّاد ولا في المجموع (طلب ٢٩/١٢).
+            Text(
+                Ar.paymentsRecorded(rows.count { !it.second.isVoided }),
+                style = MaterialTheme.typography.titleMedium
+            )
             if (!ready || couldNotRead) {
                 Text(
                     when {
@@ -251,12 +256,20 @@ fun PaymentsScreen(state: AppState) {
                             // (`useUnmergedTree`)، لأن الصف عنده `mergeDescendants` فالتاج
                             // ده بيختفي من الشجرة المدمجة و`onNodeWithTag` مابتلاقيهوش.
                             Box(Modifier.testTag("row_amount")) {
-                                MoneyText(money, money.piasters(pay.amount), MaterialTheme.colorScheme.onSurface)
+                                // الملغاة بلون خفيف: الرقم مكتوب ومعلّم، ومش داخل في
+                                // «تحصيل النهاردة» ولا في مجموع الشهر.
+                                MoneyText(
+                                    money,
+                                    money.piasters(pay.amount),
+                                    if (pay.isVoided) MaterialTheme.colorScheme.onSurfaceVariant
+                                    else MaterialTheme.colorScheme.onSurface
+                                )
                             }
                         }
                         Text(
                             Fmt.dateTime(pay.at) + " · " + pay.method.label +
-                                " · سجّلها: " + pay.recordedBy.ifBlank { "—" },
+                                " · سجّلها: " + pay.recordedBy.ifBlank { "—" } +
+                                if (pay.isVoided) " · ملغاة" else "",
                             style = MaterialTheme.typography.bodyMedium
                         )
                         if (pay.note.isNotBlank()) {

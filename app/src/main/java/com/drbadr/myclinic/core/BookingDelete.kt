@@ -39,7 +39,15 @@ fun restoredFollowUp(
     bookingDate: LocalDate,
     origDate: LocalDate? = f.origDate,
 ): FollowUp = f.copy(
-    due = origDate ?: bookingDate,
+    // **بترجع بتاريخ النهاردة** (قراره ٢٩/١٢: «يرجع تاني للمتابعات من جديد وأنا
+    // أحضره»). كانت بترجع بأصلها، فمتابعة أصلها ٢٦/١٢ كانت بتنزل تحت «متأخرة» —
+    // بعيدة عن عينه، وهو مستنيها قدامه في نفس القايمة اللي بيدوس فيها.
+    //
+    // والأصل مابيضيعش: `origDate` بيفضل على المتابعة، وبيبان في سطر «الميعاد الأصلي»
+    // على الكارت. يعني التاريخ القديم معلومة، مش مكان.
+    due = bookingDate,
+    origDate = origDate ?: f.origDate,
+    prevDate = origDate ?: f.origDate,
     done = false,
     cancelled = false,
     bookingId = "",

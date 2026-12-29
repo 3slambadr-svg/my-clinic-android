@@ -5,6 +5,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.WriteBatch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -424,25 +425,63 @@ class FirestoreRepo(
         unreadableDates = 0
         deniedCollections.clear()
         val collections = readableCollections()
-        // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتتحدّث لحظياً من `watchClinic`.
+        // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتحدّث لحظياً من `watchClinic`.
         clinic.get().addOnSuccessListener { d -> applyClinic(ClinicSettings.from(d.getData())) }
+
+        // ---- ١) **الكاش أولًا.** الدكتور ٢٩/١٢: «عاوز البيانات المتخزنة على الجهاز
+        // وترسم في الخلفية، بحيث ميبانش حاجة فاضية أول ما أفتح». قبل كده كان
+        // `get()` عادي، وده بيروح للسيرفر الأول ويستنى — فنت ضعيف = شاشة أصفار.
+        // `Source.CACHE` بترجع اللي على الجهاز فورًا ومن غير أي شبكة.
+        var reported = false
+        var cacheLeft = collections.size
+        var cacheRows = 0
+        if (collections.isEmpty()) {
+            loaded = true
+            onDone(true, null)
+            reported = true
+        }
+        for (name in collections) {
+            clinic.collection(name).limit(2000).get(Source.CACHE)
+                .addOnSuccessListener { snap ->
+                    cacheRows += snap.documents.size
+                    fill(name, snap.documents, snap.metadata.isFromCache)
+                }
+                .addOnCompleteListener {
+                    cacheLeft--
+                    if (cacheLeft == 0 && !reported) {
+                        // الشاشة جاهزة باللي في الجهاز — من غير ما تستنى ولا ثانية شبكة.
+                        loaded = true
+                        readRows = cacheRows
+                        fromCacheOnly = true
+                        PENDING_COLLECTIONS.forEach { overlayPending(it) }
+                        onDone(true, null)
+                        reported = true
+                        // ---- ٢) والسحابة في الخلفية، من غير أي مؤشر ظاهر.
+                        loadFromServer(collections, cacheRows)
+                    }
+                }
+        }
+    }
+
+    /**
+     * المرحلة التانية: القراية من السحابة بعد ما الشاشة بقت على الشاشة.
+     *
+     * مابتناديش `onDone` تاني: الشاشة جاهزة خلاص، واللي بيحصل هنا إن القوايم بتتملّى
+     * والـrevision بيزيد، فالشاشة تتحدّث لوحدها من غير ما ترجع لأصفار ولا تعرض «بيحمّل».
+     */
+    private fun loadFromServer(collections: List<String>, rowsBefore: Int) {
         var remaining = collections.size
         var failed: String? = null
-        // السؤال اللي الشاشات محتاجاه مش «فيه استثناء؟» بس: «القراية دي ممكن تكون ناقصة؟»
         var anyFromServer = false
-        var rows = 0
+        var rows = rowsBefore
         for (name in collections) {
             clinic.collection(name).limit(2000).get()
                 .addOnSuccessListener { snap ->
                     if (!snap.metadata.isFromCache) anyFromServer = true
                     rows += snap.documents.size
-                    fill(name, snap.documents)
+                    fill(name, snap.documents, snap.metadata.isFromCache)
                 }
                 .addOnFailureListener { e ->
-                    // «مرفوض» مش «فشل». قبل كده أي `permission-denied` على مجموعة واحدة
-                    // كان بيعلّم القراية كلها فاشلة، فالتطبيق يعرض «القراية ناقصة» في كل
-                    // شاشة — والمساعد مايفرقش بين «النت واقع» و«إنت مش مسموح». المجموعة
-                    // اللي مش من حقه بتتخطى وتتسجل في اللوج، والباقي بيكمل عادي.
                     val denied = (e as? FirebaseFirestoreException)?.code ==
                         FirebaseFirestoreException.Code.PERMISSION_DENIED
                     if (denied) {
@@ -456,17 +495,12 @@ class FirestoreRepo(
                     if (remaining == 0) {
                         loaded = failed == null
                         readRows = rows
-                        // كله من الكاش = ممكن يكون ناقص، حتى لو مفيش استثناء واحد.
                         fromCacheOnly = failed == null && !anyFromServer
                         lastError = failed
-                        // مفيش نت ومفيش كاش: قبل كده كل الشاشات كانت تفضل فاضية والدفعة
-                        // اللي في الطابور مش باينة — الدكتور يشوف عيادة فاضية ويسجل تاني.
-                        // اللي في الطابور هو العيادة دلوقتي، فبيتحط على الشاشة. والشرط
-                        // بقى «القراية ممكن تكون ناقصة» مش «فيه استثناء» بس.
                         if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }
-                        // والقراية الناجحة بتفتح المستمع اللحظي — من نفس المسارات.
                         if (failed == null) attachLive()
-                        onDone(failed == null, failed)
+                        // الشاشة تتحدّث بنفسها — مفيش حاجة تبان للمستخدم.
+                        onLiveChange?.invoke()
                     }
                 }
         }
@@ -482,14 +516,14 @@ class FirestoreRepo(
      * القاعدة دلوقتي: السحابة الأول، وبعدها الطابور فوقها — واللي ليه مسح في الطابور
      * بيتشال منها. مهما قال السحابة.
      */
-    private fun fill(name: String, docs: List<DocumentSnapshot>) {
+    private fun fill(name: String, docs: List<DocumentSnapshot>, fromCache: Boolean = false) {
         // قبل أي حاجة: السحابة بتقول رأيها في كل مستند — معلّق ولا متأكد. الرأي ده
         // بيعيش في `cloudPending` عشان يفضل صح بعد ما الذاكرة تموت.
         docs.forEach { d ->
             val key = "$name/${d.id}"
             cloudPending[key] = d.metadata.hasPendingWrites()
         }
-        fillFromCloud(name, docs)
+        fillFromCloud(name, docs, fromCache)
         overlayPending(name)
     }
 
@@ -520,12 +554,21 @@ class FirestoreRepo(
      * بيتحط **فوق** المستند مش بدله، عشان تعديل حالة اتسجل والشبكة واقعة مايبقاش
      * حجز من غير اسم ولا سعر.
      */
-    private fun fillFromCloud(name: String, docs: List<DocumentSnapshot>) {
+    private fun fillFromCloud(name: String, docs: List<DocumentSnapshot>, fromCache: Boolean = false) {
         val queued = Outbox.pendingIds(name)
         cloudDocs[name] = if (queued.isEmpty()) emptyMap()
             else docs.filter { it.id in queued }.associateBy { it.id }
-        loadedIds[name] = docs.map { it.id }.toMutableSet()
-        clearRows(name)
+        if (fromCache) {
+            // **لقطة الكاش مابتستبدلش المرآة.** الكاش المحلي ممكن يكون ناقص (مستندات
+            // ماتقريتش بعد، أو اتشالت من الكاش مع إنها لسه على السحابة)، فالمسح قبل
+            // التعبئة كان بيمسح صفوف حقيقية من الشاشة — وده اللي بيحصل مع `loadAll`
+            // لما الجهاز يقرا من الكاش الأول. الكاش بيضيف ويحدّث بس، والسحابة اللي
+            // بتمسح (لما الرد مش من الكاش).
+            loadedIds[name] = (loadedIds[name].orEmpty() + docs.map { it.id }).toMutableSet()
+        } else {
+            loadedIds[name] = docs.map { it.id }.toMutableSet()
+            clearRows(name)
+        }
         docs.forEach { d ->
             rowOf(name, d.id, DocFields(d), onUnreadableDate = { unreadableDates++ })
                 ?.let { mergeRow(name, it) }
@@ -840,7 +883,10 @@ class FirestoreRepo(
      */
     override fun balance(patientId: String): Double {
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
-        val paid = paymentList.filter { it.patientId == patientId }.sumOf { it.amount }
+        // **الملغاة مش فلوس** (٢٩/١٢): الدفعة بتفضل في المستند، وبتخرج من الرصيد زي ما
+        // خرجت من `Money.paid`. من غير السطر ده الرصيد هنا بيقول إن المريض دفع، والكارت
+        // اللي جنبه (اللي بيقرا من `paid`) بيقول إنه لسه عليه — نفس الشاشة، رقمين.
+        val paid = paymentList.filter { it.patientId == patientId && !it.isVoided }.sumOf { it.amount }
         val discounts = discountList.filter { it.patientId == patientId }.sumOf { it.amount }
         return visits - paid - discounts
     }
@@ -1079,6 +1125,40 @@ class FirestoreRepo(
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { bookingList.removeAll { it.id == b.id } }
         // نفس الحقول بلا فلوس في نسخة المساعد.
+        patchExisting(BOOKING_BRIEF, b.id, mapOf(
+            "patientId" to b.patientId, "patientName" to b.patientName,
+            "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
+            "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+            "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
+            "updatedAt" to Instant.now().toString()
+        )) { }
+        InstantPoll.ping("booking-edit")
+        return receipt
+    }
+
+    /**
+     * تعديل حجز من غير صلاحية «الحسابات» — **الفلوس مابتتلمسش**.
+     *
+     * المساعد بياخد الحجز من `BOOKING_BRIEF` اللي مافيهوش فلوس، فـ`price` عنده صفر؛ ولو
+     * التعديل كتب السعر، مستند الحجز الحقيقي كان بيبقى بـ`price = 0` والحجز يتلغي من حساب
+     * المريض (والدين يطلع غلط). عشان كده الحفظ ده **مايبعتش** `price` ولا `discount` ولا
+     * `serviceGross` ولا `items`: الـ`patch` بيسيب اللي في المستند زي ما هو، ودي نفس فكرة
+     * `rollBooking` اللي بيكتب الحقول اللي اتغيرت بس.
+     *
+     * والـbrief بيتكتب زي أي تعديل: المساعد التاني لازم يشوف الاسم والميعاد الجديد.
+     */
+    override fun updateBookingKeepingMoney(b: Booking): WriteReceipt {
+        refuseWrite("تعديل حجز")
+        val idx = bookingList.indexOfFirst { it.id == b.id }
+        if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
+        bookingList[idx] = b
+        val receipt = patchExisting("bookings", b.id, mapOf(
+            "patientId" to b.patientId, "patientName" to b.patientName,
+            "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
+            "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+            "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        )) { bookingList.removeAll { it.id == b.id } }
         patchExisting(BOOKING_BRIEF, b.id, mapOf(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
@@ -1531,14 +1611,14 @@ class FirestoreRepo(
         // مش جزء من `loadAll` (بتتقري عند فتح شاشتها)، فمن غير السطرين دول دفعة استور
         // اتسجلت والشبكة واقعة كانت تختفي بعد إعادة التشغيل وهي لسه في الطابور.
         clinic.collection("stores").get()
-            .addOnSuccessListener { snap -> fill("stores", snap.documents); done(true) }
+            .addOnSuccessListener { snap -> fill("stores", snap.documents, snap.metadata.isFromCache); done(true) }
             .addOnFailureListener { e ->
                 lastError = "قراءة الاستورات فشلت: ${e.message}"
                 overlayPending("stores")
                 done(false)
             }
         clinic.collection("storePays").get()
-            .addOnSuccessListener { snap -> fill("storePays", snap.documents); done(true) }
+            .addOnSuccessListener { snap -> fill("storePays", snap.documents, snap.metadata.isFromCache); done(true) }
             .addOnFailureListener { e ->
                 lastError = "قراءة دفعات الاستورات فشلت: ${e.message}"
                 overlayPending("storePays")
@@ -1641,6 +1721,7 @@ class FirestoreRepo(
         val supplyFields = mapOf(
             "name" to s.name, "qty" to s.qty, "minQty" to s.minQty, "storeId" to s.storeId,
             "status" to s.status, "orderedAt" to s.orderedAt, "note" to s.note,
+            "movedFrom" to s.movedFrom, "movedAt" to s.movedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
         return if (idx >= 0) patchExisting("supplies", s.id, supplyFields) { supplyList.removeAll { it.id == s.id } }
@@ -1720,11 +1801,17 @@ class FirestoreRepo(
         refuseWrite("نقل مستلزمات")
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
-        supplyList[idx] = supplyList[idx].copy(storeId = storeId)
-        return patchExisting("supplies", itemId, mapOf(
-            "storeId" to storeId,
+        // النقل مش تغيير استور وبس: الحالة بترجع «مطلوب»، وتاريخ الإرسال بيتفضّى
+        // (تاريخ قديم على صنف «مطلوب» بيتقرا غلط)، والاستور اللي اتساب بيتسجل.
+        // الحكم كله في `SupplyMove` عشان المسارين مايفترقوش.
+        val at = Instant.now().toString()
+        val from = supplyList[idx].storeId
+        supplyList[idx] = SupplyMove.applied(supplyList[idx], storeId, at)
+        // `updatedBy` / `updatedAt` مع كل كتابة زي باقي المستودع — `patchExisting` مابيضيفهمش.
+        val fields = SupplyMove.fields(storeId, from, at) + mapOf(
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        )) { supplyList.removeAll { it.id == itemId } }
+        )
+        return patchExisting("supplies", itemId, fields) { supplyList.removeAll { it.id == itemId } }
     }
 
     override fun setSupplyStatus(itemId: String, status: String): WriteReceipt {
@@ -2338,7 +2425,9 @@ internal fun rowOf(
         if (f.has("minQty")) f.num("minQty").toInt() else 0,
         f.str("storeId"), Reminders.supplyStatusOf(f.str("status")), f.str("orderedAt"),
         // الاسم زي الصفحة: `note` (app.js:5635). صف قديم مالوش الحقل بيقرا فاضي، مش بيرمي.
-        note = f.str("note")
+        note = f.str("note"),
+        // حركة النقل (app.js:5461) — صف قديم مالوش الحقلين بيقرا فاضي زي `note`.
+        movedFrom = f.str("movedFrom"), movedAt = f.str("movedAt")
     )
     "prescriptions" -> {
         // البنود والملاحظات بتيجي مع الروشتة — روشتة فاضية بتطبع ورقة بيضة.

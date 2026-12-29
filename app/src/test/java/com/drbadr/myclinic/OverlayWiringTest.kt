@@ -53,7 +53,7 @@ class OverlayWiringTest {
 
     @Test
     fun fillRunsTheOverlayAfterTheCloudRows() {
-        val fill = flat(bodyOf(source(), "private fun fill(name: String, docs: List<DocumentSnapshot>)"))
+        val fill = flat(bodyOf(source(), "private fun fill(name: String, docs: List<DocumentSnapshot>"))
         val cloud = fill.indexOf("fillFromCloud(")
         val overlay = fill.indexOf("overlayPending(")
         assertTrue("fill() لازم تنادي fillFromCloud", cloud >= 0)
@@ -75,14 +75,21 @@ class OverlayWiringTest {
      */
     @Test
     fun aFailedLoadRunsTheOverlayForEveryPendingCollection() {
-        val loadAll = flat(bodyOf(source(), "fun loadAll(onDone:"))
+        // ٢٩/١٢: الفتحة بقت **كاش أولًا** — `loadAll` بتقرا من الجهاز وتنادي
+        // `onDone` من غير ما تستنى شبكة، فالنداء بقى غير مشروط فيها (وده المطلوب:
+        // الشاشة تعرض شغل الطابور وهي لسه ماعندهاش سحابة). الشرط اللي بيسأل عن
+        // الفشل عاش في `loadFromServer`، فالفحص بيتأكد من الاتنين: النداء موجود في
+        // المسارين، وفشل السحابة لسه بيعرض الطابور. مش اتوسّع ولا اتشال.
         val call = "PENDING_COLLECTIONS.forEach { overlayPending(it) }"
-        val at = loadAll.indexOf(call)
+        val loadAll = flat(bodyOf(source(), "fun loadAll(onDone:"))
         assertTrue(
-            "loadAll لازم تعرض اللي في الطابور: $call",
-            at >= 0
+            "الفتحة الكاش-أولًا لازم تعرض اللي في الطابور من غير ما تستنى السحابة: $call",
+            loadAll.contains(call)
         )
-        val guard = loadAll.substring(maxOf(0, at - 200), at)
+        val server = flat(bodyOf(source(), "private fun loadFromServer("))
+        val at = server.indexOf(call)
+        assertTrue("فشل السحابة لازم يعرض اللي في الطابور: $call", at >= 0)
+        val guard = server.substring(maxOf(0, at - 200), at)
         assertTrue(
             "النداء بقى مش محكوم بفشل التحميل — الشرط اللي قبله مافيهوش `failed`: …$guard",
             guard.contains("failed != null")

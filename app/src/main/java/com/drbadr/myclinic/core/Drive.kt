@@ -148,7 +148,18 @@ class DriveBackup(
             is Result.Err -> return f
         }
         val boundary = "myclinic-${System.currentTimeMillis()}"
-        val meta = JSONObject().put("name", name).put("parents", JSONArray().put(folder)).toString()
+        // **الوصف هو اللي بيخلّي الصفحة تعرف النسخة دي.** صفحة الويب بتقرا الوصف
+        // عشان تعرف نوع الترميز (`enc=`) وعدد السجلات (`N سجل`) — و`maybeAuto`
+        // بتعدّ النسخة «صالحة» بالعدد اللي في الوصف. نسخة التطبيق كانت بتترفع بلا
+        // وصف، فالصفحة كانت بترفضها كمرجع وبتعمل نسخة زيادة كل ١٢ ساعة، ولما
+        // تيجي تسترجعها كانت بتخمّن الترميز بدل ما تقراه.
+        val records = runCatching { BackupPayload.inspect(json).values.sum() }.getOrDefault(0)
+        val meta = JSONObject()
+            .put("name", name)
+            .put("parents", JSONArray().put(folder))
+            .put("mimeType", "application/json")
+            .put("description", "نسخة احتياطية من التطبيق — $records سجل · enc=json")
+            .toString()
         val c = conn("$UPLOAD/files?uploadType=multipart&fields=id,name,modifiedTime,size", "POST")
         c.doOutput = true
         c.setRequestProperty("Content-Type", "multipart/related; boundary=$boundary")
@@ -233,6 +244,23 @@ class DriveBackup(
 /** حمولة النسخة: نفس أسماء الحقول اللي الصفحة بتقراها. */
 object BackupPayload {
 
+    /**
+     * **النسخة لازم تبقى كاملة، مش نص عيادة.**
+     *
+     * الصفحة بتسترجع بـ`planRestore` (backup.js): بتحط كل سجل في النسخة، و**بتمسح**
+     * كل مستند في العيادة مش موجود فيها. فنسخة التطبيق لما كانت بتشيل ست مجموعات بس
+     * (مرضى، أدوية، خدمات، دفعات، زيارات، متابعات) كان استرجاعها من الصفحة بيمسح
+     * الحجوزات والمصروفات والروشتات والخصومات والاستورات ودفعاتها والمستلزمات —
+     * يعني النسخة اللي المفروض تحمي العيادة هي اللي تضيّع نصها.
+     *
+     * و`BACKUP_COLLS` عند الصفحة (backup.js:12) هو العقد: تلتاشر مجموعة. اللي بيتكتب
+     * هنا لازم يغطيها كلها، بأسماء حقول الصفحة بالحرف (`notes`، `by`، `items`، `date`)
+     * — لأن نفس الملف بيتقرا من الاتنين: التطبيق بيقرا الاسمين، والصفحة بتقرا اسمها بس.
+     *
+     * **وحد الكتابة:** القوايم دي هي مرآة الجهاز، و`loadAll` بيقرا كل مجموعة بـ`limit(2000)`.
+     * يعني مجموعة عدت ٢٠٠٠ سجل بتتنسخ منها آخر ٢٠٠٠ — نفس الحد اللي الشاشات شغالة عليه،
+     * ومش حد جديد بيتحط هنا. اللي محتاج أكتر من كده لازم يتقاس الأول (حصة فايربيز اليومية).
+     */
     fun build(repo: ClinicRepo, nowIso: String): String {
         // نسخة العيادة الكاملة بتبني من `patients()`. حساب مش مسموح له بالمرضى
         // مايبنيش نسخة خالص — نسخة فاضية بتبعت وتنجح وتمسح اللي قبلها على درايف.
@@ -242,76 +270,249 @@ object BackupPayload {
         }
         val root = JSONObject()
         // 2 = الزيارات بقت بتحمل بنودها والمتابعات بتحمل حالتها. النسخ القديمة (1) لسه بتتقري.
+        // **مش بنرفع الرقم** مع المجموعات السبعة الجديدة: القارئ بياخد الغايب كصفر،
+        // والتطبيق القديم اللي على تليفون مساعد بيقرا الإصدار 2 عادي بدل ما يرفض الملف كله.
         root.put("version", 2)
         root.put("createdAt", nowIso)
 
-        val patients = JSONArray()
-        repo.patients().forEach { p ->
-            patients.put(
-                JSONObject()
-                    .put("id", p.id).put("name", p.name).put("phone", p.phone)
-                    .put("address", p.address).put("note", p.note)
-            )
-        }
-        root.put("patients", patients)
-
+        root.put("patients", patientsJson(repo))
         // قايمة الأدوية في نفس النسخة: من غيرها الاسترجاع بيرجّع المرضى والفلوس ويسيب
         // «قائمة الأدوية» فاضية. المفتاح الجديد مابيكسرش نسخة أقدم من التطبيق: اللي
         // مابيعرفوش بيتخطاه، فالملف بيتقري على تليفون لسه ماحدّثش.
         root.put("drugs", BackupRestore.drugsJson(repo.drugs()))
-
         // قايمة الخدمات والأسعار: النسخة كانت بتحمل المرضى والفلوس وحدهم، فالاسترجاع
         // بيرجّع العيادة من غير أسعارها. نفس الشكل اللي الصفحة بتكتبه في `services`.
         root.put("services", BackupRestore.servicesJson(repo.services()))
 
-        val payments = JSONArray()
-        repo.patients().forEach { p ->
-            repo.paymentsOf(p.id).forEach { pay ->
-                payments.put(
-                    JSONObject()
-                        .put("id", pay.id).put("patientId", pay.patientId)
-                        .put("amount", pay.amount).put("method", pay.method.label)
-                        .put("date", pay.at.toString()).put("recordedBy", pay.recordedBy)
-                )
-            }
-        }
-        root.put("payments", payments)
+        root.put("payments", paymentsJson(repo))
+        root.put("visits", visitsJson(repo))
+        root.put("followups", followupsJson(repo))
+        root.put("discounts", discountsJson(repo))
+        root.put("expenses", expensesJson(repo))
+        root.put("stores", storesJson(repo))
+        root.put("storePays", storePaysJson(repo))
+        root.put("supplies", suppliesJson(repo))
+        root.put("bookings", bookingsJson(repo))
+        root.put("prescriptions", prescriptionsJson(repo))
+        return root.toString()
+    }
 
-        val visits = JSONArray()
-        repo.patients().forEach { p ->
-            repo.visitsOf(p.id).forEach { v ->
-                visits.put(
-                    JSONObject()
-                        .put("id", v.id).put("patientId", v.patientId)
-                        .put("price", v.total).put("discount", v.discount)
-                        .put("date", v.at.toString()).put("followUp", v.isFollowUp)
-                        .put("priceOverride", v.priceOverride ?: JSONObject.NULL)
-                        .put("bookingId", v.bookingId)
-                        // بنود الخدمة: من غيرها الزيارة بترجع بحساب صح وفاتورة فاضية.
-                        .put("services", JSONArray().apply {
-                            v.services.forEach { l ->
-                                put(JSONObject().put("serviceId", l.serviceId).put("name", l.name)
-                                    .put("price", l.price).put("qty", l.qty))
-                            }
-                        })
-                )
-            }
-        }
-        root.put("visits", visits)
+    // ---- الكتابة: أسماء حقول الصفحة بالحرف ----
 
-        val followups = JSONArray()
-        repo.followUps().forEach { f ->
-            followups.put(
-                JSONObject().put("id", f.id).put("patientId", f.patientId)
-                    .put("patientName", f.patientName).put("due", f.due.toString())
-                    .put("note", f.note).put("done", f.done).put("cancelled", f.cancelled)
-                    .put("everyDays", f.everyDays).put("missedCount", f.missedCount)
-                    .put("rollCount", f.rollCount)
+    private val CAIRO = java.time.ZoneId.of("Africa/Cairo")
+
+    /**
+     * `time` في مستند الحجز: ساعة ٢٤ بصيغة HH:mm، لأن الصفحة بتقراها بـregex أرقام.
+     * مش بتتعرض للدكتور في أي شاشة (الشاشة بتعرض ١٢ ساعة بـ ص/م من `Fmt.time`)،
+     * و`Fmt.two` بتضمن صفر قبل الرقم بدل أي formatter بيتلخبط مع اللغة.
+     */
+    private fun clockOf(i: java.time.Instant): String {
+        val t = i.atZone(CAIRO).toLocalTime()
+        return Fmt.two(t.hour) + ":" + Fmt.two(t.minute)
+    }
+
+    private fun patientsJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        repo.patients().forEach { p ->
+            arr.put(
+                JSONObject()
+                    .put("id", p.id).put("name", p.name).put("phone", p.phone)
+                    .put("address", p.address)
+                    // `notes` هو اسم الصفحة (app.js:6124)؛ التطبيق بيقرا `notes` الأول.
+                    .put("notes", p.note)
+                    .put("createdAt", p.createdAt.toString())
             )
         }
-        root.put("followups", followups)
+        return arr
+    }
 
-        return root.toString()
+    private fun paymentsJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        // `payments()` مش `patients().flatMap { paymentsOf }`: دفعة مريضها مش في القايمة
+        // (نت واقع، كاش فاضي) مالهاش صف في الطريق التاني، وكانت بتغيب عن النسخة
+        // وهي موجودة في السحابة.
+        repo.payments().forEach { pay ->
+            val o = JSONObject()
+                .put("id", pay.id).put("patientId", pay.patientId)
+                .put("amount", pay.amount).put("method", pay.method.label)
+                .put("date", pay.at.toString())
+                // `by` هو اسم الصفحة (app.js:5815)؛ التطبيق كان بيكتب `recordedBy` لوحده.
+                .put("by", pay.recordedBy)
+            if (pay.note.isNotBlank()) o.put("note", pay.note)
+            if (pay.visitId.isNotBlank()) o.put("visitId", pay.visitId)
+            pay.editedAt?.let { o.put("editedAt", it.toString()) }
+            // الدفعة الملغاة بتفضل في النسخة بمبلغها ومين سجّلها — نفس قاعدة السجل.
+            pay.voidedAt?.let { o.put("voidedAt", it.toString()) }
+            if (pay.voidedBy.isNotBlank()) o.put("voidedBy", pay.voidedBy)
+            arr.put(o)
+        }
+        return arr
+    }
+
+    private fun visitsJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        repo.patients().forEach { p ->
+            repo.visitsOf(p.id).forEach { v ->
+                val items = JSONArray()
+                v.services.forEach { l ->
+                    items.put(
+                        JSONObject().put("serviceId", l.serviceId).put("name", l.name)
+                            .put("price", l.price).put("qty", l.qty)
+                    )
+                }
+                val o = JSONObject()
+                    .put("id", v.id).put("patientId", v.patientId)
+                    .put("date", v.at.toString())
+                    // `items` هو اسم الصفحة (app.js:6310)، والتطبيق بيقرا `services` أو `items`.
+                    .put("items", items)
+                    .put("discount", v.discount)
+                    // الصافي بعد الخصم — نفس اللي الصفحة بتحسبه من `price`.
+                    .put("price", v.total)
+                    .put("followUp", v.isFollowUp)
+                if (v.bookingId.isNotBlank()) o.put("bookingId", v.bookingId)
+                // «تعديل الفلوس» بيسيب مبلغ مش مساوي للبنود؛ الحقل ده بيرجّعه بالحرف.
+                v.priceOverride?.let { o.put("priceOverride", it) }
+                arr.put(o)
+            }
+        }
+        return arr
+    }
+
+    private fun followupsJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        repo.followUps().forEach { f ->
+            val o = JSONObject()
+                .put("id", f.id).put("patientId", f.patientId)
+                .put("patientName", f.patientName)
+                // `date` هو اسم الصفحة؛ `due` كان اسم التطبيق لوحده.
+                .put("date", f.due.toString())
+                .put("note", f.note).put("done", f.done).put("cancelled", f.cancelled)
+                .put("everyDays", f.everyDays).put("missedCount", f.missedCount)
+                .put("rollCount", f.rollCount)
+            if (f.bookingId.isNotBlank()) o.put("bookingId", f.bookingId)
+            if (f.closedAt.isNotBlank()) o.put("closedAt", f.closedAt)
+            if (f.lastAction.isNotBlank()) o.put("lastAction", f.lastAction)
+            f.lastActionAt?.let { o.put("lastActionAt", it.toString()) }
+            f.origDate?.let { o.put("origDate", it.toString()) }
+            f.rollFrom?.let { o.put("rollFrom", it.toString()) }
+            f.rolledAt?.let { o.put("rolledAt", it.toString()) }
+            f.missedOn?.let { o.put("missedOn", it.toString()) }
+            f.prevDate?.let { o.put("prevDate", it.toString()) }
+            arr.put(o)
+        }
+        return arr
+    }
+
+    private fun discountsJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        repo.patients().forEach { p ->
+            repo.discountsOf(p.id).forEach { d ->
+                arr.put(
+                    JSONObject().put("id", d.id).put("patientId", d.patientId)
+                        .put("amount", d.amount).put("date", d.date)
+                        .put("note", d.note).put("createdAt", d.createdAt)
+                )
+            }
+        }
+        return arr
+    }
+
+    private fun expensesJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        repo.expenses().forEach { e ->
+            arr.put(
+                JSONObject().put("id", e.id)
+                    // الصفحة بتسمّي التصنيف `category` (app.js:6391)، والتطبيق `type`.
+                    .put("category", e.type).put("amount", e.amount)
+                    .put("date", e.at.toString()).put("note", e.note)
+            )
+        }
+        return arr
+    }
+
+    private fun storesJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        repo.stores().forEach { s ->
+            arr.put(
+                JSONObject().put("id", s.id).put("name", s.name)
+                    .put("phone", s.phone).put("opening", s.opening)
+            )
+        }
+        return arr
+    }
+
+    private fun storePaysJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        // `allStorePays()` مش `stores().flatMap { storePaysOf }`: دفعة استور اتمسح
+        // استوره لسه في المصروفات ولسه محسوبة، فبتغيب عن النسخة في الطريق التاني.
+        repo.allStorePays().forEach { sp ->
+            val o = JSONObject()
+                .put("id", sp.id).put("storeId", sp.storeId)
+                .put("amount", sp.amount).put("date", sp.at.toString())
+                .put("note", sp.note)
+            // المصروف المربوط: الاسترجاع بيعمل مصروف الدفعة بنفسه، والربط هو اللي
+            // بيمنع الفلوس تتحسب مرتين.
+            sp.expenseId?.let { o.put("expenseId", it) }
+            arr.put(o)
+        }
+        return arr
+    }
+
+    private fun suppliesJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        repo.supplies().forEach { s ->
+            arr.put(
+                JSONObject().put("id", s.id).put("name", s.name)
+                    .put("qty", s.qty).put("minQty", s.minQty)
+                    .put("storeId", s.storeId).put("status", s.status)
+                    .put("orderedAt", s.orderedAt).put("note", s.note)
+            )
+        }
+        return arr
+    }
+
+    private fun bookingsJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        repo.bookings().forEach { b ->
+            val o = JSONObject()
+                .put("id", b.id).put("patientId", b.patientId)
+                .put("patientName", b.patientName)
+                .put("date", b.date.toString())
+                // `date` + `time` هو العقد اللي الصفحة بتكتبه (app.js:6139).
+                .put("time", clockOf(b.at))
+                .put("followUp", b.isFollowUp)
+                .put("notes", b.note)
+                .put("serviceName", b.serviceName).put("serviceId", b.serviceId)
+                .put("price", b.price).put("discount", b.discount)
+                .put("serviceGross", b.serviceGross)
+                .put("status", b.status)
+                .put("rollCount", b.rollCount)
+            if (b.followUpId.isNotBlank()) o.put("fromFollowup", b.followUpId)
+            if (b.cancelKind.isNotBlank()) o.put("cancelKind", b.cancelKind)
+            b.origDate?.let { o.put("origDate", it.toString()) }
+            b.rollFrom?.let { o.put("rollFrom", it.toString()) }
+            b.rolledAt?.let { o.put("rolledAt", it.toString()) }
+            arr.put(o)
+        }
+        return arr
+    }
+
+    private fun prescriptionsJson(repo: ClinicRepo): JSONArray {
+        val arr = JSONArray()
+        repo.prescriptions().forEach { rx ->
+            val items = JSONArray()
+            rx.lines.forEach { l ->
+                items.put(JSONObject().put("name", l.drugEn).put("dose", l.doseAr).put("qty", l.qty))
+            }
+            arr.put(
+                JSONObject().put("id", rx.id).put("patientId", rx.patientId)
+                    .put("patientName", rx.patientName)
+                    .put("date", rx.at.toString())
+                    // `items` و`notes` زي الصفحة (app.js:6425) — روشتة من غير بنودها ورقة بيضة.
+                    .put("items", items).put("notes", rx.notes)
+            )
+        }
+        return arr
     }
 
     /** بيفك النسخة ويقول كام سجل فيها — التطبيق بيطبّقها بعد تأكيد. */

@@ -65,6 +65,17 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     )
                     return Result.retry()
                 }
+                // **الاستورات ودفعاتها مش جزء من `loadAll`** — بتتقري عند فتح شاشة
+                // المستلزمات بس (`loadStores`)، وتوفيرًا لحصة فايربيز. والنسخة بتحمل
+                // المجموعتين دول، والاسترجاع عند الصفحة بيمسح أي مجموعة النسخة فاضية
+                // منها — فنسخة من غير السطر ده كانت بتمسح استورات العيادة ودفعاتها.
+                // فشل القراية مايوقفش النسخة: اللي اتقري بيتنسخ، والسبب بيتسجل.
+                val storesLoaded = suspendCancellableCoroutine { cont ->
+                    fs.loadStores { ok -> if (cont.isActive) cont.resume(ok) }
+                }
+                if (!storesLoaded) {
+                    diag.record("BACKUP", "قراية الاستورات فشلت", "النسخة اتعملت من غير استورات")
+                }
                 fs
             }
         }

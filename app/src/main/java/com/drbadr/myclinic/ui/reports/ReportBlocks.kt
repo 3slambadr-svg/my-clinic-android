@@ -17,17 +17,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.DailySeries
 import com.drbadr.myclinic.core.Expense
@@ -61,13 +67,15 @@ fun visitsWord(n: Int): String =
 fun daysWord(n: Int): String =
     Ar.count(n, "مفيش أيام", "يوم واحد", "يومين", "أيام", "يوم")
 
-private val AR_MONTHS = listOf(
-    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
-)
-
-/** «ديسمبر 2026» — الشهر بالسنة عشان عشرة شهور بيعدّوا على سنة. */
-fun monthLabel(ym: YearMonth): String = AR_MONTHS[ym.monthValue - 1] + " " + ym.year
+/**
+ * «12/2026» — الشهر **رقم**، مش اسم.
+ *
+ * الدكتور قالها بنفسه أكتر من مرة: مابيعرفش أسماء الشهور وعايزها أرقام (٢٧/١٢ و٢٩/١٢).
+ * الجدول كان بيكتب «ديسمبر 2026»، والشهر اللي جنبه في الرسم كان ١٢ — نفس الحاجة
+ * مكتوبة بطريقتين على شاشة واحدة. الرقم بيوافق اللي في الرسم واللي في التواريخ
+ * (29/12/2026) اللي بيستخدمها كل يوم.
+ */
+fun monthLabel(ym: YearMonth): String = ym.monthValue.toString() + "/" + ym.year
 
 // ---------- خلية إحصائية ----------
 
@@ -226,11 +234,13 @@ fun MonthTable(rows: List<MonthMovement>, currentMonth: YearMonth) {
         return
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        HeadCell("الشهر", 1.35f)
+        HeadCell("الشهر", 1.15f)
         HeadCell("إيراد", 1f)
         HeadCell("مصروف", 1f)
-        HeadCell("ربح", 1f)
-        HeadCell("مرضى", 0.6f)
+        // «ربح»/«خسارة» جنب الرقم بتخلي الخانة أطول خانة في الجدول، فبتاخد وزن أكبر
+        // — ومعاها بتصغير الخط في `NumCell`، مفيش رقم بيطلع على اللي جنبه.
+        HeadCell("ربح", 1.35f)
+        HeadCell("مرضى", 0.55f)
     }
     HorizontalDivider(color = p.line)
     rows.forEachIndexed { i, m ->
@@ -252,22 +262,27 @@ fun MonthTable(rows: List<MonthMovement>, currentMonth: YearMonth) {
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1.35f)
+                modifier = Modifier.weight(1.15f)
             )
-            NumCell(Money.plainOf(m.collected), 1f)
-            NumCell(Money.plainOf(m.expenses), 1f)
-            // بالكلام مش بإشارة: «ربح 300» / «خسارة 300» / «0» (SPEC 5.7 بعد التعديل).
+            NumCell(Money.numOf(m.collected), 1f)
+            NumCell(Money.numOf(m.expenses), 1f)
+            // الربح **رقم بلونه، من غير كلمة** (طلبه ٢٩/١٢: «شيل ربح دي أصلاً»). الأخضر
+            // بيقول إنه ربح، والكلمة كانت بتاكل مساحة الخانة وتزحمها.
+            //
+            // «خسارة» سايبها: هي اللي بتقول الإشارة. الرقم السالب بيتعرض مطلق، فلو
+            // شيلت الكلمة كمان يبقى «300» أحمر ممكن يتقرا ٣٠٠ ليه — والفرق بين
+            // ربح وخسارة مش تفصيلة في جدول فلوس.
             NumCell(
                 when {
-                    m.profit > 0L -> "ربح " + Money.plainOf(m.profit)
-                    m.profit < 0L -> "خسارة " + Money.plainOf(-m.profit)
+                    m.profit > 0L -> Money.numOf(m.profit)
+                    m.profit < 0L -> "خسارة " + Money.numOf(-m.profit)
                     else -> "0"
                 },
-                1f,
+                1.35f,
                 color = profitColor,
                 ltr = false
             )
-            NumCell(m.patients.toString(), 0.6f)
+            NumCell(m.patients.toString(), 0.55f)
         }
         // فاصل رفيع بين الشهور — ومش بعد آخر شهر (مفيش صف إجمالي تحته هنا).
         if (i != rows.lastIndex) HorizontalDivider(color = p.line, thickness = 1.dp)
@@ -294,19 +309,54 @@ internal fun androidx.compose.foundation.layout.RowScope.NumCell(
     ltr: Boolean = true
 ) {
     val p = LocalPalette.current
-    Text(
+    val style = TextStyle(
         // `ltr` للخانات الرقمية. الخانة اللي بتبدأ بكلمة عربية («خسارة 300»،
         // «مردود 500») بتتقري من اليمين، فممنوع تتفرض LTR وإلا الكلمة والرقم يتقلبوا.
-        text,
-        style = TextStyle(
-            fontSize = TS.secondary,
-            color = color ?: p.text,
-            textDirection = if (ltr) TextDirection.Ltr else TextDirection.Rtl
-        ),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.weight(weight)
+        fontSize = TS.secondary,
+        color = color ?: p.text,
+        textDirection = if (ltr) TextDirection.Ltr else TextDirection.Rtl
     )
+    // **ممنوع رقم يطلع بره خانته.** اللي كان بيحصل في صف ديسمبر: «خسارة 13,450» في
+    // عمود بعرض ~٦٠dp، وCompose مابتقصّش الرسم على حدود التخطيط، فالكلمة والرقم كانوا
+    // بيتفرشوا على الأعمدة اللي جنبهم — الأرقام التلاتة (20150 / 33600 / ربح) فوق بعض
+    // (طلبه ٢٩/١٢). تلات حاجات مرة واحدة: `clipToBounds` كحد أدنى، ومحاذاة على حرف
+    // الخانة في اتجاه القراءة، وتصغير الخط لحد ما الرقم يدخل — مش قصّه بنقط.
+    BoxWithConstraints(Modifier.weight(weight).clipToBounds()) {
+        val room = constraints.maxWidth
+        val measurer = rememberTextMeasurer()
+        val size = remember(text, room, style, measurer) { fitSize(measurer, text, style, room) }
+        Text(
+            text,
+            style = style.copy(fontSize = size),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            textAlign = if (ltr) TextAlign.End else TextAlign.Start,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+/** أصغر مقاس خط بيدخل النص في عرض الخانة — بينزل نص نقطة لحد ٨، وبعدها بيقص. */
+private fun fitSize(
+    measurer: androidx.compose.ui.text.TextMeasurer,
+    text: String,
+    style: TextStyle,
+    roomPx: Int
+): androidx.compose.ui.unit.TextUnit {
+    if (roomPx <= 0) return style.fontSize
+    var sp = style.fontSize.value
+    while (sp > 8f) {
+        val w = measurer.measure(
+            text = AnnotatedString(text),
+            style = style.copy(fontSize = sp.sp),
+            maxLines = 1,
+            softWrap = false
+        ).size.width
+        if (w <= roomPx) break
+        sp -= 0.5f
+    }
+    return sp.sp
 }
 
 // ---------- جدول المرضى في الفترة ----------
@@ -345,10 +395,10 @@ fun PatientsTable(table: PeriodPatientTable) {
                 modifier = Modifier.weight(1.7f)
             )
             NumCell(r.visits.toString(), 0.65f)
-            NumCell(Money.plainOf(r.charged), 1f)
-            NumCell(Money.plainOf(r.paid), 1f)
+            NumCell(Money.numOf(r.charged), 1f)
+            NumCell(Money.numOf(r.paid), 1f)
             NumCell(
-                Money.plainOf(r.balance),
+                Money.numOf(r.balance),
                 1f,
                 color = if (r.balance > 0L) p.danger else p.text
             )
@@ -369,9 +419,9 @@ fun PatientsTable(table: PeriodPatientTable) {
         )
         // الإجمالي محسوب في `Money.periodPatientTable` مش هنا (SPEC 5.1 / M13).
         NumCell(table.visits.toString(), 0.65f, color = p.text)
-        NumCell(Money.plainOf(table.charged), 1f, color = p.text)
-        NumCell(Money.plainOf(table.paid), 1f, color = p.text)
-        NumCell(Money.plainOf(table.balance), 1f, color = p.text)
+        NumCell(Money.numOf(table.charged), 1f, color = p.text)
+        NumCell(Money.numOf(table.paid), 1f, color = p.text)
+        NumCell(Money.numOf(table.balance), 1f, color = p.text)
     }
 }
 

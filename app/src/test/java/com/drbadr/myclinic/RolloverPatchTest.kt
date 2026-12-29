@@ -112,10 +112,15 @@ class RolloverPatchTest {
         val roll = rolloverDue(listOf(booking("b1", yesterday)), listOf(followUp("f1", yesterday)), today, at)
         val moved = applyRollover(repo, roll)
 
-        assertEquals("الحجز اتحوّل", 1, moved.count)
-        assertEquals("ومفيش كتابة كاملة في السكة", listOf("b1"), applied)
+        // `count` = حجوزات + متابعات، والاتنين بقوا بيتحولوا.
+        assertEquals("الحجز والمتابعة اتحوّلوا", 2, moved.count)
+        assertEquals("حجز واحد", 1, moved.bookings.size)
+        // ٢٩/١٢: المتابعة بقت بتنقل مع الحجز عبر `rollFollowUp` — نفس مسار الكتابة
+        // اللي الصفحة بتستخدمه. الفحص القديم كان بيثبّت القاعدة اللي اتلغت (المتابعة
+        // مالهاش ترحيل)، فاتغيّر هو كمان مع القاعدة، مش عشان يبقى أخضر.
+        assertEquals("والمتابعة اتنقلت معاه", 1, moved.followUps.size)
+        assertEquals("الاتنين عدّوا من مسار الكتابة المحدود، مفيش كتابة كاملة", listOf("b1", "f1"), applied)
         assertTrue("مفيش FULL في السجل", applied.none { it.startsWith("FULL:") })
-        assertEquals("والمتابعة مالمستش — مالهاش ترحيل", 0, moved.followUps.size)
     }
 
     @Test

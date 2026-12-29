@@ -146,7 +146,10 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                             }
                             Text(
                                 "${pay.method.label} · سجّلها: ${pay.recordedBy.ifBlank { "—" }}" +
-                                    if (pay.note.isBlank()) "" else " · ${pay.note}",
+                                    (if (pay.note.isBlank()) "" else " · ${pay.note}") +
+                                    // الملغاة سطر ظاهر ومعلّم، ومش داخل في «إجمالي النهاردة»
+                                    // اللي تحت القايمة (طلب ٢٩/١٢).
+                                    (if (pay.isVoided) " · ملغاة" else ""),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

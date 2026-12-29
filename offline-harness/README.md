@@ -35,6 +35,8 @@ K  booking deleted on the web + offline status change -> ghost doc {status,doneA
 L  queued payment + loadAll online                    -> record disappears from the screen, queue keeps it
 M  replay order + second replay                       -> order kept, no duplicates
 N  readonly build                                     -> every write throws ReadOnlyWriteRefused, queue 0
+V  a voided payment                                   -> not money anywhere: out of «محصّل النهاردة», out of both
+   statements, the cloud keeps the amount and who voided it, and the card equals the statement's last row
 T  a visit paid in two parts (200 then 300)           -> two payment documents, no conflict, the visit
    settles to 0. The write side cannot tell a part payment from a double write, so it must not merge them
 U  the back key                                       -> one decision: an open form owns the press (the screen

@@ -26,9 +26,12 @@ class MenuListOrderTest {
     }
 
     @Test
-    fun homeIsFirstAndNoRouteIsListedTwice() {
+    fun noRouteIsListedTwice() {
+        // «الرئيسية» كانت أول عنصر لحد ٢٩/١٢، لما اتشالت من «المزيد» مع الحجوزات
+        // والمرضى والتقارير (مكانهم الشريط السفلي). اللي بيتقاس دلوقتي: مفيش تكرار
+        // ومفيش قايمة فاضية — القاعدة القديمة «الرئيسية الأول» اتغيّرت بقرار.
         val all = moreScreenRoutes { true }
-        assertEquals(Route.Home, all.first())
+        assertTrue("ليستة «المزيد» فاضية", all.isNotEmpty())
         val ids = all.map { it.id }
         assertEquals("مسار مكرر في الليستة: $ids", ids.size, ids.distinct().size)
     }

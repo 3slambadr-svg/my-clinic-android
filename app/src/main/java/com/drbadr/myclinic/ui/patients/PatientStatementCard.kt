@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,8 +45,9 @@ fun AmountText(amount: Double, charge: Boolean, bold: Boolean = false) {
 }
 
 /**
- * كارت كشف الحساب: العنوان، بادج «عليه X»، الشرح، وجدول التاريخ · البيان · المبلغ ·
- * الرصيد بعدها. بيتنادى من الشاشة لما الحساب مسموح بس (صلاحية accounts).
+ * كارت كشف الحساب: العنوان، بادج «عليه X»، وجدول **بعنوان يوم واحد** وتحته حركات اليوم
+ * ده (البيان · المبلغ · الباقي)، بترتيبها الزمني — التاريخ مابيتكررش في كل سطر.
+ * بيتنادى من الشاشة لما الحساب مسموح بس (صلاحية accounts).
  */
 @Composable
 fun PatientStatementCard(rows: List<StatementRow>, balance: Double) {
@@ -72,52 +74,66 @@ fun PatientStatementCard(rows: List<StatementRow>, balance: Double) {
             )
             return@ClinicCard
         }
-        // رأس الجدول: التاريخ · البيان · المبلغ · الرصيد بعدها
+        // **التاريخ مرة واحدة لكل يوم** (طلبه ٢٩/١٢): كان بيتكتب في أول كل سطر، فاليوم اللي
+        // فيه زيارة ودفعة كان بيكرر نفس التاريخ مرتين أو تلاتة، وعمود التاريخ كان بياكل
+        // عرض البيان. دلوقتي عنوان يوم واحد، وتحته حركات اليوم ده بترتيبها هي، ومفيش
+        // عمود تاريخ خالص — العرض اللي كان فيه بقى للبيان.
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("التاريخ", Modifier.weight(0.9f), style = MaterialTheme.typography.labelSmall, color = p.muted)
-            Text("البيان", Modifier.weight(1.8f), style = MaterialTheme.typography.labelSmall, color = p.muted)
+            Text("البيان", Modifier.weight(2.6f), style = MaterialTheme.typography.labelSmall, color = p.muted)
             Text(
                 "المبلغ", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
                 color = p.muted, textAlign = TextAlign.End
             )
+            // «الباقي» مش «الرصيد بعدها»: الدكتور طلب إن الدفع والخصم يقولوا دفع كام
+            // والباقي كام — والكلمة في العنوان بتخلي السطر يقولها من غير رقمين مكررين.
             Text(
-                "الرصيد بعدها", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
+                "الباقي", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
                 color = p.muted, textAlign = TextAlign.End
             )
         }
-        shown.forEach { r ->
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    Fmt.date(r.at),
-                    Modifier.weight(0.9f),
-                    style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta)
+        HorizontalDivider()
+        // `groupBy` على النص المنسّق بتحافظ على ترتيب أول ظهور، والصفوف جاية بالترتيب
+        // الزمني — فاليوم اللي بعد يوم، والحركة اللي بعد حركة، زي ما هما.
+        shown.groupBy { Fmt.date(it.at) }.forEach { (day, dayRows) ->
+            val dayDate = dayRows.first().at.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+            Text(
+                day + " · " + Fmt.weekday(dayDate),
+                Modifier.padding(top = 10.dp, bottom = 2.dp),
+                style = androidx.compose.ui.text.TextStyle(
+                    fontSize = TS.meta,
+                    fontWeight = FontWeight.Bold,
+                    color = p.text
                 )
-                Column(Modifier.weight(1.8f)) {
-                    Text(r.label, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
-                    // سطر الخصم تحت البيان زي الصفحة: البنود إجماليها كام، والخصم كام
-                    if (r.discount > 0.0) {
-                        Text(
-                            "الخدمات " + Fmt.money(r.gross) + " بعد خصم " + Fmt.money(r.discount),
-                            style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
-                            color = p.muted
-                        )
+            )
+            dayRows.forEach { r ->
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(2.6f)) {
+                        Text(r.label, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                        // سطر الخصم تحت البيان زي الصفحة: البنود إجماليها كام، والخصم كام
+                        if (r.discount > 0.0) {
+                            Text(
+                                "الخدمات " + Fmt.money(r.gross) + " بعد خصم " + Fmt.money(r.discount),
+                                style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                                color = p.muted
+                            )
+                        }
                     }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                        AmountText(r.amount, r.charge)
+                    }
+                    // الباقي بعد كل سطر: بالسالب معناه «له»، وممنوع يطلع رقم من غير إشارة —
+                    // `Fmt.money` بياخد abs فكان 50 ليه و50 عليه بيقروا نفس الحاجة.
+                    Text(
+                        Money.owedOf(Money.piastersOf(r.after)),
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.End
+                    )
                 }
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    AmountText(r.amount, r.charge)
-                }
-                // الرصيد بعد كل سطر: بالسالب معناه «له»، وممنوع يطلع رقم من غير إشارة —
-                // `Fmt.money` بياخد abs فكان 50 ليه و50 عليه بيقروا نفس الحاجة.
-                Text(
-                    Money.owedOf(Money.piastersOf(r.after)),
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.End
-                )
             }
         }
         if (rows.size > shown.size) {
