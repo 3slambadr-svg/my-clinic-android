@@ -24,9 +24,27 @@ tail -n 40 results/stress/gradle.log
 mkdir -p results/stress/xml
 cp -r app/build/outputs/androidTest-results/connected/. results/stress/xml/ 2>/dev/null
 
+# التحكم: اختبار الريبو نفسه للحالة دي (`LiveRefreshTest`: دفعة من عميل تاني توصل
+# للشاشة المفتوحة). لو ده عدّى والاختبار بتاعنا لأ، الفرق في الهارنس مش في التطبيق.
+gradle :app:connectedDemoAndroidTest --no-daemon \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.LiveRefreshTest \
+  > results/stress/gradle-control.log 2>&1
+control_rc=$?
+mkdir -p results/stress/xml-control
+cp -r app/build/outputs/androidTest-results/connected/. results/stress/xml-control/ 2>/dev/null
+printf 'control_rc=%s\n' "$control_rc" >> results/stress/verdict.txt
+
 # الصور: الاختبارات بتكتبها في files/stress جوه التطبيق، والـrun-as هو الطريق المسموح.
+#
+# **بس `connectedDemoAndroidTest` بيشيل الـAPK لما يخلص**، فـ`run-as` بيرجع
+# `unknown package` والسحب بيفشل — والسكربت كان بيكمّل ويكتب ملف من رن قديم بنفس الاسم.
+# عشان كده: إعادة تركيب الـAPK قبل السحب.
+adb install -r -t "$apk" >/dev/null 2>&1
 adb exec-out run-as com.drbadr.myclinic.demo ls -l files/stress > results/stress/shots-listing.txt 2>&1
 adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - stress' > /tmp/stress-shots.tar 2>/dev/null
+# **وتفريغ قبل الاستخراج**: من غير `rm -rf` الملفات القديمة بتفضل، وملف رن قديم
+# بيتنقل باسم رن جديد — وده اللي خلّى `-1` يبان في رنات كتير كأنه قياس.
+rm -rf results/stress/shots
 mkdir -p results/stress/shots
 tar -xf /tmp/stress-shots.tar -C results/stress/shots 2>/dev/null
 find results/stress/shots -type f | sed 's/^/shot: /' >> results/stress/shots-listing.txt

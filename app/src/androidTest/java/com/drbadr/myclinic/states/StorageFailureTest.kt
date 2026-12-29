@@ -99,12 +99,18 @@ class StorageFailureTest {
         Outbox.clear()
 
         // ---- القرص شغال: مريض وزيارة ودفعة على الطابور، والمرآة بتتبني منهم ----
+        // «payments» مش «patients»: الدفعات بتتكتب بـ`commit()` (متزامن)، فالسؤال
+        // «هي على القرص؟» ليه جواب في اللحظة نفسها. `apply()` غير متزامن، والقراية
+        // المباشرة بعده كانت هتقول «مش على القرص» وهي لسه بتروح — وده كان هيدّي
+        // LANE PROBLEM كاذب.
+        Outbox.enqueue(
+            "patients", PATIENT_ID,
+            mapOf("name" to PATIENT, "phone" to PHONE, "address" to "", "notes" to ""), UID
+        )
         assertTrue(
-            "LANE PROBLEM: الطابور ماكتبش بند على القرص وهو شغال — مفيش فشل يتقاس بعدها",
-            Outbox.enqueue(
-                "patients", PATIENT_ID,
-                mapOf("name" to PATIENT, "phone" to PHONE, "address" to "", "notes" to ""), UID
-            ) && QueueFile.text().contains(PATIENT_ID)
+            "LANE PROBLEM: الطابور ماكتبش دفعة على القرص وهو شغال — مفيش فشل يتقاس بعدها",
+            Outbox.enqueue("payments", "pay-warm", mapOf("amount" to 1.0), UID) &&
+                awaitCondition(5_000) { QueueFile.text().contains("pay-warm") }
         )
         Outbox.enqueue(
             "visits", "v-storage",
