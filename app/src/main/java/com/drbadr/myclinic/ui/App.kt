@@ -289,12 +289,25 @@ class AppState(
         get() = repoState
         set(value) {
             repoState = value
-            (value as? FirestoreRepo)?.onLiveChange = { bumpRevision() }
+            (value as? FirestoreRepo)?.let { r ->
+                r.onLiveChange = { bumpRevision() }
+                // نفس السبب اللي فوق: بلا `resumeLive` المستمعين مايفتحوش لو المستودع
+                // كان محمّل قبل ما `onLiveChange` يتظبط.
+                r.resumeLive()
+            }
         }
 
     init {
         // المستودع اللي بيتحقن في الاختبارات (واللي بيتبنى قبل الشاشة) بيمشي من نفس الباب.
-        (initialRepo as? FirestoreRepo)?.onLiveChange = { onLiveChangeBump() }
+        (initialRepo as? FirestoreRepo)?.let { r ->
+            r.onLiveChange = { onLiveChangeBump() }
+            // **والمستمعين بيتفتحوا هنا كمان.** `attachLive` بيرجع من غير ما يعمل حاجة
+            // لو `onLiveChange` لسه null — والاختبار بيعمل `loadOrFail()` قبل ما
+            // `AppState` يتولّد، فالمستمعين ماكانوش بيتفتحوا خالص: الصفحة اللي مفتوحة
+            // مابتشوفش دفعة اتاخدت من جهاز تاني (اتقاس على الجهاز ٢٩/١٢،
+            // `LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen`).
+            r.resumeLive()
+        }
     }
 
     /**
