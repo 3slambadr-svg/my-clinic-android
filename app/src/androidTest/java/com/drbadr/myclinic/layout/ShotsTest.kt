@@ -1,6 +1,13 @@
 package com.drbadr.myclinic.layout
 
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+
+import androidx.compose.ui.test.onFirst
+
+import androidx.compose.ui.test.click
+
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -196,6 +203,48 @@ class ShotsTest : LayoutTestBase() {
         rule.waitForIdle()
         log("SHOTS themes day=$day dayScrolled=$dayScrolled night=$night nightScrolled=$nightScrolled")
         finish("bottom bar day/night")
+    }
+
+    /**
+     * **خانة البحث بتتقفل بلمسة بره الهيدر** (طلبه ٢٩/١٢ ٢٣:٢٥).
+     *
+     * كانت بتتقفل بـ«رجوع» وبتغيير الشاشة بس؛ لمسة في أي حتة تانية مالاتش بتشيل
+     * التركيز فماكانتش بتتقفل. الإطارين هنا: خانة مفتوحة، وبعدها نفس الشاشة بعد لمسة
+     * تحت الهيدر — الحكم في `HeaderSearchTest`، والصور دي للدكتور.
+     */
+    @Test
+    fun searchOutsideTapFrames() {
+        setFontScale(1.0f)
+        if (!tapTab("الرئيسية")) {
+            skippedStep("search outside tap", "the home tab was not on screen")
+            finish("search outside tap")
+            return
+        }
+        settleScreen("search: home")
+        val opened = runCatching {
+            rule.onAllNodesWithContentDescription("بحث").onFirst().performClick()
+            rule.waitForIdle()
+            rule.waitUntil(5_000) {
+                rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+            }
+            true
+        }.getOrDefault(false)
+        if (!opened) {
+            skippedStep("search outside tap", "the search field did not open")
+            finish("search outside tap")
+            return
+        }
+        shot("search-open-f1.0")
+        // لمسة في نص الشاشة تحت الهيدر — مش على الخانة ومش على الكارت.
+        runCatching {
+            rule.onAllNodes(androidx.compose.ui.test.isRoot())[0].performTouchInput {
+                click(Offset(centerX, centerY + 350f))
+            }
+        }.onFailure { log("SHOTS outside tap failed: ${it.message}") }
+        rule.waitForIdle()
+        Thread.sleep(500)
+        shot("search-closed-f1.0")
+        finish("search outside tap")
     }
 
     /**
