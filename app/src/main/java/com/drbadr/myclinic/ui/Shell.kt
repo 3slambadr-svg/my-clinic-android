@@ -310,7 +310,11 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     val canSearchPatients = state.identity.can("patients")
     val results = if (q.isBlank() || !canSearchPatients || state.readFailed) emptyList()
     else com.drbadr.myclinic.core.PatientSearch.patients(state.repo.patients(), q)
-    Column {
+    Column(
+        // **آخر ارتفاع الهيدر** — بكسل في إحداثيات الجذر. الجذر بيستخدمه في مراقب
+        // اللمس: أي ضغطة تحته وهي الخانة مفتوحة = «ضغط بره» في SPEC 4.4.2.
+        Modifier.onGloballyPositioned { state.headerBottomPx = it.boundsInRoot().bottom }
+    ) {
         Surface(color = p.surface.copy(alpha = 0.58f), shadowElevation = 0.dp) {
             Row(
                 // أندرويد 15 (targetSdk 35) بيمدد السطح تحت شريط الحالة: من غير
@@ -359,6 +363,9 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 // تسيبها (أو تتقفل بـ ✕) → ترجع أيقونة. الحركة هي اللي بتقول إنها بتتفتح.
                 val focus = remember { androidx.compose.ui.focus.FocusRequester() }
                 LaunchedEffect(expanded) {
+                    // العلم اللي الجذر بيقراه — بيتكتب قبل تأخير الفوكس، وإلا الضغطة
+                    // في أول ١٢٠ مللي تبان «بره بحث» والخانة لسه مفتوحة.
+                    state.searchOpen = expanded
                     if (expanded) {
                         kotlinx.coroutines.delay(120)
                         focus.requestFocus()

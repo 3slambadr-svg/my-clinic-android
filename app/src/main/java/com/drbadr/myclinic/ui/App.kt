@@ -265,6 +265,19 @@ class AppState(
     var tapOrigin by mutableStateOf(androidx.compose.ui.graphics.TransformOrigin.Center)
         internal set
 
+    /**
+     * التوب بار فاتح على البحث؟ — جذر التطبيق بيقفل الفوكس لما الدكتور يدوس بره الخانة.
+     * SPEC 4.4.2: «الخروج من البحث (رجوع، أو ضغط بره، أو مسح الكلام) بيرجّع الخانة
+     * أيقونة تاني». الرجوع وتغيير الشاشة وفقدان الفوكس كانوا متغطيين، والضغط في أي
+     * حتة تانية من الشاشة ماكانش بيوصل للخانة أصلاً — فكانت بتفضل مفتوحة.
+     */
+    var searchOpen by mutableStateOf(false)
+        internal set
+
+    /** آخر ارتفاع للتوب بار بالبكسل في إحداثيات الجذر — اللي تحته «بره البحث». */
+    var headerBottomPx by mutableStateOf(0f)
+        internal set
+
     /** بتتنده من مراقب اللمس في جذر التطبيق، في مرحلة Initial — قبل أي `clickable`. */
     internal fun noteTap(x: Float, y: Float, w: Float, h: Float) {
         if (w > 0f && h > 0f) {
@@ -1454,6 +1467,7 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         ) {
             // الخلفية الناعمة بتحت الأعمدة كلها: من غيرها الشفافية بتقرا لون مسطح،
             // والألواح الزجاجية مش هتلاقي حاجة تبان من وراها.
+            val focusRoot = androidx.compose.ui.platform.LocalFocusManager.current
             Box(
                 Modifier.fillMaxSize().pointerInput(Unit) {
                     // **اللمس بيتقرا في مرحلة Initial**، قبل ما أي `clickable` يستهلكه.
@@ -1464,6 +1478,13 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                             val e = awaitPointerEvent(PointerEventPass.Initial)
                             val ch = e.changes.firstOrNull() ?: continue
                             if (ch.pressed) {
+                                // **دوسة بره الخانة بتقفل البحث** (SPEC 4.4.2): الفوكس
+                                // بيتشال، و`onFocusChanged` في الهيدر بيقفل الخانة
+                                // ويرجّعها أيقونة. اللي فوق الحد ده هو الهيدر نفسه
+                                // (والكارت اللي تحته)، فالنتايج مش بتتقفل وهي بتتداس.
+                                if (state.searchOpen && ch.position.y > state.headerBottomPx) {
+                                    focusRoot.clearFocus()
+                                }
                                 state.noteTap(
                                     ch.position.x, ch.position.y,
                                     size.width.toFloat(), size.height.toFloat()
