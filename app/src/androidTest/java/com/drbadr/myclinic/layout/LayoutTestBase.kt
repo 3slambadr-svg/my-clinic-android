@@ -530,6 +530,25 @@ abstract class LayoutTestBase {
         return out
     }
 
+    /**
+     * نفس [flatten] بس مقسومة على الجذور: نافذة التطبيق لوحدها، ونافذة الحوار لوحدها.
+     *
+     * ليه: `boundsInRoot` بيتقاس على جذر النافذة اللي العقدة فيها. نافذة الحوار
+     * جذرها بيبدأ من حالها، مش من حال الشاشة، فمقارنة عقدة في الحوار بعقدة في
+     * الشاشة اللي وراه بتقارن إحداثيات من مكانين مختلفين — والحوار مغطّي الشاشة
+     * أصلاً. أي «تراكب» بين الاتنين مش عيب على الشاشة.
+     */
+    protected fun flattenPerRoot(unmerged: Boolean = true): List<List<SemanticsNode>> =
+        roots(unmerged).map { root ->
+            val out = mutableListOf<SemanticsNode>()
+            fun walk(n: SemanticsNode) {
+                out.add(n)
+                n.children.forEach { walk(it) }
+            }
+            walk(root)
+            out
+        }
+
     protected fun textOf(n: SemanticsNode): String =
         n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
 

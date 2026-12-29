@@ -23,13 +23,24 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class GlassDialogsAtFont2Test : LayoutTestBase() {
 
-    private data class Txt(val text: String, val rect: Rect)
+    /**
+     * نص على الشاشة، ومعه رقم النافذة اللي اتقاس فيها.
+     *
+     * `boundsInRoot` إحداثياته على جذر نافذته، مش على الشاشة: عقدة في نافذة الحوار
+     * رقمها يبدأ من حال الحوار. مقارنة عقدة من الحوار بعقدة من الشاشة اللي وراه
+     * بتقارن مكانين مختلفين، والحوار مغطّي الشاشة — وده اللي بيطلّع «نص مرسوم فوق
+     * نص» على خط 1.3 في حوار المصروف: «+ مصروف جديد» اللي على الشاشة × شريحة النوع
+     * اللي في الحوار، و«خامات ومستلزمات» اللي في كارت الأنواع × «ملاحظات» في الحوار.
+     */
+    private data class Txt(val text: String, val rect: Rect, val root: Int)
 
-    private fun textsOnScreen(): List<Txt> = flatten().mapNotNull { n ->
-        val t = textOf(n).trim()
-        if (t.isEmpty()) return@mapNotNull null
-        val r = runCatching { n.boundsInRoot }.getOrNull() ?: return@mapNotNull null
-        if (r.width <= 1f || r.height <= 1f) null else Txt(t, r)
+    private fun textsOnScreen(): List<Txt> = flattenPerRoot().flatMapIndexed { root, group ->
+        group.mapNotNull { n ->
+            val t = textOf(n).trim()
+            if (t.isEmpty()) return@mapNotNull null
+            val r = runCatching { n.boundsInRoot }.getOrNull() ?: return@mapNotNull null
+            if (r.width <= 1f || r.height <= 1f) null else Txt(t, r, root)
+        }
     }
 
     private fun contains(outer: Rect, inner: Rect): Boolean =
@@ -49,6 +60,8 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
             val a = nodes[i]
             val b = nodes[j]
             if (a.text == b.text) continue
+            // نافذتين مختلفتين = إحداثيين مختلفين. الحوار فوق الشاشة، ومش تراكب.
+            if (a.root != b.root) continue
             val cut = a.rect.intersect(b.rect)
             if (cut.width <= 2f || cut.height <= 2f) continue
             if (contains(a.rect, b.rect) || contains(b.rect, a.rect)) continue
@@ -57,7 +70,7 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
         if (bad.isNotEmpty()) {
             problem("$what: نص مرسوم فوق نص — " + bad.take(5).joinToString(" · "))
         } else {
-            log("$what: ${nodes.size} نص على الشاشة، مفيش تراكب")
+            log("$what: ${nodes.size} نص على الشاشة في ${roots().size} نافذة، مفيش تراكب")
         }
     }
 
