@@ -1,40 +1,6 @@
-12-28 23:51:48.346  5826  5853 I TestRunner: started: aPaymentThatCannotReachTheDiskIsNeverSilent(com.drbadr.myclinic.states.StorageFailureTest)
-12-28 23:51:48.400  5826  5872 E SharedPreferencesImpl: Couldn't rename file /data/user/0/com.drbadr.myclinic.demo/shared_prefs/outbox.xml to backup file /data/user/0/com.drbadr.myclinic.demo/shared_prefs/outbox.xml.bak
-12-28 23:51:48.404  5826  5853 E TestRunner: failed: aPaymentThatCannotReachTheDiskIsNeverSilent(com.drbadr.myclinic.states.StorageFailureTest)
-12-28 23:51:48.404  5826  5853 E TestRunner: ----- begin exception -----
-12-28 23:51:48.420  5826  5853 E TestRunner: java.lang.AssertionError: LANE PROBLEM: الطابور لسه بيكتب على القرص بعد منع المجلد والملف، فالفشل اللي الاختبار محتاجه ماحصلش — مفيش حكم على التطبيق من التشغيل ده.
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:67)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
-12-28 23:51:48.420  5826  5853 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
-12-28 23:51:48.420  5826  5853 E TestRunner: ----- end exception -----
-12-28 23:51:48.442  5826  5853 I TestRunner: finished: aPaymentThatCannotReachTheDiskIsNeverSilent(com.drbadr.myclinic.states.StorageFailureTest)
+12-29 00:05:55.859  5679  5721 I TestRunner: started: aPaymentThatCannotReachTheDiskIsNeverSilent(com.drbadr.myclinic.states.StorageFailureTest)
+12-29 00:05:55.885   547   627 W InputManager-JNI: Input channel object 'ab704a7 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-29 00:05:55.936   913  1000 D EGL_emulation: app_time_stats: avg=959.99ms min=164.98ms max=1755.01ms count=2
+12-29 00:05:55.979  5679  5734 E SharedPreferencesImpl: Couldn't rename file /data/user/0/com.drbadr.myclinic.demo/shared_prefs/outbox.xml to backup file /data/user/0/com.drbadr.myclinic.demo/shared_prefs/outbox.xml.bak
+12-29 00:05:55.984  5679  5734 E SharedPreferencesImpl: Couldn't rename file /data/user/0/com.drbadr.myclinic.demo/shared_prefs/outbox.xml to backup file /data/user/0/com.drbadr.myclinic.demo/shared_prefs/outbox.xml.bak
+12-29 00:05:55.997  5679  5721 I TestRunner: finished: aPaymentThatCannotReachTheDiskIsNeverSilent(com.drbadr.myclinic.states.StorageFailureTest)
