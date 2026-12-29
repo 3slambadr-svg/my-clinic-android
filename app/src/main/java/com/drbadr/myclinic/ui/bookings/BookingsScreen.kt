@@ -1209,22 +1209,6 @@ private fun BookingFormDialog(
     val canBook = state.identity.can("book")
     val money = Money(state.repo)
 
-    /**
-     * الرجوع من الفورم بيقفل الفورم، وخلاص.
-     *
-     * قبل كده الفورم كان معتمد على `onDismissRequest` بتاع الحوار لوحده، والتطبيق
-     * كله فيه `BackHandler` واحد في `App.kt` بيتفعّل لما `canGoBack` تبقى true —
-     * وهي true على شاشة الحجوزات (مش الرئيسية). الرجوع كان بيترمي بين الاتنين:
-     * حوار في نافذة تانية ومعالج في نافذة النشاط. النتيجة اللي الدكتور شافها إن
-     * الرجوع على فورم نصّه مكتوب كان بيقفل حاجة تانية غير الفورم، أو بيقفل الفورم
-     * ويسيب نصه وراه.
-     *
-     * الحارس هنا بيرجّع الرجوع للفورم بالظبط: نداء واحد، يقفل الفورم، من غير ما
-     * يلمس مسار التنقل. و`onDismissRequest` بتاع الحوار لسه شغال لو الرجوع جه من
-     * نافذة الحوار — الاتنين بينادوا نفس `onClose`، فمفيش أثر مزدوج.
-     */
-    androidx.activity.compose.BackHandler(enabled = true) { onClose() }
-
     // الحقول بتفضل مع الدوران: الفورم ده اللي بيتكتب فيه اسم مريض جديد قدامه.
     // القيم اللي الفورم فتح عليها. الرجوع بيسأل بس لو الدكتور غيّر حاجة عنها —
     // فورم تعديل مفتوح ومش متلمس مش «بيانات مش محفوظة».
@@ -1275,6 +1259,25 @@ private fun BookingFormDialog(
         wasHour to hour,
         wasMinute to minute,
     )
+    // **الرجوع بقى من مكان واحد.** الفورم بيسجّل نفسه مالك لمفتاح الرجوع وهو مفتوح،
+    // فقرار التطبيق (`core/BackStep.kt`) مابينقلش الشاشة وهو على الشاشة — وده اللي كان
+    // بيسيب الحوار فوق شاشة تانية (شبح). والنداء بيروح للحارس، مش لـ`onClose` مباشرة:
+    // فورم فيه اسم ورقم بيسأل «فيه بيانات مش محفوظة» قبل ما يرمي اللي اتكتب.
+    //
+    // `rememberUpdatedState` مش رفاهية: `guard` بيتعمل من جديد مع كل إعادة رسم بقيمة
+    // `dirty` الحالية، والقفل اللي بيمسك أول نسخة كان بيرد على فورم فاضي حتى بعد ما
+    // يتكتب فيه — يعني يسأل غلط أو مايسألش خالص.
+    val backOut by androidx.compose.runtime.rememberUpdatedState<() -> Unit> { guard.close(onClose) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        state.modalBack = {
+            backOut()
+            true
+        }
+        onDispose { state.modalBack = null }
+    }
+    // ونفس الطريق لو الدوسة وصلت لنافذة الحوار نفسها (مش لنافذة النشاط).
+    androidx.activity.compose.BackHandler(enabled = true) { backOut() }
+
     var saving by rememberSaveable { mutableStateOf(false) }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     // منتقي التاريخ والوقت بتوعنا: منتقي أندرويد بيرسم اسم الشهر بلغة الجهاز

@@ -339,6 +339,30 @@ fun main() {
         pcheck("sameid.queue_untouched", Outbox.size().toString(), "0")
     }
 
+    // ---------------------------------------------------------------- U
+    // مفتاح الرجوع: قرار واحد في مكان واحد (`core/BackStep.kt`).
+    //
+    // كان قرارين مش عارفين عن بعض: معالج التطبيق بينقل الشاشة من غير ما يعرف إن فيه
+    // حوار مفتوح — فدوسة رجوع على فورم الحجز كانت بتنقل الشاشة والفورم لسه فوقها
+    // (حوار فوق شاشة تانية)، ومعالج جوّه الفورم بينادي `onClose` على طول — فيقفل فورم
+    // نصّه مكتوب من غير سؤال «فيه بيانات مش محفوظة». أي واحد يكسب، الحالة غلط.
+    hdr("U", "the back key: one decision, and an open form never leaves a ghost")
+    run {
+        fun step(modal: Boolean, drawer: Boolean, trail: Int, above: Boolean) =
+            backStep(modal, drawer, trail, above).name
+        // الحوار الأول: الشاشة ماتتحركش، والفورم هو اللي بيسأل أو يقفل.
+        pcheck("back.form_open.stays", step(true, false, 0, true), "MODAL")
+        pcheck("back.form_open_beats_a_detail", step(true, false, 3, true), "MODAL")
+        pcheck("back.form_open_beats_the_drawer", step(true, true, 0, true), "MODAL")
+        // وبعده الدرج، وبعده المسار.
+        pcheck("back.drawer_closes_first", step(false, true, 2, true), "DRAWER")
+        pcheck("back.detail_returns_to_its_screen", step(false, false, 2, true), "DETAIL")
+        // وأي تاب (أو «المزيد») بيرجع للرئيسية بدوسة واحدة.
+        pcheck("back.tab_goes_home", step(false, false, 0, true), "HOME")
+        // ومن الرئيسية، النظام يعمل اللي بيعمله أي تطبيق.
+        pcheck("back.home_leaves_the_app", step(false, false, 0, false), "EXIT")
+    }
+
     // ---------------------------------------------------------------- N
     hdr("N", "the readonly build: a payment, a booking, an expense")
     FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE

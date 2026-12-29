@@ -542,6 +542,21 @@ class AppState(
     var moreOpen by mutableStateOf(false)
 
     /**
+     * الحوار اللي ماسك مفتاح الرجوع دلوقتي، أو `null`.
+     *
+     * الرجوع كان بياخد قراره من غير ما يعرف إن فيه حوار مفتوح: على شاشة الحجوزات
+     * `canGoBack` بتفضل true، فدوسة رجوع على فورم نصّه مكتوب كانت بتنقل الشاشة
+     * والفورم لسه فوقها — حوار فوق شاشة تانية، والدكتور شايف شاشة مش اللي طلبها.
+     * الحوار بيسجّل نفسه هنا وهو مفتوح وبيشيل نفسه لما يتقفل، فالقرار في
+     * [com.drbadr.myclinic.core.backStep] بيعرف مين ماسك الدوسة. اللي بيرجع `false`
+     * معناها «مش شغلتي» والتطبيق يكمل زي الأول.
+     */
+    var modalBack: (() -> Boolean)? by mutableStateOf<(() -> Boolean)?>(null)
+
+    /** عمق مسار التفاصيل — للقرار بس؛ المسار نفسه مقفول جوه الشاشة. */
+    val trailDepth: Int get() = trail.size
+
+    /**
      * «حجز جديد» من برّه شاشة الحجوزات: الطلب معناه الفورم نفسه، مش قايمة الحجوزات.
      *
      * الرئيسية بتحط العلم وتفتح الحجوزات، والشاشة بتقراه مرة واحدة وتصفّره — فالدخول
@@ -1274,20 +1289,39 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             }
         }
 
-        // مفتاح الرجوع، مرة واحدة للتطبيق كله: الدرج الأول، وبعده back().
+        // مفتاح الرجوع، مرة واحدة للتطبيق كله. الترتيب: الحوار اللي ماسك الدوسة،
+        // وبعده الدرج، وبعده المسار، وبعده الخروج — كله من `core/BackStep.kt`.
         // قبل كده مفيش `BackHandler` في أي ملف، فكل دوسة رجوع من أي شاشة كانت
-        // بتقفل التطبيق. الحوارات (فورم الحجز، شيت الإجراءات) مش هنا: هي نوافذ
-        // لوحدها و`onDismissRequest` بتاعها هو اللي بياخد الرجوع.
+        // بتقفل التطبيق؛ وبعد ما اتضاف، الحوارات ماكانتش داخلة في القرار خالص،
+        // فالرجوع على فورم مفتوح كان بينقل الشاشة والفورم لسه فوقها.
         //
         // **الدرج اللي لسه بيتحرك = مفتوح.** `isOpen` لوحده بيبقى false طول ما الدرج
         // بيدخل (بيتغيّر لما يستقر)، فدوسة رجوع في نص الفتح كانت بتروح للتطبيق:
         // التطبيق بيقفل والدرج نصّه على الشاشة.
         val drawerUp = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open
-        androidx.activity.compose.BackHandler(enabled = drawerUp || state.canGoBack) {
-            if (drawerUp) scope.launch { drawerState.close() }
-            else {
-                settle = true
-                state.back()
+        // القرار كله من `core/BackStep.kt` — مكان واحد، ومقيس في الهارنس (سيناريو U).
+        // **الحوار الأول**: فورم الحجز مفتوح = الدوسة له، الشاشة ماتتحركش. ده اللي كان
+        // ناقص: `canGoBack` بتفضل true على شاشة الحجوزات، فالرجوع كان بينقل الشاشة
+        // والفورم لسه فوقها.
+        val step = com.drbadr.myclinic.core.backStep(
+            modalOwnsBack = state.modalBack != null,
+            drawerUp = drawerUp,
+            trailDepth = state.trailDepth,
+            aboveHome = state.moreOpen || state.route != Route.Home
+        )
+        androidx.activity.compose.BackHandler(enabled = step != com.drbadr.myclinic.core.BackStep.EXIT) {
+            when (step) {
+                // الحارس بيسأل «فيه بيانات مش محفوظة» أو يقفل — والاتنين من الفورم نفسه.
+                com.drbadr.myclinic.core.BackStep.MODAL -> {
+                    if (state.modalBack?.invoke() != true) { settle = true; state.back() }
+                }
+                com.drbadr.myclinic.core.BackStep.DRAWER -> scope.launch { drawerState.close() }
+                com.drbadr.myclinic.core.BackStep.DETAIL,
+                com.drbadr.myclinic.core.BackStep.HOME -> {
+                    settle = true
+                    state.back()
+                }
+                com.drbadr.myclinic.core.BackStep.EXIT -> Unit
             }
         }
 

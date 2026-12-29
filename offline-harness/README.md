@@ -37,6 +37,8 @@ M  replay order + second replay                       -> order kept, no duplicat
 N  readonly build                                     -> every write throws ReadOnlyWriteRefused, queue 0
 T  a visit paid in two parts (200 then 300)           -> two payment documents, no conflict, the visit
    settles to 0. The write side cannot tell a part payment from a double write, so it must not merge them
+U  the back key                                       -> one decision: an open form owns the press (the screen
+   must not move under it), then the drawer, then the trail, then Home, then exit
 Q  a change from another client reaches the open screen -> listener opens, payment arrives,
    a booking deleted on the page leaves, queued work survives the snapshot, no duplicates
 Y  background closes the listeners and the return reconciles the window -> every
