@@ -492,27 +492,54 @@ def swipe_down():
     time.sleep(0.8)
 
 
+def _sliver(hit):
+    """العقدة اللي اتلقطت مش ظاهرة فعلًا: أقل من نصها فوق حد البار.
+
+    «موجودة في الشجرة» مش «بتتداس». على api29 (رن 52613349892) درج «الإعدادات» اتقرأ
+    `[462,1626][619,1631]` — ٥px من صف كامل والباقي تحت البار، والدوسة على منتصفها
+    وقعت على تاب «الرئيسية» فالتطبيق راح لقايمة المرضى، وC24 قال «الشاشة الغلط»
+    والتطبيق سليم. نفس الصنف اللي الكود بيعرفه في الكيبورد: عقدة في الشجرة ومش
+    قابلة للدوس.
+
+    العقدة اللي كلها فوق البار بترجع False (ظاهرة)، واللي مقطوعة تحت البار بترجع True
+    عشان `find_scroll` تسحب وتلاقيها ظاهرة قبل ما حد يدوس.
+    """
+    bar_top = _VISIBLE.get("bar_top")
+    if bar_top is None:
+        return False
+    m = re.findall(r"\[(\d+),(\d+)\]", (hit.get("bounds") or ""))
+    if len(m) < 2:
+        return False
+    (x1, y1), (x2, y2) = [(int(a), int(c)) for a, c in m[:2]]
+    total = max(1, y2 - y1)
+    seen = min(y2, bar_top) - y1
+    return seen < max(1, total // 2)
+
+
 def find_scroll(needle, field="any", max_swipes=4):
     """Look for a label, and scroll the container before concluding it is absent.
 
     Compose only composes what is on screen. A control below the fold does not exist as
     far as the accessibility tree is concerned, so "not found" without a scroll is a claim
     the driver has not earned. Returns (hits, swipes_used).
+
+    ولقاها مقطوعة تحت البار = مالقاهاش: بنسحب لحد ما تبقى ظاهرة، مش بندوس على الشرطة
+    اللي فاضلة منها ([_sliver]).
     """
     hits = find(ui(), needle, field=field)
-    if hits:
+    if hits and not _sliver(hits[0]):
         return hits, 0
     for i in range(1, max_swipes + 1):
         swipe_up()
         hits = find(ui(), needle, field=field)
-        if hits:
+        if hits and not _sliver(hits[0]):
             return hits, i
     # a control can also be above where the walk already scrolled to: the prescription header
     # with «طباعة» sits inside the scrolling column and leaves the tree once you scroll down.
     for i in range(1, max_swipes + 1):
         swipe_down()
         hits = find(ui(), needle, field=field)
-        if hits:
+        if hits and not _sliver(hits[0]):
             return hits, i
     return [], max_swipes
 
