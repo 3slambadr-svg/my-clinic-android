@@ -38,6 +38,7 @@ import com.drbadr.myclinic.core.NotifyHealth
 import com.drbadr.myclinic.core.NotifyReport
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.ui.rememberToday
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.screenBottomInset
@@ -67,7 +68,8 @@ fun NotificationsPage(state: AppState) {
 
     val alerts = remember(rev) { AlertLog.all(ctx) }
     val unread = alerts.filter { !it.read }
-    val overdue = remember(rev, state.revision) { overdueRows(state) }
+    val today = rememberToday()
+    val overdue = remember(rev, state.revision, today) { overdueRows(state, today) }
     val total = unread.size + overdue.size
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("notificationspage:1")).screenBottomInset()) {
@@ -330,10 +332,9 @@ private data class OverdueRow(
     val lastActivity: String?
 )
 
-private fun overdueRows(state: AppState): List<OverdueRow> {
+private fun overdueRows(state: AppState, today: LocalDate): List<OverdueRow> {
     if (!state.identity.can("accounts")) return emptyList()
     val win = state.repo.clinicOverdueDays()
-    val today = LocalDate.now()
     val out = mutableListOf<OverdueRow>()
     // نفس الدالة اللي الحسابات والرئيسية بيستخدموها: الدين والعدّاد من `Money`.
     // قبل كده كانت بتحسب لوحدها من `repo.balance`، فمريض في متابعة كان ممكن يوصله تنبيه

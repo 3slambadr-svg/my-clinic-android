@@ -80,7 +80,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
     }
 
     val money = Money(state.repo)
-    val today = LocalDate.now()
+    val today = rememberToday()
     val context = LocalContext.current
     var filter by remember { mutableStateOf(AccountsFilter.ALL) }
     var payingFor by remember { mutableStateOf<String?>(null) }

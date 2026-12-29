@@ -83,6 +83,7 @@ import com.drbadr.myclinic.core.Wa
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.refuse
+import com.drbadr.myclinic.ui.rememberToday
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LineIcon
@@ -934,7 +935,7 @@ internal fun CheckoutDialog(
     // app.js:4089). الميعاد اللي في الخانة وقت «حفظ» هو اللي بيتحفظ، وفاضي = مفيش متابعة.
     // `openFu` هي المتابعة القايمة اللي بتظهر في الخانة وبيتغير ميعادها من هنا — لو فيه.
     // الحكم كله في `checkoutFollowUp` (core) عشان يتفحص من غير Compose.
-    val today = LocalDate.now()
+    val today = rememberToday()
     // نفس شرط الصفحة: قسم المتابعة للي مسموح له يحجز — واللي مش مسموح له مايتكتبش له
     // متابعة من ورا شاشة مخبية.
     val canFu = state.identity.can("book")

@@ -1446,7 +1446,7 @@ fun ReportsScreen(state: AppState) {
     var fromText by remember { mutableStateOf("") }
     var toText by remember { mutableStateOf("") }
     val periods = listOf("النهاردة", "أسبوع", "شهر", "فترة مخصصة")
-    val today = java.time.LocalDate.now()
+    val today = rememberToday()
     // «فترة مخصصة»: التاريخين مطلوبين، والمعكوسين ليهم رسالتهم. قبل كده `من` بعد
     // `إلى` كان بيخلي الفترة `null` — كل الأرقام أصفار — والسطر بيطلب منه يكتب
     // تاريخين هو كاتبهم بالفعل، فمفيش حاجة تقول له إنه عكسهم.
