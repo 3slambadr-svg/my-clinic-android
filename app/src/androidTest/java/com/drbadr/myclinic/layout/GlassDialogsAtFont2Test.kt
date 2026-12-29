@@ -2,6 +2,9 @@ package com.drbadr.myclinic.layout
 
 import androidx.compose.ui.geometry.Rect
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.drbadr.myclinic.core.PaymentConflict
+import com.drbadr.myclinic.core.PaymentConflicts
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -130,6 +133,71 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
 
     @Test
     fun theExpenseDialogAtFont13() = expenseDialog(1.3f)
+
+    /**
+     * حوار التعارض: بيزرع تعارض حقيقي للمريض `p1` («أحمد محمود») ويفتح ملفه من التطبيق.
+     *
+     * مفيش route ولا زرار: `PatientScreen` بيقرا السجل المحلي ويرسم الحوار لوحده، فالفحص
+     * بيمشي زي الدكتور بالظبط — المرضى، المريض، الحوار.
+     */
+    private fun conflictDialog(scale: Float) {
+        val what = "حوار التعارض على خط $scale"
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        PaymentConflicts.clear(ctx)
+        val now = System.currentTimeMillis()
+        PaymentConflicts.add(
+            ctx,
+            PaymentConflict(
+                conflictDocId = "pay1-conflict-$now",
+                paymentId = "pay1",
+                patientId = "p1",
+                patientName = "أحمد محمود",
+                bookingId = "",
+                visitId = "v1",
+                amountA = 20_000L,
+                byA = "منى (مساعد)",
+                atA = now - 3_600_000L,
+                amountB = 30_000L,
+                byB = "د. محمود",
+                atB = now,
+                bookingLabel = ""
+            )
+        )
+        if (!setFontScale(scale)) {
+            PaymentConflicts.clear(ctx)
+            finish("$what (اتخطى: مقاس الخط ماتغيرش)")
+            return
+        }
+        waitForHome()
+        if (tapTab("المرضى")) {
+            if (clickText("أحمد محمود")) {
+                if (waitForTag("conflict.both")) {
+                    // الصورة قبل أي سحبة: الحكم على لحظة الفتح.
+                    shot("conflict-dialog-font$scale")
+                    checkNoOverlap(what)
+                    checkReachable(what, "الدفعتين صح")
+                    checkReachable(what, "احتفظ بالأول")
+                    checkReachable(what, "احتفظ بالتاني")
+                    checkReachable(what, "بعدين")
+                } else {
+                    problem("$what: الحوار مافتحش (مفيش conflict.both) — مفيش حاجة تتقاس")
+                }
+            } else {
+                problem("$what: «أحمد محمود» مش في ليستة المرضى")
+            }
+        } else {
+            problem("$what: تاب «المرضى» ماتداسش")
+        }
+        PaymentConflicts.clear(ctx)
+        restoreDevice()
+        finish(what)
+    }
+
+    @Test
+    fun theConflictDialogAtFont1() = conflictDialog(1.0f)
+
+    @Test
+    fun theConflictDialogAtFont2() = conflictDialog(2.0f)
 
     @Test
     fun theNewPatientDialogAtFont2() {
