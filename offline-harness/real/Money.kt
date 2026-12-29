@@ -253,7 +253,7 @@ class Money(private val repo: ClinicRepo) {
                 paid = paid,
                 net = net,
                 excess = excess,
-                payments = pays.filter { it.visitId == v.id && it.amount > 0.0 }
+                payments = pays.filter { it.visitId == v.id && it.amount > 0.0 && !it.isVoided }
                     .sortedBy { it.at }
                     .map { p -> p.amount to p.recordedBy }
             )
@@ -471,6 +471,8 @@ class Money(private val repo: ClinicRepo) {
             if (!d.isBefore(from) && !d.isAfter(to)) charged += chargeOf(v)
         }
         for (p in repo.paymentsOfEveryPatient()) {
+            // الملغاة مش فلوس: المبلغ لسه في المستند والسجل، ومابيدخلش المجاميع (٢٩/١٢).
+            if (p.isVoided) continue
             val d = p.at.atZone(zone).toLocalDate()
             if (!d.isBefore(from) && !d.isAfter(to)) {
                 val amount = piasters(p.amount)
@@ -541,6 +543,7 @@ class Money(private val repo: ClinicRepo) {
         val collected = LongArray(days.size)
         val expenses = LongArray(days.size)
         for (p in repo.paymentsOfEveryPatient()) {
+            if (p.isVoided) continue
             val amount = piasters(p.amount)
             if (amount <= 0L) continue
             val i = slot[p.at.atZone(zone).toLocalDate()] ?: continue
@@ -593,6 +596,7 @@ class Money(private val repo: ClinicRepo) {
             if (!d.isBefore(from) && !d.isAfter(to)) visits++
         }
         for (p in repo.paymentsOfEveryPatient()) {
+            if (p.isVoided) continue
             if (piasters(p.amount) <= 0L) continue
             val d = p.at.atZone(zone).toLocalDate()
             if (!d.isBefore(from) && !d.isAfter(to)) payments++
@@ -620,6 +624,7 @@ class Money(private val repo: ClinicRepo) {
             var count = 0
             var sum = 0L
             for (pay in repo.paymentsOf(p.id)) {
+                if (pay.isVoided) continue
                 val amount = piasters(pay.amount)
                 if (amount <= 0L) continue
                 val d = pay.at.atZone(zone).toLocalDate()
@@ -648,6 +653,7 @@ class Money(private val repo: ClinicRepo) {
         var totalCount = 0
         var totalAmount = 0L
         for (p in repo.paymentsOfEveryPatient()) {
+            if (p.isVoided) continue
             val amount = piasters(p.amount)
             if (amount <= 0L) continue
             val d = p.at.atZone(zone).toLocalDate()
@@ -723,6 +729,8 @@ class Money(private val repo: ClinicRepo) {
                 charged += visitNet(v)
             }
             for (pay in repo.paymentsOf(p.id)) {
+                // نفس قاعدة `periodTotals`: عمود «اتدفع» في الجدول لازم يساوي هيدر التقرير.
+                if (pay.isVoided) continue
                 val amount = piasters(pay.amount)
                 if (amount <= 0L) continue
                 val d = pay.at.atZone(zone).toLocalDate()
@@ -809,6 +817,9 @@ class Money(private val repo: ClinicRepo) {
             events.add(Triple(v.at, label, visitNet(v) to true))
         }
         for (p in repo.paymentsOf(patientId)) {
+            // الملغاة مابتتحسبش في «الرصيد بعدها» — ولو اتحسبت، آخر سطر في الكشف كان
+            // بيطلع رقم غير رصيد الكارت اللي فوقه، وهو نفس الشرط اللي الكشف معرّف بيه.
+            if (p.isVoided) continue
             events.add(Triple(p.at, "دفعة " + p.method.label, piasters(p.amount) to false))
         }
         // الخصومات سطور في الكشف كمان، وإلا آخر «الرصيد بعدها» مش هو رصيد الكارت (SPEC M12).
