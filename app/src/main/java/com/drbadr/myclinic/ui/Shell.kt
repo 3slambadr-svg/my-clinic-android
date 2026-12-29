@@ -1064,13 +1064,10 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         // «شيل منها الرئيسية · الحجوزات · المرضي · التقارير» — «اللي انا قولته شيله
         // والباقي سيبه»). الأربعة دول في الشريط السفلي أصلًا، ووجودهم مرتين في نفس
         // الشاشة كان بيلخبطه. التنقّل ليهم زي ما هو من الشريط.
-        // **المنيو كامل تاني** (٢٩/١٢): كان اتشال منه الرئيسية والحجوزات والمرضى
-        // والتقارير بأمر سابق، والدكتور رجع قال «في حاجات انت شلتها من هنا رجعها
-        // تاني» وبعت صورة الدرج القديم بالـ١١ صف. الترتيب هو ترتيب القديم بالحرف،
-        // والجديد (سجل الأخطاء · الإعدادات · الوضع النهاري) في الآخر زي ما هو.
-        DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
+        // **الأربعة اللي في الشريط السفلي مش في الدرج** (قراره ٢٧/١٢ 23:49:47:
+        // «شيل منها الرئيسية · الحجوزات · المرضي · التقارير»، وبعدها ٢٨/١٢ 23:19:47:
+        // «كنت قايلك تشيل من هنا كذا خيار وانت مشلتهمش»). التنقّل ليهم من الشريط
+        // السفلي زي ما هو — الدرج مالوش دعوة بيهم. باقي الصفوف زي ما هي بالحرف.
         if (allowed("accounts")) DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
         if (allowed("accounts")) DrawerRow(state, Route.AccountsToday, R.drawable.ic_wallet, "حسابات النهاردة", onPick, labelsAlpha = labelsAlpha)
         if (allowed("accounts")) DrawerRow(state, Route.Payments, R.drawable.ic_payments, "المدفوعات", onPick, labelsAlpha = labelsAlpha)
@@ -1091,7 +1088,6 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
             badge = suppliesDue, labelsAlpha = labelsAlpha
         )
         if (allowed("prescribe")) DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("reports")) DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
         val ctx = LocalContext.current
         val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
