@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
@@ -225,11 +226,15 @@ private fun ConflictSide(
             // كامل على سطر (مفيش لف)، والوقت على سطر تحته.
             Text(
                 if (at > 0L) Fmt.date(Instant.ofEpochMilli(at)) else "الوقت مش مسجل",
-                style = MaterialTheme.typography.bodySmall,
+                // **خط أصغر من المبلغ، وبلا قصّ.** على خط ٢.٠ التاريخ كان بيطلع
+                // «29/12/…» — السنة اتشالت، والتاريخ اللي من غير سنة مش تاريخ.
+                // المقاس ده بيدخّل «29/12/2026» في نص عرض الكارت، و`Clip` مش
+                // `Ellipsis` عشان لو ضاق تاني يبان إنه مش داخل مش يبان تاريخ ناقص.
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 softWrap = false,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Clip
             )
             if (at > 0L) {
                 Text(
