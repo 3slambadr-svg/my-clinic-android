@@ -72,6 +72,28 @@ class ShotsTest : LayoutTestBase() {
         finish("lock screen")
     }
 
+    /**
+     * صفحة «المزيد» — الصورة اللي الدكتور طلبها بنفسه (٢٩/١٢) بعد ما قال إن الأربعة
+     * (الرئيسية · الحجوزات · المرضى · التقارير) لسه فيها. الاختبار بيفتحها من تاب
+     * «المزيد» في الشريط السفلي — نفس الطريق اللي هو بيسلكه — وبيطبع اللي عليها.
+     */
+    @Test
+    fun moreScreenFrame() {
+        if (!tapTab("الرئيسية")) {
+            skippedStep("more screen", "the home tab was not on screen")
+            return
+        }
+        settleScreen("home before more")
+        if (!tapTab("المزيد")) {
+            skippedStep("more screen", "the more tab was not on screen")
+            return
+        }
+        settleScreen("more screen")
+        log("SHOTS more texts=" + allTexts().joinToString(" | "))
+        shot("more-screen")
+        finish("more screen")
+    }
+
     /** الشريط في آخر شاشة حقيقية، على 1.0 و2.0 — الإطار اللي بيتحكم على «الزجاج» والشريط. */
     @Test
     fun bottomBarFrame() {
