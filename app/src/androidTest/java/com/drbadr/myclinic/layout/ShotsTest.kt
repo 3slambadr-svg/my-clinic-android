@@ -167,48 +167,52 @@ class ShotsTest : LayoutTestBase() {
     }
 
     /**
-     * **نفس الشريط بالليل** — الدكتور طلب ٢٩/١٢: قصّة ١:١ نهار وليل من نفس كوميت الـAPK.
-     * الإطار النهاري لوحده مابيوريش إن الحباية مسطّحة بالليل كمان، واللون اللي فيها
-     * (1C2126) بيتحكم عليه من صورة مش من الكود.
+     * **نفس الشريط نهار وليل، صريح مش حسب الجهاز** — الدكتور طلب ٢٩/١٢: قصّة ١:١
+     * نهار وليل من نفس كوميت الـAPK، قبل/بعد.
      *
-     * الطريق حقيقي: «حسب النظام» في الإعدادات + `cmd uimode night yes` + إعادة إنشاء،
-     * يعني نفس اللي بيحصل لما الموبايل يقلب لوحده (`ThemeFollowTest` بيقيس اللوحة،
-     * ده بياخد الصورة). وفي الآخر بيرجّع النهار عشان باقي الإطارات في نفس التشغيل
-     * ماتطلعش ليلية.
+     * الإطار النهاري كان موجود والميللي لأ، وأسوأ من كده: الجهازين في نفس التشغيل
+     * طلعوا بثيمين مختلفين (`pixel_7` ليلي و`pixel_6` نهاري في تشغيل f4376629e)،
+     * فمينفعش «الإطار اللي على الجهاز» يتسمّى نهار أو ليل. الاختبار ده بيثبّت الثيم
+     * من شيبس الإعدادات نفسها («فاتح» / «ليلي») وبعدين بيصوّر — فالاسم في الصورة
+     * مطابق للثيم اللي اترسم.
+     *
+     * مفيش توقّع اتغيّر ومفيش فحص اتشال: تصوير بس. وفي الآخر بيرجّع «حسب النظام»
+     * (الافتراضي) عشان باقي إطارات نفس التشغيل ماتطلعش بثيم متسيّب.
      */
     @Test
-    fun bottomBarNightFrame() {
+    fun bottomBarDayNightFrames() {
         setFontScale(2.0f)
+        val day = themeFrame("فاتح", "bottom-bar-day-f2.0")
+        val night = themeFrame("ليلي", "bottom-bar-night-f2.0")
+        // رجّع الافتراضي
         if (fromDrawer("الإعدادات")) clickTextContains("حسب النظام")
         rule.waitForIdle()
-        shell("cmd uimode night yes").onFailure {
-            skippedStep("bottom bar night", "the shell command for night mode failed (${it.message})")
-            return
+        log("SHOTS themes day=$day night=$night")
+        finish("bottom bar day/night")
+    }
+
+    /** يفتح الإعدادات، يدوس شيبس الثيم، يرجع للرئيسية، ويصوّر الشريط. */
+    private fun themeFrame(themeRow: String, name: String): Boolean {
+        if (!fromDrawer("الإعدادات")) {
+            skippedStep(name, "the drawer row did not open settings")
+            return false
         }
-        Thread.sleep(1500)
-        val recreated = runCatching { rule.activityRule.scenario.recreate() }
-        if (recreated.isFailure) {
-            skippedStep(
-                "bottom bar night",
-                "the Activity could not be recreated after the night switch " +
-                    "(${recreated.exceptionOrNull()?.message})"
-            )
-            shell("cmd uimode night no")
-            return
+        val chip = rule.onAllNodesWithText(themeRow, substring = true)
+        if (chip.fetchSemanticsNodes().isEmpty()) {
+            skippedStep(name, "the «$themeRow» chip was not on the settings screen")
+            return false
+        }
+        runCatching { bringOnScreen(chip[0], hasText(themeRow, substring = true)) }
+        if (!clickTextContains(themeRow)) {
+            skippedStep(name, "the «$themeRow» chip did not take the tap")
+            return false
         }
         rule.waitForIdle()
-        val mask = android.content.res.Configuration.UI_MODE_NIGHT_MASK
-        val night = (config().uiMode and mask) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-        log("SHOTS night applied=$night screen=${screenDp()}")
-        if (!night) skippedStep("bottom bar night", "the device did not report night mode")
-        if (!tapTab("الرئيسية")) skippedStep("bottom bar night", "the home tab was not on screen")
-        settleScreen("bottom bar night")
-        shot("bottom-bar-night-f2.0")
-        // رجّع النهار
-        shell("cmd uimode night no")
-        Thread.sleep(800)
-        runCatching { rule.activityRule.scenario.recreate() }
-        rule.waitForIdle()
-        finish("bottom bar night")
+        if (!tapTab("الرئيسية")) {
+            skippedStep(name, "the home tab was not on screen after the theme switch")
+            return false
+        }
+        settleScreen(name)
+        return shot(name) != null
     }
 }
