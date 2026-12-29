@@ -146,7 +146,17 @@ class TwoDevicesTest {
         runCatching {
             Tasks.await(
                 clinic.collection("payments").document("pay-window")
-                    .set(mapOf("patientId" to patient, "amount" to 150.0, "method" to "كاش", "at" to now, "createdAt" to now)),
+                    .set(
+                        mapOf(
+                            "patientId" to patient, "amount" to 150.0, "method" to "كاش",
+                            // `date` مش تزيين: نافذة الدفعات في التطبيق بتستعلم
+                            // `whereGreaterThanOrEqualTo("date", …)`، ومستند بلا `date`
+                            // مستحيل يرجع من المستمع — فالرقم كان `-1` بحكم المستند
+                            // اللي الهارنس كتبه، مش بحكم التطبيق (٢٩/١٢).
+                            "date" to LocalDate.now().toString(),
+                            "at" to now, "createdAt" to now
+                        )
+                    ),
                 10, TimeUnit.SECONDS
             )
         }
@@ -233,6 +243,9 @@ class TwoDevicesTest {
                     .set(
                         mapOf(
                             "patientId" to PATIENT_ID, "amount" to AMOUNT, "method" to "كاش",
+                            // نفس السبب: العميل التاني بيكتب بنفس شكل التطبيق
+                            // (`FirestoreRepo.addPayment` بيكتب `date` يوم بصيغة ISO).
+                            "date" to today,
                             "at" to now, "createdAt" to now, "recordedBy" to "assistant"
                         )
                     ),
