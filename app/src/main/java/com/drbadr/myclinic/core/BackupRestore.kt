@@ -45,20 +45,6 @@ object BackupRestore {
         }
     }
 
-    /**
-     * الإلغاء من سطر الدفعة في النسخة.
-     *
-     * الحقلين بيتكتبوا في `Drive.paymentsJson` من ٢٩/١٢، ومحدش كان بيقراهم هنا — يعني
-     * النسخة كانت شايلة الحقيقة والاسترجاع بيضيّعها. الحقل اللي شكله مش تاريخ بيتجاهل
-     * بدل ما يوقّع الاسترجاع كله، والغايب (نسخة قديمة) معناه «مش ملغاة».
-     */
-    fun voidedOf(o: JSONObject): Pair<Instant?, String> {
-        val at = if (o.has("voidedAt") && !o.isNull("voidedAt"))
-            runCatching { Instant.parse(o.optString("voidedAt")) }.getOrNull() else null
-        val by = if (o.has("voidedBy") && !o.isNull("voidedBy")) o.optString("voidedBy") else ""
-        return at to by
-    }
-
     fun apply(repo: ClinicRepo, raw: String): Report {
         // **أول حاجة: فك التغليف.** نسخة الصفحة على درايف مش JSON — دي base64 لجواه gzip
         // (شوف BackupEnvelope). قبل كده الملف كان بيترفض هنا قبل أي mapping، فنسخة
@@ -204,11 +190,6 @@ object BackupRestore {
             // بترمي عليها — فالاسترجاع كان بيحوّل تاريخ كل دفعة في نسخة الصفحة
             // للنهاردة، ويحرّك تحصيل الشهر كله. `instant()` بياخد اليوم كبداية يوم.
             val at = instant(o.optString("date")) ?: Instant.now()
-            // **الإلغاء بيتقرا هنا** (طلب ٢٩/١٢): الكاتب في `Drive` بيكتب `voidedAt`
-            // و`voidedBy`، والقاري ماكانش بيقراهم — فدفعة اتلغت بقرار تعارض ترجع
-            // **فلوس** على المريض بعد أي استرجاع. النسخة القديمة مالهاش الحقل،
-            // والغايب معناه «مش ملغاة».
-            val voided = voidedOf(o)
             repo.addPayment(
                 Payment(
                     id = id,
@@ -216,9 +197,7 @@ object BackupRestore {
                     amount = o.optDouble("amount", 0.0),
                     method = safeMethod,
                     at = at,
-                    recordedBy = o.optString("recordedBy"),
-                    voidedAt = voided.first,
-                    voidedBy = voided.second
+                    recordedBy = o.optString("recordedBy")
                 )
             )
             w++
