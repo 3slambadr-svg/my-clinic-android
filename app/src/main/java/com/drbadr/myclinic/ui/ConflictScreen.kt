@@ -110,33 +110,35 @@ fun ConflictScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.height(10.dp))
-            // «الدفعتين صح» هو القرار الغالب (الدفعة اتسجلت مرتين على جهازين)، فبياخد
-            // صف لوحده فوق: الزرارين التانيين بيمسحوا دفعة، ومش عايزينهم جنبه بنفس الحجم.
-            Button(
-                onClick = onBothAreRight,
-                modifier = Modifier.fillMaxWidth().testTag("conflict.both")
-            ) { Text("الدفعتين صح") }
-            Spacer(Modifier.height(6.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onKeepFirst,
-                    modifier = Modifier.weight(1f).testTag("conflict.keepFirst")
-                ) { Text("احتفظ بالأول") }
-                OutlinedButton(
-                    onClick = onKeepSecond,
-                    modifier = Modifier.weight(1f).testTag("conflict.keepSecond")
-                ) { Text("احتفظ بالتاني") }
-            }
         },
         // «بعدين» مش قرار: الحوار بيتقفل والسؤال بيفضل مستني. اللمسة برّه الحوار
         // (onDismiss) بتعمل نفس الحاجة.
+        // **القرارات برة التمرير.** على خط ٢.٠ الأزرار التلاتة كانت بتقع تحت الطيّة:
+        // اللي بيبان هو «بعدين» بس، والدكتور بيدوس «بعدين» وهو مش شايف إن فيه قرار.
+        // الذيل ثابت، والجسم اللي فوقه هو اللي بيتزحلق.
         confirm = {
-            TextButton(onClick = onLater, modifier = Modifier.testTag("conflict.later")) {
-                Text("بعدين")
+            Column(Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = onBothAreRight,
+                    modifier = Modifier.fillMaxWidth().testTag("conflict.both")
+                ) { Text("الدفعتين صح") }
+                Spacer(Modifier.height(6.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onKeepFirst,
+                        modifier = Modifier.weight(1f).testTag("conflict.keepFirst")
+                    ) { Text("احتفظ بالأول") }
+                    OutlinedButton(
+                        onClick = onKeepSecond,
+                        modifier = Modifier.weight(1f).testTag("conflict.keepSecond")
+                    ) { Text("احتفظ بالتاني") }
+                }
+                TextButton(onClick = onLater, modifier = Modifier.testTag("conflict.later")) {
+                    Text("بعدين")
+                }
             }
         }
     )
@@ -213,19 +215,30 @@ private fun ConflictSide(
                 if (by.isBlank()) "من غير اسم" else by,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                // سطرين على الخط الكبير: «منى (مساعد)» كانت بتتقصّ لـ«منى (مس…»
+                // واللي سجّل الدفعة جزء من القرار.
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
+            // **التاريخ والوقت سطرين، ومفيش كسر جوه الرقم.** على خط ٢.٠ التاريخ كان
+            // بيتقطع «29/12/2» + «026»، والوقت اللي بيفرّق الدفعتين بيتوه. التاريخ
+            // كامل على سطر (مفيش لف)، والوقت على سطر تحته.
             Text(
-                // **الوقت كامل، مش مقصوص.** كان سطر واحد بـ`Ellipsis`، و«ص/م» اللي
-                // بيفرّق ١:٠٦ عن ٢:٠٦ هو اللي بيتشال — يعني الحوار بيعرض وقتين
-                // متطابقين لدفعتين مختلفتين (جولة الجهاز ٢٩/١٢).
-                if (at > 0L) Fmt.dateTime(Instant.ofEpochMilli(at)) else "الوقت مش مسجل",
+                if (at > 0L) Fmt.date(Instant.ofEpochMilli(at)) else "الوقت مش مسجل",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
+                maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
+            if (at > 0L) {
+                Text(
+                    Fmt.time(Instant.ofEpochMilli(at)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
         }
     }
 }
