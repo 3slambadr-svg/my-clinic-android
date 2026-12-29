@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.ui.patients
 
+import com.drbadr.myclinic.ui.screenBottomInset
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
@@ -531,7 +532,12 @@ fun EditMoneyDialog(
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Transparent) {
             GlassBackdrop {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                // **حافة الشريط + الكيبورد** (عيب أندرويد ١٥): الحوار كامل الشاشة
+                // وحوافه مابيتاخدوش، فآخر حاجة فيه بتقعد تحت شريط التنقل.
+                Column(
+                    Modifier.fillMaxSize().imePadding().screenBottomInset()
+                        .verticalScroll(rememberScrollState()).padding(16.dp)
+                ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             "تعديل الفلوس — " + patient.name,

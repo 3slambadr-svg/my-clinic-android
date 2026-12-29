@@ -13,6 +13,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.drbadr.myclinic.ui.GlassBackdrop
+import com.drbadr.myclinic.ui.screenBottomInset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -264,7 +265,9 @@ fun PatientTabs(
                         // شاشة الروشتة الكاملة زجاج زي باقي الشاشات الكاملة: `Surface`
                         // شفاف و`GlassBackdrop` جواه، والورقة وأزرارها زي ما هي.
                         androidx.compose.material3.Surface(
-                            Modifier.fillMaxSize(),
+                            // الروشتة كاملة الشاشة: من غير الحافة، أزرارها تحت شريط
+                            // التنقل على أندرويد ١٥.
+                            Modifier.fillMaxSize().imePadding().screenBottomInset(),
                             color = androidx.compose.ui.graphics.Color.Transparent
                         ) {
                             GlassBackdrop {

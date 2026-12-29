@@ -532,7 +532,10 @@ internal fun PaymentDialog(
         // الشاشة الكاملة زجاج زي `EditMoneyDialog`: `Surface` شفاف و`GlassBackdrop` جواه.
         Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Transparent) {
             GlassBackdrop {
-            Column(Modifier.fillMaxSize().imePadding()) {
+            // **حافة الشريط + الكيبورد** (عيب أندرويد ١٥، ٢٩/١٢): على api35-pixel7
+            // زرار «احفظ» كان مرسوم تحت شريط التنقل — أندرويد ١٥ بيفرض edge-to-edge
+            // والحوار الكامل مابياخدش الحافة، فالزرار بيبقى مش بيتوصل له.
+            Column(Modifier.fillMaxSize().imePadding().screenBottomInset()) {
                 Column(
                     Modifier
                         .weight(1f)

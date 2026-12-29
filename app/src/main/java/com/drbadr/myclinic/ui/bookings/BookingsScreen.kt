@@ -770,7 +770,8 @@ private fun DeleteBookingDialog(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (fromFollowUp)
-                        "الصف ده جاي من متابعة — لو مسحته: الحجز يتمسح من الطابور والعدادات، والمتابعة ترجع لقايمة المتابعات مستحقة زي ما كانت."
+                        // نفس القاعدة الجديدة (٢٩/١٢ 17:15): بترجع بتاريخ النهاردة والأصل جنبه.
+                        "الصف ده جاي من متابعة — لو مسحته: الحجز يتمسح من الطابور والعدادات، والمتابعة ترجع لقايمة المتابعات بتاريخ النهاردة، وميعادها الأصلي يفضل مكتوب عليها."
                     else
                         "هيتمسح خالص: هيخرج من طابور النهاردة، ومن العدّادات، ومن التقارير.",
                     style = TextStyle(fontSize = TS.secondary)
@@ -1071,7 +1072,8 @@ internal fun CheckoutDialog(
         // و`GlassBackdrop` جواه، والمحتوى والأزرار المثبتة زي ما هي بالحرف.
         Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
             GlassBackdrop {
-            Column(Modifier.fillMaxSize().imePadding()) {
+            // نفس عيب أندرويد ١٥: «حفظ» تحت شريط التنقل لو الحافة ماتاخدتش.
+            Column(Modifier.fillMaxSize().imePadding().screenBottomInset()) {
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberKeptScroll("bookingsscreen:2")).padding(16.dp)
                         .semantics { testTagsAsResourceId = true }
@@ -1512,7 +1514,8 @@ private fun BookingFormDialog(
         // نفس الزجاج: «حجز جديد» و«تعديل حجز» شاشة واحدة، والعنوان هو اللي بيتغيّر.
         Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
             GlassBackdrop {
-            Column(Modifier.fillMaxSize().imePadding()) {
+            // نفس عيب أندرويد ١٥: أزرار فورم الحجز تحت شريط التنقل.
+            Column(Modifier.fillMaxSize().imePadding().screenBottomInset()) {
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberKeptScroll("bookingsscreen:3")).padding(16.dp)
                         .semantics { testTagsAsResourceId = true }
