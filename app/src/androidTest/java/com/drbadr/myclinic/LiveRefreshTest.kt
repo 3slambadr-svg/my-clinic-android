@@ -204,7 +204,18 @@ class LiveRefreshTest {
         rule.setContent { MyClinicTheme(dark = false) { HomeScreen(state) } }
         rule.waitForIdle()
 
-        rule.onNode(hasText("محصّل النهاردة") and hasText("0 ج.م")).assertExists()
+        // **مش نود واحدة.** `HomeTile` بيرسم الليبل والقيمة في `Text`ين منفصلين
+        // (`Screens.kt:1059-1060`)، فالسؤال عن نود فيها الاتنين كان بيوقع **قبل** ما
+        // الدفعة تتكتب (السطر ٢٠٧) — والاختبار كان بيتقرأ «التحديث اللحظي فشل» وهو
+        // لسه مابدأش. اللي بيتقاس هنا: المربّع موجود، وقيمته 0 قبل الدفعة.
+        assertTrue(
+            "مفيش مربّع «محصّل النهاردة» على الرئيسية — مفيش حاجة تتقاس",
+            rule.onAllNodes(hasText("محصّل النهاردة")).fetchSemanticsNodes().isNotEmpty()
+        )
+        assertTrue(
+            "مربّع التحصيل مش على 0 ج.م قبل الدفعة",
+            rule.onAllNodes(hasText("0 ج.م")).fetchSemanticsNodes().isNotEmpty()
+        )
 
         // the assistant takes the money on the web page (another client, same database)
         Tasks.await(
@@ -224,8 +235,7 @@ class LiveRefreshTest {
         // the screen must move on its own: no restart, no pull, no trip to Settings
         try {
             rule.waitUntil(timeoutMillis = 20_000) {
-                rule.onAllNodes(hasText("محصّل النهاردة") and hasText("300 ج.م"))
-                    .fetchSemanticsNodes().isNotEmpty()
+                rule.onAllNodes(hasText("300 ج.م")).fetchSemanticsNodes().isNotEmpty()
             }
         } catch (e: Throwable) {
             throw AssertionError(

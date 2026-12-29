@@ -955,7 +955,12 @@ internal fun CheckoutDialog(
         if (!hideMoney && paid > 0.0) {
             when (val result = recordPayment(
                 state, booking.patientId, paid, method, at, "حساب الحجز", visitId,
-                paymentId = "pay" + booking.id
+                // **كل دفعة سجل لوحدها** — قرار الدكتور ٢٩/١٢. المعرّف الثابت
+                // `"pay" + booking.id` كان بيخلي دفعتين على نفس الحجز يكتبوا نفس
+                // المستند: التانية بتمسح الأولى في صمت (وكانت كمان سبب إن دفعة
+                // اتاخدت مرتين تبان دفعة واحدة). `recordPayment` بيعمل معرّف فريد
+                // افتراضيًا، فمابنمررش واحد ثابت.
+                paymentId = com.drbadr.myclinic.core.newId("pay")
             )) {
                 is PaymentResult.Refused -> text = "الزيارة اتسجلت بس الدفعة مرفوضة: " + result.cause
                 is PaymentResult.Recorded -> if (result.state == WriteState.FAILED) {

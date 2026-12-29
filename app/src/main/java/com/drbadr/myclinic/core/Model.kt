@@ -1187,6 +1187,24 @@ class DemoRepo(
         return WriteReceipt("payments", id, WriteState.QUEUED)
     }
 
+    /**
+     * الإلغاء بقرار بعد تعارض — بنفس شكل المستودع الحقيقي (`FirestoreRepo.voidPayment`):
+     * الدفعة **بتفضل في السجل** بمبلغها ومين سجّلها، وبتخرج من المجاميع بس (`isVoided`)،
+     * والكتابة بتحمل وقت الإلغاء ومين ألغى.
+     *
+     * ليه ده مهم هنا تحديدًا: الواجهة `ClinicRepo.voidPayment` بترجّع FAILED افتراضيًا،
+     * و`ConflictResolve.keepSecond` بيلغي الأول وبيوقف لو الإلغاء فشل. من غير الدالة دي
+     * نسخة العرض كانت بتقول «مقدرتش» على زر شغال في النسخة الحقيقية — وكل تست على
+     * الجهاز بيمرّ على نسخة العرض، فكان بيقيس سلوك مش موجود في التطبيق اللي الدكتور بيستخدمه.
+     */
+    override fun voidPayment(id: String, by: String): WriteReceipt {
+        val idx = paymentList.indexOfFirst { it.id == id }
+        if (idx < 0) return WriteReceipt("payments", id, WriteState.FAILED)
+        paymentList[idx] = paymentList[idx].copy(voidedAt = Instant.now(), voidedBy = by)
+        queue("payments", id)
+        return WriteReceipt("payments", id, WriteState.QUEUED)
+    }
+
     override fun addVisit(v: Visit) {
         visitList.add(v)
     }
