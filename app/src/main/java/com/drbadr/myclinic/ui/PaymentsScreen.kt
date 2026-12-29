@@ -328,6 +328,9 @@ internal fun PaymentWriteLine(state: AppState, paymentId: String, onRetry: () ->
     val write = writeStateOf(state.repo, "payments", paymentId)
     // **التعارض قبل أي حالة تانية** (قراره ٢٩/١٢): الدفعة اللي ليها تعارض مابتقولش
     // «هتتبعت» ولا «خلصت» — بتقول إن فيه سؤال مستني قراره، والصف بيفضل كده لحد ما يجاوب.
+    // قراية `revision` بتخلي الصف يتمرّس لما الطابور يتغيّر — من غيرها العلم بيتغيّر
+    // والصف بيفضل على كلامه القديم (ده اللي حصل على الجهاز).
+    val rev = state.revision
     val conflicted = com.drbadr.myclinic.core.PaymentConflicts
         .all(androidx.compose.ui.platform.LocalContext.current)
         .any { it.paymentId == paymentId }

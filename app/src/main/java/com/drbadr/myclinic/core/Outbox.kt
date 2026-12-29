@@ -183,10 +183,21 @@ object Outbox {
     internal var lastPersistSync: Boolean = false
         private set
 
-    /** آخر كتابة للطابور رفضها القرص — الشاشة بتقراها عشان تقول الحقيقة. */
+    /**
+     * آخر كتابة للطابور رفضها القرص — الشاشة بتقراها عشان تقول الحقيقة.
+     *
+     * **ولازم الشاشة تعرف إنها اتغيّرت.** الحقل لوحده `var` عادي، وCompose مابتعرّفش
+     * إنه اتغيّر؛ على الجهاز كان العلم `true` والصفوف لسه بتقول «هيتبعت لما النت يرجع».
+     * فاللي بيحصل هنا بينادي [onPersistFailed]، والتطبيق بيوصّله `bumpRevision()` —
+     * نفس الطريق اللي كل تغيير تاني في الشاشة بيمشي عليه.
+     */
     @Volatile
     var lastPersistFailed: Boolean = false
         private set
+
+    /** بيتنادى لما الكتابة تفشل. التطبيق بيحطه على `bumpRevision`. */
+    @Volatile
+    var onPersistFailed: (() -> Unit)? = null
 
     /** بيضيف كتابة، وبيشيل أي نسخة قديمة لنفس السجل — سجل واحد في الطابور لكل مستند. */
     @Synchronized
@@ -258,7 +269,10 @@ object Outbox {
         changed()
         // القرص رفض: البند مش على الجهاز، واللي نادى لازم يقولها للدكتور بدل ما
         // الشاشة تقول «مستني يتبعت» وهو مش مستني حاجة.
-        if (!ok) lastPersistFailed = true
+        if (!ok) {
+            lastPersistFailed = true
+            onPersistFailed?.invoke()
+        }
         return ok
     }
 
@@ -291,7 +305,10 @@ object Outbox {
         obj.put(DELETE, true)
         obj.put("fields", JSONObject())
         out.put(obj)
-        if (!persist(p, out.toString(), sync = collection == MONEY)) lastPersistFailed = true
+        if (!persist(p, out.toString(), sync = collection == MONEY)) {
+            lastPersistFailed = true
+            onPersistFailed?.invoke()
+        }
         changed()
     }
 

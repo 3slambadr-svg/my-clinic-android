@@ -246,6 +246,13 @@ class AppState(
     var revision by mutableStateOf(0)
         private set
 
+    init {
+        // **الطابور بيعرف الشاشة لما القرص يرفض.** من غير الربط ده، `lastPersistFailed`
+        // بيتغيّر والصفوف بتفضل تقول «هيتبعت لما النت يرجع» — ده اللي اتقاس على
+        // الجهاز (٢٩/١٢). الربط هنا مش في `Outbox` عشان الهارنس يفضل بلا Compose.
+        com.drbadr.myclinic.core.Outbox.onPersistFailed = { bumpRevision() }
+    }
+
     /**
      * آخر نقطة لمس على الشاشة، نسبة من عرضها وارتفاعها.
      *
