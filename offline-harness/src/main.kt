@@ -386,6 +386,11 @@ fun main() {
             "time" to "10:30", "at" to at.toString(), "status" to "BOOKED",
             "serviceName" to "حشو"
         )
+        // الخدمات نفسها فيها أسعار: قايمة الخدمات بتتقري على تليفون المساعد للحجز.
+        seed("services/svc-brief", "name" to "حشو", "price" to 800.0, "active" to true, "order" to 3.0)
+        seed("serviceBrief/svc-brief", "name" to "حشو", "active" to true, "order" to 3.0)
+        seed("drugs/drg-brief", "name" to "Augmentin", "dose" to "قرص", "price" to 120.0, "active" to true)
+        seed("drugBrief/drg-brief", "name" to "Augmentin", "dose" to "قرص", "active" to true)
         FakeServer.log.clear()
         val assistant = FirestoreRepo(
             "uid-assistant",
@@ -403,6 +408,16 @@ fun main() {
         pcheck("brief.assistant.no_price", (b?.price ?: -1.0).toString() + "|" + (b?.serviceGross ?: -1.0), "0.0|0.0")
         pcheck("brief.assistant.name_kept", (b?.patientName ?: ""), "سلمى")
         pcheck("brief.assistant.service_kept", (b?.serviceName ?: ""), "حشو")
+        pcheck("brief.assistant.no_services_doc",
+            FakeServer.log.any { it.contains("clinics/main2/services") }.toString(), "false")
+        pcheck("brief.assistant.reads_service_brief",
+            FakeServer.log.any { it.contains("clinics/main2/serviceBrief") }.toString(), "true")
+        pcheck("brief.assistant.service_price",
+            (assistant.services().firstOrNull { it.id == "svc-brief" }?.price ?: -1.0).toString(), "0.0")
+        pcheck("brief.assistant.service_name",
+            (assistant.services().firstOrNull { it.id == "svc-brief" }?.name ?: ""), "حشو")
+        pcheck("brief.assistant.drug_price",
+            (assistant.drugs().firstOrNull { it.id == "drg-brief" }?.price ?: -1.0).toString(), "0.0")
 
         // والمدير على نفس البيانات: بيقرا مستند الحجز، وبالسعر.
         FakeServer.log.clear()

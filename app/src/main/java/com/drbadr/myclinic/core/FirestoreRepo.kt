@@ -389,7 +389,14 @@ class FirestoreRepo(
         // `items[].price`، وفايرستور مابيقدرش يخفي حقل — فالحل مستند تاني بلا فلوس.
         return PENDING_COLLECTIONS.filter {
             it !in setOf("visits", "payments", "discounts", "expenses")
-        }.map { if (it == "bookings") BOOKING_BRIEF else it }
+        }.map {
+            when (it) {
+                "bookings" -> BOOKING_BRIEF
+                "services" -> SERVICE_BRIEF
+                "drugs" -> DRUG_BRIEF
+                else -> it
+            }
+        }
     }
 
     /**
@@ -403,7 +410,14 @@ class FirestoreRepo(
         if (canMoney) return LIVE_WINDOWS
         return LIVE_WINDOWS
             .filter { it.name !in setOf("visits", "payments", "discounts", "expenses") }
-            .map { if (it.name == "bookings") LiveWindow(BOOKING_BRIEF, it.field, it.days) else it }
+            .map {
+                when (it.name) {
+                    "bookings" -> LiveWindow(BOOKING_BRIEF, it.field, it.days)
+                    "services" -> LiveWindow(SERVICE_BRIEF, it.field, it.days)
+                    "drugs" -> LiveWindow(DRUG_BRIEF, it.field, it.days)
+                    else -> it
+                }
+            }
     }
 
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
@@ -527,11 +541,11 @@ class FirestoreRepo(
             "payments" -> paymentList.clear()
             "followups" -> followUpList.clear()
             "discounts" -> discountList.clear()
-            "services" -> serviceList.clear()
+            "services", SERVICE_BRIEF -> serviceList.clear()
             "expenses" -> expenseList.clear()
             "supplies" -> supplyList.clear()
             "prescriptions" -> rxList.clear()
-            "drugs" -> drugList.clear()
+            "drugs", DRUG_BRIEF -> drugList.clear()
             "stores" -> storeList.clear()
             "storePays" -> storePayList.clear()
         }
@@ -547,11 +561,11 @@ class FirestoreRepo(
             "payments" -> paymentList.removeAll { it.id in ids }
             "followups" -> followUpList.removeAll { it.id in ids }
             "discounts" -> discountList.removeAll { it.id in ids }
-            "services" -> serviceList.removeAll { it.id in ids }
+            "services", SERVICE_BRIEF -> serviceList.removeAll { it.id in ids }
             "expenses" -> expenseList.removeAll { it.id in ids }
             "supplies" -> supplyList.removeAll { it.id in ids }
             "prescriptions" -> rxList.removeAll { it.id in ids }
-            "drugs" -> drugList.removeAll { it.id in ids }
+            "drugs", DRUG_BRIEF -> drugList.removeAll { it.id in ids }
             "stores" -> storeList.removeAll { it.id in ids }
             "storePays" -> storePayList.removeAll { it.id in ids }
         }
@@ -604,11 +618,11 @@ class FirestoreRepo(
             "payments" -> { val r = row as Payment; paymentList.removeAll { it.id == r.id }; paymentList.add(r) }
             "followups" -> { val r = row as FollowUp; followUpList.removeAll { it.id == r.id }; followUpList.add(r) }
             "discounts" -> { val r = row as DiscountRec; discountList.removeAll { it.id == r.id }; discountList.add(r) }
-            "services" -> { val r = row as Service; serviceList.removeAll { it.id == r.id }; serviceList.add(r) }
+            "services", SERVICE_BRIEF -> { val r = row as Service; serviceList.removeAll { it.id == r.id }; serviceList.add(r) }
             "expenses" -> { val r = row as Expense; expenseList.removeAll { it.id == r.id }; expenseList.add(r) }
             "supplies" -> { val r = row as Supply; supplyList.removeAll { it.id == r.id }; supplyList.add(r) }
             "prescriptions" -> { val r = row as Prescription; rxList.removeAll { it.id == r.id }; rxList.add(r) }
-            "drugs" -> { val r = row as Drug; drugList.removeAll { it.id == r.id }; drugList.add(r) }
+            "drugs", DRUG_BRIEF -> { val r = row as Drug; drugList.removeAll { it.id == r.id }; drugList.add(r) }
             "stores" -> { val r = row as Store; storeList.removeAll { it.id == r.id }; storeList.add(r) }
             "storePays" -> { val r = row as StorePay; storePayList.removeAll { it.id == r.id }; storePayList.add(r) }
         }
@@ -698,14 +712,20 @@ class FirestoreRepo(
         // لو الخدمة لها واحد (الصفحة بتحفظه).
         val fields = linkedMapOf<String, Any?>("name" to sv.name, "price" to sv.price, "active" to sv.active)
         if (sv.order != null) fields["order"] = sv.order
-        return write("services", sv.id, fields)
+        val receipt = write("services", sv.id, fields)
+        // النسخة اللي بلا سعر: قايمة الخدمات نفسها فيها أسعار، والمساعد محتاج الأسماء
+        // عشان يحجز — مش الأرقام.
+        write(SERVICE_BRIEF, sv.id, serviceBriefFields(sv))
+        return receipt
     }
 
     override fun addDrug(d: Drug): WriteReceipt {
         refuseWrite("حفظ دوا")
         drugList.removeAll { it.id == d.id }
         drugList.add(d)
-        return write("drugs", d.id, drugFields(d))
+        val receipt = write("drugs", d.id, drugFields(d))
+        write(DRUG_BRIEF, d.id, drugBriefFields(d))
+        return receipt
     }
 
     override fun updateDrug(d: Drug): WriteReceipt {
@@ -715,13 +735,29 @@ class FirestoreRepo(
         drugList[idx] = d
         // `update()` مش `set(merge)`: التعديل على مستند قايم، ولو المستند اتمسح من
         // الصفحة مايتعملش سجل جديد بنفس المعرّف — بيتشال من الشاشة زي أي تعديل على سجل مش موجود.
-        return patchExisting("drugs", d.id, drugFields(d)) { drugList[idx] = old }
+        val receipt = patchExisting("drugs", d.id, drugFields(d)) { drugList[idx] = old }
+        patchExisting(DRUG_BRIEF, d.id, drugBriefFields(d)) { }
+        return receipt
     }
 
     /**
      * حقول مستند الدوا — نفس أسماء وأشكال الصفحة (`drugModal` / `drug` في `app.js`):
      * `name`, `dose`, `price` (رقم), `active` (بولين).
      */
+    /** نسخة الخدمة بلا سعر — اللي بيقراها جهاز من غير «الحسابات». */
+    internal fun serviceBriefFields(sv: Service): Map<String, Any?> {
+        val f = linkedMapOf<String, Any?>("name" to sv.name, "active" to sv.active)
+        if (sv.order != null) f["order"] = sv.order
+        return f
+    }
+
+    /** نسخة الدوا بلا سعر. */
+    internal fun drugBriefFields(d: Drug): Map<String, Any?> = mapOf(
+        "name" to d.name,
+        "dose" to d.dose,
+        "active" to d.active
+    )
+
     private fun drugFields(d: Drug): Map<String, Any?> = mapOf(
         "name" to d.name,
         "dose" to d.dose,
@@ -1991,6 +2027,12 @@ internal data class LiveWindow(val name: String, val field: String?, val days: L
  */
 internal const val BOOKING_BRIEF = "bookingBrief"
 
+/** نفس الفكرة لقايمة الخدمات: الاسم والحالة والترتيب بلا `price`. */
+internal const val SERVICE_BRIEF = "serviceBrief"
+
+/** ونفسها للأدوية: الاسم والجرعة والحالة بلا `price`. */
+internal const val DRUG_BRIEF = "drugBrief"
+
 internal val LIVE_WINDOWS = listOf(
     LiveWindow("bookings", "date", 7),
     LiveWindow("followups", "date", 60),
@@ -2282,6 +2324,11 @@ internal fun rowOf(
         if (f.has("order")) f.num("order") else null
     )
     "drugs" -> Drug(id, f.str("name"), f.str("dose"), f.num("price"), f.bool("active", true))
+    SERVICE_BRIEF -> Service(
+        id, f.str("name"), 0.0, f.bool("active", true),
+        if (f.has("order")) f.num("order") else null
+    )
+    DRUG_BRIEF -> Drug(id, f.str("name"), f.str("dose"), 0.0, f.bool("active", true))
     "expenses" -> Expense(
         id, f.str("category").ifBlank { f.str("type") }, f.num("amount"),
         instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate)
