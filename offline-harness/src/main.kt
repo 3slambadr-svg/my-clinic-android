@@ -1186,6 +1186,26 @@ fun main() {
         FakeServer.log.drop(deniedFrom).count { it.contains("backups/_script") }.toString(), "1")
     FakeServer.denyReads = false
 
+    // ٧ج) تليفون مساعد بعد ما السكريبت كتب العنوان في **مستند العيادة**: النبضة بتشتغل.
+    //     ده الطريق اللي مالوش تغيير في القواعد: `backups/_script` مرفوض للمساعد،
+    //     و`clinics/main2` مفتوح لكل عضو وهو أصلاً بيتقرا عند فتح التطبيق.
+    InstantPoll.forget()
+    FakeServer.denyPaths.add("$CLINIC/backups/_script")
+    FakeServer.docs["$CLINIC"] = linkedMapOf(
+        "ownerUid" to "uid-doctor", "name" to "عيادة",
+        "tgUrl" to "https://script.google.com/macros/s/CLINIC/exec", "tgKey" to "k-CLINIC")
+    mark.clear()
+    val tAssist = System.nanoTime()
+    rip.addPayment(Payment("pay-ip7", "p1", 30.0, PayMethod.CASH, at, "د/ إسلام"))
+    val assistSaveMs = (System.nanoTime() - tAssist) / 1_000_000
+    pcheck("ip.assistant.save_returns_before_the_call", (assistSaveMs < 150).toString(), "true")
+    pcheck("ip.assistant.call_lands", reached(mark, 1).toString(), "true")
+    pcheck("ip.assistant.endpoint_comes_from_the_clinic_doc", mark.firstOrNull().orEmpty(),
+        "https://script.google.com/macros/s/CLINIC/exec?k=k-CLINIC")
+    pcheck("ip.assistant.the_save_is_acked",
+        (FakeServer.docs.containsKey("$CLINIC/payments/pay-ip7")).toString(), "true")
+    FakeServer.denyPaths.clear()
+
     // ٨) نسخة القراءة فقط: الكتابة بترمي قبل أي نداء، فمفيش نداء أصلاً.
     mark.clear()
     val roIp = FirestoreRepo("uid-doctor", readOnly = true)

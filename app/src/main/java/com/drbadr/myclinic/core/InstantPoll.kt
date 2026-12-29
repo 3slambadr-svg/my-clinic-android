@@ -123,29 +123,57 @@ object InstantPoll {
     }
 
     /**
+     * قراية مستند واحد بانتظار محدود. بترجّع (مرفوض بالقواعد؟, الإعداد).
+     *
+     * الرفض بيتسجّل لوحده لأنه معناه «الجهاز ده مش مسموح له بالمستند»، وده مش زي نت
+     * مقطوع: الأول نهائي على الجهاز ده، والتاني بيتصلح لوحده.
+     */
+    private fun readDoc(path: String, urlField: String, keyField: String): Pair<Boolean, Config?> {
+        var out: Config? = null
+        var refused = false
+        val latch = CountDownLatch(1)
+        Cloud.db().document(path).get()
+            .addOnSuccessListener { doc ->
+                out = parse(doc.getString(urlField), doc.getString(keyField))
+                latch.countDown()
+            }
+            .addOnFailureListener { e ->
+                refused = e is FirebaseFirestoreException &&
+                    e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+                latch.countDown()
+            }
+        latch.await(CONFIG_WAIT_SECONDS, TimeUnit.SECONDS)
+        return refused to out
+    }
+
+    /**
      * قراية الإعداد من السحابة مرة واحدة. بتستنى على خيط الخلفية (مش خيط الواجهة)،
      * وبتتخزن في الذاكرة. فشل القراية مابيتخزنش — أول حدث بعد كده بيحاول تاني، لأن
      * السبب الغالب إن النت كان مقطوع.
+     *
+     * **مكانين، بالترتيب** (٣٠/١٢ — الدكتور طلب التنبيه اللحظي على موبايلات المساعدين كمان):
+     *  ١) `backups/_script` — قواعده `isAdmin`، فده للمدير بس زي ما هو. مالمسناهوش.
+     *  ٢) `clinics/main2` — **مستند العيادة نفسه**، وده كل جهاز بيقراه عند الفتح
+     *     (`FirestoreRepo.loadAll` → `clinic.get()`)، وده اللي بيخلي المساعد يقدر
+     *     ينبض من غير أي تغيير في القواعد: نفس المستند اللي بيقرا منه اسم العيادة.
+     *     الحقول: `tgUrl` و`tgKey`، بيكتبهم السكريبت.
+     * لو الاتنين رفضوا بالقواعد بس، بنسجّل `denied` — مش لو واحد منهم ناقص.
      */
     private fun loadConfig(): Config? {
         if (!loadingConfig.compareAndSet(false, true)) return null
         try {
-            var loaded: Config? = null
-            val latch = CountDownLatch(1)
-            Cloud.db().document(Cloud.CLINIC_PATH + "/" + DOC).get()
-                .addOnSuccessListener { doc ->
-                    loaded = parse(doc.getString("url"), doc.getString("secret"))
-                    latch.countDown()
-                }
-                .addOnFailureListener { e ->
-                    if (e is FirebaseFirestoreException && e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
-                        denied = true
-                    }
-                    latch.countDown()
-                }
-            latch.await(CONFIG_WAIT_SECONDS, TimeUnit.SECONDS)
-            if (loaded != null) config = loaded
-            return loaded
+            val (adminRefused, adminCfg) = readDoc(Cloud.CLINIC_PATH + "/" + DOC, "url", "secret")
+            if (adminCfg != null) {
+                config = adminCfg
+                return adminCfg
+            }
+            val (clinicRefused, clinicCfg) = readDoc(Cloud.CLINIC_PATH, "tgUrl", "tgKey")
+            if (clinicCfg != null) {
+                config = clinicCfg
+                return clinicCfg
+            }
+            if (adminRefused && clinicRefused) denied = true
+            return null
         } catch (e: Exception) {
             return null
         } finally {
