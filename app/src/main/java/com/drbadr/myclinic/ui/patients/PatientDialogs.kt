@@ -436,6 +436,10 @@ fun EditMoneyDialog(
     val servicesTotal = visits.sumOf { visitNow(it) }
     val paidTotal = payments.filter { it.id !in gone }.sumOf { payNow(it) }
     val discTotal = discounts.filter { it.id !in gone }.sumOf { discNow(it) }
+    // **نفس عدّاد تاب «الخصومات» بالظبط.** التاب بيعدّ خصم الزيارة كمان، والحوار كان
+    // بيعدّ خصومات الحساب بس — رقمين مختلفين لنفس الحاجة في نفس التطبيق (قراره ٢٩/١٢:
+    // «الدكتور لو شاف رقمين مختلفين مش هيثق في ولا واحد»).
+    val visitDiscs = visits.filter { com.drbadr.myclinic.core.Money.discountOf(it) > 0 }
     val balanceNow = Math.round((servicesTotal - paidTotal - discTotal) * 100.0) / 100.0
 
     fun plain(v: Double): String = if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()
@@ -581,9 +585,22 @@ fun EditMoneyDialog(
                     }
 
                     // ---- الخصومات
-                    Text("الخصومات (" + discounts.count { it.id !in gone } + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
-                    if (discounts.none { it.id !in gone }) {
+                    Text("الخصومات (" + (discounts.count { it.id !in gone } + visitDiscs.size) + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+                    if (discounts.none { it.id !in gone } && visitDiscs.isEmpty()) {
                         Text("مفيش خصومات", style = MaterialTheme.typography.bodySmall)
+                    }
+                    // خصومات الزيارات: بتتعرض زي التاب، وبتتعدّل من سعر الزيارة نفسها فوق.
+                    visitDiscs.forEach { v ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("خصم على زيارة", style = MaterialTheme.typography.bodyMedium)
+                                Text(Fmt.date(v.at), style = MaterialTheme.typography.bodySmall)
+                            }
+                            Text(
+                                com.drbadr.myclinic.core.Fmt.money(com.drbadr.myclinic.core.Money.discountOf(v) / 100.0),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                     }
                     discounts.filter { it.id !in gone }.forEach { d ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
