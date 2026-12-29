@@ -1530,7 +1530,12 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                 // مش خمس تابات، والشريط كان بياكل المساحة اللي خانة الباسورد وزرار
                 // الدخول محتاجينها على ٧٦٨×١٢٨٠. المساحة اللي كان محجوزة له بترجع
                 // للقفل، مش تفضل فاضية تحته.
-                Column(Modifier.weight(1f).padding(bottom = if (state.locked) 0.dp else BarHeight)) {
+                // **حافة المحتوى = حد الكبسولة، مش ارتفاع الشريط.** الحجز هنا كان
+                // BarHeight (١٠٤dp) والكبسولة بتبدأ على ٦٨dp، فالـ٣٦dp اللي بينهم كانوا
+                // فراغ بتدرّج الخلفية — الدكتور سمّاهم «سكام/ضباب فوق البار» (٢٩/١٢ ٢١:٣٧).
+                // الرقم بقى BarContentInset (٧٦dp = ٦٨ + ٨ تنفّس)، فالمحتوى بيقف فوق
+                // الكبسولة بـ٨dp بدل ٣٦dp.
+                Column(Modifier.weight(1f).padding(bottom = if (state.locked) 0.dp else BarContentInset)) {
                     // عنوان الصفحة لو الشاشة ليها واحد مختلف عن اسمها في القايمة.
                     state.route.pageHead?.let { head ->
                         Text(
