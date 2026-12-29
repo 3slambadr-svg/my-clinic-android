@@ -989,6 +989,20 @@ class Money(private val repo: ClinicRepo) {
             val cents = (abs % 100L).toInt()
             return if (cents == 0) pounds else String.format(Locale.US, "%s.%02d", pounds, cents)
         }
+
+        /**
+         * رقم للعرض في الجداول: فواصل آلاف، من غير «ج.م» (SPEC 553).
+         *
+         * ليه مش `plainOf`: ده بيملا خانة إدخال («دفع السعر كله» في شاشة الدفع)،
+         * والفاصلة جوه خانة رقم بتتقرا وتتكسر بالمسح. العرض له دالة، والإدخال له دالة،
+         * والاتنين من نفس الحساب بالقروش — الفرق في الشكل بس.
+         */
+        fun numOf(piasters: Long): String {
+            val abs = if (piasters < 0L) -piasters else piasters
+            val pounds = String.format(Locale.US, "%,d", abs / 100L)
+            val cents = (abs % 100L).toInt()
+            return if (cents == 0) pounds else String.format(Locale.US, "%s.%02d", pounds, cents)
+        }
     }
 }
 
