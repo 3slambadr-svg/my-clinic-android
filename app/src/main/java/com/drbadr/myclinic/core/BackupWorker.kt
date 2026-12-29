@@ -112,7 +112,16 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val json = BackupPayload.build(repo, now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
         return when (val r = DriveBackup(tokens, applicationContext).backupNow(json, "clinic-backup-$stamp.json")) {
             is DriveBackup.Result.Ok<BackupFile> -> {
-                diag.record("BACKUP", "تم", "نسخة احتياطية: ${r.value.name} (${r.value.size} بايت)")
+                // **ممنوع اسم الملف في السطر ده.** الاسم فيه الساعة 24
+                // («clinic-backup-2026-12-29-1842.json») وده سطر بيتعرض للدكتور في
+                // «سجل الأخطاء» زي ما هو — فالتطبيق اللي كله بيقول «6:42 م» كان
+                // بيقول «1842» في المكان اللي بيدوّر فيه على سبب عطل.
+                // السطر بيقول الوقت بنفس دالة التطبيق (`Fmt.stamp`، 12 ساعة بص/م) —
+                // نفس اللي قايمة الاسترجاع بتعرض بيه النسخة. والاسم نفسه مابتلمسش:
+                // الاسترجاع بيتعرف على الملف بالـ`id` مش بالاسم.
+                val whenText = Fmt.stamp(r.value.modifiedTime)
+                    .ifBlank { Fmt.dateTime(java.time.Instant.now()) }
+                diag.record("BACKUP", "تم", "نسخة احتياطية: $whenText (${r.value.size} بايت)")
                 // علامة الفحص الدوري: «آخر نجاح» مش «آخر محاولة». من غيرها الفحص
                 // مايعرفش يفرّق بين باكب بيفشل (وبيقول) وباكب مابقاش بيتشغّل أصلاً.
                 HealthState.backupOk(applicationContext)
