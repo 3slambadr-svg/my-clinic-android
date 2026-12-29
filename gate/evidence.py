@@ -252,23 +252,50 @@ def main():
 
     before_total, before_unread = unread_from_prefs()
     say("before: alerts=%d unread=%d" % (before_total, before_unread))
-    pt = tap_once("جرّب إشعار", scroll=True, exact=True)
-    posted = 0
-    if pt:
-        posted = 1
-        # the row moves the first time it is pressed: a note line («طلع إشعار تجريبي…»)
-        # appears above it and shifts the button down, so pressing the same point again
-        # lands on nothing (run 52415263226: 12 presses, 1 alert). Re-find, then read the
-        # app's own count, and stop when it is past nine.
-        for _ in range(16):
-            time.sleep(0.6)
-            _, unread_now = unread_from_prefs()
-            if unread_now >= 12:
-                break
-            pt2 = tap_once("جرّب إشعار", exact=True)
-            if not pt2:
-                break
-            posted += 1
+    def press_until(target=12, max_presses=40):
+        """Press «جرّب إشعار» until the app's own count passes nine.
+
+        A blind burst does not work: the first press adds a note line that shifts the
+        row, and anything the screen puts in front of the button (a permission card, a
+        system dialog) swallows every press after it. So each press is checked against
+        the count the app itself stored, and a press that moves nothing is followed by
+        a look at the screen and a way out of whatever is on top.
+        """
+        presses = 0
+        stuck = 0
+        while presses < max_presses:
+            total0, unread0 = unread_from_prefs()
+            if unread0 >= target:
+                return presses, unread0
+            clear_anr()
+            drive.dismiss_permission_card()
+            pt = tap_once("جرّب إشعار", scroll=True, exact=True)
+            if not pt:
+                stuck += 1
+                say("press %d: «جرّب إشعار» not reachable, screen: %s"
+                    % (presses + 1, " | ".join(texts())[:200]))
+                if stuck >= 3:
+                    return presses, unread0
+                drive.sh("input", "keyevent", "KEYCODE_BACK")
+                time.sleep(1.0)
+                continue
+            presses += 1
+            moved = False
+            for _ in range(5):
+                time.sleep(0.8)
+                total1, unread1 = unread_from_prefs()
+                if unread1 > unread0:
+                    moved = True
+                    break
+            if not moved:
+                say("press %d moved nothing; screen: %s"
+                    % (presses, " | ".join(texts())[:200]))
+                drive.sh("input", "keyevent", "KEYCODE_BACK")
+                time.sleep(1.0)
+        return presses, unread_from_prefs()[1]
+
+    posted, unread = press_until(12, 40)
+    FACTS["posted"] = posted
     time.sleep(1.0)
     total, unread = unread_from_prefs()
     FACTS.update({"alerts": total, "unread": unread, "posted": posted})
