@@ -1,73 +1,30 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuite name="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" tests="8" failures="8" errors="0" skipped="0" time="115.277" timestamp="2026-12-29T03:27:11" hostname="localhost">
+<testsuite name="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" tests="8" failures="2" errors="0" skipped="0" time="96.305" timestamp="2026-12-29T03:57:45" hostname="localhost">
   <properties>
     <property name="device" value="emulator-5554 - 14" />
     <property name="flavor" value="" />
     <property name="project" value=":app" />
   </properties>
-  <testcase name="theExpenseDialogAtFont1" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="17.897">
-    <failure>java.lang.AssertionError: حوار المصروف على خط 1.0
-حوار المصروف على خط 1.0: الدرج مافتحش — مفيش شاشة مصروفات تتقاس
-at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.expenseDialog(GlassDialogsAtFont2Test.kt:194)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theExpenseDialogAtFont1(GlassDialogsAtFont2Test.kt:198)
-</failure>
-  </testcase>
-  <testcase name="theExpenseDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="15.595">
-    <failure>java.lang.AssertionError: حوار المصروف على خط 2.0
-حوار المصروف على خط 2.0: الدرج مافتحش — مفيش شاشة مصروفات تتقاس
-at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.expenseDialog(GlassDialogsAtFont2Test.kt:194)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theExpenseDialogAtFont2(GlassDialogsAtFont2Test.kt:201)
-</failure>
-  </testcase>
-  <testcase name="theConflictDialogAtFont1" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="13.213">
-    <failure>java.lang.AssertionError: حوار التعارض على خط 1.0
-حوار التعارض على خط 1.0: نص مرسوم فوق نص — «ملف المريض» × «200 ج.م» · «ملف المريض» × «منى (مساعد)» · «ملف المريض» × «300 ج.م» · «ملف المريض» × «د. محمود» · «تعديل البيانات» × «300 ج.م»
-at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.conflictDialog(GlassDialogsAtFont2Test.kt:262)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theConflictDialogAtFont1(GlassDialogsAtFont2Test.kt:266)
-</failure>
-  </testcase>
-  <testcase name="theConflictDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="12.383">
-    <failure>java.lang.AssertionError: حوار التعارض على خط 2.0
-حوار التعارض على خط 2.0: نص مرسوم فوق نص — «د. محمود» × «دفعة متعارضة» · «د. محمود» × «أحمد محمود» · «تعديل البيانات» × «زيارة من غير حجز» · «تعديل البيانات» × «التاني» · «ملف المريض» × «الأول»
-at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.conflictDialog(GlassDialogsAtFont2Test.kt:262)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theConflictDialogAtFont2(GlassDialogsAtFont2Test.kt:269)
-</failure>
-  </testcase>
-  <testcase name="theNewPatientDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="11.631">
-    <failure>java.lang.AssertionError: حوار المريض الجديد على خط ٢.٠
-حوار المريض الجديد على خط ٢.٠: نص مرسوم فوق نص — «د. محمود» × «مريض جديد» · «حجز جديد» × «الاسم» · «حجوزات النهاردة» × «رقم الموبايل / واتساب» · «مستنيين الدكتور» × «رقم الموبايل / واتساب» · «0» × «رقم الموبايل / واتساب»
-at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theNewPatientDialogAtFont2(GlassDialogsAtFont2Test.kt:291)
-</failure>
-  </testcase>
-  <testcase name="theExpenseDialogAtFont13" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="14.461">
-    <failure>java.lang.AssertionError: حوار المصروف على خط 1.3
-حوار المصروف على خط 1.3: الدرج مافتحش — مفيش شاشة مصروفات تتقاس
-at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.expenseDialog(GlassDialogsAtFont2Test.kt:194)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theExpenseDialogAtFont13(GlassDialogsAtFont2Test.kt:204)
-</failure>
-  </testcase>
-  <testcase name="theMoneyDialogAtFont1" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="13.452">
+  <testcase name="theExpenseDialogAtFont1" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="13.64" />
+  <testcase name="theExpenseDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="11.764" />
+  <testcase name="theConflictDialogAtFont1" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="10.271" />
+  <testcase name="theConflictDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="10.885" />
+  <testcase name="theNewPatientDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="10.554" />
+  <testcase name="theExpenseDialogAtFont13" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="12.181" />
+  <testcase name="theMoneyDialogAtFont1" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="12.154">
     <failure>java.lang.AssertionError: حوار تعديل الفلوس على خط 1.0
 حوار تعديل الفلوس على خط 1.0: «حفظ» مش موجود — الحوار مافتحش، فمفيش حاجة تتقاس
-حوار تعديل الفلوس على خط 1.0: نص مرسوم فوق نص — «د. محمود» × «غيّر أي مبلغ من هنا — » · «مدير» × «غيّر أي مبلغ من هنا — » · «ملف المريض» × «400 ج.م · 26/12/2026» · «ملف المريض» × «مفيش» · «ملف المريض» × «200 ج.م»
 at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.moneyDialog(GlassDialogsAtFont2Test.kt:147)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont1(GlassDialogsAtFont2Test.kt:151)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.moneyDialog(GlassDialogsAtFont2Test.kt:178)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont1(GlassDialogsAtFont2Test.kt:182)
 </failure>
   </testcase>
-  <testcase name="theMoneyDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="14.99">
+  <testcase name="theMoneyDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="13.141">
     <failure>java.lang.AssertionError: حوار تعديل الفلوس على خط 2.0
 حوار تعديل الفلوس على خط 2.0: «حفظ» مش موجود — الحوار مافتحش، فمفيش حاجة تتقاس
-حوار تعديل الفلوس على خط 2.0: نص مرسوم فوق نص — «مدير» × «تعديل الفلوس — أحمد مح» · «مدير» × «غيّر أي مبلغ من هنا — » · «ملف المريض» × «غيّر أي مبلغ من هنا — » · «ملف المريض» × «خدمات الزيارة الحالية» · «ملف المريض» × «متأخر من قبل»
 at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.moneyDialog(GlassDialogsAtFont2Test.kt:147)
-at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont2(GlassDialogsAtFont2Test.kt:154)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.moneyDialog(GlassDialogsAtFont2Test.kt:178)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont2(GlassDialogsAtFont2Test.kt:185)
 </failure>
   </testcase>
 </testsuite>

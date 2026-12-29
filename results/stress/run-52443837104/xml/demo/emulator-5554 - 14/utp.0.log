@@ -1,0 +1,68 @@
+INFO: Constructing runner from config.
+INFO: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.drbadr.myclinic.demo"
+    test_package: "com.drbadr.myclinic.demo.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output"
+    }
+    args_map {
+      key: "class"
+      value: "com.drbadr.myclinic.layout.GlassDialogsAtFont2Test"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+INFO: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk"
+  install_options {
+  }
+}
+apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk"
+  install_options {
+  }
+}
+
+INFO: No installables found in test fixture. Nothing to install.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk] on device emulator-5554.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk] on device emulator-5554.
+INFO: Start logcat streaming.
+INFO: Running Android Instrumentation driver.
+INFO: Copying files from device to host: /sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output to /home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/connected_android_test_additional_output/demoAndroidTest/connected/emulator-5554 - 14
+INFO: Stop logcat streaming.
+INFO: Execute com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theExpenseDialogAtFont1: PASSED
+INFO: Execute com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theExpenseDialogAtFont2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theConflictDialogAtFont1: PASSED
+INFO: Execute com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theConflictDialogAtFont2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theNewPatientDialogAtFont2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theExpenseDialogAtFont13: PASSED
+SEVERE: Execute com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont1: FAILED
+java.lang.AssertionError: java.lang.AssertionError: حوار تعديل الفلوس على خط 1.0
+حوار تعديل الفلوس على خط 1.0: «حفظ» مش موجود — الحوار مافتحش، فمفيش حاجة تتقاس
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.moneyDialog(GlassDialogsAtFont2Test.kt:178)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont1(GlassDialogsAtFont2Test.kt:182)
+
+java.lang.AssertionError: حوار تعديل الفلوس على خط 1.0
+حوار تعديل الفلوس على خط 1.0: «حفظ» مش موجود — الحوار مافتحش، فمفيش حاجة تتقاس
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.moneyDialog(GlassDialogsAtFont2Test.kt:178)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont1(GlassDialogsAtFont2Test.kt:182)
+SEVERE: Execute com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont2: FAILED
+java.lang.AssertionError: java.lang.AssertionError: حوار تعديل الفلوس على خط 2.0
+حوار تعديل الفلوس على خط 2.0: «حفظ» مش موجود — الحوار مافتحش، فمفيش حاجة تتقاس
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.moneyDialog(GlassDialogsAtFont2Test.kt:178)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont2(GlassDialogsAtFont2Test.kt:185)
+
+java.lang.AssertionError: حوار تعديل الفلوس على خط 2.0
+حوار تعديل الفلوس على خط 2.0: «حفظ» مش موجود — الحوار مافتحش، فمفيش حاجة تتقاس
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.moneyDialog(GlassDialogsAtFont2Test.kt:178)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont2(GlassDialogsAtFont2Test.kt:185)

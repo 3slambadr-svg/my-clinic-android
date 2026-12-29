@@ -86,29 +86,28 @@ emulator-5554 - 14 Tests 1/15 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 2/15 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 3/15 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 4/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 5/15 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 6/15 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 7/15 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 8/15 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 9/15 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 10/15 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 11/15 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 12/15 completed. (0 skipped) (0 failed)
 
 > Task :app:connectedDemoAndroidTest
 
 com.drbadr.myclinic.states.RotationInDialogsTest > rotationKeepsTheExpenseDialogAndItsAmount[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: حوار «مصروف جديد» مافتحش (مفيش «حفظ»، و«إجمالي الشهر» لسه على الشاشة) — مفيش حاجة تتقاس. اللي دوسنا عليه: المرشحين(1) = [0:39,336→408,446] · دوستا على #0. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا, 600 ج.م, مستلزمات, 350 ج.م, آخر المصروفات, مستلزمات]
+	java.lang.AssertionError: المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=false، وبعد الرجوع=false. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا]
 	at org.junit.Assert.fail(Assert.java:89)
 
-emulator-5554 - 14 Tests 13/15 completed. (0 skipped) (1 failed)
-emulator-5554 - 14 Tests 14/15 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 15/15 completed. (0 skipped) (1 failed)
 Finished 15 tests on emulator-5554 - 14
 
 > Task :app:connectedDemoAndroidTest
 Tests on emulator-5554 - 14 failed: There was 1 failure(s).
 
 > Task :app:connectedDemoAndroidTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798514464484.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798516364864.json
 
 FAILURE: Build failed with an exception.
 
@@ -122,5 +121,5 @@ Execution failed for task ':app:connectedDemoAndroidTest'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 3m 57s
+BUILD FAILED in 3m 15s
 67 actionable tasks: 1 executed, 66 up-to-date
