@@ -1721,6 +1721,7 @@ class FirestoreRepo(
         val supplyFields = mapOf(
             "name" to s.name, "qty" to s.qty, "minQty" to s.minQty, "storeId" to s.storeId,
             "status" to s.status, "orderedAt" to s.orderedAt, "note" to s.note,
+            "movedFrom" to s.movedFrom, "movedAt" to s.movedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
         return if (idx >= 0) patchExisting("supplies", s.id, supplyFields) { supplyList.removeAll { it.id == s.id } }
@@ -1800,11 +1801,17 @@ class FirestoreRepo(
         refuseWrite("نقل مستلزمات")
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
-        supplyList[idx] = supplyList[idx].copy(storeId = storeId)
-        return patchExisting("supplies", itemId, mapOf(
-            "storeId" to storeId,
+        // النقل مش تغيير استور وبس: الحالة بترجع «مطلوب»، وتاريخ الإرسال بيتفضّى
+        // (تاريخ قديم على صنف «مطلوب» بيتقرا غلط)، والاستور اللي اتساب بيتسجل.
+        // الحكم كله في `SupplyMove` عشان المسارين مايفترقوش.
+        val at = Instant.now().toString()
+        val from = supplyList[idx].storeId
+        supplyList[idx] = SupplyMove.applied(supplyList[idx], storeId, at)
+        // `updatedBy` / `updatedAt` مع كل كتابة زي باقي المستودع — `patchExisting` مابيضيفهمش.
+        val fields = SupplyMove.fields(storeId, from, at) + mapOf(
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        )) { supplyList.removeAll { it.id == itemId } }
+        )
+        return patchExisting("supplies", itemId, fields) { supplyList.removeAll { it.id == itemId } }
     }
 
     override fun setSupplyStatus(itemId: String, status: String): WriteReceipt {
@@ -2418,7 +2425,9 @@ internal fun rowOf(
         if (f.has("minQty")) f.num("minQty").toInt() else 0,
         f.str("storeId"), Reminders.supplyStatusOf(f.str("status")), f.str("orderedAt"),
         // الاسم زي الصفحة: `note` (app.js:5635). صف قديم مالوش الحقل بيقرا فاضي، مش بيرمي.
-        note = f.str("note")
+        note = f.str("note"),
+        // حركة النقل (app.js:5461) — صف قديم مالوش الحقلين بيقرا فاضي زي `note`.
+        movedFrom = f.str("movedFrom"), movedAt = f.str("movedAt")
     )
     "prescriptions" -> {
         // البنود والملاحظات بتيجي مع الروشتة — روشتة فاضية بتطبع ورقة بيضة.
