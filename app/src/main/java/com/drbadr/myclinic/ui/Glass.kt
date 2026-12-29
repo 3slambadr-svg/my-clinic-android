@@ -418,7 +418,17 @@ fun GlassDialog(
             Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
                 title()
                 Spacer(Modifier.height(6.dp))
-                body()
+                // **الجسم بيتحرّك، والأزرار ثابتة.** على خط ٢.٠ حوار «دفعة متعارضة»
+                // كان بيطلع برة الشاشة من تحت و«بعدين» ماكانش موجود خالص — مفتاح
+                // الخروج من الحوار كان أول اللي بيتقصّ. السقف هنا بيضمن إن الأزرار
+                // توصلها دايمًا، والباقي بيتزحلق.
+                Column(
+                    Modifier
+                        .heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.55f).dp)
+                        .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                ) {
+                    body()
+                }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.End) {
                     confirm()
                 }

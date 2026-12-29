@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.PaymentConflict
@@ -55,7 +56,9 @@ fun ConflictScreen(
             Text(
                 "دفعة متعارضة",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                // لون النص من لوحة التطبيق مش من `onSurface`: في الوضع الليلي كان
+                // رمادي على رمادي والتباين واطي (جولة الجهاز ٢٩/١٢).
+                color = LocalPalette.current.text
             )
         },
         body = {
@@ -214,10 +217,13 @@ private fun ConflictSide(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
+                // **الوقت كامل، مش مقصوص.** كان سطر واحد بـ`Ellipsis`، و«ص/م» اللي
+                // بيفرّق ١:٠٦ عن ٢:٠٦ هو اللي بيتشال — يعني الحوار بيعرض وقتين
+                // متطابقين لدفعتين مختلفتين (جولة الجهاز ٢٩/١٢).
                 if (at > 0L) Fmt.dateTime(Instant.ofEpochMilli(at)) else "الوقت مش مسجل",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
         }
