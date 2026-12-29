@@ -7,7 +7,10 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.IdentityState
@@ -90,6 +93,25 @@ class PolishDeviceTest {
     } catch (t: Throwable) {
         log("POLISHCHECK FAIL shot $name — ${t.javaClass.simpleName}: ${t.message}")
         null
+    }
+
+    /** قصّة ١:١ من اللقطة حوالين حاجة معيّنة — العين بتشوف الضباب في القصّة، مش في الشاشة كلها. */
+    private fun crop(bmp: Bitmap?, name: String, topPx: Int, bottomPx: Int): String? {
+        if (bmp == null) return null
+        val t = topPx.coerceIn(0, bmp.height - 2)
+        val b = bottomPx.coerceIn(t + 1, bmp.height)
+        return try {
+            val cut = Bitmap.createBitmap(bmp, 0, t, bmp.width, b - t)
+            val dir = File(evidenceDir(), "layout-shots")
+            dir.mkdirs()
+            val f = File(dir, "$name.png")
+            FileOutputStream(f).use { cut.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            log("POLISHCHECK SHOT $name ${f.absolutePath} ${cut.width}x${cut.height} (crop y=$t..$b)")
+            f.absolutePath
+        } catch (th: Throwable) {
+            log("POLISHCHECK FAIL crop $name — ${th.javaClass.simpleName}: ${th.message}")
+            null
+        }
     }
 
     private fun texts(): List<String> = runCatching {
@@ -235,6 +257,36 @@ class PolishDeviceTest {
         rule.waitForIdle()
     }
 
+    /**
+     * الدرج نفسه (زرار ☰ «القائمة»). الدكتور قال «صفوف المزيد» وده ممكن يعني الدرج أو
+     * ليستة «المزيد» — فالصورة بتتاخد للاتنين، والحكم بيتكتب للاتنين.
+     */
+    private fun checkDrawer() {
+        val menu = runCatching {
+            rule.onAllNodesWithContentDescription("القائمة").onFirst().performClick()
+        }
+        if (menu.isFailure) {
+            log("POLISHCHECK FAIL open the drawer — no «القائمة» button: ${menu.exceptionOrNull()?.message}")
+            return
+        }
+        rule.waitForIdle()
+        shot("polish-02-drawer")
+        val buttons = buttonTexts()
+        val all = texts()
+        val gone = listOf("الرئيسية", "الحجوزات", "المرضى", "التقارير")
+        val inRows = gone.filter { title -> buttons.any { it == title } }
+        val anywhere = gone.filter { title -> all.any { it == title } }
+        check(
+            "the four rows are not in the drawer",
+            inRows.isEmpty(),
+            if (inRows.isEmpty()) "the drawer has none of them as a row — drawer texts: ${all.take(14)}"
+            else "the drawer still shows these as rows: $inRows"
+        )
+        if (anywhere.isNotEmpty() && inRows.isEmpty()) {
+            log("POLISHCHECK INFO drawer — the four appear elsewhere on the screen (bottom bar): $anywhere")
+        }
+    }
+
     /** ٣) الشهور أرقام + ٤) كلمة «ربح» اتشالت — على شاشة التقارير. */
     private fun checkReports(state: AppState) {
         state.open(Route.Reports)
@@ -283,12 +335,20 @@ class PolishDeviceTest {
         checkWhiteStrip(home)
         checkFollowUpCard()
         checkHazeAboveBar(home)
+        // قصّة ١:١ من حوالين الشريط: ١٦٠dp فوقه + الشريط نفسه. الضباب بيتشاف هنا.
+        runCatching {
+            val barTop = rule.onNodeWithTag("bottom-bar").fetchSemanticsNode().boundsInRoot.top.toInt()
+            crop(home, "polish-01b-bar-closeup", barTop - px(160f), barTop + px(90f))
+        }.onFailure { log("POLISHCHECK INFO bar close-up skipped — ${it.message}") }
 
-        // ---- «المزيد»
+        // ---- «المزيد» (ليستة التاب)
         checkMoreRows(state)
 
         // ---- التقارير
         checkReports(state)
+
+        // ---- الدرج (☰) آخر حاجة، عشان يفضل مفتوح لصورة أخيرة من غير ما نقفله
+        checkDrawer()
 
         if (failures.isNotEmpty()) {
             throw AssertionError("the six things on the main screen\n" + failures.joinToString("\n"))
