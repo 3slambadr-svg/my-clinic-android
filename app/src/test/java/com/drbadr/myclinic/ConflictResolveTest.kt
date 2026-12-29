@@ -34,7 +34,7 @@ import java.time.LocalDate
 class ConflictResolveTest {
 
     private val day = LocalDate.of(2026, 12, 28)
-    private val at = day.atTime(10, 0).toInstant()
+    private val at = day.atTime(10, 0).toInstant(java.time.ZoneOffset.UTC)
 
     /** مستودع في الذاكرة: بيسجّل اللي اتعمل فعلًا، مش النداءات. */
     private class FakeRepo(val pays: MutableList<Payment> = mutableListOf()) : ClinicRepo {
