@@ -1106,6 +1106,42 @@ def go_tab(label, timeout=12.0):
                       " | ".join(texts(ui())[:10])[:300]))
 
 
+def start_app_by_package(tries=3):
+    """Open the app by asking the system for its package, not by hunting for its icon.
+
+    The icon hunt is a real tap, but it is also a tap into the launcher: on a cold emulator the
+    drawer comes up, the icon is found, the app opens — and the drawer stays behind. Ten checks
+    then fell together because the tree they measured was the launcher's drawer, not the app.
+    `am start` asks the system to open the package, which is where the user's own tap ends up.
+
+    Falls back to `monkey` when the activity cannot be resolved, and to the icon only if the
+    package will not come to the front at all.
+    """
+    for t in range(tries):
+        sh("input", "keyevent", "KEYCODE_HOME")
+        time.sleep(1.5)
+        comp = ""
+        try:
+            out = sh("cmd", "package", "resolve-activity", "--brief", PKG)
+            for line in out.splitlines():
+                if "/" in line:
+                    comp = line.strip()
+        except Exception:
+            comp = ""
+        if comp:
+            sh("am", "start", "-n", comp)
+            how = "am start -n %s" % comp
+        else:
+            sh("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+            how = "monkey -p %s" % PKG
+        for _ in range(24):
+            time.sleep(0.5)
+            if PKG in top_activity():
+                return True, "%s (try %d, no launcher tap)" % (how, t + 1), ui()
+        time.sleep(2)
+    return False, "the package %s did not come to the front after %d tries" % (PKG, tries), ui()
+
+
 def open_app_from_launcher(label, tries=3):
     """Real tap on the app icon: home, then the app drawer, then the icon.
 
@@ -1474,7 +1510,10 @@ def run_path(cfg, phase, round_no):
     m = mark()
 
     if cfg.get("kind") == "launcher_icon":
-        ok, why, _ = open_app_from_launcher(cfg.get("launcherLabel") or CFG["launcherLabel"])
+        ok, why, _ = start_app_by_package()
+        if not ok:
+            ok, why2, _ = open_app_from_launcher(cfg.get("launcherLabel") or CFG["launcherLabel"])
+            why = why + " · " + why2
         rec["tap"] = why
         if not ok:
             check(cid, cfg["name"], "FAIL", why, d)
@@ -3208,9 +3247,12 @@ def patient_balance(name, d, tag):
             m = re.search(r"الرصيد\s*:?\s*(عليه|له)?\s*([\d,]+(?:\.\d+)?)", norm)
             if m:
                 val = float(m.group(2).replace(",", ""))
-                print("BALANCE-LABEL read=«%s» value=%s" % (line.strip()[:60], m.group(2)),
-                      flush=True)
-                return -val if m.group(1) == "له" else val
+                # **إشارة واحدة ثابتة: الدين بالسالب، والرصيد له بالموجب.** الكود كان
+                # بيطلع «عليه» بالموجب، والتعليق فوق بيقول العكس، فـC20d على رن
+                # 52447568741 قرا 200 -> 150 وحركة -50 لدفعة 50 وحكم أحمر على دفع صح.
+                debt = -val if m.group(1) != "له" else val
+                print("BALANCE-DEBT value=%s source=«%s»" % (debt, line.strip()[:60]), flush=True)
+                return debt
         # الملف بعد إعادة الشكل بيعرض الرصيد في مربع «المتبقي عليه» / «رصيد له» / «مسدد»،
         # والقيمة سطر لوحدها تحته — مش سطر «الرصيد: عليه ٢٠٠ ج.م» زي الأول.
         for i, line in enumerate(lines):
@@ -3222,20 +3264,24 @@ def patient_balance(name, d, tag):
                 for nxt in lines[i:i + 4]:
                     m2 = re.search(r"([\d,]+(?:\.\d+)?)\s*ج", nxt.translate(AR_DIGITS))
                     if m2:
-                        print("BALANCE-LABEL read=«%s» value=%s line=«%s»"
-                              % (line.strip()[:60], m2.group(1), nxt.strip()[:40]), flush=True)
-                        return float(m2.group(1).replace(",", ""))
+                        # «إجمالي المبلغ على المريض» دين — بالسالب زي كل دين تاني هنا.
+                        debt = -float(m2.group(1).replace(",", ""))
+                        print("BALANCE-DEBT value=%s source=card line=«%s»"
+                              % (debt, nxt.strip()[:40]), flush=True)
+                        return debt
             if "مسدد" == norm.strip() and "القديم كله متسدد" not in norm:
                 print("BALANCE-LABEL read=«%s» value=0 (settled)" % line.strip()[:60], flush=True)
                 return 0.0
             if "المتبقي عليه" in norm or "رصيد له" in norm:
-                sign = -1.0 if "رصيد له" else 1.0
+                # «رصيد له» = فلوس ليه (موجب)، «المتبقي عليه» = دين (سالب).
+                sign = 1.0 if "رصيد له" in norm else -1.0
                 for nxt in lines[i:i + 4]:
                     m2 = re.search(r"([\d,]+(?:\.\d+)?)\s*ج", nxt.translate(AR_DIGITS))
                     if m2:
-                        print("BALANCE-LABEL read=«%s» value=%s line=«%s»"
-                              % (line.strip()[:60], m2.group(1), nxt.strip()[:40]), flush=True)
-                        return sign * float(m2.group(1).replace(",", ""))
+                        debt = sign * float(m2.group(1).replace(",", ""))
+                        print("BALANCE-DEBT value=%s source=«%s» line=«%s»"
+                              % (debt, line.strip()[:40], nxt.strip()[:40]), flush=True)
+                        return debt
         return None
 
     lines = texts(ui())
@@ -4048,7 +4094,10 @@ def run_real():
     d = os.path.join(OUT, cid)
     os.makedirs(d, exist_ok=True)
     shot(os.path.join(d, "shot_before.png"))
-    ok, why, _ = open_app_from_launcher(CFG.get("launcherLabel") or "My clinic")
+    ok, why, _ = start_app_by_package()
+    if not ok:
+        ok, why2, _ = open_app_from_launcher(CFG.get("launcherLabel") or "My clinic")
+        why = why + " · " + why2
     shot(os.path.join(d, "shot_450ms.png"))
     if not ok:
         check(cid + "a", "real_build_opens", "FAIL", "the real build did not open: %s" % why, d)
