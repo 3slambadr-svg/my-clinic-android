@@ -492,43 +492,37 @@ fun HomeScreen(state: AppState) {
                                 maxLines = 4,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                            Text(
-                                Fmt.time(b.at),
-                                style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark)
-                            )
                             val sub = buildList {
                                 if (b.isFollowUp) add("متابعة")
                                 if (b.note.isNotBlank()) add(b.note)
                             }.joinToString(" · ")
-                            // سطر «متابعة · ملاحظة»: على 2.0 الوقت والقرص والزرار
-                            // والأيقونتين بياكلوا العرض، والعمود الفاضل بيبقى أضيق من
-                            // النص — «حساسية» طلعت بنقط (`ellipsized=true`، رن
-                            // 52043504865، api34-small، خط 2.0). بيلف على قد ما
-                            // يحتاج بدل ما يتقص، والسقف سطر واحد بيفضل تحت 1.5 عشان
-                            // شكل 1.0 مايتغيّرش.
-                            val subWrapAll = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
-                            if (sub.isNotBlank()) Text(
-                                sub, Modifier.weight(1f),
-                                style = TextStyle(fontSize = TS.meta, color = p.muted),
-                                maxLines = if (subWrapAll) Int.MAX_VALUE else 1,
-                                overflow = TextOverflow.Ellipsis
-                            ) else Spacer(Modifier.weight(1f))
-                            val warnNow = com.drbadr.myclinic.core.BookingStatus.waiting(st)
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = if (warnNow) p.warnWeak else p.surface2,
-                                border = BorderStroke(1.dp, if (warnNow) p.warn else p.line)
-                            ) {
+                            // سطر «متابعة · ملاحظة»: على 2.0 الوقت والقرص والزرار والأيقونتين
+                            // بياكلوا العرض، والعمود الفاضل بيبقى أضيق من أطول كلمة — «حساسية»
+                            // طلعت بنقط في عمود ٢٠dp (رن 52397345812، api34-font2:
+                            // paragraph=20x492، node=20x115، ellipsized=true). اللي كان ناقص
+                            // مش سقف السطور: العمود نفسه كان بيتعصر. من 1.5 وفوق السطر بياخد
+                            // عرض الشريط لوحده، والوقت والحالة والأزرار بيلفّوا في FlowRow
+                            // بدل ما يتزاحموا. تحت 1.5 الشكل زي ما هو بالحرف.
+                            val wideFont = LocalDensity.current.fontScale >= 1.5f
+                            val timeText: @Composable () -> Unit = {
                                 Text(
-                                    com.drbadr.myclinic.core.BookingStatus.label(st),
-                                    Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                    style = TextStyle(fontSize = TS.pill, color = p.text)
+                                    Fmt.time(b.at),
+                                    style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark)
                                 )
+                            }
+                            val warnNow = com.drbadr.myclinic.core.BookingStatus.waiting(st)
+                            val statusPill: @Composable () -> Unit = {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (warnNow) p.warnWeak else p.surface2,
+                                    border = BorderStroke(1.dp, if (warnNow) p.warn else p.line)
+                                ) {
+                                    Text(
+                                        com.drbadr.myclinic.core.BookingStatus.label(st),
+                                        Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                        style = TextStyle(fontSize = TS.pill, color = p.text)
+                                    )
+                                }
                             }
                             val next = when (st) {
                                 com.drbadr.myclinic.core.BookingStatus.BOOKED -> "وصل" to com.drbadr.myclinic.core.BookingStatus.ARRIVED
@@ -539,32 +533,77 @@ fun HomeScreen(state: AppState) {
                             // الحالة اللي جنبه (الشريط الدهبي) **علامة مش زرار**: مالهاش
                             // دوسة، وكانت أكتر حاجة بتشبه الزرار في السطر. اللي بيتداس هو
                             // الزرار الملوّن ده — وصل ← دخل ← خلص.
-                            if (next != null && state.identity.can("checkin")) ActionChip(
-                                text = next.first,
-                                ink = p.onFill,
-                                fill = p.primaryDark,
-                                line = p.primaryDark,
-                                onClick = { moveBooking(b, next.second) }
-                            )
+                            val advance: @Composable () -> Unit = {
+                                if (next != null && state.identity.can("checkin")) ActionChip(
+                                    text = next.first,
+                                    ink = p.onFill,
+                                    fill = p.primaryDark,
+                                    line = p.primaryDark,
+                                    onClick = { moveBooking(b, next.second) }
+                                )
+                            }
                             // واتساب على رقم المريض، برسالة الصفحة نفسها (queueItem، app.js:1978)،
                             // على واتساب بزنس زي كل رسايل المرضى.
                             val phone = state.repo.patient(b.patientId)?.phone ?: ""
                             // أيقونتين زي الصفحة (queueItem، app.js:1978-1979): واتساب ومسح.
                             // أيقونة مش كلمة، عشان عمود الاسم ياخد المساحة والاسم مايتكسرش.
-                            if (com.drbadr.myclinic.core.Wa.number(phone).isNotEmpty()) Box(
-                                Modifier.clickable {
-                                    com.drbadr.myclinic.core.Wa.intent(
-                                        phone,
-                                        "أهلاً " + b.patientName + "، عيادة " + (state.repo.clinicName() ?: "") + " 👋"
-                                    )?.let { i ->
-                                        runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                    }
-                                }.padding(4.dp)
-                            ) { LineIcon(R.drawable.ic_chat, 18, p.primaryDark, "واتساب") }
-                            if (state.identity.can("delete")) Box(
-                                Modifier.clickable { bookingToDelete = b }.padding(4.dp)
-                            ) { LineIcon(R.drawable.ic_trash, 16, p.danger, "مسح") }
-                            }   // Row: الوقت والحالة والأزرار
+                            val chatIcon: @Composable () -> Unit = {
+                                if (com.drbadr.myclinic.core.Wa.number(phone).isNotEmpty()) Box(
+                                    Modifier.clickable {
+                                        com.drbadr.myclinic.core.Wa.intent(
+                                            phone,
+                                            "أهلاً " + b.patientName + "، عيادة " + (state.repo.clinicName() ?: "") + " 👋"
+                                        )?.let { i ->
+                                            runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                        }
+                                    }.padding(4.dp)
+                                ) { LineIcon(R.drawable.ic_chat, 18, p.primaryDark, "واتساب") }
+                            }
+                            val trashIcon: @Composable () -> Unit = {
+                                if (state.identity.can("delete")) Box(
+                                    Modifier.clickable { bookingToDelete = b }.padding(4.dp)
+                                ) { LineIcon(R.drawable.ic_trash, 16, p.danger, "مسح") }
+                            }
+                            if (wideFont) {
+                                // السطر لوحده بعرض الشريط، وبلا سقف سطور: النص اللي بيتقصّ
+                                // بالنقط هو نفس العيب بشكل تاني.
+                                if (sub.isNotBlank()) Text(
+                                    sub,
+                                    Modifier.fillMaxWidth(),
+                                    style = TextStyle(fontSize = TS.meta, color = p.muted),
+                                    maxLines = Int.MAX_VALUE,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                FlowRow(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    timeText()
+                                    statusPill()
+                                    advance()
+                                    chatIcon()
+                                    trashIcon()
+                                }
+                            } else {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    timeText()
+                                    if (sub.isNotBlank()) Text(
+                                        sub, Modifier.weight(1f),
+                                        style = TextStyle(fontSize = TS.meta, color = p.muted),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    ) else Spacer(Modifier.weight(1f))
+                                    statusPill()
+                                    advance()
+                                    chatIcon()
+                                    trashIcon()
+                                }
+                            }
                         }       // Column: الاسم فوقهم
                     }
             }
