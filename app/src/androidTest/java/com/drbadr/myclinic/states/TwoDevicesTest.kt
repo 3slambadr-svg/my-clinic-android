@@ -198,8 +198,10 @@ class TwoDevicesTest {
         runCatching { controlReg.remove() }
         runCatching {
             val dir = File(ctx.filesDir, "stress").apply { mkdirs() }
-            File(dir, "two-devices-window.txt").writeText("live_refresh_window_ms=" + window + "\n")
-            File(dir, "two-devices-diag.txt").writeText(
+            // **التشخيص في نفس الملف اللي السكربت بيسحبه.** `two-devices-diag.txt` لوحده
+            // مااتسحبش خالص في رن 52426993036 — السكربت بيسحب أسماء بعينها، والملف
+            // الجديد مكانش فيها، فالتشخيص كله ضاع مع الرن.
+            File(dir, "two-devices-window.txt").writeText("live_refresh_window_ms=" + window + "\n" +
                 buildString {
                     appendLine("day=" + day + " bound=" + bound + " field=date limit=2000")
                     appendLine("listener_attached=" + repo.liveAttached())
