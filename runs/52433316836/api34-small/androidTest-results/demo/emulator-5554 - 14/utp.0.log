@@ -1,0 +1,46 @@
+INFO: Constructing runner from config.
+INFO: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.drbadr.myclinic.demo"
+    test_package: "com.drbadr.myclinic.demo.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output"
+    }
+    args_map {
+      key: "class"
+      value: "com.drbadr.myclinic.ConflictScreenDeviceTest"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+INFO: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk"
+  install_options {
+  }
+}
+apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk"
+  install_options {
+  }
+}
+
+INFO: No installables found in test fixture. Nothing to install.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk] on device emulator-5554.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk] on device emulator-5554.
+INFO: Start logcat streaming.
+INFO: Running Android Instrumentation driver.
+INFO: Copying files from device to host: /sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output to /home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/connected_android_test_additional_output/demoAndroidTest/connected/emulator-5554 - 14
+INFO: Stop logcat streaming.
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.keepFirstRestoresTheCloudAmount: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.keepSecondOnTheDemoBuild: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.theQuestionDoesNotAppearOnAnotherPatient: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.assistantWithoutAccountsSeesNoAmount: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.bothAreRightKeepsBothPayments: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.keepSecondWithAVoidingStore: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.theQuestionAppearsOnThePatientWhoOwnsIt: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.laterKeepsTheRecordAndStaysQuiet: PASSED
