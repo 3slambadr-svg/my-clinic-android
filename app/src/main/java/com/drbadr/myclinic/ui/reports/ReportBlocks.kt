@@ -266,10 +266,15 @@ fun MonthTable(rows: List<MonthMovement>, currentMonth: YearMonth) {
             )
             NumCell(Money.numOf(m.collected), 1f)
             NumCell(Money.numOf(m.expenses), 1f)
-            // بالكلام مش بإشارة: «ربح 300» / «خسارة 300» / «0» (SPEC 5.7 بعد التعديل).
+            // الربح **رقم بلونه، من غير كلمة** (طلبه ٢٩/١٢: «شيل ربح دي أصلاً»). الأخضر
+            // بيقول إنه ربح، والكلمة كانت بتاكل مساحة الخانة وتزحمها.
+            //
+            // «خسارة» سايبها: هي اللي بتقول الإشارة. الرقم السالب بيتعرض مطلق، فلو
+            // شيلت الكلمة كمان يبقى «300» أحمر ممكن يتقرا ٣٠٠ ليه — والفرق بين
+            // ربح وخسارة مش تفصيلة في جدول فلوس.
             NumCell(
                 when {
-                    m.profit > 0L -> "ربح " + Money.numOf(m.profit)
+                    m.profit > 0L -> Money.numOf(m.profit)
                     m.profit < 0L -> "خسارة " + Money.numOf(-m.profit)
                     else -> "0"
                 },
