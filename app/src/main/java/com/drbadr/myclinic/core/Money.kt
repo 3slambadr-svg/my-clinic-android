@@ -209,6 +209,7 @@ class Money(private val repo: ClinicRepo) {
         var sum = 0L
         for (p in repo.paymentsOf(v.patientId)) {
             if (p.visitId != v.id) continue
+            if (p.isVoided) continue
             val amount = piasters(p.amount)
             if (amount > 0L) sum += amount
         }
@@ -316,6 +317,8 @@ class Money(private val repo: ClinicRepo) {
         var sum = 0L
         // المبلغ السالب مش دفعة: بيتجاهل في الحساب، والكتابة بترفضه (`isValidAmount`).
         for (p in repo.paymentsOf(patientId)) {
+            // **الملغاة مش داخلة** (٢٩/١٢): المبلغ لسه في المستند والسجل، بس مش فلوس.
+            if (p.isVoided) continue
             val amount = piasters(p.amount)
             if (amount > 0L) sum += amount
         }

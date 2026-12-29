@@ -1115,6 +1115,31 @@ class FirestoreRepo(
         return receipt
     }
 
+    /**
+     * إلغاء بقرار: الكتابة **patch** على حقول الإلغاء بس.
+     *
+     * ليه patch مش `addPayment`: مسار الدفعة بيمرّ على transaction بيقارن المبلغ،
+     * والمبلغ هنا **مش بيتغيّر** — فلو مشينا من هناك، الـtransaction يقول «خلاص متسجلة»
+     * وحقول الإلغاء ماتوصلش للسحابة أبدًا. والحقول اللي بتتكتب هنا مش مبلغ، فمفيش
+     * التفاف على حارس التعارض.
+     */
+    override fun voidPayment(id: String, by: String): WriteReceipt {
+        refuseWrite("إلغاء دفعة")
+        val idx = paymentList.indexOfFirst { it.id == id }
+        if (idx < 0) {
+            lastError = "دفعة $id مش موجودة"
+            return WriteReceipt("payments", id, WriteState.FAILED)
+        }
+        val old = paymentList[idx]
+        val now = Instant.now()
+        paymentList[idx] = old.copy(voidedAt = now, voidedBy = by)
+        return patchExisting("payments", id, mapOf(
+            "voidedAt" to now.toString(),
+            "voidedBy" to by,
+            "updatedBy" to uid, "updatedAt" to now.toString()
+        )) { paymentList[idx] = old }
+    }
+
     override fun deletePayment(id: String): WriteReceipt {
         refuseWrite("مسح دفعة")
         // قبل الشيل: بعد `removeAll` مفيش حاجة تقول اسم المريض ولا المبلغ.
@@ -2045,7 +2070,9 @@ internal fun rowOf(
         at = instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
         recordedBy = f.str("by").ifBlank { f.str("recordedBy") },
         note = f.str("note"),
-        visitId = f.str("visitId")
+        visitId = f.str("visitId"),
+        voidedAt = instant(f.str("voidedAt")),
+        voidedBy = f.str("voidedBy")
     )
     "followups" -> FollowUp(
         id = id,
