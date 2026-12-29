@@ -692,6 +692,11 @@ fun HomeScreen(state: AppState) {
                                 // واللي تحت الكارت كان «متحوّل من 18/12 · اتأجل 4 مرات» —
                                 // فالدكتور مايعرفش الميعاد إمتى (طلبه 28/12 23:19).
                                 add("الميعاد " + Fmt.date(f.due))
+                                // التاريخ الأصلي معلومة، مش مكان: المتابعة بترجع
+                                // النهاردة (قرار ٢٩/١٢) وأصلها بيفضل مكتوب جانبها.
+                                f.prevDate?.takeIf { it != f.due }?.let {
+                                    add("الميعاد الأصلي " + Fmt.date(it))
+                                }
                                 if (f.note.isNotBlank()) add(f.note)
                                 // **تلات أرقام بدل رقم واحد** (طلبه ٢٩/١٢): «عليه» اللي
                                 // اتطلب منه، «سدد» اللي دفع، «فاضل» اللي لسه. الرقم الواحد
@@ -1054,8 +1059,12 @@ fun HomeScreen(state: AppState) {
     // بتفضل لأنها حساب، ودفعاتها مابتتلمسش.
     val doomed = bookingToDelete
     if (doomed != null) {
-        val pointing = state.repo.followUps().filter { it.bookingId == doomed.id }
-        val fromFollowUp = pointing.firstOrNull()
+        // **بندوّر بالطريقة اللي «حضر» بيكتب بيها فعلًا.** «حضر» بيحط معرّف المتابعة
+        // على **الحجز** (`followUpId`)، ومابيكتبش `bookingId` على المتابعة — فالبحث
+        // القديم (`followUps.filter { it.bookingId == doomed.id }`) كان بيرجع فاضي
+        // دايمًا، والحوار يقول «حجز عادي» ويخبّي الوعد اللي المسح بيعمله فعلًا.
+        val fromFollowUp = state.repo.followUps().firstOrNull { it.id == doomed.followUpId }
+            ?: state.repo.followUps().firstOrNull { it.bookingId == doomed.id }
         val visitsFromIt = state.repo.visitsOf(doomed.patientId).filter { it.bookingId == doomed.id }
         val paysOnThem = state.repo.paymentsOf(doomed.patientId).count { pay -> visitsFromIt.any { it.id == pay.visitId } }
         GlassAlertDialog(
