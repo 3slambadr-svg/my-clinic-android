@@ -145,17 +145,17 @@ INSTRUMENTATION_STATUS: class=com.drbadr.myclinic.states.RotationInDialogsTest
 INSTRUMENTATION_STATUS: current=10
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
 INSTRUMENTATION_STATUS: numtests=12
-INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=false، وبعد الرجوع=false. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا]
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: حوار «مصروف جديد» مافتحش (مفيش «حفظ»، و«إجمالي الشهر» لسه على الشاشة) — مفيش حاجة تتقاس. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا, 600 ج.م, مستلزمات, 350 ج.م, آخر المصروفات, مستلزمات]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:98)
+at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:79)
 
 INSTRUMENTATION_STATUS: stream=
 Error in rotationKeepsTheExpenseDialogAndItsAmount(com.drbadr.myclinic.states.RotationInDialogsTest):
-java.lang.AssertionError: المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=false، وبعد الرجوع=false. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا]
+java.lang.AssertionError: حوار «مصروف جديد» مافتحش (مفيش «حفظ»، و«إجمالي الشهر» لسه على الشاشة) — مفيش حاجة تتقاس. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا, 600 ج.م, مستلزمات, 350 ج.م, آخر المصروفات, مستلزمات]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:98)
+at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:79)
 
 INSTRUMENTATION_STATUS: test=rotationKeepsTheExpenseDialogAndItsAmount
 INSTRUMENTATION_STATUS_CODE: -2
@@ -191,13 +191,13 @@ INSTRUMENTATION_STATUS: test=theSamePaymentTakenOnBothDevicesIsChargedOnce
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 132.519
+Time: 166.055
 There was 1 failure:
 1) rotationKeepsTheExpenseDialogAndItsAmount(com.drbadr.myclinic.states.RotationInDialogsTest)
-java.lang.AssertionError: المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=false، وبعد الرجوع=false. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا]
+java.lang.AssertionError: حوار «مصروف جديد» مافتحش (مفيش «حفظ»، و«إجمالي الشهر» لسه على الشاشة) — مفيش حاجة تتقاس. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا, 600 ج.م, مستلزمات, 350 ج.م, آخر المصروفات, مستلزمات]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:98)
+at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:79)
 
 FAILURES!!!
 Tests run: 12,  Failures: 1

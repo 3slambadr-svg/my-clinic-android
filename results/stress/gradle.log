@@ -95,7 +95,7 @@ emulator-5554 - 14 Tests 9/12 completed. (0 skipped) (0 failed)
 > Task :app:connectedDemoAndroidTest
 
 com.drbadr.myclinic.states.RotationInDialogsTest > rotationKeepsTheExpenseDialogAndItsAmount[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=false، وبعد الرجوع=false. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا]
+	java.lang.AssertionError: حوار «مصروف جديد» مافتحش (مفيش «حفظ»، و«إجمالي الشهر» لسه على الشاشة) — مفيش حاجة تتقاس. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا, 600 ج.م, مستلزمات, 350 ج.م, آخر المصروفات, مستلزمات]
 	at org.junit.Assert.fail(Assert.java:89)
 
 emulator-5554 - 14 Tests 11/12 completed. (0 skipped) (1 failed)
@@ -105,7 +105,7 @@ Finished 12 tests on emulator-5554 - 14
 Tests on emulator-5554 - 14 failed: There was 1 failure(s).
 
 > Task :app:connectedDemoAndroidTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798509302308.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798509933547.json
 
 FAILURE: Build failed with an exception.
 
@@ -119,5 +119,5 @@ Execution failed for task ':app:connectedDemoAndroidTest'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 2m 52s
+BUILD FAILED in 3m 30s
 67 actionable tasks: 1 executed, 66 up-to-date

@@ -1,7 +1,7 @@
 
-�
-}
-AirplaneTestcom.drbadr.myclinic.states5theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk2��������:��������"�
+�
+|
+AirplaneTestcom.drbadr.myclinic.states5theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk2��������:�������s"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.AirplaneTest-theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk.txt"�
@@ -15,7 +15,7 @@
 device-info.cpuinfoandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 v
-AnimationsOffTestcom.drbadr.myclinic.states*everyScreenStillOpensWithAnimatorsDisabled2�����×�:�������%"�
+AnimationsOffTestcom.drbadr.myclinic.states*everyScreenStillOpensWithAnimatorsDisabled2��������:�������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.AnimationsOffTest-everyScreenStillOpensWithAnimatorsDisabled.txt"�
@@ -29,7 +29,7 @@ v
 device-info.cpuinfoandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 m
-BackFromEveryScreenTestcom.drbadr.myclinic.statesbackFromEveryTabReturnsHome2�������W:��������"�
+BackFromEveryScreenTestcom.drbadr.myclinic.statesbackFromEveryTabReturnsHome2��������:ū���ǫK"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.BackFromEveryScreenTest-backFromEveryTabReturnsHome.txt"�
@@ -41,9 +41,9 @@ m
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-w
-BackFromEveryScreenTestcom.drbadr.myclinic.states$backFromEveryDrawerScreenReturnsHome2��������:ͦ������"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+v
+BackFromEveryScreenTestcom.drbadr.myclinic.states$backFromEveryDrawerScreenReturnsHome2ū�����N:ի������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.BackFromEveryScreenTest-backFromEveryDrawerScreenReturnsHome.txt"�
@@ -57,7 +57,7 @@ w
 device-info.cpuinfoandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 o
-CheckoutServiceListTestcom.drbadr.myclinic.statestheCheckoutShowsThePriceList2ͦ������:֦������"�
+CheckoutServiceListTestcom.drbadr.myclinic.statestheCheckoutShowsThePriceList2ի���ə�:�������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.CheckoutServiceListTest-theCheckoutShowsThePriceList.txt"�
@@ -71,7 +71,7 @@ o
 device-info.cpuinfoandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 �
-DarkMidScreenTestcom.drbadr.myclinic.states5nightTurningOnWithTheBookingFormOpenKeepsItAndItsText2֦�����:�������"�
+DarkMidScreenTestcom.drbadr.myclinic.states5nightTurningOnWithTheBookingFormOpenKeepsItAndItsText2�������:����ғ�"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.DarkMidScreenTest-nightTurningOnWithTheBookingFormOpenKeepsItAndItsText.txt"�
@@ -85,7 +85,7 @@ o
 device-info.cpuinfoandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 �
-DarkMidScreenTestcom.drbadr.myclinic.states9nightTurningOnWithThePaymentDialogOpenKeepsItAndItsAmount2����ҁ�:������"�
+DarkMidScreenTestcom.drbadr.myclinic.states9nightTurningOnWithThePaymentDialogOpenKeepsItAndItsAmount2����ۍ�:��������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.DarkMidScreenTest-nightTurningOnWithThePaymentDialogOpenKeepsItAndItsAmount.txt"�
@@ -97,9 +97,9 @@ o
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-q
-EditMoneyTestcom.drbadr.myclinic.states)theMoneyEditorOpensWithThePatientsNumbers2������:�������)"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+r
+EditMoneyTestcom.drbadr.myclinic.states)theMoneyEditorOpensWithThePatientsNumbers2��������:��������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.EditMoneyTest-theMoneyEditorOpensWithThePatientsNumbers.txt"�
@@ -113,7 +113,7 @@ q
 device-info.cpuinfoandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 z
-RotationInDialogsTestcom.drbadr.myclinic.states*rotationKeepsTheNewPatientDialogAndItsName2�������8:��������"�
+RotationInDialogsTestcom.drbadr.myclinic.states*rotationKeepsTheNewPatientDialogAndItsName2��������:�����ͤ#"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.RotationInDialogsTest-rotationKeepsTheNewPatientDialogAndItsName.txt"�
@@ -125,17 +125,17 @@ z
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 y
-RotationInDialogsTestcom.drbadr.myclinic.states)rotationKeepsTheExpenseDialogAndItsAmount2�����Ϡ�:�����ʬt�
-�java.lang.AssertionError: المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=false، وبعد الرجوع=false. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا]
+RotationInDialogsTestcom.drbadr.myclinic.states)rotationKeepsTheExpenseDialogAndItsAmount2�����Ɣ0:���������
+�java.lang.AssertionError: حوار «مصروف جديد» مافتحش (مفيش «حفظ»، و«إجمالي الشهر» لسه على الشاشة) — مفيش حاجة تتقاس. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا, 600 ج.م, مستلزمات, 350 ج.م, آخر المصروفات, مستلزمات]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:98)
-java.lang.AssertionError�java.lang.AssertionError: المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=false، وبعد الرجوع=false. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا]
+at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:79)
+java.lang.AssertionError�java.lang.AssertionError: حوار «مصروف جديد» مافتحش (مفيش «حفظ»، و«إجمالي الشهر» لسه على الشاشة) — مفيش حاجة تتقاس. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا, 600 ج.م, مستلزمات, 350 ج.م, آخر المصروفات, مستلزمات]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:98)
+at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:79)
 "�
 
 logcatandroid�
@@ -148,9 +148,9 @@ at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialo
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-r
-StorageFailureTestcom.drbadr.myclinic.states$aFailedDiskWriteReachesThePaymentRow2��������:�������"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+q
+StorageFailureTestcom.drbadr.myclinic.states$aFailedDiskWriteReachesThePaymentRow2��������:������i"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.StorageFailureTest-aFailedDiskWriteReachesThePaymentRow.txt"�
@@ -164,7 +164,7 @@ r
 device-info.cpuinfoandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 v
-TwoDevicesTestcom.drbadr.myclinic.states-theSamePaymentTakenOnBothDevicesIsChargedOnce2������:�������k"�
+TwoDevicesTestcom.drbadr.myclinic.states-theSamePaymentTakenOnBothDevicesIsChargedOnce2�������p:��������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.TwoDevicesTest-theSamePaymentTakenOnBothDevicesIsChargedOnce.txt"�
