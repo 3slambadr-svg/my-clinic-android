@@ -309,6 +309,12 @@ class ConflictScreenDeviceTest {
                     tag + "=" + rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
                 }
         )
+        // **الصورة قبل أي قياس.** فحص الحدود بيسحب الجسم، والسحبة بتحرّك الشاشة — صورة
+        // بعدها بتوري حالة مش الحالة اللي الحوار بيفتح عليها (جولة ٢٩/١٢: فريم فونت ٢.٠
+        // كان بعد سحبة، والكروت بان منها سطر الوقت بس). فالفريم الأول هو لحظة الفتح.
+        if (!questionIsUp()) dump("owner file p1")
+        shot("conflict-01-question-on-owner-p1")
+
         // كل زرار جوه الشاشة وبيتلمس — بالبكسل، مش بالوجود في الشجرة. الزرار اللي جوه
         // منطقة بتمرر بيتقاس بعد سحبة واحدة (نفس قاعدة C26 في البواب)، و«بعدين» ممنوع
         // يحتاج سحبة: هو مفتاح الخروج، والإصلاح بيخليه بره المنطقة اللي بتتمرر.
@@ -325,7 +331,9 @@ class ConflictScreenDeviceTest {
             "screen=" + dm.widthPixels + "x" + dm.heightPixels + describeControls(measure)
         )
         if (!questionIsUp()) dump("owner file p1")
-        shot("conflict-01-question-on-owner-p1")
+        // نفس الحوار بعد القياس/السحبة: الفرق بين الاتنين هو اللي بيقول إن التراكب
+        // من السحبة ولا من الرسم نفسه.
+        shot("conflict-01b-same-question-after-bounds-check")
         closeOut("question on the owner")
     }
 
@@ -456,7 +464,7 @@ class ConflictScreenDeviceTest {
         check(
             "«احتفظ بالتاني» closes the question on the shipped demo store",
             !questionIsUp(),
-            "the dialog is still up after the press. store: " + after +
+            "conflict.both still up=" + questionIsUp() + " | store: " + after +
                 (if (s.repo.paymentsOf("p1").none { it.isVoided })
                     " — nothing was voided either, so the store under the screen refused the void " +
                         "(ClinicRepo.voidPayment defaults to FAILED, Model.kt:541; a DemoRepo that does not " +
