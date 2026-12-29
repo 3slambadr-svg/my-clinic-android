@@ -294,6 +294,22 @@ def _band_diff(ref, cur, y0, y1, step=12):
     return 1.0 - (same / float(total or 1))
 
 
+def _save_ppm(frame, path, step=4):
+    """A small P6 copy of one raw frame, so the start-up sequence can be looked at
+    afterwards instead of only being compared against a reference. No PNG encoder on
+    a bare runner; a PPM is three lines and PIL reads it."""
+    w, h, px = frame
+    ow, oh = w // step, h // step
+    buf = bytearray(b"P6\n%d %d\n255\n" % (ow, oh))
+    for y in range(0, oh * step, step):
+        row = y * w * 4
+        for x in range(0, ow * step, step):
+            i = row + x * 4
+            buf += bytes((px[i], px[i + 1], px[i + 2]))
+    with open(path, "wb") as f:
+        f.write(bytes(buf))
+
+
 def unread_from_prefs():
     raw = drive.dev_sh("run-as %s cat shared_prefs/clinic_alerts.xml" % PKG) or ""
     try:
@@ -573,6 +589,8 @@ def main():
             cur = _grab()
             grabs += 1
             now = (time.time() - t0) * 1000.0
+            if cur is not None and i == 0:
+                _save_ppm(cur, os.path.join(OUT, "startup-t1-%d-%dms.ppm" % (grabs, int(now))))
             if cur is not None and ref_frame is not None:
                 d = _band_diff(ref_frame, cur, band[0], band[1])
                 if d < 0.02:
