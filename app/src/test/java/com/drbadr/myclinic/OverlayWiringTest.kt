@@ -53,7 +53,7 @@ class OverlayWiringTest {
 
     @Test
     fun fillRunsTheOverlayAfterTheCloudRows() {
-        val fill = flat(bodyOf(source(), "private fun fill(name: String, docs: List<DocumentSnapshot>)"))
+        val fill = flat(bodyOf(source(), "private fun fill(name: String, docs: List<DocumentSnapshot>"))
         val cloud = fill.indexOf("fillFromCloud(")
         val overlay = fill.indexOf("overlayPending(")
         assertTrue("fill() لازم تنادي fillFromCloud", cloud >= 0)
