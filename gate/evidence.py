@@ -186,6 +186,39 @@ def press_at(pt, times=1, gap=0.45, why=""):
         time.sleep(gap)
 
 
+def button_point(label, min_gap=140, max_swipes=4):
+    """The button's own centre, only once it sits clear of the bottom bar band.
+
+    `center()` in the driver deliberately taps the bar when a node starts inside the
+    bar's band — that is the C17 fix, and it is right for a nav item. This button is
+    not a nav item: on run 52420086546 the status card had scrolled it to y=2034,
+    inside the band 1988..2274, so every press landed on the nav bar instead of the
+    button (posted=2, alerts=1, and the second press left the app). So the card is
+    scrolled until the control is clear of the band, and then the point is pressed
+    directly.
+    """
+    drive.visible_rect()   # fills _VISIBLE with the real window and the bar band
+    bar_top = drive._VISIBLE.get("bar_top")
+    want = drive._norm_label(label)
+    for i in range(max_swipes + 1):
+        nodes, _ = drive.parse(drive.ui())
+        for n in nodes:
+            if drive._norm_label(n["text"] or "") != want:
+                continue
+            nums = re.findall(r"-?\d+", n["bounds"] or "")
+            if len(nums) != 4:
+                continue
+            x1, y1, x2, y2 = (int(v) for v in nums)
+            gx, gy = (x1 + x2) // 2, (y1 + y2) // 2
+            if bar_top is None or gy < bar_top - min_gap:
+                return (gx, gy), n["bounds"], i
+            say("«%s» sits at y=%d inside the bar band (%s..) — scrolling it clear"
+                % (label, gy, bar_top))
+        drive.swipe_up()
+        time.sleep(0.9)
+    return None, None, max_swipes
+
+
 def unread_from_prefs():
     raw = drive.dev_sh("run-as %s cat shared_prefs/clinic_alerts.xml" % PKG) or ""
     try:
@@ -255,43 +288,41 @@ def main():
     def press_until(target=12, max_presses=40):
         """Press «جرّب إشعار» until the app's own count passes nine.
 
-        A blind burst does not work: the first press adds a note line that shifts the
-        row, and anything the screen puts in front of the button (a permission card, a
-        system dialog) swallows every press after it. So each press is checked against
-        the count the app itself stored, and a press that moves nothing is followed by
-        a look at the screen and a way out of whatever is on top.
+        Each press is checked against the count the app itself stored, and the button
+        is located again every time: the first press adds a note line that shifts the
+        row, and the card can scroll the button into the bottom bar band, where a tap
+        lands on the nav bar instead (run 52420086546).
         """
         presses = 0
-        stuck = 0
+        misses = 0
         while presses < max_presses:
-            total0, unread0 = unread_from_prefs()
+            _, unread0 = unread_from_prefs()
             if unread0 >= target:
                 return presses, unread0
             clear_anr()
             drive.dismiss_permission_card()
-            pt = tap_once("جرّب إشعار", scroll=True, exact=True)
+            pt, bounds, swipes = button_point("جرّب إشعار")
             if not pt:
-                stuck += 1
-                say("press %d: «جرّب إشعار» not reachable, screen: %s"
-                    % (presses + 1, " | ".join(texts())[:200]))
-                if stuck >= 3:
+                misses += 1
+                say("press %d: «جرّب إشعار» not clear after %d swipes; screen: %s"
+                    % (presses + 1, swipes, " | ".join(texts())[:200]))
+                if misses >= 3:
                     return presses, unread0
                 drive.sh("input", "keyevent", "KEYCODE_BACK")
                 time.sleep(1.0)
                 continue
+            drive.tap(pt[0], pt[1], "جرّب إشعار")
             presses += 1
             moved = False
             for _ in range(5):
                 time.sleep(0.8)
-                total1, unread1 = unread_from_prefs()
+                _, unread1 = unread_from_prefs()
                 if unread1 > unread0:
                     moved = True
                     break
             if not moved:
-                say("press %d moved nothing; screen: %s"
-                    % (presses, " | ".join(texts())[:200]))
-                drive.sh("input", "keyevent", "KEYCODE_BACK")
-                time.sleep(1.0)
+                say("press %d moved nothing (button at %s, bar_top=%s)"
+                    % (presses, bounds, drive._VISIBLE.get("bar_top")))
         return presses, unread_from_prefs()[1]
 
     posted, unread = press_until(12, 40)
@@ -304,11 +335,8 @@ def main():
     snap("02-notifications-after-posting.png")
 
     # back to the header, where the bell and its number are
-    drive.go_tab("الرئيسية")
+    open_app("حجوزات النهاردة")
     time.sleep(1.5)
-    if not any("حجوزات النهاردة" in x for x in texts()):
-        drive.sh("input", "keyevent", "KEYCODE_BACK")
-        time.sleep(1.5)
     dump("03-home-with-badge")
     snap("03-home-with-badge.png")
     bell_bounds, nums = digit_nodes()
