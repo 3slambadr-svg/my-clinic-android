@@ -4,6 +4,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.PaymentConflict
@@ -143,36 +146,36 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
             finish("$what (اتخطى: مقاس الخط ماتغيرش)")
             return
         }
+        // **نفس الدوسات اللي في `EditMoneySaveTest` بالحرف.** النسخة اللي كانت هنا
+        // بتفتح الملف بـ`clickText` وبعدين تستنى «حفظ» كنص، والرن ٥٢٤٤٣٨٣٧١٠٤ طلع
+        // «الحوار مافتحش» — وفي نفس اللانة `EditMoneySaveTest` حفظ السعر والخصم وطلع
+        // الإيصال، يعني الحوار بيفتح. الفرق كان في المسار مش في التطبيق.
         waitForHome()
         if (!tapTab("المرضى")) {
             problem("$what: تاب «المرضى» ماتداسش")
-            finish(what)
-            return
-        }
-        // الصف ممكن يكون تحت الطيّة في الليستة — السحب قبل الدوس.
-        revealText("أحمد محمود")
-        if (!clickText("أحمد محمود")) {
-            problem("$what: «أحمد محمود» مش في ليستة المرضى")
             restoreDevice()
             finish(what)
             return
         }
-        if (!waitForText("تعديل الفلوس")) {
-            problem("$what: ملف المريض مافتحش (مفيش «تعديل الفلوس»)")
+        runCatching {
+            rule.onAllNodesWithText("أحمد محمود").onFirst().performScrollTo().performClick()
+        }.onFailure { log("$what: الدوس على «أحمد محمود» فشل (${it.message})") }
+        rule.waitForIdle()
+        val tapped = runCatching {
+            rule.onAllNodesWithText("تعديل الفلوس").onFirst().performScrollTo().performClick()
+        }
+        if (tapped.isFailure) {
+            problem("$what: «تعديل الفلوس» ماتداسش (${tapped.exceptionOrNull()?.message})")
             restoreDevice()
             finish(what)
             return
         }
-        if (clickText("تعديل الفلوس")) {
-            if (waitForText("حفظ")) {
-                shot("money-dialog-font$scale")
-                checkLaidOut(what, "حفظ")
-                checkNoOverlap(what, "money_save")
-            } else {
-                problem("$what: «حفظ» مظهرش — حوار تعديل الفلوس مافتحش")
-            }
+        if (waitForTag("money_save")) {
+            shot("money-dialog-font$scale")
+            checkLaidOut(what, "حفظ")
+            checkNoOverlap(what, "money_save")
         } else {
-            problem("$what: «تعديل الفلوس» ماتداسش")
+            problem("$what: حوار تعديل الفلوس مافتحش (مفيش money_save)")
         }
         restoreDevice()
         finish(what)
