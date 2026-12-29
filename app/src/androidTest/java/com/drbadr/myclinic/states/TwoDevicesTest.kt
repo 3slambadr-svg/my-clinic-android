@@ -264,6 +264,9 @@ class TwoDevicesTest {
 
         // الدكتور بيفتح التطبيق: بيقرا 300 على المريض.
         val repo = FirestoreRepo(UID, readOnly = false)
+        // من غير الكولباك مفيش مستمع خالص (`attachLive` بترجع فورًا لو null)، فالشاشة
+        // اللي الاختبار بيقيس عليها مالهاش مستمع أصلًا — والنتيجة تبقى عن الهارنس.
+        repo.onLiveChange = { }
         val latch = CountDownLatch(1)
         repo.loadAll { _, _ -> latch.countDown() }
         latch.await(45, TimeUnit.SECONDS)

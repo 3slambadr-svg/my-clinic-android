@@ -49,6 +49,29 @@ open class StatesBase : ClinicStressBase() {
         }
     }
 
+    /**
+     * رجوع للرئيسية زي المستخدم: لحد ٣ دوسات، مع عدّاد.
+     *
+     * ليه مش دوسة واحدة: أي خانة بحث في التركيز بتاخد أول رجوع عشان تقفل الكيبورد —
+     * ده سلوك أندرويد، والمستخدم بيدوس تاني. اللي بيتقاس هو إن الشاشة ترجع، والعدّاد
+     * بيقول كام دوسة؛ لو بقى ٣ كل مرة يبقى فيه حاجة بتبلع الرجوع، وده اللي لازم يبان.
+     */
+    protected fun backToHome(what: String, maxPresses: Int = 3): Int {
+        var presses = 0
+        while (presses < maxPresses && !homeShown()) {
+            pressBack()
+            presses++
+            if (awaitCondition(PRESS_SETTLE_MS) { homeShown() }) break
+        }
+        if (!homeShown()) {
+            throw AssertionError(
+                "الرجوع من «$what» ماوصلش للرئيسية بعد $presses دوسات. " +
+                    "اللي على الشاشة دلوقتي: " + texts().take(30)
+            )
+        }
+        return presses
+    }
+
     /** الرجوع للرئيسية من أي شاشة، وبيرمي لو مارجعتش. */
     protected fun awaitHome(what: String, timeoutMs: Long = NAV_SETTLE_MS) {
         if (!awaitCondition(timeoutMs) { homeShown() }) {
