@@ -67,8 +67,13 @@ class RotationInDialogsTest : StatesBase() {
         val before = signature()
         openMoreRow("المصروفات")
         awaitScreenChanged("«المصروفات»", before)
-        val newExpense = rule.onAllNodes(hasText("+ مصروف جديد") and hasClickAction()).onFirst()
-        newExpense.performScrollTo().performClick()
+        // «آخر واحد» مش «أول واحد»: نفس النص ممكن يكون عنوان كارت وفوقه زرار.
+        val candidates = rule.onAllNodes(hasText("+ مصروف جديد") and hasClickAction())
+        val clicked = candidates.onLast()
+        val bounds = runCatching { clicked.fetchSemanticsNode().boundsInRoot.toString() }.getOrDefault("?")
+        clicked.performScrollTo().performClick()
+        rule.waitForIdle()
+        shot("rotate-expense-clicked")
         // **مش «مصروف جديد»**: النص ده على زرار الشاشة نفسها، فالفحص بيه كان بيعدّي
         // والحوار مقفول — والدليل إن الشاشة في الفشل كانت ليستة المصروفات. الحوار
         // بيعرف بحاجة مالهاش وجود في الليستة: زرار «حفظ».
@@ -78,7 +83,7 @@ class RotationInDialogsTest : StatesBase() {
         }
         assertTrue(
             "حوار «مصروف جديد» مافتحش (مفيش «حفظ»، و«إجمالي الشهر» لسه على الشاشة) — " +
-                "مفيش حاجة تتقاس. اللي على الشاشة: " + texts().take(30),
+                "مفيش حاجة تتقاس. اللي دوسنا عليه: $bounds. اللي على الشاشة: " + texts().take(30),
             dialogOpen
         )
         shot("rotate-expense-open")

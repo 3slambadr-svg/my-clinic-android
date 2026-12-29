@@ -1,6 +1,8 @@
 package com.drbadr.myclinic.states
 
 import android.graphics.Bitmap
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performImeAction
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.stress.ClinicStressBase
 import java.io.File
@@ -47,6 +49,36 @@ open class StatesBase : ClinicStressBase() {
                     "اللي على الشاشة دلوقتي: ${texts().take(30)}"
             )
         }
+    }
+
+    /**
+     * رجوع للرئيسية زي المستخدم: لحد ٣ دوسات، مع عدّاد.
+     *
+     * ليه مش دوسة واحدة: أي خانة بحث في التركيز بتاخد أول رجوع عشان تقفل الكيبورد —
+     * ده سلوك أندرويد، والمستخدم بيدوس تاني. اللي بيتقاس هو إن الشاشة ترجع، والعدّاد
+     * بيقول كام دوسة؛ لو بقى ٣ كل مرة يبقى فيه حاجة بتبلع الرجوع، وده اللي لازم يبان.
+     */
+    protected fun backToHome(what: String, maxPresses: Int = 3): Int {
+        // الكيبورد الأول: أي خانة في التركيز بتاخد أول رجوع، وده سلوك أندرويد مش عيب
+        // تطبيق. بنقفله بالإجراء بتاعه قبل ما ندوس، فالرجوع اللي بعد كده للتطبيق.
+        runCatching {
+            rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction()).onFirst()
+                .performImeAction()
+        }
+        rule.waitForIdle()
+        var presses = 0
+        while (presses < maxPresses && !homeShown()) {
+            pressBack()
+            presses++
+            if (awaitCondition(PRESS_SETTLE_MS) { homeShown() }) break
+        }
+        if (!homeShown()) {
+            throw AssertionError(
+                "الرجوع من «$what» ماوصلش للرئيسية بعد $presses دوسات. " +
+                    "اللي على الشاشة دلوقتي: " + texts().take(30)
+            )
+        }
+        return presses
     }
 
     /** الرجوع للرئيسية من أي شاشة، وبيرمي لو مارجعتش. */

@@ -21,8 +21,7 @@ class BackFromEveryScreenTest : StatesBase() {
             tapTab(label)
             awaitScreenChanged("تاب «$label»", before)
             shot("back-tab-" + label.hashCode())
-            pressBack()
-            awaitHome("تاب «$label»")
+            backToHome("تاب «$label»")
         }
         assertTrue("الرئيسية ظاهرة بعد الرجوع من كل تاب", homeShown())
     }
@@ -35,8 +34,7 @@ class BackFromEveryScreenTest : StatesBase() {
             openMoreRow(label)
             awaitScreenChanged("«$label» من «المزيد»", before)
             shot("back-screen-" + label.hashCode())
-            pressBack()
-            awaitHome("«$label»")
+            backToHome("«$label»")
         }
         assertTrue("الرئيسية ظاهرة بعد الرجوع من كل شاشة في الدرج", homeShown())
     }

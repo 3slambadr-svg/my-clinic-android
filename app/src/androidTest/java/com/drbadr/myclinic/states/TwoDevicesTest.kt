@@ -139,6 +139,8 @@ class TwoDevicesTest {
             )
         }
         val repo = FirestoreRepo(UID, readOnly = false)
+        // نفس السبب: من غير الكولباك مفيش مستمع، والنافذة تطلع -1 بحكم الهارنس.
+        repo.onLiveChange = { }
         val latch = CountDownLatch(1)
         repo.loadAll { _, _ -> latch.countDown() }
         latch.await(45, TimeUnit.SECONDS)
@@ -207,6 +209,10 @@ class TwoDevicesTest {
 
         // الدكتور بيفتح التطبيق: بيقرا 300 على المريض.
         val repo = FirestoreRepo(UID, readOnly = false)
+        // **مش سطر زيادة**: `attachLive` بترجع فورًا لو `onLiveChange` فاضية
+        // (`FirestoreRepo.kt:188`)، فمستودع من غير الكولباك ده بيفضل بلا مستمع خالص —
+        // والاختبار يقول «الشاشة ماشافتش» وهو اللي ماعندهاش مستمع أصلًا.
+        repo.onLiveChange = { }
         val latch = CountDownLatch(1)
         repo.loadAll { _, _ -> latch.countDown() }
         latch.await(45, TimeUnit.SECONDS)
