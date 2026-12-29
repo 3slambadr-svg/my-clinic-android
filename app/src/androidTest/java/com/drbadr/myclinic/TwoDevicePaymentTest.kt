@@ -70,17 +70,28 @@ class TwoDevicePaymentTest {
                 .setProjectId("demo-clinic")
                 .setApiKey("offline-only")
                 .build()
-            // The DEFAULT app, not a named one: FirestoreRepo without an injected db goes
-            // through Cloud.db(), which is FirebaseFirestore.getInstance() — the default app.
-            // A named app leaves the default uninitialised in the demo build (Cloud.configured
-            // is false there), so every write throws instead of queueing. That is exactly how
-            // the first run of this job died: the test failed and wrote no evidence at all.
-            if (FirebaseApp.getApps(ctx).isEmpty()) FirebaseApp.initializeApp(ctx, options)
-            // The network is off before anything is written: this test is the street, not the lab.
+            // A NAMED app, injected into the repo. Two failures taught this:
+            // - a named app alone is not enough, because FirestoreRepo without an injected db
+            //   goes through Cloud.db() (the default app), which the demo build never
+            //   initialises, so every write threw instead of queueing;
+            // - the default app alone is not enough either, because its Firestore has a cache
+            //   and `get()` answers from that cache without an error, so the load "succeeded"
+            //   with an empty mirror and the payment was refused for a missing patient.
+            // A named app that has never seen the network has no cache: the read fails the way
+            // the app's own cold start fails on a phone in the street, and the mirror is built
+            // from the queue. The repo is handed that db explicitly.
+            val app = FirebaseApp.getApps(ctx).firstOrNull { it.name == APP_NAME }
+                ?: FirebaseApp.initializeApp(ctx, options, APP_NAME)
             runCatching {
-                Tasks.await(FirebaseFirestore.getInstance().disableNetwork(), 30, TimeUnit.SECONDS)
+                Tasks.await(FirebaseFirestore.getInstance(app).disableNetwork(), 30, TimeUnit.SECONDS)
             }
         }
+
+        private const val APP_NAME = "two-device-payment"
+
+        fun db(): FirebaseFirestore = FirebaseFirestore.getInstance(
+            FirebaseApp.getInstance(APP_NAME)
+        )
 
         private fun arg(key: String): String =
             InstrumentationRegistry.getArguments().getString(key) ?: ""
@@ -143,7 +154,7 @@ class TwoDevicePaymentTest {
             uid
         )
 
-        val repo = FirestoreRepo(uid, readOnly = false)
+        val repo = FirestoreRepo(uid, readOnly = false, injectedDb = db())
         assertFalse("الشبكة مقفولة، فالتحميل لازم يفشل", loadOffline(repo))
         assertEquals(
             "المريض مش في المرآة، فالدفعة هترفض بدل ما تتسجل",
