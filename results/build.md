@@ -1,8 +1,8 @@
 # Build
 
-- commit: 31220d8e78fd239215d4c9022124151047df0d2d
-- run: 52523952704
-- at: 2026-12-29T12:59:09Z
+- commit: 1691154da91a9d619082244474c317c577198f7e
+- run: 52528473716
+- at: 2026-12-29T13:18:03Z
 - result: success
 
 ```
@@ -25,21 +25,16 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoManifest FROM-CACHE
 > Task :app:processDemoManifestForPackage FROM-CACHE
 > Task :app:processDemoResources FROM-CACHE
-> Task :app:compileDemoKotlin FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
-> Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoAndroidTestBuild SKIPPED
-> Task :app:bundleDemoClassesToRuntimeJar
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:processDemoAndroidTestManifest
 > Task :app:generateDemoAndroidTestBuildConfig FROM-CACHE
-> Task :app:checkDemoAndroidTestAarMetadata
 > Task :app:generateDemoAndroidTestResValues FROM-CACHE
+> Task :app:checkDemoAndroidTestAarMetadata
 > Task :app:mapDemoAndroidTestSourceSetPaths
 > Task :app:generateDemoAndroidTestResources FROM-CACHE
 > Task :app:mergeDemoAndroidTestResources FROM-CACHE
 > Task :app:processDemoAndroidTestResources FROM-CACHE
-> Task :app:compileDemoAndroidTestKotlin FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
 > Task :app:mergeDemoShaders
@@ -48,21 +43,33 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
+
+> Task :app:compileDemoKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:1244:30 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Today.kt:29:17 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+
+> Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
+> Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
 
 > Task :app:compileDemoUnitTestKotlin
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/test/java/com/drbadr/myclinic/BookingDocOracleTest.kt:114:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
 
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
+
+> Task :app:compileDemoAndroidTestKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidTest/java/com/drbadr/myclinic/money/MoneyDeviceZoneTest.kt:108:42 Check for instance is always 'true'.
+
 > Task :app:testDemoUnitTest
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 19, with a result file: 19
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798549033442.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798550157802.json
 
-BUILD SUCCESSFUL in 41s
-38 actionable tasks: 17 executed, 21 from cache
+BUILD SUCCESSFUL in 1m 5s
+38 actionable tasks: 20 executed, 18 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -147,7 +154,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:compileReadonlyKotlin
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:1238:30 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:1244:30 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Today.kt:29:17 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
 
 > Task :app:compileReadonlyJavaWithJavac
@@ -160,8 +167,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798549075376.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798550222443.json
 
-BUILD SUCCESSFUL in 1m 11s
+BUILD SUCCESSFUL in 57s
 74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
