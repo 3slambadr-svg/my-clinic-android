@@ -1,8 +1,8 @@
 # Build
 
-- commit: d269bac96a5b32d094dfa8dbcff25f7e85d361c9
-- run: 52602253216
-- at: 2026-12-29T20:03:49Z
+- commit: 759675c59b356771ec26520f7fabc6d8b7bf14e9
+- run: 52604773855
+- at: 2026-12-29T20:18:49Z
 - result: success
 
 ```
@@ -25,12 +25,8 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoManifest FROM-CACHE
 > Task :app:processDemoManifestForPackage FROM-CACHE
 > Task :app:processDemoResources FROM-CACHE
-> Task :app:compileDemoKotlin FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
-> Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoAndroidTestBuild SKIPPED
-> Task :app:bundleDemoClassesToCompileJar
-> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:processDemoAndroidTestManifest
 > Task :app:generateDemoAndroidTestBuildConfig FROM-CACHE
 > Task :app:checkDemoAndroidTestAarMetadata
@@ -39,7 +35,6 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoAndroidTestResources FROM-CACHE
 > Task :app:mergeDemoAndroidTestResources FROM-CACHE
 > Task :app:processDemoAndroidTestResources FROM-CACHE
-> Task :app:compileDemoAndroidTestKotlin FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
 > Task :app:mergeDemoShaders
@@ -48,21 +43,32 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
+> Task :app:compileDemoKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:1244:30 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Today.kt:29:17 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+
+> Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
+> Task :app:bundleDemoClassesToCompileJar
+> Task :app:bundleDemoClassesToRuntimeJar
 
 > Task :app:compileDemoUnitTestKotlin
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/test/java/com/drbadr/myclinic/BookingDocOracleTest.kt:114:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
 
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
+
+> Task :app:compileDemoAndroidTestKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidTest/java/com/drbadr/myclinic/money/MoneyDeviceZoneTest.kt:108:42 Check for instance is always 'true'.
+
 > Task :app:testDemoUnitTest
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 19, with a result file: 19
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798574470992.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798575325942.json
 
-BUILD SUCCESSFUL in 57s
-38 actionable tasks: 17 executed, 21 from cache
+BUILD SUCCESSFUL in 1m 40s
+38 actionable tasks: 20 executed, 18 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -162,8 +168,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798574528784.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798575426569.json
 
-BUILD SUCCESSFUL in 1m 38s
+BUILD SUCCESSFUL in 1m 40s
 74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
