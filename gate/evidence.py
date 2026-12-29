@@ -256,8 +256,19 @@ def main():
     posted = 0
     if pt:
         posted = 1
-        press_at(pt, times=11, gap=0.45, why="جرّب إشعار")
-        posted += 11
+        # the row moves the first time it is pressed: a note line («طلع إشعار تجريبي…»)
+        # appears above it and shifts the button down, so pressing the same point again
+        # lands on nothing (run 52415263226: 12 presses, 1 alert). Re-find, then read the
+        # app's own count, and stop when it is past nine.
+        for _ in range(16):
+            time.sleep(0.6)
+            _, unread_now = unread_from_prefs()
+            if unread_now >= 12:
+                break
+            pt2 = tap_once("جرّب إشعار", exact=True)
+            if not pt2:
+                break
+            posted += 1
     time.sleep(1.0)
     total, unread = unread_from_prefs()
     FACTS.update({"alerts": total, "unread": unread, "posted": posted})
