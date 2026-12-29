@@ -3083,6 +3083,31 @@ def foreground_package():
     return m.group(1) if m else ""
 
 
+def app_is_on_screen(fg, tree, cfg):
+    """هل التطبيق على الشاشة؟ بترجّع (bool, الدليل).
+
+    `foreground_package` بتقرا `mCurrentFocus` من مدير النوافذ، والقراية دي بتغلط في
+    لحظة واحدة معروفة: بعد ما شاشة القفل تتفتح. على api34-pixel5 (رن 52613349892)
+    فتح التطبيق فعلًا — الكادر بيوري درج التطبيق فوق «المرضى» — و`dumpsys window`
+    رجّع اللانشر، لأن حوار البصمة («Tap to cancel authentication») لسه بيقفل وبياخد
+    التركيز في اللحظة دي. C28 و C29b الاتنين وقعوا في نفس الفخ في نفس الرن.
+
+    الشجرة أقوى من `mCurrentFocus` هنا: دي نصوص التطبيق اللي هو بيرسمها دلوقتي.
+    تاب البار (٣ على الأقل) أو درج التطبيق على الشاشة = التطبيق على الشاشة.
+    """
+    if fg and PKG in fg:
+        return True, "the window manager"
+    spec = CFG.get("bottomNavSpec") or []
+    bar = [x.strip() for x in tree if x.strip() in spec]
+    if len(bar) >= 3:
+        return True, "the bottom bar on screen (%s)" % ", ".join(bar[:5])
+    marks = [m for m in (cfg.get("drawerMarker"), cfg.get("lockButton")) if m]
+    for m in marks:
+        if any(m in x for x in tree):
+            return True, "the app's own «%s» on screen" % m
+    return False, ""
+
+
 def ime_top():
     """The y where the keyboard panel starts, or None when no panel is up.
 
@@ -4785,8 +4810,31 @@ def run_lock_fix():
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump(rec, f, ensure_ascii=False, indent=1)
     if fg and PKG not in fg:
-        return stop("the app was not on screen after unlocking: the foreground was «%s», so the "
-                    "unlock did not bring the app back" % fg)
+        # **القراية دي بتغلط بعد فتح القفل.** على api34-pixel5 (رن 52613349892) الدوسة
+        # فتحت التطبيق فعلًا — الكادر `c28_99_at_fail.png` بيوري درج التطبيق مفتوح فوق
+        # «المرضى» والتاب الدهبي شغال — و`dumpsys window` رجّع اللانشر. سبب معقول: حوار
+        # البصمة («Tap to cancel authentication» في `c28_02_after_lock.xml`) بياخد
+        # التركيز لحظة وهو بيقفل، والقراية بتقع في اللحظة دي.
+        #
+        # فمش بنحكم من قراية واحدة: بنعيد القراية بعد ثانية، ولو لسه بتقول اللانشر
+        # بنسأل الشجرة نفسها — تاب البار أو درج التطبيق على الشاشة دليل أقوى من
+        # `mCurrentFocus`، لأنه نصوص التطبيق اللي هو بيرسمها.
+        time.sleep(1.0)
+        fg2 = foreground_package()
+        rec["foreground_after_unlock_retry"] = fg2
+        if fg2 and PKG in fg2:
+            fg = fg2
+        else:
+            tree = texts(ui())
+            bar = [x.strip() for x in tree if x.strip() in (CFG.get("bottomNavSpec") or [])]
+            mine = any(cfg["drawerMarker"] in x or cfg["lockButton"] in x for x in tree)
+            if len(bar) >= 3 or mine:
+                rec["foreground_read_disagreed_with_the_screen"] = [fg, fg2]
+                rec["screen_after_unlock"] = tree[:25]
+            else:
+                return stop("the app was not on screen after unlocking: the foreground was «%s» "
+                            "(then «%s»), and the screen carries neither the bottom bar nor the "
+                            "app's own drawer: %s" % (fg, fg2, " | ".join(tree[:12])))
     back_to_where_it_was = any(cfg["drawerMarker"] in x or cfg["lockButton"] in x for x in after)
     want_screen = [cfg["expectedScreenText"]] + list(cfg.get("expectedScreenTextAliases") or [])
     on_patients = any(any(w in x for w in want_screen) for x in after)
@@ -4812,7 +4860,11 @@ def run_lock_fix():
              (", with «%s» on screen" % cfg["expectedTitleAfterUnlock"])
              if on_patients else
              " (the drawer open over the screen it locked on, as it was; the bar shows «%s» "
-             "active in it)" % cfg["expectedTitleAfterUnlock"]), d)
+             "active in it)" % cfg["expectedTitleAfterUnlock"])
+          + ("" if not rec.get("foreground_read_disagreed_with_the_screen") else
+             " — the window manager read «%s» first and the screen said otherwise; the screen "
+             "was believed, and it says the app is there"
+             % rec["foreground_read_disagreed_with_the_screen"][0]), d)
 
 
 def run_biometric_lock():
@@ -5006,12 +5058,19 @@ def run_biometric_armed():
     rec["texts_after_sensor"] = now[:24]
     save()
     offered = (control or prompt or ["بصمة"])[0]
-    if fg == PKG and not still_locked:
+    on_screen, how = app_is_on_screen(fg, now, cfg)
+    rec["app_on_screen_after_sensor"] = [on_screen, how]
+    save()
+    if on_screen and not still_locked:
         check(cid, "biometric_offered_once_armed", "PASS",
               "after one password login the lock screen offers «%s» (%s) and touching the sensor "
-              "unlocked the app onto: %s"
+              "unlocked the app onto: %s%s"
               % (offered, "the system prompt was already up" if rec["second_lock"]["prompt"]
-                 else "the app drew its own control", " | ".join(now[:4])), d)
+                 else "the app drew its own control", " | ".join(now[:4]),
+                 "" if how == "the window manager" else
+                 " (the window manager still named «%s»; the screen is what was believed, and it "
+                 "shows the app)" % (fg or "?"))
+              , d)
     else:
         check(cid, "biometric_offered_once_armed", "FAIL",
               "the lock screen offered the print («%s») but touching the sensor did not unlock it: "
