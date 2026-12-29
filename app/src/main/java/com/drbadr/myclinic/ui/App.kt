@@ -844,7 +844,7 @@ class AppState(
             session.signIn(ready.uid)
             bindScrollOwner()
             if (repo !is FirestoreRepo) {
-                val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready)
+                val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready, appContext = appContext)
                 repo = r
                 r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
         // نفس السبب: `expenseCats` بيتغيّر من جهاز تاني، والمستند ماكانش ليه مستمع.
@@ -872,7 +872,7 @@ class AppState(
         appContext?.let { DeviceRegistry.rememberAccounts(it, ready.can("accounts")) }
         session.signIn(ready.uid)
         bindScrollOwner()
-        val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready)
+        val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready, appContext = appContext)
         repo = r
         r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
         // بقى فيه حساب مفعّل: دلوقتي بس يبقى فيه حاجة تتزامن وتتنسخ وتتفكّر.

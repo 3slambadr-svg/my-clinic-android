@@ -303,6 +303,31 @@ fun main() {
             "2|true")
     }
 
+    // ---------------------------------------------------------------- T2
+    // نفس المعرّف بمبلغين، **أونلاين**: الحارس لازم يشتغل في المسار المباشر كمان،
+    // مش في الطابور بس. قبل كده `addPayment` كانت `set(merge)`، فالتاني كان بيمسح
+    // الأول في صمت (اتقاس ٢٩/١٢).
+    hdr("T2", "the same payment id with two amounts, online: a conflict, and the first amount stands")
+    run {
+        val pid = "p-same-id"
+        FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
+        seed("patients/$pid", "name" to "سلمى", "phone" to "0101")
+        val a = FirestoreRepo("uid-doctor", readOnly = false)
+        a.loadAll { _, _ -> }
+        a.addPayment(Payment("pay-same", pid, 200.0, PayMethod.CASH, at, "د/ إسلام"))
+        pcheck("sameid.first.amount",
+            (FakeServer.docs["$CLINIC/payments/pay-same"]?.get("amount") ?: 0.0).toString(), "200.0")
+        val b = FirestoreRepo("uid-doctor2", readOnly = false)
+        b.loadAll { _, _ -> }
+        b.addPayment(Payment("pay-same", pid, 300.0, PayMethod.CASH, at, "د/ سارة"))
+        pcheck("sameid.cloud_amount",
+            (FakeServer.docs["$CLINIC/payments/pay-same"]?.get("amount") ?: 0.0).toString(), "200.0")
+        pcheck("sameid.conflict_docs",
+            FakeServer.docs.keys.count { it.contains("-conflict-") }.toString(), "1")
+        pcheck("sameid.conflict_is_known", (b.lastConflict != null).toString(), "true")
+        pcheck("sameid.queue_untouched", Outbox.size().toString(), "0")
+    }
+
     // ---------------------------------------------------------------- N
     hdr("N", "the readonly build: a payment, a booking, an expense")
     FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE

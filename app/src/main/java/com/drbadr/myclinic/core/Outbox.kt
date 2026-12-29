@@ -578,87 +578,21 @@ object Outbox {
     }
 }
 
-/** بيفرّغ الطابور على السحابة. اللي بيفشل بيفضل في الطابور — مفيش ضياع. */
-private enum class PaymentOutcome { WROTE, ALREADY, CONFLICT }
-
-/** المبلغ بالقرش: التطبيق بيحسب بالقرش، والسحابة بتخزّن بالجنيه. */
-private fun piasters(amount: Double): Long = Math.round(amount * 100.0)
-
 /** كل قد إيه يتقال إن فيه دفعة متعارضة على نفس الحجز. */
 private const val CONFLICT_GAP_MS = 6L * 60L * 60L * 1000L
 
 /**
- * كتابة دفعة **مرة واحدة**، ومن غير ما تمسح دفعة تانية.
+ * كتابة دفعة **مرة واحدة** من الطابور.
  *
- * ليه transaction مش `set(merge)`: معرّف المستند كان بيشتغل كأنه «مفتاح تسوية»،
- * فجهازين على نفس الحجز بيكتبوا نفس المستند — والتاني بيكسب وفلوس الأول تضيع
- * بلا أثر. ومعرّف عشوائي (مسار «+ دفعة») بيعمل العكس: مستندين وفلوس مضاعفة.
- * القاعدة اللي بنمشي عليها: **دفعة اتسجلت ماتضيعش وماتتضاعفش**.
- *
- * - المستند مش موجود → بيتكتب.
- * - موجود بنفس المبلغ ونفس اللي سجّله → خلص خلاص (بالظبط مرة).
- * - موجود بمبلغ أو مسجّل مختلف → **مفيش أي مبلغ بيتغيّر**: بيتكتب مستند تعارض
- *   جنبه فيه المبلغين والاتنين اللي سجّلوا والوقتين، والأصلي بيفضل زي ما هو.
- *   الدمج التلقائي مش قرار التطبيق — ده قرار الدكتور.
+ * القاعدة والتفاصيل في `paymentTransaction` (`PaymentWrite.kt`) — والمسار المباشر
+ * (`FirestoreRepo.addPayment`) بينادي نفس الدالة، فالحارس واحد على الاتنين.
  */
 private suspend fun flushPayment(
     ref: com.google.firebase.firestore.DocumentReference,
     id: String,
     map: Map<String, Any?>
-): Pair<PaymentOutcome, PaymentConflict?> {
-    val incoming = (map["amount"] as? Number)?.toDouble() ?: 0.0
-    val incomingBy = map["by"] as? String ?: ""
-    return Cloud.db().runTransaction { tx ->
-        val snap = tx.get(ref)
-        if (!snap.exists()) {
-            tx.set(ref, map)
-            return@runTransaction PaymentOutcome.WROTE to null
-        }
-        val stored = (snap.get("amount") as? Number)?.toDouble() ?: 0.0
-        val storedBy = snap.getString("by") ?: ""
-        if (stored == incoming && storedBy == incomingBy) return@runTransaction PaymentOutcome.ALREADY to null
-        val conflictId = id + "-conflict-" + System.currentTimeMillis()
-        tx.set(
-            ref.parent.document(conflictId),
-            mapOf(
-                "kind" to "payment_conflict",
-                "paymentId" to id,
-                "patientId" to (map["patientId"] ?: ""),
-                "visitId" to (map["visitId"] ?: ""),
-                // اللي في السحابة
-                "existingAmount" to stored,
-                "existingBy" to storedBy,
-                "existingUid" to (snap.getString("updatedBy") ?: ""),
-                "existingAt" to (snap.getString("createdAt") ?: ""),
-                // اللي جاي من الجهاز التاني
-                "incomingAmount" to incoming,
-                "incomingBy" to incomingBy,
-                "incomingUid" to (map["updatedBy"] ?: ""),
-                "incomingAt" to (map["createdAt"] ?: ""),
-                "resolved" to false,
-                "at" to com.google.firebase.firestore.FieldValue.serverTimestamp()
-            )
-        )
-        PaymentOutcome.CONFLICT to PaymentConflict(
-            conflictDocId = conflictId,
-            paymentId = id,
-            patientId = map["patientId"] as? String ?: "",
-            patientName = map["patientName"] as? String ?: "",
-            // معرّف الحجز: الـcheckout بيسمّي الدفعة `pay` + معرّف الحجز، فبنعرفه من
-            // المعرّف نفسه لو الحقل مش موجود.
-            bookingId = (map["bookingId"] as? String)
-                ?: id.removePrefix("pay").takeIf { id.startsWith("pay") && it.isNotBlank() } ?: "",
-            visitId = map["visitId"] as? String ?: "",
-            amountA = piasters(stored),
-            byA = storedBy,
-            atA = (snap.getString("createdAt") ?: "").let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrDefault(0L) },
-            amountB = piasters(incoming),
-            byB = incomingBy,
-            atB = System.currentTimeMillis(),
-            bookingLabel = map["bookingLabel"] as? String ?: ""
-        )
-    }.await()
-}
+): Pair<PaymentOutcome, PaymentConflict?> =
+    writePaymentOnce(Cloud.db(), ref, id, map).await()
 
 class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 

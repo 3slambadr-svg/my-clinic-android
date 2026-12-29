@@ -56,7 +56,13 @@ class FirestoreRepo(
      * الدكتور يقرا «مين»، والاسم ده موجود في الهوية. مستودع بيتعمل في الشغل الخلفي
      * (نسخة/تذكير) بيتبني من غير هوية، ومالوش مسح ملفات مريض أصلاً.
      */
-    private val actor: IdentityState.Ready? = null
+    private val actor: IdentityState.Ready? = null,
+    /**
+     * سياق التطبيق — عشان سجل التعارض يتكتب على القرص (`PaymentConflicts`) والتنبيه
+     * يطلع من جهاز المدير. بيتحط من `AppState`؛ الاختبارات اللي بتبني المستودع لوحدها
+     * بتسيبه فاضي، وساعتها التعارض بيتسجل في `lastConflict` بس.
+     */
+    private val appContext: android.content.Context? = null
 ) : ClinicRepo, ClinicInfo {
 
     private val db: FirebaseFirestore get() = injectedDb ?: Cloud.db()
@@ -1072,7 +1078,7 @@ class FirestoreRepo(
         }
         paymentList.removeAll { it.id == p.id }
         paymentList.add(p)
-        val receipt = write("payments", p.id, mapOf(
+        val receipt = writePaymentGuarded(p.id, mapOf(
             "patientId" to p.patientId, "amount" to p.amount, "method" to p.method.label,
             // `date` يوم بس «YYYY-MM-DD»: الصفحة بتفلتر نصياً `d >= from && d <= to`،
             // فأي وقت جوه النص بيخلي الدفعة مستحيلة الظهور في نفس يومها.
@@ -1792,6 +1798,73 @@ class FirestoreRepo(
                 }
             }
         return WriteReceipt(collection, id, writeState(collection, id))
+    }
+
+    /**
+     * آخر تعارض دفعة اتكتب من المسار المباشر — للاختبارات وللشاشة.
+     *
+     * السجل الرسمي على القرص (`PaymentConflicts`)، وده نسخة الذاكرة عشان التست يقدر
+     * يشوف اللي حصل من غير ما يقرا SharedPreferences.
+     */
+    @Volatile
+    var lastConflict: PaymentConflict? = null
+        private set
+
+    /**
+     * **كتابة الدفعة من المسار المباشر — بنفس حارس الطابور.**
+     *
+     * قبل كده `addPayment` كانت بتنادي `write()` = `set(merge)`: مفيش transaction،
+     * فدفعتين على نفس المعرّف بمبلغين مختلفين كان التاني بيمسح الأول في صمت. الحارس
+     * كان في `OutboxWorker` بس — يعني أونلاين، وهو الحالة الغالبة، مكنش شغال خالص.
+     * (اتقاس ٢٩/١٢: الطابور بيفضل فاضي في الأوفلاين لأن فايرستور هو اللي بيكتب،
+     * فالحارس كان غايب في الحالتين.)
+     *
+     * الفشل (نت واقف) بيدخل الطابور زي الأول، والـworker بينادي نفس الدالة.
+     */
+    private fun writePaymentGuarded(id: String, rawFields: Map<String, Any?>): WriteReceipt {
+        // نفس اللي كان `write()` بيعمله: الحقول الفاضية ماتتكتبش.
+        val fields = rawFields.filterValues { it != null }
+        val key = "payments/$id"
+        pendingWrites.add(key)
+        writeStates[key] = WriteState.QUEUED
+        val queuedRev = Outbox.revOf("payments", id)
+        writePaymentOnce(db, clinic.collection("payments").document(id), id, fields)
+            .addOnSuccessListener { result ->
+                pendingWrites.remove(key)
+                val outcome = result.first
+                val conflict = result.second
+                writeStates[key] = WriteState.ACKED
+                if (conflict != null) {
+                    lastConflict = conflict
+                    // **السؤال بيتسجل قبل ما الشاشة ترسم.** من غير كده الدكتور يشوف
+                    // الرقم القديم ومحدش يسأله، والدفعة التانية تضيع بلا قرار.
+                    appContext?.let { ctx ->
+                        PaymentConflicts.add(ctx, conflict)
+                        NotifyGate.once(
+                            ctx,
+                            "conflict:" + id,
+                            6L * 60L * 60L * 1000L,
+                            "دفعة متعارضة",
+                            "دفعة اتسجلت على نفس الحجز بمبلغ مختلف من جهاز تاني — راجع الحسابات",
+                            "accounts"
+                        )
+                    }
+                    lastError = "دفعة متعارضة على نفس المستند — اتسجلت في السجل، والمبلغ الأصلي ما اتغيّرش"
+                }
+                if (outcome == PaymentOutcome.WROTE || outcome == PaymentOutcome.ALREADY || outcome == PaymentOutcome.CONFLICT) {
+                    if (queuedRev >= 0) Outbox.removeIfUnchanged("payments", id, queuedRev)
+                }
+                onLiveChange?.invoke()
+            }
+            .addOnFailureListener { e ->
+                pendingWrites.remove(key)
+                if (refusedForGood(key, e)) return@addOnFailureListener
+                writeStates[key] = WriteState.QUEUED
+                Outbox.enqueue("payments", id, fields, uid)
+                Outbox.schedule()
+                lastError = "كتابة payments/$id فشلت — اتحفظت في الطابور: ${e.message}"
+            }
+        return WriteReceipt("payments", id, writeState("payments", id))
     }
 
     /**
