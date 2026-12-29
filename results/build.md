@@ -1,8 +1,8 @@
 # Build
 
-- commit: ab32918a41d861a8a692a1fa872b8b29f765bf41
-- run: 52511908685
-- at: 2026-12-29T11:41:46Z
+- commit: 969683bf58c83e1227dbfc2c5127f21fa3302089
+- run: 52515750708
+- at: 2026-12-29T12:11:20Z
 - result: success
 
 ```
@@ -25,12 +25,8 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoManifest FROM-CACHE
 > Task :app:processDemoManifestForPackage FROM-CACHE
 > Task :app:processDemoResources FROM-CACHE
-> Task :app:compileDemoKotlin FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
-> Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoAndroidTestBuild SKIPPED
-> Task :app:bundleDemoClassesToRuntimeJar
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:processDemoAndroidTestManifest
 > Task :app:generateDemoAndroidTestBuildConfig FROM-CACHE
 > Task :app:checkDemoAndroidTestAarMetadata
@@ -39,7 +35,6 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoAndroidTestResources FROM-CACHE
 > Task :app:mergeDemoAndroidTestResources FROM-CACHE
 > Task :app:processDemoAndroidTestResources FROM-CACHE
-> Task :app:compileDemoAndroidTestKotlin FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
 > Task :app:mergeDemoShaders
@@ -48,21 +43,32 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
+
+> Task :app:compileDemoKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:1238:30 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Today.kt:29:17 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+
+> Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
-
-> Task :app:compileDemoUnitTestKotlin
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/test/java/com/drbadr/myclinic/BookingDocOracleTest.kt:114:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
-
+> Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
+> Task :app:compileDemoUnitTestKotlin FROM-CACHE
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
+
+> Task :app:compileDemoAndroidTestKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidTest/java/com/drbadr/myclinic/money/MoneyDeviceZoneTest.kt:108:42 Check for instance is always 'true'.
+
 > Task :app:testDemoUnitTest
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 17, with a result file: 17
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798544347392.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798546115936.json
 
-BUILD SUCCESSFUL in 58s
-38 actionable tasks: 17 executed, 21 from cache
+BUILD SUCCESSFUL in 1m 25s
+38 actionable tasks: 19 executed, 19 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -73,38 +79,38 @@ Daemon will be stopped at the end of the build
 > Task :app:generateReadonlyResValues FROM-CACHE
 > Task :app:checkReadonlyAarMetadata
 > Task :app:mapReadonlySourceSetPaths
-> Task :app:generateReadonlyResources
-> Task :app:packageReadonlyResources
+> Task :app:generateReadonlyResources FROM-CACHE
+> Task :app:mergeReadonlyResources FROM-CACHE
+> Task :app:packageReadonlyResources FROM-CACHE
+> Task :app:parseReadonlyLocalResources FROM-CACHE
 > Task :app:createReadonlyCompatibleScreenManifests
 > Task :app:extractDeepLinksReadonly FROM-CACHE
-> Task :app:parseReadonlyLocalResources
 > Task :app:processReadonlyMainManifest FROM-CACHE
 > Task :app:processReadonlyManifest FROM-CACHE
 > Task :app:processReadonlyManifestForPackage FROM-CACHE
+> Task :app:processReadonlyResources FROM-CACHE
 > Task :app:javaPreCompileReadonly FROM-CACHE
 > Task :app:mergeReadonlyShaders
 > Task :app:compileReadonlyShaders NO-SOURCE
 > Task :app:generateReadonlyAssets UP-TO-DATE
 > Task :app:mergeReadonlyAssets
 > Task :app:compressReadonlyAssets FROM-CACHE
-> Task :app:mergeReadonlyResources
-> Task :app:checkReadonlyDuplicateClasses
 > Task :app:desugarReadonlyFileDependencies FROM-CACHE
-> Task :app:mergeExtDexReadonly FROM-CACHE
-> Task :app:mergeLibDexReadonly FROM-CACHE
 > Task :app:mergeReadonlyJniLibFolders
 > Task :app:mergeReadonlyNativeLibs
-> Task :app:processReadonlyResources
+> Task :app:checkReadonlyDuplicateClasses
 > Task :app:validateSigningReadonly
+> Task :app:mergeExtDexReadonly FROM-CACHE
+> Task :app:mergeLibDexReadonly FROM-CACHE
 > Task :app:writeReadonlyAppMetadata
 > Task :app:writeReadonlySigningConfigVersions
 > Task :app:preDemoBuild UP-TO-DATE
 > Task :app:mergeDemoNativeDebugMetadata NO-SOURCE
-> Task :app:generateDemoBuildConfig UP-TO-DATE
 
 > Task :app:stripReadonlyDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
+> Task :app:generateDemoBuildConfig UP-TO-DATE
 > Task :app:checkDemoAarMetadata UP-TO-DATE
 > Task :app:generateDemoResValues UP-TO-DATE
 > Task :app:mapDemoSourceSetPaths UP-TO-DATE
@@ -127,22 +133,22 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
-> Task :app:compileReadonlyKotlin
 > Task :app:dexBuilderDemo
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:mergeDemoJniLibFolders
 > Task :app:mergeDemoNativeLibs
+> Task :app:checkDemoDuplicateClasses
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:validateSigningDemo
-> Task :app:checkDemoDuplicateClasses
-> Task :app:writeDemoAppMetadata
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:validateSigningDemo
+> Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
+> Task :app:compileReadonlyKotlin
 > Task :app:mergeDemoJavaResource
 > Task :app:mergeProjectDexDemo
 > Task :app:packageDemo
@@ -162,8 +168,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798544404935.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798546199926.json
 
-BUILD SUCCESSFUL in 1m 40s
-74 actionable tasks: 37 executed, 17 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 1m 16s
+74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
