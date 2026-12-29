@@ -417,7 +417,12 @@ fun GlassDialog(
         // الهامش ده للظل: الظل بيتقاصّ على حدود نافذة الحوار، فلو اللوح ملزوق في
         // الحرف بيتقطع من تحت ويبان مرسوم مش مرفوع.
         FrostedPanel(
+            // **سقف واحد للوح كله، والأزرار برة التمرير.** قبل كده كان السقف على جسم
+            // الحوار لوحده بـ٥٥٪ من الشاشة: على خط ٢.٠ نافذة الحوار بتضغط الابن،
+            // فالكروت بتتقصّ من فوق و«بعدين» بتقرب من الحرف. اللوح هو اللي بيتحدّد،
+            // والجسم بياخد اللي فاضل ويتزحلق جواه.
             modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)
+                .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.9f).dp)
         ) {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
                 title()
@@ -427,9 +432,7 @@ fun GlassDialog(
                 // الخروج من الحوار كان أول اللي بيتقصّ. السقف هنا بيضمن إن الأزرار
                 // توصلها دايمًا، والباقي بيتزحلق.
                 Column(
-                    Modifier
-                        .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.55f).dp)
-                        .verticalScroll(rememberScrollState())
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
                 ) {
                     body()
                 }
