@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.states
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -119,30 +120,56 @@ class RotationInDialogsTest : StatesBase() {
             byTouch || bySemantics
         )
         shot("rotate-expense-open")
-        // آخر خانة قابلة للكتابة: الخانات في الحوار بتتضاف بعده، فالأخير هو اللي في الحوار.
-        rule.onAllNodes(hasSetTextAction()).onLast().performTextInput("75")
+        // مين فتح الحوار: لمسة ولا إجراء الـonClick — في اللوج مش في الرسالة بس.
+        println("EXPENSE-OPEN byTouch=$byTouch bySemantics=$bySemantics bgGone=$bgGone")
+
+        // **«المبلغ» بالنص، مش «آخر خانة».** آخر خانة في الحوار هي «ملاحظات»، فالكتابة
+        // كانت بتروح هناك والفحص بيدوّر على «75» في «المبلغ» — فشل من الهارنس مش من
+        // التطبيق. الخانات بتتقرا من `EditableText` مش من `texts()`: النص اللي الدكتور
+        // كتبه مالوش وجود في `Text`، فـ`texts()` مش هتشوفه حتى لو الحوار محتفظ بيه.
+        fun fieldsDump(): String = rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes()
+            .mapIndexed { i, n ->
+                val label = n.config.getOrNull(SemanticsProperties.Text)?.joinToString("/") { it.text } ?: ""
+                val value = n.config.getOrNull(SemanticsProperties.EditableText)?.text ?: ""
+                "#$i[$label]='$value'"
+            }.joinToString(" | ")
+
+        fun editableOf(sub: String): String = rule.onAllNodes(
+            hasSetTextAction() and hasText(sub, substring = true)
+        ).fetchSemanticsNodes()
+            .map { it.config.getOrNull(SemanticsProperties.EditableText)?.text ?: "" }
+            .joinToString("|")
+
+        val amountMatcher = hasSetTextAction() and hasText("المبلغ", substring = true)
+        val amountFound = rule.onAllNodes(amountMatcher).fetchSemanticsNodes().size
+        rule.onAllNodes(amountMatcher).onFirst().performTextInput("75")
         rule.waitForIdle()
+        val typed = editableOf("المبلغ")
+        println("EXPENSE-FIELDS amountFound=$amountFound afterType=$typed all=" + fieldsDump())
 
         var openLandscape = false
         var keptLandscape = false
         try {
             rotateTo(landscape = true)
             openLandscape = exists(hasText("حفظ") and hasClickAction())
-            keptLandscape = texts().any { it.contains("75") }
+            keptLandscape = editableOf("المبلغ").contains("75")
+            println("EXPENSE-LANDSCAPE kept=$keptLandscape all=" + fieldsDump())
             shot("rotate-expense-landscape")
         } finally {
             restoreRotation()
         }
         val openPortrait = exists(hasText("حفظ") and hasClickAction())
-        val keptPortrait = texts().any { it.contains("75") }
+        val keptPortrait = editableOf("المبلغ").contains("75")
+        println("EXPENSE-PORTRAIT kept=$keptPortrait all=" + fieldsDump())
         assertTrue(
             "حوار «مصروف جديد» قفل مع الدوران: في الأفقي=$openLandscape، وبعد الرجوع=$openPortrait. " +
                 "اللي على الشاشة: " + texts().take(25),
             openLandscape && openPortrait
         )
         assertTrue(
-            "المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=$keptLandscape، " +
-                "وبعد الرجوع=$keptPortrait. اللي على الشاشة: " + texts().take(25),
+            "المبلغ اللي اتكتب في المصروف ضاع مع الدوران: اللي اتكتب بعد الكتابة=\"$typed\"، " +
+                "في الأفقي=$keptLandscape، وبعد الرجوع=$keptPortrait. " +
+                "الخانات: " + fieldsDump() + ". اللي على الشاشة: " + texts().take(25),
             keptLandscape && keptPortrait
         )
     }
