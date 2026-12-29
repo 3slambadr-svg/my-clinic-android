@@ -1,8 +1,8 @@
 # Build
 
-- commit: 048dc95ad91fcc39d54a94de94e816ba62b96bf1
-- run: 52516722982
-- at: 2026-12-29T12:13:57Z
+- commit: 5e9358e13eabcb950b36196073d6fe6146293b83
+- run: 52518245636
+- at: 2026-12-29T12:32:47Z
 - result: failure
 
 ```
@@ -135,7 +135,7 @@
 -----------
 * What went wrong:
 Execution failed for task ':app:robolectricClassesRan'.
-> Robolectric classes did not pass: com.drbadr.myclinic.BackupRoundTripTest
+> Robolectric classes did not pass: com.drbadr.myclinic.BackupRoundTripTest, com.drbadr.myclinic.VoidedBackupRestoreTest, com.drbadr.myclinic.FollowupAttendTest, com.drbadr.myclinic.VoidedPaymentVisibilityTest, com.drbadr.myclinic.HomeQueueWiringTest
 
 * Try:
 > Run with --info or --debug option to get more log output.
@@ -178,7 +178,7 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:rob
 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
 	at java.base/java.lang.Thread.run(Thread.java:840)
-Caused by: org.gradle.api.GradleException: Robolectric classes did not pass: com.drbadr.myclinic.BackupRoundTripTest
+Caused by: org.gradle.api.GradleException: Robolectric classes did not pass: com.drbadr.myclinic.BackupRoundTripTest, com.drbadr.myclinic.VoidedBackupRestoreTest, com.drbadr.myclinic.FollowupAttendTest, com.drbadr.myclinic.VoidedPaymentVisibilityTest, com.drbadr.myclinic.HomeQueueWiringTest
 	at Build_gradle$robolectricClassesRan$1$1.execute(build.gradle.kts:288)
 	at Build_gradle$robolectricClassesRan$1$1.execute(build.gradle.kts:222)
 	at org.gradle.api.internal.AbstractTask$TaskActionWrapper.execute(AbstractTask.java:831)
@@ -304,6 +304,6 @@ Caused by: org.gradle.api.GradleException: Robolectric classes did not pass: com
 
 ==============================================================================
 
-BUILD FAILED in 1m 3s
+BUILD FAILED in 1m 41s
 38 actionable tasks: 20 executed, 18 from cache
 ```
