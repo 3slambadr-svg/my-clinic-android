@@ -278,7 +278,13 @@ data class Supply(
      * ملاحظة على الصنف — `note` عند الصفحة (app.js:5635). الاسم بالحرف زي الصفحة:
      * هي اللي بتقراها وبتكتبها، فحقل باسم تاني كان هيبقى نفس ضياع الملاحظة في الاتجاه التاني.
      */
-    val note: String = ""
+    val note: String = "",
+    /**
+     * الاستور اللي الصنف اتنقل منه، ووقت النقل — `movedFrom` / `movedAt` عند الصفحة
+     * (app.js:5461). بيتكتبوا مع النقل بس، وبيعيشوا على الصنف زي ما الصفحة بتسيبهم.
+     */
+    val movedFrom: String = "",
+    val movedAt: String = ""
 ) {
     val low: Boolean get() = qty <= minQty
 }
@@ -1103,7 +1109,7 @@ class DemoRepo(
     override fun setSupplyStore(itemId: String, storeId: String): WriteReceipt {
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
-        supplyList[idx] = supplyList[idx].copy(storeId = storeId)
+        supplyList[idx] = SupplyMove.applied(supplyList[idx], storeId, Instant.now().toString())
         queue("supplies", itemId)
         return WriteReceipt("supplies", itemId, WriteState.QUEUED)
     }
