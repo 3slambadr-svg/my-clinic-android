@@ -1,0 +1,655 @@
+12-29 15:16:56.171  5061  5111 I TestRunner: started: ana_settings_opens_but_the_admin_sections_are_closed(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: Error reading snapshot for 10128 from disk
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: java.io.FileNotFoundException: /data/system/recoverablekeystore/snapshots/10128.xml: open failed: ENOENT (No such file or directory)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at com.android.server.locksettings.recoverablekeystore.storage.RecoverySnapshotStorage.readFromDisk(RecoverySnapshotStorage.java:152)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at com.android.server.locksettings.recoverablekeystore.storage.RecoverySnapshotStorage.get(RecoverySnapshotStorage.java:104)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at com.android.server.locksettings.recoverablekeystore.RecoverableKeyStoreManager.getKeyChainSnapshot(RecoverableKeyStoreManager.java:369)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at com.android.server.locksettings.LockSettingsService.getKeyChainSnapshot(LockSettingsService.java:2494)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at com.android.internal.widget.ILockSettings$Stub.onTransact(ILockSettings.java:838)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-29 15:16:56.171   544  1930 E RecoverySnapshotStorage: 	... 8 more
+12-29 15:16:56.174   544  1983 W PlatformKeyManager: Platform generation ID was 0 but no entry was present in AndroidKeyStore. Generating fresh key.
+12-29 15:16:56.188  5061  5111 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@cb8c34d]
+12-29 15:16:56.200  5061  5111 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-29 15:16:56.210  5753  6163 I AutofillModuleInitInten: AutofillModuleInitIntentOperation onInitRuntimeState(2) [CONTEXT service_id=177 ]
+12-29 15:16:56.270  3130  4863 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@1ef70ff [CONTEXT enable_persistent_logger=true ]
+12-29 15:16:56.270  3130  3130 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-29 15:16:56.310  5732  6200 W ProximityAuth: [GetMyPublicKey] Failed to fetch public key.
+12-29 15:16:56.310  5732  6200 E dlpn    : RuntimeException while executing runnable dlqc{qze@b7026dc} with executor MoreExecutors.directExecutor()
+12-29 15:16:56.310  5732  6200 E dlpn    : java.lang.NullPointerException: Attempt to get length of null array
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at android.util.Base64.encode(Base64.java:496)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at android.util.Base64.encodeToString(Base64.java:458)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at com.google.android.gms.auth.proximity.RemoteDevice.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at qze.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at dlqc.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at dlpn.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at dlpn.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at acei.done(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:381)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at java.util.concurrent.FutureTask.set(FutureTask.java:232)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at java.util.concurrent.FutureTask.run(FutureTask.java:272)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-29 15:16:56.310  5732  6200 E dlpn    : 	at java.lang.Thread.run(Thread.java:1012)
+12-29 15:16:56.313  3130  4863 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-29 15:16:56.342  5753  5878 I GmsSyncPolicyEngine: Periodic sync 4 disabled by policy, cancelled.
+12-29 15:16:56.346  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360163
+12-29 15:16:56.349  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360164
+12-29 15:16:56.355  4450  4559 D cevx    : Starting download: https://c.tenor.com/eN9rJki5nkgAAAAk/tenor.gif
+12-29 15:16:56.355  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/eN9rJki5nkgAAAAk/tenor.gif)
+12-29 15:16:56.357  4450  4729 D cevx    : Starting download: https://c.tenor.com/nwKEYMyzCj0AAAAk/tenor.gif
+12-29 15:16:56.357  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/nwKEYMyzCj0AAAAk/tenor.gif)
+12-29 15:16:56.363   900   975 D EGL_emulation: app_time_stats: avg=40.85ms min=0.95ms max=552.67ms count=30
+12-29 15:16:56.373  3130  4863 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-29 15:16:56.373  3130  4863 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-29 15:16:56.377  3130  4863 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-29 15:16:56.437  5753  5753 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 15:16:56.437  5753  5753 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 15:16:56.443  5061  5061 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dff9681 in: PRE_ON_CREATE
+12-29 15:16:56.443  5061  5061 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-29 15:16:56.451  5246  5246 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e2b070b
+12-29 15:16:56.488   544  1934 W InputManager-JNI: Input channel object 'fc679ab com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-29 15:16:56.523  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360166
+12-29 15:16:56.527  5061  5061 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dff9681 in: CREATED
+12-29 15:16:56.527  5061  5061 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@dff9681
+12-29 15:16:56.528  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360165
+12-29 15:16:56.537   900   964 D SplashScreenView: Build android.window.SplashScreenView{8092fe0 V.E...... ......ID 0,0-0,0}
+12-29 15:16:56.537   900   964 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-29 15:16:56.537   900   964 D SplashScreenView: Branding: view: android.view.View{fbfd299 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-29 15:16:56.542  5061  5061 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dff9681 in: STARTED
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: [WrappingKeyManager] InternalRecoveryServiceException during wrapping key generation [CONTEXT service_id=172 ]
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: android.security.keystore.recovery.InternalRecoveryServiceException: Failed to import secret key.
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at android.security.keystore.recovery.RecoveryController.wrapUnexpectedServiceSpecificException(RecoveryController.java:783)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at android.security.keystore.recovery.RecoveryController.generateKey(RecoveryController.java:569)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at qiw.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at qiw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):15)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at qfw.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):68)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at com.google.android.gms.auth.folsom.operation.FolsomModuleInitIntentOperation.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at zdm.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at java.lang.Thread.run(Thread.java:1012)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: Caused by: android.os.ServiceSpecificException: Failed to import secret key. (code 22)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at com.android.internal.widget.ILockSettings$Stub$Proxy.generateKey(ILockSettings.java:1679)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	at android.security.keystore.recovery.RecoveryController.generateKey(RecoveryController.java:556)
+12-29 15:16:56.544  5753  6164 W RecoverableKeyStoreGms: 	... 13 more
+12-29 15:16:56.544  5061  5061 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@dff9681
+12-29 15:16:56.545  5061  5061 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dff9681 in: RESUMED
+12-29 15:16:56.545  5061  5061 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@dff9681
+12-29 15:16:56.570  4450  5307 D cevx    : Starting download: https://c.tenor.com/yIGMxqme4k4AAAAk/tenor.gif
+12-29 15:16:56.570  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/yIGMxqme4k4AAAAk/tenor.gif)
+12-29 15:16:56.599  4450  4559 D cevx    : Starting download: https://c.tenor.com/y25c2zUkFkAAAAAk/tenor.gif
+12-29 15:16:56.599  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/y25c2zUkFkAAAAAk/tenor.gif)
+12-29 15:16:56.636  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360167
+12-29 15:16:56.643  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360168
+12-29 15:16:56.646  4450  4729 D cevx    : Starting download: https://c.tenor.com/V39OfMM4jVgAAAAk/tenor.gif
+12-29 15:16:56.646  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/V39OfMM4jVgAAAAk/tenor.gif)
+12-29 15:16:56.673  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360169
+12-29 15:16:56.695  4450  5307 D cevx    : Starting download: https://c.tenor.com/qhhyoFydZ0sAAAAk/tenor.gif
+12-29 15:16:56.695  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/qhhyoFydZ0sAAAAk/tenor.gif)
+12-29 15:16:56.697  4450  4729 D cevx    : Starting download: https://c.tenor.com/D4X6pNTepakAAAAk/tenor.gif
+12-29 15:16:56.697  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/D4X6pNTepakAAAAk/tenor.gif)
+12-29 15:16:56.708  1125  1125 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+12-29 15:16:56.708  1125  1125 D CarrierSvcBindHelper: No carrier app for: 0
+12-29 15:16:56.708  1096  1096 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-29 15:16:56.708  1096  1096 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-29 15:16:56.711  5753  5753 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-29 15:16:56.727   905  4794 I PermissionControllerServiceImpl: Updating user sensitive for uid 10128
+12-29 15:16:56.733   544   565 W system_server: Long monitor contention with owner ActivityManager (574) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=0 in void com.android.server.am.ProcessRecord.updateProcessInfo(boolean, boolean, boolean) for 129ms
+12-29 15:16:56.769  1125  1418 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-29 15:16:56.774  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360170
+12-29 15:16:56.775  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360171
+12-29 15:16:56.788   544   562 W ziparchive: Unable to open '/data/app/~~24SK_OKcnDl4XufxxilFkw==/com.drbadr.myclinic.demo-SIjP_IaOQsOvWGbMW8mv_Q==/base.dm': No such file or directory
+12-29 15:16:56.808  1966  2018 I ocess.gservices: Background concurrent copying GC freed 47188(1636KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2824KB/5649KB, paused 14us,11us total 320.661ms
+12-29 15:16:56.812  4450  4559 D cevx    : Starting download: https://c.tenor.com/zLcr1Rzl6gAAAAAk/tenor.gif
+12-29 15:16:56.812  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/zLcr1Rzl6gAAAAAk/tenor.gif)
+12-29 15:16:56.814   900   963 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@163e57c
+12-29 15:16:56.831   544   637 I RoleService: Granting default roles...
+12-29 15:16:56.841   544   649 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-29 15:16:56.845  5732  5732 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.pseudonymous.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-29 15:16:56.847   544   562 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +474ms
+12-29 15:16:56.853   900   972 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-29 15:16:56.866  5753  6165 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.backup.d2d.component.MigrateCleaner for action android.intent.action.BOOT_COMPLETED (6163) at java.util.Map cvdh.c()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) waiters=0 in java.util.Map cvdh.c() for 220ms
+12-29 15:16:56.867  5753  6165 W ChimeraUtils: Module com.google.android.gms.backup_g1 missing resource null(0)
+12-29 15:16:56.895   900   900 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-29 15:16:56.926  4450  4729 D cevx    : Starting download: https://c.tenor.com/ghGc-CYNSAIAAAAk/tenor.gif
+12-29 15:16:56.926  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/ghGc-CYNSAIAAAAk/tenor.gif)
+12-29 15:16:56.926  5753  5753 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:56.926  5753  5753 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:56.927   900   972 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-29 15:16:56.944   544  1930 W system_server: Long monitor contention with owner binder:544_1 (558) at android.window.TaskSnapshot com.android.server.wm.ActivityTaskManagerService.takeTaskSnapshot(int, boolean)(ActivityTaskManagerService.java:3820) waiters=2 in void com.android.server.wm.WindowManagerService.removeWindow(com.android.server.wm.Session, android.view.IWindow) for 115ms
+12-29 15:16:56.944   544  1930 W InputManager-JNI: Input channel object '170338f Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-29 15:16:56.976   900   972 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-29 15:16:56.984   544  1051 I ImeTracker: com.drbadr.myclinic.demo:7bd3ecf6: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-29 15:16:56.989  5753  6165 W ChimeraUtils: Module com.google.android.gms.backup_g1 missing resource null(0)
+12-29 15:16:57.000  5732  5740 I .gms.persistent: Background young concurrent copying GC freed 179328(10MB) AllocSpace objects, 0(0B) LOS objects, 24% free, 16MB/22MB, paused 20us,20us total 515.726ms
+12-29 15:16:57.001  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360173
+12-29 15:16:57.002  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360172
+12-29 15:16:57.017  1173  1953 D EGL_emulation: app_time_stats: avg=125.96ms min=17.77ms max=333.22ms count=10
+12-29 15:16:57.065   544   554 I system_server: Background young concurrent copying GC freed 1239940(25MB) AllocSpace objects, 5(100KB) LOS objects, 38% free, 30MB/49MB, paused 7.169ms,83us total 485.467ms
+12-29 15:16:57.070  1173  1173 W FrameTracker: Missed App frame:UNKNOWN: 74, 40318, 155059614, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-29 15:16:57.070  1173  1173 W FrameTracker: Missed SF frame:UNKNOWN: 74, 40318, 155059614, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-29 15:16:57.070  1173  1173 W FrameTracker: Missed App frame:UNKNOWN: 74, 40325, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-29 15:16:57.070  1173  1173 W FrameTracker: Missed SF frame:UNKNOWN: 74, 40325, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-29 15:16:57.070  1173  1173 W FrameTracker: Missing HWUI jank callback for vsyncId: 40325, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-29 15:16:57.070  1173  1173 W FrameTracker: Missed App frame:UNKNOWN: 74, 40362, 289020640, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-29 15:16:57.070  1173  1173 W FrameTracker: Missed SF frame:UNKNOWN: 74, 40362, 289020640, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-29 15:16:57.070  1173  1173 W FrameTracker: Missed App frame:UNKNOWN: 74, 40378, 234032270, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-29 15:16:57.070  1173  1173 W FrameTracker: Missed SF frame:UNKNOWN: 74, 40378, 234032270, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-29 15:16:57.070  1173  1173 W FrameTracker: Missed App frame:UNKNOWN: 328, 40421, 306502463, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-29 15:16:57.073   544  1051 I ImeTracker: com.drbadr.myclinic.demo:7bd3ecf6: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 15:16:57.077  5753  6165 W ChimeraUtils: Module com.google.android.gms.backup_g1 missing resource null(0)
+12-29 15:16:57.078  5753  6165 V Backup  : [SettingsModuleInit] onInitRuntimeState
+12-29 15:16:57.078  1620  1620 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-29 15:16:57.078  1620  1620 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-29 15:16:57.078  1620  1620 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-29 15:16:57.078  1620  1620 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-29 15:16:57.082   905  6152 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-29 15:16:57.083   905  6152 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-29 15:16:57.083   905  6152 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-29 15:16:57.083   905  6152 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-29 15:16:57.088  1620  1620 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-29 15:16:57.092  4450  4569 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@f340f66
+12-29 15:16:57.110  5732  5732 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-29 15:16:57.119  1709  1709 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-29 15:16:57.132  1709  2663 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-29 15:16:57.132  1709  2663 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-29 15:16:57.151  5061  5061 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-29 15:16:57.153  4450  5307 D cevx    : Starting download: https://c.tenor.com/BHVA6djJ-9UAAAAk/tenor.gif
+12-29 15:16:57.153  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/BHVA6djJ-9UAAAAk/tenor.gif)
+12-29 15:16:57.171  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360174
+12-29 15:16:57.191  4450  4729 D cevx    : Starting download: https://c.tenor.com/o6WBP4HyX3sAAAAk/tenor.gif
+12-29 15:16:57.191  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/o6WBP4HyX3sAAAAk/tenor.gif)
+12-29 15:16:57.193  5753  5753 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:57.204  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360175
+12-29 15:16:57.213  5753  6163 V Backup  : [MigrateUtil] Clearing migrate temp dir: /data/user/0/com.google.android.gms/files/migrate_dir
+12-29 15:16:57.226  5753  6163 D Backup  : [MigrateCleaner] D2D transport was not selected, not selecting cloud transport.
+12-29 15:16:57.228  4450  4559 D cevx    : Starting download: https://c.tenor.com/Hlhf22g5kVQAAAAk/tenor.gif
+12-29 15:16:57.228  5753  6163 V Backup  : [AccountChangedIO] Received intent, action = android.intent.action.BOOT_COMPLETED
+12-29 15:16:57.228  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/Hlhf22g5kVQAAAAk/tenor.gif)
+12-29 15:16:57.247  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360176
+12-29 15:16:57.250  1096  1409 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 15:16:57.250  1096  1409 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 1
+12-29 15:16:57.250  1096  1409 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 15:16:57.251   900   972 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-29 15:16:57.251   900   972 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-29 15:16:57.251   900   972 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-29 15:16:57.253  5753  6162 I Ads     : Parental control value is stale. Refreshing.
+12-29 15:16:57.254   900   972 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-29 15:16:57.254   900   972 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-29 15:16:57.254   900   972 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-29 15:16:57.254   900   972 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-29 15:16:57.255   900   972 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-29 15:16:57.257  1173  2397 D OneSearchSuggestProvider: Shut down the binder channel
+12-29 15:16:57.257  3130  3379 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 35]" ]
+12-29 15:16:57.258  5753  6162 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-29 15:16:57.258  5753  6162 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-29 15:16:57.259  5753  6162 I Backup  : [TargetEnabler] Setting target components to enabled = true
+12-29 15:16:57.259  1173  1780 I IPCThreadState: oneway function results for code 2 on binder at 0x72023619b660 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-29 15:16:57.259  3130  3379 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 17]" ]
+12-29 15:16:57.262  1173  1217 I ImeTracker: com.google.android.apps.nexuslauncher:a5997e09: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-29 15:16:57.262  1173  1217 I ImeTracker: com.google.android.apps.nexuslauncher:a5997e09: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-29 15:16:57.275  4450  5307 D cevx    : Starting download: https://c.tenor.com/VrQkhmORX8wAAAAk/tenor.gif
+12-29 15:16:57.275  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/VrQkhmORX8wAAAAk/tenor.gif)
+12-29 15:16:57.278   905   921 I ssioncontroller: Background young concurrent copying GC freed 111617(5970KB) AllocSpace objects, 0(0B) LOS objects, 45% free, 7474KB/13MB, paused 25us,13us total 102.566ms
+12-29 15:16:57.308  1834  2506 W SearchServiceCore: Abort, client detached.
+12-29 15:16:57.309  1834  2506 W SearchServiceCore: Abort, client detached.
+12-29 15:16:57.309  1834  2506 W SearchServiceCore: Abort, client detached.
+12-29 15:16:57.309  1834  2506 W SearchServiceCore: Abort, client detached.
+12-29 15:16:57.309  1834  2506 W SearchServiceCore: Abort, client detached.
+12-29 15:16:57.309  1834  2506 W SearchServiceCore: Abort, client detached.
+12-29 15:16:57.309  1834  2506 W SearchServiceCore: Abort, client detached.
+12-29 15:16:57.312  1834  3605 I PBSessionCacheImpl: Deleted sessionId[8067815858682403] from persistence.
+12-29 15:16:57.334  4450  4729 D cevx    : Starting download: https://c.tenor.com/2IhazvhZwNoAAAAk/tenor.gif
+12-29 15:16:57.334  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/2IhazvhZwNoAAAAk/tenor.gif)
+12-29 15:16:57.339  5753  5753 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mobstore.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 15:16:57.348  3130  3379 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-29 15:16:57.348  3130  3379 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-29 15:16:57.362  5732  6205 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-29 15:16:57.363  5732  6206 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-29 15:16:57.364  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360177
+12-29 15:16:57.364  5753  6216 I PeopleGalProvider: Gal directories started.
+12-29 15:16:57.380  5753  6162 I Backup  : [SourceEnabler] Setting source components to enabled = true
+12-29 15:16:57.381  5753  6162 V Backup  : [MigrateUtil] Using O+ select transport api
+12-29 15:16:57.381  5753  6216 I PeopleGalProvider: Method 1 completed.
+12-29 15:16:57.381  5753  6216 I PeopleGalProvider: Method 1 finished successfully.
+12-29 15:16:57.383  5753  6162 W Backup  : [ComponentEnablerUtil] Unable to set component 'com.google.android.gms.backup.component.CloudRestoreFlowActivity' to enabled=true
+12-29 15:16:57.386  5753  6162 W Backup  : [ComponentEnablerUtil] Unable to set component 'com.google.android.gms.backup.component.RestoreSessionV0Service' to enabled=true
+12-29 15:16:57.386  5753  6162 W Backup  : [ComponentEnablerUtil] Unable to set component 'com.google.android.gms.backup.component.D2dMigrateFlowActivity' to enabled=false
+12-29 15:16:57.419  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360178
+12-29 15:16:57.420  3130  4863 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-29 15:16:57.421  4450  4559 D cevx    : Starting download: https://c.tenor.com/HZX6g7HdSpAAAAAk/tenor.gif
+12-29 15:16:57.421  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/HZX6g7HdSpAAAAAk/tenor.gif)
+12-29 15:16:57.421  3130  4863 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-29 15:16:57.422  5753  6162 V Backup  : [GmsBackupScheduler] Disabled, not scheduling.
+12-29 15:16:57.422  3130  4863 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-29 15:16:57.422  3130  4863 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-29 15:16:57.423  5753  6162 V Backup  : [ClearcutLoggerWithVerifier] Logging to Clearcut eventCode: 30, event: # dirw@c01c53bc
+12-29 15:16:57.423  5753  6162 V Backup  : [ClearcutLoggerWithVerifier] Checking UsageReportingClient and (maybe) logging eventCode: 30, event: # dirw@c01c53bc
+12-29 15:16:57.423  3130  4863 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-29 15:16:57.425  5753  6162 V Backup  : [MmsBackupScheduler] Ineligible, not scheduling.
+12-29 15:16:57.434  4450  4729 D cevx    : Starting download: https://c.tenor.com/agVwCzVTPfoAAAAk/tenor.gif
+12-29 15:16:57.434  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/agVwCzVTPfoAAAAk/tenor.gif)
+12-29 15:16:57.439  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360179
+12-29 15:16:57.443  5732  5826 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-29 15:16:57.447  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360180
+12-29 15:16:57.453  4450  5307 D cevx    : Starting download: https://c.tenor.com/x6hzgNgYk9kAAAAk/%E6%81%90%E9%BE%99-%E5%9C%A3%E8%AF%9E%E8%80%81%E4%BA%BA.gif
+12-29 15:16:57.453  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/x6hzgNgYk9kAAAAk/%E6%81%90%E9%BE%99-%E5%9C%A3%E8%AF%9E%E8%80%81%E4%BA%BA.gif)
+12-29 15:16:57.458  5753  6163 I Backup  : [GmsBackupAccountManager] Backup account not found in gmscore.
+12-29 15:16:57.459  5753  6165 I Backup  : [GmsBackupAccountManager] Backup account not found in gmscore.
+12-29 15:16:57.460  3130  3379 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-29 15:16:57.460  3130  3379 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-29 15:16:57.464  5753  6165 V Backup  : [NoBackupNotification] Disabled, not scheduling
+12-29 15:16:57.468  3130  4863 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-29 15:16:57.474  5753  6162 I WakefulBroadcastRcvr: Processing wakeful broadcast: com.google.android.gms.checkin.CHECKIN_START_ACTION
+12-29 15:16:57.476  5732  5826 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-29 15:16:57.477  5753  6162 I SyncIntentOperation: Handling the intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-29 15:16:57.481  5732  6205 W ChimeraUtils: Module com.google.android.gms.backup_base missing resource null(0)
+12-29 15:16:57.485  5732  6205 V Backup  : [BackupAccountNotifier] Handling new intent. Show notification: true
+12-29 15:16:57.486  5753  5762 I gle.android.gms: Background young concurrent copying GC freed 96082(4659KB) AllocSpace objects, 53(2200KB) LOS objects, 33% free, 10MB/16MB, paused 32us,13us total 102.348ms
+12-29 15:16:57.486  1125  1456 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-29 15:16:57.487  1125  1456 D SmsNumberUtils: destAddr is not formatted.
+12-29 15:16:57.487  1125  1456 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-29 15:16:57.487  5753  6163 I Backup  : [GmsBackupAccountManager] Backup account not found in gmscore.
+12-29 15:16:57.489  5732  6205 W ChimeraUtils: Module com.google.android.gms.backup_base missing resource null(0)
+12-29 15:16:57.490  5753  6163 V Backup  : [AccountChangedIO] currentDestinationString: null
+12-29 15:16:57.491  5732  6205 V Backup  : [BackupAccountNotifier] Handling new intent. Show notification: true
+12-29 15:16:57.495  3130  4863 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-29 15:16:57.496  5732  5732 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-29 15:16:57.496  5732  5732 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-29 15:16:57.498  5753  6163 I AppDoctorManager: Updating appdoctor Uri Permissions. [CONTEXT service_id=256 ]
+12-29 15:16:57.501  5753  5753 V Backup  : [ClearcutLoggerWithVerifier] Did not log event due to checkbox denial
+12-29 15:16:57.502  5732  6205 W ChimeraUtils: Module com.google.android.gms.backup_base missing resource null(0)
+12-29 15:16:57.502  5732  6205 V Backup  : [BackupAccountNotifier] Handling new intent. Show notification: true
+12-29 15:16:57.503  5753  5883 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-29 15:16:57.503  4450  4559 D cevx    : Starting download: https://c.tenor.com/O5Xaksg5W8QAAAAk/sun-sunshine.gif
+12-29 15:16:57.503  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/O5Xaksg5W8QAAAAk/sun-sunshine.gif)
+12-29 15:16:57.510  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360181
+12-29 15:16:57.511  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360182
+12-29 15:16:57.512  4450  4729 D cevx    : Starting download: https://c.tenor.com/9rSVIzift0UAAAAk/koala-food.gif
+12-29 15:16:57.512  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/9rSVIzift0UAAAAk/koala-food.gif)
+12-29 15:16:57.513  4450  5307 D cevx    : Starting download: https://c.tenor.com/k73nvVeKsysAAAAk/smooch-kiss.gif
+12-29 15:16:57.513  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/k73nvVeKsysAAAAk/smooch-kiss.gif)
+12-29 15:16:57.516  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360183
+12-29 15:16:57.517  4450  4559 D cevx    : Starting download: https://c.tenor.com/CJ3KdbbsPSoAAAAk/spinning-heart-love.gif
+12-29 15:16:57.517  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/CJ3KdbbsPSoAAAAk/spinning-heart-love.gif)
+12-29 15:16:57.524  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360185
+12-29 15:16:57.525  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360184
+12-29 15:16:57.526  4450  4729 D cevx    : Starting download: https://c.tenor.com/r-w47JuhZuQAAAAk/cute-hi.gif
+12-29 15:16:57.526  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/r-w47JuhZuQAAAAk/cute-hi.gif)
+12-29 15:16:57.526  4450  5307 D cevx    : Starting download: https://c.tenor.com/xHv3NBAOV1IAAAAk/cute-hey.gif
+12-29 15:16:57.526  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/xHv3NBAOV1IAAAAk/cute-hey.gif)
+12-29 15:16:57.535  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360186
+12-29 15:16:57.536  4450  4559 D cevx    : Starting download: https://c.tenor.com/kVWoYlv1kPYAAAAk/lethargic-bliss-tired.gif
+12-29 15:16:57.536  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/kVWoYlv1kPYAAAAk/lethargic-bliss-tired.gif)
+12-29 15:16:57.540  5753  6163 I constellation: [intent_handler] Received onBootCompleted intent
+12-29 15:16:57.541  5753  6163 I constellation: [reboot_checker] Reboot checker check status.
+12-29 15:16:57.542  5753  5883 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-29 15:16:57.546  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360187
+12-29 15:16:57.547  5753  5753 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:57.547  4450  4729 D cevx    : Starting download: https://c.tenor.com/7tI0p2Uo11cAAAAk/funder-the-sea-octopus.gif
+12-29 15:16:57.547  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/7tI0p2Uo11cAAAAk/funder-the-sea-octopus.gif)
+12-29 15:16:57.553  4450  5309 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 134, <2: 360, <4: 275, <8: 416, <16: 457, <32: 231, <64: 108, <128: 46, <256: 18, <512: 3, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-29 15:16:57.572  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360188
+12-29 15:16:57.579  5753  5883 I Icing   : Indexing done com.google.android.gms-apps
+12-29 15:16:57.579  5753  6165 E IPCThreadState: Binder transaction failure: 619432/29201/-28
+12-29 15:16:57.579  5753  6165 W BpBinder: Large outgoing transaction of 1056768 bytes, interface descriptor , code 1
+12-29 15:16:57.579  5753  6165 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 1056768)
+12-29 15:16:57.581  4450  5307 D cevx    : Starting download: https://c.tenor.com/ZeC0V4k9eucAAAAk/funder-the-sea-octopus.gif
+12-29 15:16:57.581  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/ZeC0V4k9eucAAAAk/funder-the-sea-octopus.gif)
+12-29 15:16:57.589  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360189
+12-29 15:16:57.591  5753  5753 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:57.592  4450  4559 D cevx    : Starting download: https://c.tenor.com/aP7j56oroaQAAAAk/long-livethe-blob-upset.gif
+12-29 15:16:57.592  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/aP7j56oroaQAAAAk/long-livethe-blob-upset.gif)
+12-29 15:16:57.602  5732  5732 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-29 15:16:57.604  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360190
+12-29 15:16:57.607  5753  6164 I Checkin : [EventLogChimeraService] Opted in for usage reporting: false
+12-29 15:16:57.613  5753  6165 W ChimeraUtils: Module com.google.android.gms.dck_stub missing resource null(0)
+12-29 15:16:57.615  5753  6165 I DckStubModuleInit: Loading stub module components [CONTEXT service_id=289 ]
+12-29 15:16:57.616  5753  6165 I Dck     : doesDeviceHaveSupportedWirelessCapabilities: wccSysProp:0, wccMendel:1, deviceWccOverride:false [CONTEXT service_id=289 ]
+12-29 15:16:57.616  5753  6165 I Dck     : isDckModuleEligible: isAtLeastR:true, hasWccSupport:false, downloadAllowed:false [CONTEXT service_id=289 ]
+12-29 15:16:57.616  5753  6165 W Dck     : Dck module not eligible for asynchronous downloading [CONTEXT service_id=289 ]
+12-29 15:16:57.619  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360191
+12-29 15:16:57.622  4450  4729 D cevx    : Starting download: https://c.tenor.com/IGc3S86eosAAAAAk/long-livethe-blob-hearts.gif
+12-29 15:16:57.622  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/IGc3S86eosAAAAAk/long-livethe-blob-hearts.gif)
+12-29 15:16:57.627  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360192
+12-29 15:16:57.627  4450  4559 D cevx    : Starting download: https://c.tenor.com/t5avTE3f1r8AAAAk/toofiothe-cat-yawning.gif
+12-29 15:16:57.627  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/t5avTE3f1r8AAAAk/toofiothe-cat-yawning.gif)
+12-29 15:16:57.628  4450  5307 D cevx    : Starting download: https://c.tenor.com/Ve3I2L0RNVAAAAAk/caffeine-rush-tea.gif
+12-29 15:16:57.628  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/Ve3I2L0RNVAAAAAk/caffeine-rush-tea.gif)
+12-29 15:16:57.634  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360193
+12-29 15:16:57.634  4450  4729 D cevx    : Starting download: https://c.tenor.com/3NOpdxGv84YAAAAk/caffeine-rush-going-to-work.gif
+12-29 15:16:57.634  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/3NOpdxGv84YAAAAk/caffeine-rush-going-to-work.gif)
+12-29 15:16:57.637  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360194
+12-29 15:16:57.638   900   964 D SplashScreenView: Build android.window.SplashScreenView{796bb41 V.E...... ......ID 0,0-0,0}
+12-29 15:16:57.638   900   964 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-29 15:16:57.638   900   964 D SplashScreenView: Branding: view: android.view.View{d81b8e6 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-29 15:16:57.640  4450  4559 D cevx    : Starting download: https://c.tenor.com/YBFUWZWkyDcAAAAk/caffeine-rush-cup.gif
+12-29 15:16:57.640  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/YBFUWZWkyDcAAAAk/caffeine-rush-cup.gif)
+12-29 15:16:57.642  5753  6167 I AlarmManager: set [name: ApiService type: 2 triggerAtMillis: 120000 windowMillis: -1 intervalMillis: 0]
+12-29 15:16:57.643  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360195
+12-29 15:16:57.647  4450  5307 D cevx    : Starting download: https://c.tenor.com/K4wSmZcDw5gAAAAk/caffeine-rush-blowing-kisses.gif
+12-29 15:16:57.647  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/K4wSmZcDw5gAAAAk/caffeine-rush-blowing-kisses.gif)
+12-29 15:16:57.649  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360196
+12-29 15:16:57.658  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360197
+12-29 15:16:57.658  4450  4729 D cevx    : Starting download: https://c.tenor.com/CkABLmkTTRUAAAAk/caffeine-rush-coffee.gif
+12-29 15:16:57.658  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/CkABLmkTTRUAAAAk/caffeine-rush-coffee.gif)
+12-29 15:16:57.661  4450  4559 D cevx    : Starting download: https://c.tenor.com/07i0UR0NHLsAAAAk/because-baby-animals-cute.gif
+12-29 15:16:57.661  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/07i0UR0NHLsAAAAk/because-baby-animals-cute.gif)
+12-29 15:16:57.666  5753  5753 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:57.669  5753  6163 I constellation: [reboot_checker] Reboot Sync didn't run.
+12-29 15:16:57.670  5061  5061 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dff9681 in: PAUSED
+12-29 15:16:57.670  5061  5061 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@dff9681
+12-29 15:16:57.677  5753  5753 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:57.677  5753  5753 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:57.678  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360199
+12-29 15:16:57.680  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360198
+12-29 15:16:57.681  5753  6164 W GmsTaskScheduler: ScheduledCheckinGmsTaskService is not available. This may cause the task to be lost.
+12-29 15:16:57.687  5753  5753 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:57.687  5753  5753 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-29 15:16:57.688  5753  5753 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:57.688  5753  5753 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:57.693  5753  6163 I constellation: [intent_handler] on init with intent Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }
+12-29 15:16:57.697  5753  5753 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-29 15:16:57.698   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-29 15:16:57.704  5753  6164 I Checkin : [EventLogChimeraService] Accumulating logs since 1798557349057
+12-29 15:16:57.710  4450  5307 D cevx    : Starting download: https://c.tenor.com/8c-uPnUtmrYAAAAk/buniboo-and-bearuloo-hearts.gif
+12-29 15:16:57.710  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/8c-uPnUtmrYAAAAk/buniboo-and-bearuloo-hearts.gif)
+12-29 15:16:57.722  4450  4729 D cevx    : Starting download: https://c.tenor.com/iHinE-JIzQgAAAAk/imy-i-miss-you.gif
+12-29 15:16:57.722  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/iHinE-JIzQgAAAAk/imy-i-miss-you.gif)
+12-29 15:16:57.724  5753  6163 I Dtdi    : [DtdiModuleInitIntentOperation] Cannot initialize Device Discovery. Flag is disabled. [CONTEXT service_id=312 ]
+12-29 15:16:57.724  5753  6163 I Dtdi    : [DtdiModuleInitIntentOperation] Cannot initialize Spatial Orchestration. Flag is disabled. [CONTEXT service_id=312 ]
+12-29 15:16:57.725  5753  6163 I Dtdi    : [DtdiModuleInitIntentOperation] Cannot initialize Media Transfer. Flag is disabled. [CONTEXT service_id=312 ]
+12-29 15:16:57.763  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360200
+12-29 15:16:57.764  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360201
+12-29 15:16:57.765  4450  4559 D cevx    : Starting download: https://c.tenor.com/2SJy0kWsL4wAAAAk/heart-love.gif
+12-29 15:16:57.765  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/2SJy0kWsL4wAAAAk/heart-love.gif)
+12-29 15:16:57.782  5753  6165 I EnterpriseLoader: [ConditionsChecker] ZT config not present. [CONTEXT service_id=225 ]
+12-29 15:16:57.787  5753  6165 I EsimModuleInit: onHandleIntent action: android.intent.action.BOOT_COMPLETED [CONTEXT service_id=333 ]
+12-29 15:16:57.791  4450  4729 D cevx    : Starting download: https://c.tenor.com/R5e-lMOrczcAAAAk/kstr-kochstrasse.gif
+12-29 15:16:57.791  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/R5e-lMOrczcAAAAk/kstr-kochstrasse.gif)
+12-29 15:16:57.792  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360202
+12-29 15:16:57.793  5753  5865 I Fido    : [FidoInitIntentOperation] Initializing Fido module, InitRuntimeState=2
+12-29 15:16:57.818  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360203
+12-29 15:16:57.820   900   975 D EGL_emulation: app_time_stats: avg=399.40ms min=74.12ms max=1149.80ms count=5
+12-29 15:16:57.822  4450  5307 D cevx    : Starting download: https://c.tenor.com/KsZWbm9FPFAAAAAk/cat-meowed.gif
+12-29 15:16:57.822  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/KsZWbm9FPFAAAAAk/cat-meowed.gif)
+12-29 15:16:57.824  5246  5270 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-29 15:16:57.832  4450  4559 D cevx    : Starting download: https://c.tenor.com/m-bLuGd1pwwAAAAk/tonton-friends-tonton.gif
+12-29 15:16:57.832  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/m-bLuGd1pwwAAAAk/tonton-friends-tonton.gif)
+12-29 15:16:57.845  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360204
+12-29 15:16:57.845  4450  4729 D cevx    : Starting download: https://c.tenor.com/Ez5hrhPD7dwAAAAk/happy-love.gif
+12-29 15:16:57.845  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/Ez5hrhPD7dwAAAAk/happy-love.gif)
+12-29 15:16:57.852  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360205
+12-29 15:16:57.857  4450  5307 D cevx    : Starting download: https://c.tenor.com/0ycIhWK7ZxYAAAAk/love-love-you.gif
+12-29 15:16:57.857  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/0ycIhWK7ZxYAAAAk/love-love-you.gif)
+12-29 15:16:57.874  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360206
+12-29 15:16:57.878  4450  4559 D cevx    : Starting download: https://c.tenor.com/2woIrmsWTMcAAAAk/heart-hearts.gif
+12-29 15:16:57.878  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/2woIrmsWTMcAAAAk/heart-hearts.gif)
+12-29 15:16:57.890  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360208
+12-29 15:16:57.891  4450  4729 D cevx    : Starting download: https://c.tenor.com/O3M7eh2ZLX0AAAAk/lobster-studio-winter.gif
+12-29 15:16:57.891  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/O3M7eh2ZLX0AAAAk/lobster-studio-winter.gif)
+12-29 15:16:57.894  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360207
+12-29 15:16:57.900  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360209
+12-29 15:16:57.909  4450  4559 D cevx    : Starting download: https://c.tenor.com/xw-0keKZc8sAAAAk/heart-in-love.gif
+12-29 15:16:57.909  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/xw-0keKZc8sAAAAk/heart-in-love.gif)
+12-29 15:16:57.910  5753  6165 W gle.android.gms: Accessing hidden method Landroid/net/ConnectivityManager;->isNetworkTypeMobile(I)Z (max-target-p, reflection, denied)
+12-29 15:16:57.910  5753  6165 W gle.android.gms: Accessing hidden method Landroid/os/PowerManager;->isLightDeviceIdleMode()Z (max-target-s, reflection, denied)
+12-29 15:16:57.922  5753  6164 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10128; state: DISABLED
+12-29 15:16:57.923  5753  5865 W ChimeraUtils: Module com.google.android.gms.growth missing resource growth_module_display_name(0)
+12-29 15:16:57.929  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360210
+12-29 15:16:57.932  4450  4729 D cevx    : Starting download: https://c.tenor.com/ja6y9r51cHAAAAAk/tegan-teganiversen.gif
+12-29 15:16:57.932  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/ja6y9r51cHAAAAAk/tegan-teganiversen.gif)
+12-29 15:16:57.938  4450  5307 D cevx    : Starting download: https://c.tenor.com/3h6aJe0ZgcEAAAAk/full-big-stomach.gif
+12-29 15:16:57.938  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/3h6aJe0ZgcEAAAAk/full-big-stomach.gif)
+12-29 15:16:57.945  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360211
+12-29 15:16:57.946  4450  4559 D cevx    : Starting download: https://c.tenor.com/7Vzmnv2UZWcAAAAk/love-lovely.gif
+12-29 15:16:57.946  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/7Vzmnv2UZWcAAAAk/love-lovely.gif)
+12-29 15:16:57.964  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360213
+12-29 15:16:57.968  5732  5954 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 137338]
+12-29 15:16:57.973  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360212
+12-29 15:16:57.975  5753  5865 W ChimeraUtils: Module com.google.android.gms.growth missing resource growth_module_display_name(0)
+12-29 15:16:57.999  3130  3130 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-29 15:16:58.013  4450  4729 D cevx    : Starting download: https://c.tenor.com/JcOoy6xtsxwAAAAk/puglie-puglie-pug.gif
+12-29 15:16:58.013  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/JcOoy6xtsxwAAAAk/puglie-puglie-pug.gif)
+12-29 15:16:58.015  4450  5307 D cevx    : Starting download: https://c.tenor.com/bQbtTfHAbkoAAAAk/kstr-kochstrasse.gif
+12-29 15:16:58.015  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/bQbtTfHAbkoAAAAk/kstr-kochstrasse.gif)
+12-29 15:16:58.029  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360214
+12-29 15:16:58.030  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360215
+12-29 15:16:58.046  4450  5307 D cevx    : Starting download: https://c.tenor.com/ognz8SNu__QAAAAk/piffle-pumpkin-pie.gif
+12-29 15:16:58.046  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/ognz8SNu__QAAAAk/piffle-pumpkin-pie.gif)
+12-29 15:16:58.050  4450  4559 D cevx    : Starting download: https://c.tenor.com/AFf0sKHqXmoAAAAk/tasty-yummy.gif
+12-29 15:16:58.050  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/AFf0sKHqXmoAAAAk/tasty-yummy.gif)
+12-29 15:16:58.056  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360217
+12-29 15:16:58.058  4450  4729 D cevx    : Starting download: https://c.tenor.com/Muy5iqWr9lYAAAAk/santa-claus-santa.gif
+12-29 15:16:58.058  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/Muy5iqWr9lYAAAAk/santa-claus-santa.gif)
+12-29 15:16:58.063  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360216
+12-29 15:16:58.065  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360218
+12-29 15:16:58.074  5753  5865 I LSRModuleInit: Attempting to change container components state to enabled: true [CONTEXT service_id=277 ]
+12-29 15:16:58.075  4450  5307 D cevx    : Starting download: https://c.tenor.com/a1VADuLpJLQAAAAk/%E3%81%8A%E3%82%81%E3%81%A7%E3%81%A8%E3%81%86-%E3%81%8A%E7%A5%9D%E3%81%84.gif
+12-29 15:16:58.075  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/a1VADuLpJLQAAAAk/%E3%81%8A%E3%82%81%E3%81%A7%E3%81%A8%E3%81%86-%E3%81%8A%E7%A5%9D%E3%81%84.gif)
+12-29 15:16:58.080  4450  4559 D cevx    : Starting download: https://c.tenor.com/bSS9RT1taOoAAAAk/pies-pie-time.gif
+12-29 15:16:58.080  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/bSS9RT1taOoAAAAk/pies-pie-time.gif)
+12-29 15:16:58.091  5732  6221 I LSR     : Handling LSR module init in persistent process [CONTEXT service_id=277 ]
+12-29 15:16:58.091  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360219
+12-29 15:16:58.094  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360220
+12-29 15:16:58.097  4450  4729 D cevx    : Starting download: https://c.tenor.com/01dmrbKZwnoAAAAk/angkukuehgirl-angkukueh-girl-and-friends.gif
+12-29 15:16:58.097  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/01dmrbKZwnoAAAAk/angkukuehgirl-angkukueh-girl-and-friends.gif)
+12-29 15:16:58.100   544   562 W ziparchive: Unable to open '/data/app/~~LkC44tyC1aSrtOwXSMuOWg==/com.drbadr.myclinic.demo.test-Epovg0-v_D_ENnMvDhYrmA==/base.dm': No such file or directory
+12-29 15:16:58.101   544   562 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +483ms
+12-29 15:16:58.111  4450  4559 D cevx    : Starting download: https://c.tenor.com/6CuZBvb9jV8AAAAk/happy-cocoa-day-hot-cocoa.gif
+12-29 15:16:58.111  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/6CuZBvb9jV8AAAAk/happy-cocoa-day-hot-cocoa.gif)
+12-29 15:16:58.112  5753  5865 W MagicTether: [MagicTetherInitializer] Invalid account list. [CONTEXT service_id=276 ]
+12-29 15:16:58.123  1096  1409 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 15:16:58.123  1096  1409 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 1
+12-29 15:16:58.123  1096  1409 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 15:16:58.133  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360221
+12-29 15:16:58.141  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360222
+12-29 15:16:58.142  4450  4729 D cevx    : Starting download: https://c.tenor.com/MuTg3bOCAk8AAAAk/rafsdesign-rafs84.gif
+12-29 15:16:58.142  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/MuTg3bOCAk8AAAAk/rafsdesign-rafs84.gif)
+12-29 15:16:58.145  5732  6200 I LSR     : No upload requests, reporting should be disabled [CONTEXT service_id=277 ]
+12-29 15:16:58.146  5732  6221 I LSR     : Refreshing periodic location reporting state [CONTEXT service_id=277 ]
+12-29 15:16:58.146  5732  5954 I LSR     : No upload requests, reporting should be disabled [CONTEXT service_id=277 ]
+12-29 15:16:58.146  5732  5905 I LSR     : Reporting should be enabled: false [CONTEXT service_id=277 ]
+12-29 15:16:58.146  5732  5905 I LSR     : Stopping periodic location reporting [CONTEXT service_id=277 ]
+12-29 15:16:58.168  4450  5307 D cevx    : Starting download: https://c.tenor.com/WNp649LKQOcAAAAk/xmas-christmas.gif
+12-29 15:16:58.168  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/WNp649LKQOcAAAAk/xmas-christmas.gif)
+12-29 15:16:58.192  5753  5865 I Google Maps Android API: Validating conditions for requesting maps_core feature. [CONTEXT service_id=71 ]
+12-29 15:16:58.192  5753  5865 I Google Maps Android API: Is maps_core feature installed? 1 [CONTEXT service_id=71 ]
+12-29 15:16:58.192  5753  5865 I Google Maps Android API: cutoffSize=2147483648, internalFreeBytes=5197942784
+12-29 15:16:58.192  5753  5865 I Google Maps Android API: Eligible to request maps_core feature. [CONTEXT service_id=71 ]
+12-29 15:16:58.199  5753  5865 I Google Maps Android API: maps_core feature request succeeded. [CONTEXT service_id=71 ]
+12-29 15:16:58.203  5732  6200 I LSR     : Cancelling periodic location reporting maintenance task [CONTEXT service_id=277 ]
+12-29 15:16:58.209  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360223
+12-29 15:16:58.215  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360224
+12-29 15:16:58.297   544   649 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-29 15:16:58.306  1125  1125 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+12-29 15:16:58.306  1125  1125 D CarrierSvcBindHelper: No carrier app for: 0
+12-29 15:16:58.337   900   972 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-29 15:16:58.337   905  4794 I PermissionControllerServiceImpl: Updating user sensitive for uid 10128
+12-29 15:16:58.338   900   972 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-29 15:16:58.341   900   900 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-29 15:16:58.343  5753  5865 I MdiSyncModule: initializing module...
+12-29 15:16:58.380   900   972 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-29 15:16:58.393   900   972 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-29 15:16:58.401  1096  1096 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-29 15:16:58.402  1096  1096 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-29 15:16:58.409  5753  5883 I LSR     : Empty geofences. [CONTEXT service_id=277 ]
+12-29 15:16:58.414  5753  5865 I MdiSyncModule: module initialization completed
+12-29 15:16:58.421   544  1761 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-29 15:16:58.422   544   637 I RoleService: Granting default roles...
+12-29 15:16:58.425  1173  2397 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=73, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@4eb409
+12-29 15:16:58.474  1834  2445 I A       : group apa_head_suggest not present without account in *
+12-29 15:16:58.480  1834  2445 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.005S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M43.434S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M24.796S (ONE_TO_FIVE_MINUTES))
+12-29 15:16:58.489  1834  2445 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-29 15:16:58.489   900   972 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-29 15:16:58.494   900   972 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-29 15:16:58.494   900   972 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-29 15:16:58.501  4450  4559 D cevx    : Starting download: https://c.tenor.com/Qg7wcK_PJqIAAAAk/puglie-puglie-pug.gif
+12-29 15:16:58.501  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/Qg7wcK_PJqIAAAAk/puglie-puglie-pug.gif)
+12-29 15:16:58.503   900   972 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-29 15:16:58.506   900   972 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-29 15:16:58.506   900   972 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-29 15:16:58.511  1709  2089 I AiAiEcho: Predicting[0]:
+12-29 15:16:58.511  1709  2089 I AiAiEcho: EchoTargets:
+12-29 15:16:58.511  1709  2089 I AiAiEcho: Filtered by AiAi flag check:
+12-29 15:16:58.512  1709  2089 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-29 15:16:58.512  1709  2089 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-29 15:16:58.513  1125  1418 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-29 15:16:58.561  4450  5307 D cevx    : Starting download: https://c.tenor.com/bj5T0D2ctVwAAAAk/animation-cat.gif
+12-29 15:16:58.561  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/bj5T0D2ctVwAAAAk/animation-cat.gif)
+12-29 15:16:58.579  1173  1173 D SearchTargetUtil:  query= size=15
+12-29 15:16:58.579  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=states raising minimum wage 2027,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=states raising minimum wage 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c44de583-01f6-4c2a-bfda-6ebca8b0e9fe
+12-29 15:16:58.579  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=toronto maple leafs head coach,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=toronto maple leafs head coach searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 92c129e0-ae81-4646-b34b-eb032b9da104
+12-29 15:16:58.579  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=gta6 patch,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=gta6 patch searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b74e862e-7841-4545-860f-f0b2596f663f
+12-29 15:16:58.579  1173  1173 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+12-29 15:16:58.579  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=seagate cyberpunk 2077 ssd replacement,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=seagate cyberpunk 2077 ssd replacement searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b9c947b1-37e7-4605-9fe0-3d81504a569c
+12-29 15:16:58.580  1173  1173 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+12-29 15:16:58.580  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=springer nature cybersecurity incident,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=springer nature cybersecurity incident searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 372cc931-9b4e-4b05-a477-48750ae7ed5e
+12-29 15:16:58.580  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=zach charbonnet injury,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=zach charbonnet injury searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 63cce6af-e991-4a66-8df2-7589a83c99cd
+12-29 15:16:58.580  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=mazzy star suki ewers,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=mazzy star suki ewers searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 806b952b-36e0-466e-80b5-bfe824c484e3
+12-29 15:16:58.580  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=surprising timepieces 2026,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=surprising timepieces 2026 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4adebdac-b802-48d2-be79-55c029cf3a1b
+12-29 15:16:58.580  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kentucky owl,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=kentucky owl searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: baa1acc7-6f15-4c09-b781-4de1619c4552
+12-29 15:16:58.580  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=chelsea joao pedro injury update,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=chelsea joao pedro injury update searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: add94bb0-be8b-4734-b3a6-b9b42cd373d2
+12-29 15:16:58.580  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=japan anime trend awards 2026,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=japan anime trend awards 2026 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7505df61-cc0b-4a9d-a37c-586abd2a24d0
+12-29 15:16:58.580  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nvidia stock price,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=nvidia stock price searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c58c74df-7242-4280-b241-f2f06405cfb4
+12-29 15:16:58.580  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=sacramento kings spongebob,group_id=web68745,response_id=731cfef2-10a9-4b4b-beef-88bcead84416,support_query_builder=false,} searchAction=sacramento kings spongebob searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 6bb83dc1-d615-4733-986c-48bbd52fcbd2
+12-29 15:16:58.583   544  2165 W system_server: Long monitor contention with owner android.anim (566) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in void com.android.server.wm.WindowManagerService.finishDrawingWindow(com.android.server.wm.Session, android.view.IWindow, android.view.SurfaceControl$Transaction, int) for 104ms
+12-29 15:16:58.591  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360225
+12-29 15:16:58.595  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360226
+12-29 15:16:58.612  4450  4729 D cevx    : Starting download: https://c.tenor.com/xJeX4JTwKc0AAAAk/christmas-snow.gif
+12-29 15:16:58.612  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/xJeX4JTwKc0AAAAk/christmas-snow.gif)
+12-29 15:16:58.622  1834  2506 I A       : Using proto config with mendel
+12-29 15:16:58.625  1834  2506 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-29 15:16:58.640  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360227
+12-29 15:16:58.643  1173  1191 W System  : A resource failed to call release.
+12-29 15:16:58.643  1173  1191 W System  : A resource failed to call release.
+12-29 15:16:58.643  1173  1191 W System  : A resource failed to call release.
+12-29 15:16:58.643  1173  1191 W System  : A resource failed to call release.
+12-29 15:16:58.643  1173  1191 W System  : A resource failed to call release.
+12-29 15:16:58.643  1173  1191 W System  : A resource failed to call release.
+12-29 15:16:58.653   900   972 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-29 15:16:58.654  4450  4559 D cevx    : Starting download: https://c.tenor.com/dLjU23NeMnkAAAAk/coffee-dancing-mug.gif
+12-29 15:16:58.654  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/dLjU23NeMnkAAAAk/coffee-dancing-mug.gif)
+12-29 15:16:58.654  4450  4729 D cevx    : Starting download: https://c.tenor.com/pzciJVwhnJkAAAAk/funny-happy.gif
+12-29 15:16:58.654  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/pzciJVwhnJkAAAAk/funny-happy.gif)
+12-29 15:16:58.655  1834  2506 I A       : Using proto config with mendel
+12-29 15:16:58.671  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360229
+12-29 15:16:58.685  1709  1709 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-29 15:16:58.688  5753  6163 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: maps_core:-1
+12-29 15:16:58.690  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360228
+12-29 15:16:58.691  5061  5061 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dff9681 in: STOPPED
+12-29 15:16:58.692  4450  5307 D cevx    : Starting download: https://c.tenor.com/_UiJbxHvSikAAAAk/love-amor.gif
+12-29 15:16:58.692  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/_UiJbxHvSikAAAAk/love-amor.gif)
+12-29 15:16:58.692  5061  5061 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@dff9681
+12-29 15:16:58.699   900   963 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ac69179
+12-29 15:16:58.702  1709  2728 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-29 15:16:58.702  1709  2728 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-29 15:16:58.703   544  2165 W InputManager-JNI: Input channel object 'ea80863 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-29 15:16:58.706   544  1051 I RemoteProvisionSysSvc: getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+12-29 15:16:58.707  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360230
+12-29 15:16:58.711  4450  4559 D cevx    : Starting download: https://c.tenor.com/-Jw-bc85bggAAAAk/world-sleep-day-sleeping.gif
+12-29 15:16:58.711  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/-Jw-bc85bggAAAAk/world-sleep-day-sleeping.gif)
+12-29 15:16:58.711  4450  5307 D cevx    : Starting download: https://c.tenor.com/DUrT6vaLHuYAAAAk/sad-crying.gif
+12-29 15:16:58.711  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/DUrT6vaLHuYAAAAk/sad-crying.gif)
+12-29 15:16:58.726  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360232
+12-29 15:16:58.726  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360231
+12-29 15:16:58.736  4450  4729 D cevx    : Starting download: https://c.tenor.com/j51eWQxcvYgAAAAk/kiss-muah.gif
+12-29 15:16:58.736  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/j51eWQxcvYgAAAAk/kiss-muah.gif)
+12-29 15:16:58.754  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360233
+12-29 15:16:58.758  4450  5307 D cevx    : Starting download: https://c.tenor.com/wmCNSigPu0oAAAAk/crying-sobbing.gif
+12-29 15:16:58.758  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/wmCNSigPu0oAAAAk/crying-sobbing.gif)
+12-29 15:16:58.759  4450  4559 D cevx    : Starting download: https://c.tenor.com/aV6WH87Q80AAAAAk/grim-sad.gif
+12-29 15:16:58.759  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/aV6WH87Q80AAAAAk/grim-sad.gif)
+12-29 15:16:58.760  5061  5061 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dff9681 in: DESTROYED
+12-29 15:16:58.760  5061  5061 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-29 15:16:58.762  5061  5061 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@783c375
+12-29 15:16:58.768  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360234
+12-29 15:16:58.769  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360235
+12-29 15:16:58.797  4450  4729 D cevx    : Starting download: https://c.tenor.com/9bXcn-vZ28UAAAAk/happy-party.gif
+12-29 15:16:58.797  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/9bXcn-vZ28UAAAAk/happy-party.gif)
+12-29 15:16:58.803  5732  6242 I TetheringManager: registerTetheringEventCallback:com.google.android.gms
+12-29 15:16:58.809   544  1236 W InputManager-JNI: Input channel object '8e4d470 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-29 15:16:58.811  4450  4569 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@f340f66
+12-29 15:16:58.818   544   544 I RegistrationProxy: onServiceConnected: com.android.rkpdapp.service.RemoteProvisioningService
+12-29 15:16:58.818   900   975 D EGL_emulation: app_time_stats: avg=289.27ms min=57.32ms max=1555.57ms count=8
+12-29 15:16:58.822   544  1051 I RegistrationProxy: IGetRegistrationCallback.onSuccess
+12-29 15:16:58.840   900   927 I ndroid.systemui: NativeAlloc concurrent copying GC freed 98540(4650KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 18MB/36MB, paused 50us,31us total 248.721ms
+12-29 15:16:58.848  4450  4559 D cevx    : Starting download: https://c.tenor.com/NMeS27y8gQIAAAAk/lauilustra-cuchi.gif
+12-29 15:16:58.848  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/NMeS27y8gQIAAAAk/lauilustra-cuchi.gif)
+12-29 15:16:58.848   544  1983 I RemoteProvisionSysSvc: Fetching key 10128 for client 14839177
+12-29 15:16:58.848   544  1983 I RegistrationProxy: getKeyAsync operation started with callback 247370126
+12-29 15:16:58.849  3682  3753 I RkpdRegistrationBinder: Key requested for : android.hardware.security.keymint.IRemotelyProvisionedComponent/default, clientUid: 1017, keyId: 10128, callback: 232329615
+12-29 15:16:58.849  3682  3753 I RkpdRegistrationBinder: Key successfully assigned to client
+12-29 15:16:58.849   544   544 I RemoteProvisionSysSvc: Successfully fetched key for client 14839177
+12-29 15:16:58.856  5753  5771 I PeopleGalProvider: Gal directories started.
+12-29 15:16:58.856  5753  5771 I PeopleGalProvider: Method 1 completed.
+12-29 15:16:58.856  5753  5771 I PeopleGalProvider: Method 1 finished successfully.
+12-29 15:16:58.902  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360236
+12-29 15:16:58.921  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360237
+12-29 15:16:58.932  5061  5111 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@cb8c34d]
+12-29 15:16:58.936  4450  5307 D cevx    : Starting download: https://c.tenor.com/gwSzzjV-lkYAAAAk/%E0%A4%B8%E0%A5%8B%E0%A4%AF%E0%A4%BE%E0%A4%B9%E0%A5%81%E0%A4%86-%E0%A4%B8%E0%A5%8B%E0%A4%A8%E0%A5%87%E0%A4%95%E0%A4%BE%E0%A4%B8%E0%A4%AE%E0%A4%AF.gif
+12-29 15:16:58.936  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/gwSzzjV-lkYAAAAk/%E0%A4%B8%E0%A5%8B%E0%A4%AF%E0%A4%BE%E0%A4%B9%E0%A5%81%E0%A4%86-%E0%A4%B8%E0%A5%8B%E0%A4%A8%E0%A5%87%E0%A4%95%E0%A4%BE%E0%A4%B8%E0%A4%AE%E0%A4%AF.gif)
+12-29 15:16:58.962  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360238
+12-29 15:16:58.980   900   975 D EGL_emulation: app_time_stats: avg=110.30ms min=9.37ms max=462.88ms count=9
+12-29 15:16:58.982  5753  5753 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.findmydevice.spot.service.management.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-29 15:16:58.982  5753  5753 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.findmydevice.spot.service.management.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-29 15:16:58.991   544  2165 I ImeTracker: com.google.android.apps.nexuslauncher:37960e2d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-29 15:16:58.991   544  2165 I ImeTracker: com.google.android.apps.nexuslauncher:37960e2d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 15:16:58.991  1620  1620 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-29 15:16:58.992  1620  1620 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-29 15:16:58.992  1620  1620 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-29 15:16:58.992  1620  1620 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-29 15:16:58.992  1620  1620 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-29 15:16:59.003  5732  6221 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-29 15:16:59.004  4450  4729 D cevx    : Starting download: https://c.tenor.com/zS4jcQ90picAAAAk/roses-heart-heart.gif
+12-29 15:16:59.004  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/zS4jcQ90picAAAAk/roses-heart-heart.gif)
+12-29 15:16:59.007  4450  4559 D cevx    : Starting download: https://c.tenor.com/j1bSL89nmtQAAAAk/heart-outline-heart.gif
+12-29 15:16:59.007  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/j1bSL89nmtQAAAAk/heart-outline-heart.gif)
+12-29 15:16:59.013  5732  6221 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-29 15:16:59.015   905  6152 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-29 15:16:59.016   905  6152 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-29 15:16:59.016   905  6152 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-29 15:16:59.016   905  6152 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-29 15:16:59.027  5753  5865 W MDM     : [88] aywf.d: Q+ devices does not need device admin.
+12-29 15:16:59.037  4450  4559 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360240
+12-29 15:16:59.037  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360239
+12-29 15:16:59.040  5753  6165 I MlBenchmarkInstaller: Intent: android.intent.action.BOOT_COMPLETED [CONTEXT service_id=340 ]
+12-29 15:16:59.045  5753  6165 I MlBenchmarkInstaller: onInitRuntimeState(), intent action=android.intent.action.BOOT_COMPLETED [CONTEXT service_id=340 ]
+12-29 15:16:59.048  5753  6165 I MlBenchmarkInstaller: Device sampled out, skipping. [CONTEXT service_id=340 ]
+12-29 15:16:59.052  5753  6166 W ChimeraUtils: Module com.google.android.gms.mobiledataplan missing resource null(0)
+12-29 15:16:59.055  4450  5307 D cevx    : Starting download: https://c.tenor.com/6PGRP_LBimEAAAAk/heart-made-of-hearts-heart.gif
+12-29 15:16:59.055  4450  5307 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/6PGRP_LBimEAAAAk/heart-made-of-hearts-heart.gif)
+12-29 15:16:59.062  5753  6172 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-29 15:16:59.064  5753  6172 I NearbyDiscovery: Trigger rescan contextual cards [CONTEXT service_id=265 ]
+12-29 15:16:59.065  4450  4729 D cevx    : Starting download: https://c.tenor.com/40JrkApuxQcAAAAk/sad-moneky-monkey.gif
+12-29 15:16:59.065  4450  4729 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/40JrkApuxQcAAAAk/sad-moneky-monkey.gif)
+12-29 15:16:59.082  4450  4729 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360242
+12-29 15:16:59.100   900   900 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 15:16:59.110  4450  5307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798557360241
+12-29 15:16:59.111  5732  5826 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-29 15:16:59.111  4450  4559 D cevx    : Starting download: https://c.tenor.com/WZJgc1yrDv0AAAAk/zzzz-smiley-guy.gif
+12-29 15:16:59.111  4450  4559 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/WZJgc1yrDv0AAAAk/zzzz-smiley-guy.gif)
+12-29 15:16:59.134  5732  5826 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-29 15:16:59.145  5061  5111 I TestRunner: finished: ana_settings_opens_but_the_admin_sections_are_closed(com.drbadr.myclinic.AssistantBookCheckinTest)
