@@ -91,7 +91,9 @@ fun PatientTabs(
             // العدّاد على تاب مقفول بيقول «—» مش «0»: الصفر معناه «مفيش»، والشرطة
             // معناها «مش من حقك». الفرق ده هو اللي بيمنع المساعد يقول لمريض إنه
             // ماعندوش تاريخ وهو عنده خمس زيارات.
-            TabChip("visits", "الزيارات", if (canSeeMoney) visits.size.toString() else "—", tab, onTab)
+            // عدّاد الزيارات مش رقم فلوس: التاب بيتقرا دلوقتي لكل الحسابات (الأسماء
+            // والتواريخ)، فالعدّاد بيعدّ معاه بدل ما يقول «—» على تاب مفتوح.
+            TabChip("visits", "الزيارات", visits.size.toString(), tab, onTab)
             TabChip("payments", "المدفوعات", if (canMoney) pays.size.toString() else "—", tab, onTab)
             TabChip("discounts", "الخصومات", if (canMoney) discs.size.toString() else "—", tab, onTab)
             TabChip("followups", "المتابعات", fus.size.toString(), tab, onTab)
@@ -102,23 +104,20 @@ fun PatientTabs(
             // الزيارة زي جدول الزيارات في الصفحة (app.js:2251): بنودها بسعر كل واحد
             // (`recItemsHTML`)، وبعدها سطر الخصم لو فيه، والسعر في الآخر — مش رقم واحد
             // مكان اللي اتعمل.
-            "visits" -> if (!canSeeMoney) {
-                // الزيارات مابتنزلش أصلًا لحساب من غير صلاحية فلوس (السعر جوه المستند)،
-                // فقايمة فاضية هنا كانت هتقول «مفيش تاريخ» وده غلط.
-                Text(
-                    "— الزيارات مش متاحة لحسابك — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
-                    Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = pal.muted
-                )
-            } else {
+            "visits" -> {
+                // **الخدمة والتاريخ مش فلوس، والسعر فلوس.** الشاشة كانت بتقفل التاب كله
+                // لحساب من غير صلاحية فلوس، فاللي عنده «المرضى» بس كان بيشوف «مش متاحة»
+                // ومش عارف المريض اتعمل له إيه — والخدمة نفسها مش سر، سعرها هو السر.
+                // `VisitRow(v, showPrices = canSeeMoney)` بيرسم الاسم والتاريخ دايمًا،
+                // وبيشيل السعر والخصم و«زايد X» و«الخدمات X» لما الصلاحية مقفولة.
                 visits.forEach { v -> VisitRow(v, canSeeMoney, state.repo) }
                 // **الزيادة المدفوعة سطر باسمها** (قراره ٢٩/١٢): كانت بتتحسب وتختفي في
                 // الرصيد كـcredit، والدفعتين اللي عملوها ماكانوش بيتقالوا. دلوقتي بتتعرض
                 // كبند مستقل، ومابتتخصمش من مديونية زيارة تانية — القرار قراره.
                 // `visitCreditLines` على نسخة المستودع (زي `Money(repo)`)، مش على الـcompanion:
                 // الدالة بتقرا الدفعات والزيارات، فمحتاجة المستودع.
-                com.drbadr.myclinic.core.Money(state.repo).visitCreditLines(patient.id).forEach { c ->
+                // **وهي أرقام فلوس**، فبتتعرض لصاحب «الحسابات» أو «شوف الأسعار» بس.
+                if (canSeeMoney) com.drbadr.myclinic.core.Money(state.repo).visitCreditLines(patient.id).forEach { c ->
                     Line(
                         left = Fmt.date(c.at),
                         mid = "زيادة مدفوعة على زيارة",
@@ -271,9 +270,9 @@ fun PatientTabs(
                 }
             }
         }
-        // تاب مقفول على الحساب ده مش تاب فاضي: رسالة الصلاحية كفاية.
-        val locked = (tab == "visits" && !canSeeMoney) ||
-            ((tab == "payments" || tab == "discounts") && !canMoney)
+        // تاب مقفول على الحساب ده مش تاب فاضي: رسالة الصلاحية كفاية. «الزيارات» مش
+        // مقفول لأي حساب بقى (بيتعرض بلا أسعار)، فقايمة فاضية فيه بتقول «مفيش حاجة».
+        val locked = (tab == "payments" || tab == "discounts") && !canMoney
         if (!locked && empty(tab, visits.size, pays.size, discs.size, fus.size, rxs.size) && !(tab == "rx" && !rxsLoaded)) {
             Text(
                 "مفيش حاجة في التاب ده لسه",

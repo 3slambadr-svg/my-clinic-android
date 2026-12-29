@@ -84,6 +84,7 @@ import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 
@@ -477,7 +478,12 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                     HeadAction.BELL -> if (unread > 0) unread.toString() else null
                                     // الرقم بس من غير «ج.م»: الشارة مش سطر فلوس، والنص
                                     // الطويل كان بياخد مساحة الأيقونة كلها.
-                                    HeadAction.WALLET -> if (todayMoney > 0L)
+                                    // **الشارة دي فلوس**: محصّل النهاردة. الشارة كانت
+                                    // بتترسم لكل الحسابات — مساعد من غير «الحسابات» كان
+                                    // بيشوف إجمالي اللي اتلمّ في الهيدر من غير ما يفتح
+                                    // أي شاشة. الزرار بيفضل (بيفتح الحسابات وبقول السبب)،
+                                    // والرقم بس هو اللي بيتقفل.
+                                    HeadAction.WALLET -> if (state.identity.canSeeMoney() && todayMoney > 0L)
                                         Money.textOf(todayMoney).substringBefore(" ") else null
                                     else -> null
                                 }
