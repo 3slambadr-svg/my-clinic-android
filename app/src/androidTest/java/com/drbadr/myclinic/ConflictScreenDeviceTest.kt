@@ -186,31 +186,46 @@ class ConflictScreenDeviceTest {
     }
 
     /**
-     * نص على الشاشة مع نتيجة تنسيقه: من غير `TextLayoutResult` مفيش طريقة تعرف إن
-     * التاريخ اتكسر في نص الرقم — النص في الشجرة بيفضل كامل حتى لو اتقسم على سطرين.
+     * نصوص **الحوار وحده** مع نتيجة تنسيقها.
+     *
+     * من غير الحصر ده الفحص بيقرا خلفية الملف كمان: «26/12/2026» اللي في كارت الزيارة
+     * ورا الحوار اتقرا تاريخ التعارض واتقال عليه «مقصوص» — إصابة كاذبة على نص مش بتاع
+     * الحوار أصلاً. الحصر بيبدأ من زرار في الحوار ويطلع لجذر نافذته.
      */
-    private fun textWithLayout(): List<Pair<String, androidx.compose.ui.text.TextLayoutResult?>> =
-        runCatching {
-            rule.onAllNodes(
-                SemanticsMatcher.keyIsDefined(SemanticsProperties.Text),
-                useUnmergedTree = true
-            ).fetchSemanticsNodes().map { n ->
-                val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text } ?: ""
+    private fun dialogTexts(): List<Pair<String, androidx.compose.ui.text.TextLayoutResult?>> {
+        val start = runCatching {
+            rule.onAllNodesWithTag("conflict.both", useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
+        }.getOrNull() ?: return emptyList()
+        var root = start
+        var hops = 0
+        while (root.parent != null && hops < 64) {
+            root = root.parent!!
+            hops++
+        }
+        val out = mutableListOf<Pair<String, androidx.compose.ui.text.TextLayoutResult?>>()
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }
+            if (!t.isNullOrBlank()) {
                 val holder = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                 n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)
                     ?.action?.invoke(holder)
-                t to holder.firstOrNull()
+                out += t to holder.firstOrNull()
             }
-        }.getOrDefault(emptyList())
+            n.children.forEach { walk(it) }
+        }
+        walk(root)
+        return out
+    }
 
-    /** هل سطر انتهى جوه الرقم؟ `29/12/2` + `026` هو ده بالظبط. */
-    private fun dateBrokenInNumber(): String? {
+    /** هل التاريخ اتقصّ بـ«…» أو اتكسر في نص الرقم؟ `29/12/2`+`026` أو `29/12/…`. */
+    private fun dateCut(): String? {
         val date = Regex("\\d{1,2}/\\d{1,2}/\\d{4}")
-        textWithLayout().forEach { (text, lr) ->
+        dialogTexts().forEach { (text, lr) ->
             val m = date.find(text) ?: return@forEach
-            if (lr == null) return@forEach
-            // التاريخ اللي بيتقصّ بـ«…» مش تاريخ كامل، حتى لو مفيش سطر اتكسر.
-            if (lr.didOverflowWidth) return "«" + text + "» is ellipsized (didOverflowWidth)"
+            if (lr == null) return "«" + text + "» has no layout result, so nothing was measured"
+            for (i in 0 until lr.lineCount) {
+                if (lr.isLineEllipsized(i)) return "«" + text + "» line " + (i + 1) + " is ellipsized — the date is cut"
+            }
             for (i in 0 until lr.lineCount - 1) {
                 val end = lr.getLineEnd(i, visibleEnd = false)
                 if (end > m.range.first && end < m.range.last + 1) {
@@ -226,14 +241,17 @@ class ConflictScreenDeviceTest {
     private fun nameCut(): String? {
         val wanted = listOf("منى (مساعد)", "د. محمود")
         val seen = mutableSetOf<String>()
-        textWithLayout().forEach { (text, lr) ->
+        dialogTexts().forEach { (text, lr) ->
             if (text !in wanted) return@forEach
             seen += text
-            if (lr != null && lr.didOverflowWidth) return "«" + text + "» is ellipsized (didOverflowWidth)"
+            if (lr != null) {
+                for (i in 0 until lr.lineCount) {
+                    if (lr.isLineEllipsized(i)) return "«" + text + "» line " + (i + 1) + " is ellipsized"
+                }
+            }
         }
         val missing = wanted.filter { it !in seen }
-        // الاسم الغايب مش «كامل»: الفحص لازم يقول إنه مالقاش حاجة، مش يعدّي بسكوت.
-        return if (missing.isEmpty()) null else "not on screen at all: " + missing.joinToString(", ")
+        return if (missing.isEmpty()) null else "not in the dialog at all: " + missing.joinToString(", ")
     }
 
     private fun describeControls(m: Map<String, ControlBox>): String =
@@ -395,9 +413,9 @@ class ConflictScreenDeviceTest {
             "screen=" + dm.widthPixels + "x" + dm.heightPixels + describeControls(measure)
         )
         check(
-            "the date is not broken inside the number",
-            dateBrokenInNumber() == null,
-            dateBrokenInNumber() ?: "no line ends inside a dd/mm/yyyy token"
+            "the date is complete, not cut and not broken",
+            dateCut() == null,
+            dateCut() ?: "both dates are drawn whole on one line"
         )
         check(
             "the name of whoever recorded it is complete",
