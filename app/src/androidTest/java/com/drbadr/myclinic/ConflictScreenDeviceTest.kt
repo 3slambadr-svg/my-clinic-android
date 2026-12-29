@@ -185,6 +185,13 @@ class ConflictScreenDeviceTest {
         return out
     }
 
+    /** نص في الحوار: النص، نتيجة تنسيقه، وعرض الصندوق اللي اترسم فيه. */
+    private data class DialogText(
+        val text: String,
+        val layout: androidx.compose.ui.text.TextLayoutResult?,
+        val boxWidth: Float
+    )
+
     /**
      * نصوص **الحوار وحده** مع نتيجة تنسيقها.
      *
@@ -192,7 +199,7 @@ class ConflictScreenDeviceTest {
      * ورا الحوار اتقرا تاريخ التعارض واتقال عليه «مقصوص» — إصابة كاذبة على نص مش بتاع
      * الحوار أصلاً. الحصر بيبدأ من زرار في الحوار ويطلع لجذر نافذته.
      */
-    private fun dialogTexts(): List<Pair<String, androidx.compose.ui.text.TextLayoutResult?>> {
+    private fun dialogTexts(): List<DialogText> {
         val start = runCatching {
             rule.onAllNodesWithTag("conflict.both", useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
         }.getOrNull() ?: return emptyList()
@@ -202,14 +209,14 @@ class ConflictScreenDeviceTest {
             root = root.parent!!
             hops++
         }
-        val out = mutableListOf<Pair<String, androidx.compose.ui.text.TextLayoutResult?>>()
+        val out = mutableListOf<DialogText>()
         fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
             val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }
             if (!t.isNullOrBlank()) {
                 val holder = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                 n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)
                     ?.action?.invoke(holder)
-                out += t to holder.firstOrNull()
+                out += DialogText(t, holder.firstOrNull(), n.boundsInRoot.width)
             }
             n.children.forEach { walk(it) }
         }
@@ -220,14 +227,23 @@ class ConflictScreenDeviceTest {
     /** هل التاريخ اتقصّ بـ«…» أو اتكسر في نص الرقم؟ `29/12/2`+`026` أو `29/12/…`. */
     private fun dateCut(): String? {
         val date = Regex("\\d{1,2}/\\d{1,2}/\\d{4}")
-        dialogTexts().forEach { (text, lr) ->
+        dialogTexts().forEach { t ->
+            val text = t.text
+            val lr = t.layout
             val m = date.find(text) ?: return@forEach
             if (lr == null) return "«" + text + "» has no layout result, so nothing was measured"
-            // **القصّ مش بس «…».** الحوار بقى بيقصّ بـ`TextOverflow.Clip`، والقصّ ده
-            // مابيسيبش «…» ولا `isLineEllipsized` بترجّع true — فالتاريخ كان بيطلع
-            // «29/12/2» من غير أي علامة، والفحص القديم كان بيعدّيه. العرض الأكبر من
-            // المساحة هو الإشارة: النص مش داخل، سواء اتقصّ بـ«…» أو اتقصّ بسكوت.
-            if (lr.didOverflowWidth) return "«" + text + "» is wider than its box (clipped or ellipsized) — the date is cut"
+            // **القصّ مش بس «…».** الحوار بيقصّ بـ`TextOverflow.Clip`، والقصّ ده مابيسيبش
+            // «…» ولا `isLineEllipsized` بترجّع true. ولا `didOverflowWidth` مضمون: في
+            // جولة ٢٩/١٢ قال «مقصوص» على تاريخ كامل، وسكت على تاريخ ناقص رقم.
+            // الحكم من الهندسة: صندوق **آخر رقم** في التاريخ، مقابل الصندوق اللي اترسم
+            // فيه النص. لو الرقم الأخير بره الصندوق يبقى التاريخ مش كامل.
+            val lastDigit = m.range.last
+            val bb = runCatching { lr.getBoundingBox(lastDigit) }.getOrNull()
+                ?: return "«" + text + "» has no box for its last digit, so nothing was measured"
+            if (bb.right > t.boxWidth + 0.5f || bb.left < -0.5f) {
+                return "«" + text + "»: its last digit ends at " + bb.right + "px but the box is " +
+                    t.boxWidth + "px wide — the date is cut"
+            }
             for (i in 0 until lr.lineCount) {
                 if (lr.isLineEllipsized(i)) return "«" + text + "» line " + (i + 1) + " is ellipsized — the date is cut"
             }
@@ -246,7 +262,9 @@ class ConflictScreenDeviceTest {
     private fun nameCut(): String? {
         val wanted = listOf("منى (مساعد)", "د. محمود")
         val seen = mutableSetOf<String>()
-        dialogTexts().forEach { (text, lr) ->
+        dialogTexts().forEach { t ->
+            val text = t.text
+            val lr = t.layout
             if (text !in wanted) return@forEach
             seen += text
             if (lr != null) {
