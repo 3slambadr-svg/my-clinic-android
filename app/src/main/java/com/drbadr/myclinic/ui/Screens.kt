@@ -29,6 +29,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Surface
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Button
@@ -106,6 +109,9 @@ import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.launch
 
 /** الكارت بقى كارت التطبيق القديم: نصف قطر 16، حد 1dp، حشو 16، ارتفاع 4. */
+/** «عليه» و«سدد» و«فاضل» بيتبنوا في سطر الميتا، والعلامة دي بتخلّي القارئ يعرفهم */
+private const val MONEY_MARK = "\u0001"
+
 @Composable
 private fun CardBox(content: @Composable () -> Unit) {
     ClinicCard { content() }
@@ -702,9 +708,9 @@ fun HomeScreen(state: AppState) {
                                     val charged = m.charges(f.patientId) - m.discountTotal(f.patientId)
                                     val paid = m.paid(f.patientId)
                                     val left = m.balance(f.patientId)
-                                    if (charged > 0L) add("عليه " + m.text(charged))
-                                    if (paid > 0L) add("سدد " + m.text(paid))
-                                    if (left > 0L) add("فاضل " + m.text(left))
+                                    if (charged > 0L) add(MONEY_MARK + "عليه " + m.text(charged))
+                                    if (paid > 0L) add(MONEY_MARK + "سدد " + m.text(paid))
+                                    if (left > 0L) add(MONEY_MARK + "فاضل " + m.text(left))
                                 }
                                 // الميعاد مابقاش يتنقل لوحده (قراره 28/12)، فالمتابعة اللي
                                 // فات يومها بتفضل في القايمة — لازم يبان فات عليها قد إيه.
@@ -716,10 +722,27 @@ fun HomeScreen(state: AppState) {
                                         (if (f.rollCount > 1) " · اتأجل " + Ar.times(f.rollCount) else "")
                                 )
                             }
-                            if (bits.isNotEmpty()) Text(
-                                bits.joinToString(" · "),
-                                style = TextStyle(fontSize = TS.meta, color = p.muted)
-                            )
+                            if (bits.isNotEmpty()) {
+                                // **المبلغ بوزن ولون مختلفين** (طلبه ٢٩/١٢): التلات أرقام
+                                // كانت بنفس ستايل «الميعاد» و«غاب ٢ مرات»، فعينه مالقيتهمش.
+                                // كل بند عليه علامة داخلية `MONEY_MARK`، واللي عليه العلامة
+                                // بيتطبع بولد وبلون النص الأساسي — والباقي زي ما هو.
+                                val metaStyle = TextStyle(fontSize = TS.meta, color = p.muted)
+                                val moneyStyle = TextStyle(
+                                    fontSize = TS.meta, color = p.text, fontWeight = FontWeight.Bold
+                                )
+                                val styled = buildAnnotatedString {
+                                    bits.forEachIndexed { i, b ->
+                                        if (i > 0) append(" · ")
+                                        if (b.startsWith(MONEY_MARK)) {
+                                            withStyle(SpanStyle(color = moneyStyle.color, fontWeight = moneyStyle.fontWeight)) {
+                                                append(b.removePrefix(MONEY_MARK))
+                                            }
+                                        } else append(b)
+                                    }
+                                }
+                                Text(styled, style = metaStyle)
+                            }
                             // السبب على الكارت، مش Toast تحت: «لم يحضر» قبل يوم الميعاد
                             // ممنوع (نفس قاعدة الصفحة)، والزرار بيبان مقفول فوق.
                             if (!canMiss) Text(

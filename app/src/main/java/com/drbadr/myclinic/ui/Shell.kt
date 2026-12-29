@@ -751,7 +751,10 @@ fun ClinicBottomBar(
                     }
                 }
             ) {
-                Box(Modifier.matchParentSize().shadow(12.dp, RoundedCornerShape(26.dp), clip = false))
+                // **الظل ١٢dp اتخف لـ٢dp** (طلبه ٢٩/١٢: «شيل المساحة الضبابية اللي فوقهم دي
+                // خالص»). الظل الكبير على خلفية فاتحة بيقرا هالة ضباب فوق الأيقونات،
+                // مش عمق. ٢dp بيسيب الحباية واقفة على السطح من غير ما يرسم شريط.
+                Box(Modifier.matchParentSize().shadow(2.dp, RoundedCornerShape(26.dp), clip = false))
             }
             Box(
                 Modifier.matchParentSize()

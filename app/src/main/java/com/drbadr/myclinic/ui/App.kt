@@ -1586,8 +1586,12 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
  * شاشة رفض. الفلتر في مكان واحد، والاختبار بيقيسه (MoreScreenPermissionTest).
  */
 fun moreScreenRoutes(can: (String) -> Boolean): List<Route> = listOf(
-    Route.Home, Route.Bookings, Route.Patients, Route.Accounts, Route.AccountsToday, Route.Payments,
-    Route.Expenses, Route.Supplies, Route.Prescriptions, Route.Reports,
+    // الرئيسية · الحجوزات · المرضى · التقارير **مش هنا** (قراره ٢٧/١٢ 23:49:47 و٢٨/١٢
+    // 23:19:47): مكانهم الشريط السفلي، ووجودهم في «المزيد» كان بيلخبطه — قالها تلات
+    // مرات. الدرج المنسحب (Shell.kt) اتشالوا منه قبل كده، وصفحة «المزيد» دي هي اللي
+    // بيفتحها من تاب «المزيد»، وكانت لسه فيهم.
+    Route.Accounts, Route.AccountsToday, Route.Payments,
+    Route.Expenses, Route.Supplies, Route.Prescriptions,
     Route.Notifications, Route.DiagnosticsScreen, Route.Settings
 ).filter { r -> r.perm?.let(can) ?: true }
 
