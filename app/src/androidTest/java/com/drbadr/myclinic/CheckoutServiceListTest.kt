@@ -2,6 +2,7 @@ package com.drbadr.myclinic
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -63,7 +64,9 @@ class CheckoutServiceListTest {
         rule.onNodeWithTag("checkout_pick_s1").performScrollTo().performClick()
         rule.waitForIdle()
 
-        rule.onNodeWithText("• كشف — 50 ج.م").assertExists()
+        // السطر بقى اسم الخدمة + خانة سعرها (السعر بقى بيتعدّل من هنا، 29/12).
+        rule.onNodeWithText("• كشف").assertExists()
+        rule.onNodeWithTag("checkout_extra_price_0").assertTextContains("50")
         rule.onNodeWithText("الإجمالي بعد الخصم: " + Fmt.money(booking.price + 50.0)).assertExists()
     }
 
@@ -79,25 +82,10 @@ class CheckoutServiceListTest {
         rule.onNodeWithTag("checkout_pick_s3").performScrollTo().performClick()
         rule.waitForIdle()
 
-        rule.onNodeWithText("• كشف — 50 ج.م").assertExists()
-        rule.onNodeWithText("• تنظيف جير — 250 ج.م").assertExists()
+        rule.onNodeWithText("• كشف").assertExists()
+        rule.onNodeWithText("• تنظيف جير").assertExists()
+        rule.onNodeWithTag("checkout_extra_price_0").assertTextContains("50")
+        rule.onNodeWithTag("checkout_extra_price_1").assertTextContains("250")
         rule.onNodeWithText("الإجمالي بعد الخصم: " + Fmt.money(booking.price + 300.0)).assertExists()
-    }
-
-    /** الكتابة الحرة فضلت موجودة — خيار تاني جنب القايمة، مش بدالها. */
-    @Test
-    fun theFreeTextRowStillAddsAService() {
-        val s = doctor()
-        val booking = s.repo.bookings().first { it.id == "b1" }
-
-        openCheckout(s)
-
-        rule.onNodeWithTag("checkout_service_name").performScrollTo().performTextInput("حشو")
-        rule.onNodeWithTag("checkout_service_price").performTextInput("600")
-        rule.onNodeWithText("إضافة").performClick()
-        rule.waitForIdle()
-
-        rule.onNodeWithText("• حشو — 600 ج.م").assertExists()
-        rule.onNodeWithText("الإجمالي بعد الخصم: " + Fmt.money(booking.price + 600.0)).assertExists()
     }
 }

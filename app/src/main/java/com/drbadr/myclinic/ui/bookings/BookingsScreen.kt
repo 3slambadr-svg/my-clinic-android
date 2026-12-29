@@ -823,9 +823,22 @@ internal fun CheckoutDialog(
     val p = LocalPalette.current
     val money = Money(state.repo)
     val canMoney = state.identity.can("accounts")
-    val price = round2(booking.price)
-    val discount = round2(booking.discount)
-    var paidText by rememberSaveable { mutableStateOf(if (price > 0) price.toLong().toString() else "") }
+    // **السعر والخصم بيتكتبوا من هنا** (طلبه 29/12 18:24). قبل كده الشاشة دي كانت بتقرا
+    // الاتنين من الحجز وتطبعهم للقراءة بس: الإجمالي مكتوب فوقه «بعد الخصم» ومفيش خانة
+    // تعمل خصم. السعر المعروض هو **الإجمالي قبل الخصم** — `booking.price` مخزّن صافي
+    // (فورم الحجز بيحفظ `net`)، و`booking.serviceGross` هو الإجمالي.
+    val grossStart = round2(
+        if (booking.serviceGross > 0.001) booking.serviceGross
+        else booking.price + booking.discount
+    )
+    var priceText by rememberSaveable { mutableStateOf(if (grossStart > 0) grossStart.toLong().toString() else "") }
+    // الخانة بتتعبّى بالخصم الموجود على الحجز: رقم واحد، هو نفسه اللي في السطر — مش خصم
+    // زيادة فوقه (قراره 29/12 18:26).
+    var discountText by rememberSaveable {
+        mutableStateOf(if (booking.discount > 0.001) booking.discount.toLong().toString() else "")
+    }
+    val price = round2(amountOf(priceText))
+    val discount = round2(maxOf(0.0, amountOf(discountText)))
     var method by remember { mutableStateOf(PayMethod.CASH) }
     var error by remember { mutableStateOf<String?>(null) }
     // مع «الدوران»: الزيارة والدفعة معرّفهم من الحجز أصلاً (v…/pay…)، فالسجل واحد؛
@@ -849,7 +862,28 @@ internal fun CheckoutDialog(
         }
     }
     val extraTotal = round2(extras.sumOf { it.third })
-    val totalDue = round2(price + extraTotal)
+    // الإجمالي المعروض = سعر الخدمة + الخدمات اللي اختارها هنا − الخصم. **الخصم بيغطي
+    // الخدمات اللي في الشاشة دي كمان** — الدكتور بيختار الخدمة من القايمة هنا، فخصم
+    // بيغطي سعر الحجز بس كان هيبقى خصم على حاجة مش موجودة.
+    val totalDue = round2(maxOf(0.0, price + extraTotal - discount))
+    // المدفوع بيبدأ بالإجمالي **بعد** الخصم.
+    var paidText by rememberSaveable { mutableStateOf(if (totalDue > 0) totalDue.toLong().toString() else "") }
+    // أول ما الدكتور يكتب في خانة المدفوع بإيده، الخانة مابقتش تتحرك لوحدها. قبل كده
+    // القاعدة كانت «لو المدفوع مساوي الإجمالي القديم حرّكه» — وده بيقع مع الكتابة حرف
+    // حرف: أول رقم في الخصم بيغيّر الإجمالي، فالسطر اللي بعده مش مساوي القديم،
+    // والمدفوع يفضل أكبر من الإجمالي والزرار يرفض الحفظ.
+    var paidTouched by rememberSaveable { mutableStateOf(false) }
+
+    /** سعر الخدمة اللي اتضافت من القايمة، كنص خام عشان يتعدّل في خانته. */
+    fun extraRawPrice(index: Int): String {
+        val line = extrasText.split('\n').filter { it.isNotBlank() }.getOrNull(index) ?: return ""
+        return line.split('\t').getOrElse(2) { "" }
+    }
+
+    /** المدفوع بيتحرك مع الإجمالي طول ما الدكتور مامسكش خانته بإيده. */
+    fun syncPaid(newTotal: Double) {
+        if (!paidTouched) paidText = if (newTotal > 0) newTotal.toLong().toString() else ""
+    }
 
     /**
      * خدمة بتتضاف من قايمة الأسعار، بمعرّفها.
@@ -858,13 +892,41 @@ internal fun CheckoutDialog(
      * خدمه»). الخدمة اللي مش في القايمة بتتضاف من الإعدادات، مش بتتكتب هنا.
      */
     fun addExtra(id: String, name: String, amount: Double) {
-        val wasWhole = paidText.trim() == totalDue.toLong().toString() || paidText.isBlank()
         val clean = round2(amount)
         extrasText = (extrasText.split('\n').filter { it.isNotBlank() } +
             (id + "\t" + name + "\t" + clean.toLong())).joinToString("\n")
-        // لو المدفوع كان مساوي الإجمالي القديم، بيتحرك مع الإجمالي الجديد — الدكتور مش
-        // مطالب يجمع في دماغه.
-        if (wasWhole) paidText = round2(totalDue + clean).toLong().toString()
+        // الدكتور مش مطالب يجمع في دماغه: المدفوع بيتحرك مع الإجمالي الجديد.
+        syncPaid(round2(maxOf(0.0, price + extraTotal + clean - discount)))
+    }
+
+    /**
+     * تعديل السعر أو الخصم في الشاشة دي **للزيارة دي بس**: اللي بيتحفظ هو سطر الزيارة
+     * (`Visit`)، وقايمة الأسعار (`repo.services()`) مابتتلمسش من هنا ولا مرة.
+     */
+    fun setPrice(typed: String) {
+        val newTotal = round2(maxOf(0.0, round2(amountOf(typed)) + extraTotal - discount))
+        syncPaid(newTotal)
+        priceText = typed
+        error = null
+    }
+
+    fun setDiscount(typed: String) {
+        val newTotal = round2(maxOf(0.0, price + extraTotal - round2(maxOf(0.0, amountOf(typed)))))
+        syncPaid(newTotal)
+        discountText = typed
+        error = null
+    }
+
+    fun setExtraPrice(index: Int, typed: String) {
+        val lines = extrasText.split('\n').filter { it.isNotBlank() }.toMutableList()
+        if (index !in lines.indices) return
+        val parts = lines[index].split('\t')
+        if (parts.size != 3) return
+        lines[index] = parts[0] + "\t" + parts[1] + "\t" + typed.filter { ch -> ch.isDigit() || ch == '.' }
+        val newExtras = lines.sumOf { l -> amountOf(l.split('\t').getOrElse(2) { "" }) }
+        syncPaid(round2(maxOf(0.0, price + newExtras - discount)))
+        extrasText = lines.joinToString("\n")
+        error = null
     }
     // ---- «الميعاد الجاي (متابعة)»: نفس قسم شاشة «خلص الحساب» في الصفحة (`ckFollowupHTML`،
     // app.js:4089). الميعاد اللي في الخانة وقت «حفظ» هو اللي بيتحفظ، وفاضي = مفيش متابعة.
@@ -900,17 +962,23 @@ internal fun CheckoutDialog(
         }
         // كل حساب الحساب في دالة واحدة في core (SPEC 5.3): خصم أكبر من السعر بيطلع
         // سطر خصم على الحساب بدل ما يضيع.
-        val w = checkoutWrite(price, discount, booking.serviceGross, hideMoney)
-        // الخدمات الزيادة بتتضاف على الصافي، وحساب الخصم بيفضل على سعر الحجز زي ما هو
-        // (SPEC 5.3) — عشان الخصم مايتوزعش على خدمة اتضافت بعد كده من غير سبب.
-        val net = round2(w.net + (if (hideMoney) 0.0 else extraTotal))
+        // السعر بقى الإجمالي اللي في الخانة، والخصم اللي في خانته: `checkoutWrite` بياخد
+        // الصافي والخصم والإجمالي — فالصافي = max(0، الإجمالي − الخصم)، والإجمالي هنا
+        // بيشمل الخدمات اللي اختارها في الشاشة دي، عشان الخصم يبقى على اللي قدامه.
+        val grossTotal = round2(price + extraTotal)
+        val w = checkoutWrite(round2(maxOf(0.0, grossTotal - discount)), discount, grossTotal, hideMoney)
+        // **الخصم بقى على الإجمالي كله** (طلبه 29/12 18:24): سعر الخدمة + الخدمات اللي
+        // اختارها في الشاشة دي. قبل كده الخصم كان على سعر الحجز بس والخدمات الزيادة
+        // بتتضاف على الصافي — يعني خدمة بـ800 وخصم 100 كان المريض يدفع 800.
+        val net = w.net
         val at = atOf(booking.date, 12, 0)
         // المعرّف من الحجز نفسه: جهازين بيخلصوا نفس الحجز بيكتبوا **نفس المستند**، مش
         // زيارة تانية. ده اللي بيمنع الزيادة المزدوجة من غير ما نستنى السحابة (SPEC M17).
         val visitId = "v" + booking.id
-        // سعر الحجز صافي بعد الخصم، فسطر الخدمة بياخد الإجمالي والخصم بيتسجل لوحده.
+        // سطر الخدمة بياخد سعرها **قبل** الخصم، والخصم بيتسجل على الزيارة لوحده — الكشف
+        // بيقرا الاتنين من نفس المستند (`gross − discount`).
         val lines = buildList {
-            if (booking.serviceName.isNotBlank()) add(VisitLine(booking.serviceId, booking.serviceName, round2(w.gross)))
+            if (booking.serviceName.isNotBlank()) add(VisitLine(booking.serviceId, booking.serviceName, round2(price)))
             extras.forEach { (id, name, amount) -> add(VisitLine(id, name, round2(amount))) }
         }
         // خصم أكبر من سعر الحجز: الزيارة تتسجل بخصم قد سعرها، والزيادة سطر على حساب
@@ -1014,31 +1082,51 @@ internal fun CheckoutDialog(
                         Text(it, style = TextStyle(fontSize = TS.body, color = p.danger))
                         Spacer(Modifier.height(8.dp))
                     }
-                    if (booking.serviceName.isNotBlank()) {
-                        Text(
-                            "• " + booking.serviceName + " — " + Fmt.money(price),
-                            style = TextStyle(fontSize = TS.body, color = p.text)
-                        )
-                    }
-                    if (discount > 0.001) {
-                        Text("خصم " + Fmt.money(discount), style = TextStyle(fontSize = TS.secondary, color = p.muted))
-                    }
-                    // الخدمات اللي اتضافت هنا — كل واحدة بسطرها وبسعرها، وبتتشال بـ«×»
-                    extras.forEachIndexed { index, (_, name, amount) ->
+                    // سطر خدمة الحجز: بيتعرض كمان لو الحجز عليه سعر من غير اسم خدمة، عشان
+                    // السعر مايفضلش محسوب في الإجمالي من غير خانة تشوفه وتعدّله.
+                    if (booking.serviceName.isNotBlank() || grossStart > 0.001) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                "• " + name + " — " + Fmt.money(round2(amount)),
+                                "• " + booking.serviceName.ifBlank { "خدمة الحجز" },
                                 style = TextStyle(fontSize = TS.body, color = p.text),
                                 modifier = Modifier.weight(1f)
                             )
+                            OutlinedTextField(
+                                value = priceText,
+                                onValueChange = { setPrice(it) },
+                                label = { Text("السعر", style = TextStyle(fontSize = TS.fieldLabel)) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.width(120.dp).testTag("checkout_price")
+                            )
+                        }
+                    }
+                    // الخدمات اللي اتضافت هنا — كل واحدة بسطرها وبسعرها، وبتتشال بـ«×»
+                    extras.forEachIndexed { index, (_, name, _) ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "• " + name,
+                                style = TextStyle(fontSize = TS.body, color = p.text),
+                                modifier = Modifier.weight(1f)
+                            )
+                            // سعر الخدمة اللي اختارها من القايمة: بيتعدّل هنا **للزيارة دي بس** —
+                            // اللي بيتحفظ سطر الزيارة، وقايمة الأسعار مابتتغيّرش.
+                            OutlinedTextField(
+                                value = extraRawPrice(index),
+                                onValueChange = { setExtraPrice(index, it) },
+                                label = { Text("السعر", style = TextStyle(fontSize = TS.fieldLabel)) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.width(120.dp).testTag("checkout_extra_price_" + index)
+                            )
                             TextButton(onClick = {
-                                extrasText = extrasText.split('\n').filterIndexed { i, _ -> i != index }.joinToString("\n")
+                                extrasText = extrasText.split('\n').filter { it.isNotBlank() }.filterIndexed { i, _ -> i != index }.joinToString("\n")
                                 error = null
                             }) { Text("×") }
                         }
                     }
-                    // قايمة الأسعار: دوسة على الخدمة بتضيفها بسعرها. الكتابة الحرة
-                    // (تحت) فضلت زي ما هي — خيار تاني مش بديل.
+                    // قايمة الأسعار: دوسة على الخدمة بتضيفها بسعرها، وسعرها بيتعدّل من خانته
+                    // في السطر اللي فوق.
                     val priceList = state.repo.services().filter { it.active }
                     if (priceList.isNotEmpty()) {
                         Text(
@@ -1067,6 +1155,15 @@ internal fun CheckoutDialog(
                     // **مفيش كتابة حرة هنا** (قراره 28/12 23:40). الخدمة بتتاختار من
                     // قايمة الأسعار فوق بس، واللي مش في القايمة بيتضاف من الإعدادات.
                     Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = discountText,
+                        onValueChange = { setDiscount(it) },
+                        label = { Text("خصم (اختياري)", style = TextStyle(fontSize = TS.fieldLabel)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth().testTag("checkout_discount")
+                    )
+                    Spacer(Modifier.height(8.dp))
                     Text(
                         "الإجمالي بعد الخصم: " + Fmt.money(totalDue),
                         style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
@@ -1075,7 +1172,7 @@ internal fun CheckoutDialog(
                     Text("المبلغ المدفوع", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
                     OutlinedTextField(
                         value = paidText,
-                        onValueChange = { paidText = it; error = null },
+                        onValueChange = { paidText = it; paidTouched = true; error = null },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth().testTag("checkout_paid")
