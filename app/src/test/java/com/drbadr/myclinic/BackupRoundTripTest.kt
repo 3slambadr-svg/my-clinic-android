@@ -1,5 +1,9 @@
 package com.drbadr.myclinic
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
 import com.drbadr.myclinic.core.BackupPayload
 import com.drbadr.myclinic.core.BackupRestore
 import com.drbadr.myclinic.core.Booking
@@ -40,6 +44,11 @@ import java.time.ZoneId
  * دي مسح لبيانات العيادة. والفحص هنا بيعدّ التلتاشر مجموعة اللي في
  * `BACKUP_COLLS` عند الصفحة، مش اللي التطبيق بيعرف يرجّعهم بس.
  */
+// org.json في الـJVM بيرمي «not mocked» إلا لو Robolectric ركّب نسخته.
+// الفحص ده بيقرا ويكتب خريطة المستندات نفسها اللي الصفحة بتقراها، فمحتاج
+// JSONObject حقيقي — من غير الـrunner الفحوصات دي بتفشل على أداة مش على كود.
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class BackupRoundTripTest {
 
     /** مستودع في الذاكرة: بيحفظ اللي اتحفظ زي ما هو، وبيعدّ الكتابات. */
