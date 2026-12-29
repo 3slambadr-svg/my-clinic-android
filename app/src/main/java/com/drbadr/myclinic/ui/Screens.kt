@@ -687,8 +687,25 @@ fun HomeScreen(state: AppState) {
                                 // فالدكتور مايعرفش الميعاد إمتى (طلبه 28/12 23:19).
                                 add("الميعاد " + Fmt.date(f.due))
                                 if (f.note.isNotBlank()) add(f.note)
-                                val bal = Money(state.repo).balance(f.patientId)
-                                if (canSeeMoney && bal > 0L) add("عليه " + Money(state.repo).text(bal))
+                                // **تلات أرقام بدل رقم واحد** (طلبه ٢٩/١٢): «عليه» اللي
+                                // اتطلب منه، «سدد» اللي دفع، «فاضل» اللي لسه. الرقم الواحد
+                                // كان بيقول الفاضل بس، فالدكتور مايعرفش من الشاشة لو
+                                // المريض دفع حاجة ولا لأ.
+                                //
+                                // العرض بس: نفس دوال `Money` اللي الكارت كان بيقرا منها.
+                                // «عليه» = المستحق بعد الخصم (`charges − discountTotal`)
+                                // عشان «عليه − سدد = فاضل» يطلع صح بالعين؛ لو حطيت
+                                // `charges` قبل الخصم كان الفرق بين الرقمين هيبان خصم
+                                // مش موجود.
+                                if (canSeeMoney) {
+                                    val m = Money(state.repo)
+                                    val charged = m.charges(f.patientId) - m.discountTotal(f.patientId)
+                                    val paid = m.paid(f.patientId)
+                                    val left = m.balance(f.patientId)
+                                    if (charged > 0L) add("عليه " + m.text(charged))
+                                    if (paid > 0L) add("سدد " + m.text(paid))
+                                    if (left > 0L) add("فاضل " + m.text(left))
+                                }
                                 // الميعاد مابقاش يتنقل لوحده (قراره 28/12)، فالمتابعة اللي
                                 // فات يومها بتفضل في القايمة — لازم يبان فات عليها قد إيه.
                                 if (f.due.isBefore(today)) add(Fmt.relativeDay(f.due, today))

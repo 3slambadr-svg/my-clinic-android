@@ -711,19 +711,10 @@ fun ClinicBottomBar(
     val dark = p.bg.luminance() < 0.35f
     BoxWithConstraints(modifier.fillMaxWidth().navigationBarsPadding()) {
     val pillW = minOf((maxWidth - 28.dp).coerceAtLeast(0.dp), 340.dp)
-    // حجاب متلاشي تحت الحباية: المحتوى بيتقطع ورا شفافية مش عند حافة حادة،
-    // والحباية بتقعد في مسافة فاضية — بدل ما الكارت يبان مقصوص تحت الطبة.
-    Box(
-        Modifier.fillMaxWidth().height(104.dp).align(Alignment.BottomCenter).background(
-            Brush.verticalGradient(
-                listOf(
-                    p.bg.copy(alpha = 0f),
-                    p.bg.copy(alpha = 0.18f),
-                    p.bg.copy(alpha = 0.34f)
-                )
-            )
-        )
-    )
+    // **الحجاب الضبابي اللي كان هنا اتشال** (طلبه ٢٩/١٢: «شيل المساحة الضبابية اللي
+    // فوقهم دي خالص»). كان تدرّج ١٠٤dp من شفاف لـ٠٫٣٤ من لون الخلفية فوق صف التابات،
+    // وظيفته إن المحتوى يتقطع بهدوء ورا الحباية — بس هو نفسه كان بيبان كشريط ضباب
+    // بياكل مساحة. الحباية معتمة، فالمحتوى اللي تحتها مستور برضه من غير الحجاب.
     Column(
         // **الحباية بتقعد في آخر الـ104dp مش في أولها.** الصندوق ١٠٤dp (ده الفيد اللي
         // بيموّه آخر المحتوى)، والحباية ٦٠dp كانت بتبدأ عند ١٨ وتخلص عند ٧٨ — يعني
