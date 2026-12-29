@@ -1166,6 +1166,38 @@ def main():
           ("%d ping site(s), each one reachable, and ping() only launches" % poll_sites)
           if not poll_bad else "; ".join(poll_bad[:6]))
 
+    # S31 سجل النشاط بينادي السكريبت برضه
+    #
+    # الصفحة بتنادي السكريبت بعد كل كتابة، فتنبيهاتها بتوصل في نفس الثانية. التطبيق كان
+    # بيكتب مستند السجل (`audit`) وماينداش، فحدث المساعد كان بيوصل مع مؤقت الدقيقة:
+    # السجل ٢٣:٥٨ والرسالة ٠٠:٠٢:٣١. النداء مربوط بمستمع النجاح — قبل النجاح المستند
+    # لسه مش في السحابة، والنداء كان هيعدّي على حاجة مش موجودة.
+    audit_path = os.path.join(root, "app/src/main/java/com/drbadr/myclinic/core/Audit.kt")
+    audit_why = []
+    if not os.path.exists(audit_path):
+        audit_why.append("core/Audit.kt is gone")
+    else:
+        body = strip_comments(read(audit_path))
+        at = body.find("private fun put(")
+        if at < 0:
+            audit_why.append("Audit.put() is gone")
+        else:
+            end = body.find("\n    }", at)
+            put_body = body[at:] if end < 0 else body[at:end]
+            if "addOnSuccessListener" not in put_body:
+                audit_why.append("Audit.put() has no success listener")
+            elif "InstantPoll.ping(" not in put_body:
+                audit_why.append("Audit.put() never pings: the activity alert waits for the timer")
+            else:
+                ok_at = put_body.find("addOnSuccessListener")
+                ping_at = put_body.find("InstantPoll.ping(")
+                if ping_at < ok_at:
+                    audit_why.append("the ping is not inside the success listener")
+    check("S31", "audit_write_pings_the_script_on_success",
+          "PASS" if not audit_why else "FAIL",
+          "Audit.put() calls InstantPoll.ping() after the document is written"
+          if not audit_why else "; ".join(audit_why))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
