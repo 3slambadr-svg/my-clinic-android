@@ -335,14 +335,9 @@ def main():
     snap("02-notifications-after-posting.png")
 
     # back to the header, where the bell and its number are
-    open_app("حجوزات النهاردة")
-    time.sleep(1.5)
-    dump("03-home-with-badge")
-    snap("03-home-with-badge.png")
-    bell_bounds, nums = digit_nodes()
-    FACTS.update({"bell_bounds": bell_bounds, "numbers": nums})
-
-    # the shade: the large icon is what the notification card shows on its edge
+    # **the shade first, before the restart.** `am force-stop` (inside open_app) cancels
+    # the app's notifications, so a shade taken after the restart is empty — run
+    # 52422273734 proved the badge with twelve alerts and had zero rows in the bar.
     drive.sh("cmd", "statusbar", "expand-notifications")
     time.sleep(2.5)
     appnots = drive.dev_sh(
@@ -352,6 +347,14 @@ def main():
     snap("04-shade-large-icon.png")
     drive.sh("cmd", "statusbar", "collapse")
     time.sleep(1.0)
+
+    open_app("حجوزات النهاردة")
+    time.sleep(1.5)
+    dump("03-home-with-badge")
+    snap("03-home-with-badge.png")
+    bell_bounds, nums = digit_nodes()
+    FACTS.update({"bell_bounds": bell_bounds, "numbers": nums})
+
 
     # ---------------------------------------------------------------- C
     # The claim is that the app asks the system instead of asserting it is connected.
