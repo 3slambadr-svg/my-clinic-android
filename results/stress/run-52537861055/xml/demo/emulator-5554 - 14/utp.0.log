@@ -1,0 +1,50 @@
+INFO: Constructing runner from config.
+INFO: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.drbadr.myclinic.demo"
+    test_package: "com.drbadr.myclinic.demo.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output"
+    }
+    args_map {
+      key: "class"
+      value: "com.drbadr.myclinic.states.DoctorSixShotsTest"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+INFO: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk"
+  install_options {
+  }
+}
+apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk"
+  install_options {
+  }
+}
+
+INFO: No installables found in test fixture. Nothing to install.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk] on device emulator-5554.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk] on device emulator-5554.
+INFO: Start logcat streaming.
+INFO: Running Android Instrumentation driver.
+INFO: Copying files from device to host: /sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output to /home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/connected_android_test_additional_output/demoAndroidTest/connected/emulator-5554 - 14
+INFO: Stop logcat streaming.
+INFO: Execute com.drbadr.myclinic.states.DoctorSixShotsTest.theDrawerHasTheWholeMenuAndTheTwoRows: PASSED
+INFO: Execute com.drbadr.myclinic.states.DoctorSixShotsTest.theStatusBarIsTheAppColour: PASSED
+SEVERE: Execute com.drbadr.myclinic.states.DoctorSixShotsTest.theDiscountCounterCountsTheVisitDiscount: FAILED
+java.lang.AssertionError: java.lang.AssertionError: عداد الخصومات لسه صفر والخصم على السطر: «الخصومات (0)» — اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, 22, الإشعارات, الحسابات, ‹ رجوع, ملف المريض, تعديل البيانات, أحمد محمود, 01000000001, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 400 ج.م, 26/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 200 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, 📍 ابودره, كشف الحساب, عليه 200 ج.م, البيان, المبلغ, الباقي, 26/12/2026 · السبت, حشو, 400,  ج.م, عليه 400 ج.م]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.DoctorSixShotsTest.theDiscountCounterCountsTheVisitDiscount(DoctorSixShotsTest.kt:76)
+
+java.lang.AssertionError: عداد الخصومات لسه صفر والخصم على السطر: «الخصومات (0)» — اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, 22, الإشعارات, الحسابات, ‹ رجوع, ملف المريض, تعديل البيانات, أحمد محمود, 01000000001, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 400 ج.م, 26/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 200 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, 📍 ابودره, كشف الحساب, عليه 200 ج.م, البيان, المبلغ, الباقي, 26/12/2026 · السبت, حشو, 400,  ج.م, عليه 400 ج.م]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.DoctorSixShotsTest.theDiscountCounterCountsTheVisitDiscount(DoctorSixShotsTest.kt:76)
