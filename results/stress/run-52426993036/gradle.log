@@ -1,0 +1,123 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDemoBuild UP-TO-DATE
+> Task :app:generateDemoBuildConfig UP-TO-DATE
+> Task :app:checkDemoAarMetadata UP-TO-DATE
+> Task :app:generateDemoResValues UP-TO-DATE
+> Task :app:mapDemoSourceSetPaths UP-TO-DATE
+> Task :app:generateDemoResources UP-TO-DATE
+> Task :app:mergeDemoResources UP-TO-DATE
+> Task :app:packageDemoResources UP-TO-DATE
+> Task :app:parseDemoLocalResources UP-TO-DATE
+> Task :app:createDemoCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDemo UP-TO-DATE
+> Task :app:processDemoMainManifest UP-TO-DATE
+> Task :app:processDemoManifest UP-TO-DATE
+> Task :app:processDemoManifestForPackage UP-TO-DATE
+> Task :app:processDemoResources UP-TO-DATE
+> Task :app:compileDemoKotlin UP-TO-DATE
+> Task :app:javaPreCompileDemo UP-TO-DATE
+> Task :app:compileDemoJavaWithJavac UP-TO-DATE
+> Task :app:bundleDemoClassesToCompileJar UP-TO-DATE
+> Task :app:preDemoAndroidTestBuild SKIPPED
+> Task :app:processDemoAndroidTestManifest UP-TO-DATE
+> Task :app:generateDemoAndroidTestBuildConfig UP-TO-DATE
+> Task :app:checkDemoAndroidTestAarMetadata UP-TO-DATE
+> Task :app:generateDemoAndroidTestResValues UP-TO-DATE
+> Task :app:mapDemoAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:generateDemoAndroidTestResources UP-TO-DATE
+> Task :app:mergeDemoAndroidTestResources UP-TO-DATE
+> Task :app:processDemoAndroidTestResources UP-TO-DATE
+> Task :app:compileDemoAndroidTestKotlin UP-TO-DATE
+> Task :app:javaPreCompileDemoAndroidTest UP-TO-DATE
+> Task :app:compileDemoAndroidTestJavaWithJavac UP-TO-DATE
+> Task :app:mergeDemoShaders UP-TO-DATE
+> Task :app:compileDemoShaders NO-SOURCE
+> Task :app:generateDemoAssets UP-TO-DATE
+> Task :app:mergeDemoAssets UP-TO-DATE
+> Task :app:compressDemoAssets UP-TO-DATE
+> Task :app:desugarDemoFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDemo UP-TO-DATE
+> Task :app:mergeDemoGlobalSynthetics UP-TO-DATE
+> Task :app:processDemoJavaRes UP-TO-DATE
+> Task :app:mergeDemoJavaResource UP-TO-DATE
+> Task :app:checkDemoDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDemo UP-TO-DATE
+> Task :app:mergeLibDexDemo UP-TO-DATE
+> Task :app:mergeProjectDexDemo UP-TO-DATE
+> Task :app:mergeDemoJniLibFolders UP-TO-DATE
+> Task :app:mergeDemoNativeLibs UP-TO-DATE
+> Task :app:stripDemoDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDemo UP-TO-DATE
+> Task :app:writeDemoAppMetadata UP-TO-DATE
+> Task :app:writeDemoSigningConfigVersions UP-TO-DATE
+> Task :app:packageDemo UP-TO-DATE
+> Task :app:createDemoApkListingFileRedirect UP-TO-DATE
+> Task :app:mergeDemoAndroidTestShaders UP-TO-DATE
+> Task :app:compileDemoAndroidTestShaders NO-SOURCE
+> Task :app:generateDemoAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDemoAndroidTestAssets UP-TO-DATE
+> Task :app:compressDemoAndroidTestAssets UP-TO-DATE
+> Task :app:desugarDemoAndroidTestFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDemoAndroidTest UP-TO-DATE
+> Task :app:mergeDemoAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :app:processDemoAndroidTestJavaRes UP-TO-DATE
+> Task :app:mergeDemoAndroidTestJavaResource UP-TO-DATE
+> Task :app:checkDemoAndroidTestDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeLibDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeProjectDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeDemoAndroidTestJniLibFolders UP-TO-DATE
+> Task :app:mergeDemoAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDemoAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDemoAndroidTest UP-TO-DATE
+> Task :app:writeDemoAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :app:packageDemoAndroidTest UP-TO-DATE
+> Task :app:createDemoAndroidTestApkListingFileRedirect UP-TO-DATE
+[EmulatorConsole]: Failed to start Emulator console for 5554
+
+> Task :app:connectedDemoAndroidTest
+Starting 12 tests on emulator-5554 - 14
+
+emulator-5554 - 14 Tests 0/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 1/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 2/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 3/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 4/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 5/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 6/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 7/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 8/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 9/12 completed. (0 skipped) (0 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.states.RotationInDialogsTest > rotationKeepsTheExpenseDialogAndItsAmount[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=false، وبعد الرجوع=false. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا]
+	at org.junit.Assert.fail(Assert.java:89)
+
+emulator-5554 - 14 Tests 11/12 completed. (0 skipped) (1 failed)
+Finished 12 tests on emulator-5554 - 14
+
+> Task :app:connectedDemoAndroidTest
+Tests on emulator-5554 - 14 failed: There was 1 failure(s).
+
+> Task :app:connectedDemoAndroidTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798508744831.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:connectedDemoAndroidTest'.
+> There were failing tests. See the report at: file:///home/runner/work/my-clinic-android/my-clinic-android/app/build/reports/androidTests/connected/demo/index.html
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2m 49s
+67 actionable tasks: 1 executed, 66 up-to-date

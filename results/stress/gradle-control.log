@@ -81,18 +81,19 @@ Daemon will be stopped at the end of the build
 > Task :app:connectedDemoAndroidTest
 Starting 3 tests on emulator-5554 - 14
 
+emulator-5554 - 14 Tests 2/3 completed. (0 skipped) (0 failed)
+
+> Task :app:connectedDemoAndroidTest
+
 com.drbadr.myclinic.LiveRefreshTest > aPaymentTakenOnAnotherClientReachesTheOpenScreen[emulator-5554 - 14] [31mFAILED [0m
 	java.lang.AssertionError: مربّع التحصيل مش على 0 ج.م قبل الدفعة
 	at org.junit.Assert.fail(Assert.java:89)
-
-emulator-5554 - 14 Tests 3/3 completed. (0 skipped) (1 failed)
-Finished 3 tests on emulator-5554 - 14
-
-> Task :app:connectedDemoAndroidTest
 Tests on emulator-5554 - 14 failed: There was 1 failure(s).
 
+Finished 3 tests on emulator-5554 - 14
+
 > Task :app:connectedDemoAndroidTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798508203735.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798508912581.json
 
 FAILURE: Build failed with an exception.
 
@@ -106,5 +107,5 @@ Execution failed for task ':app:connectedDemoAndroidTest'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 27s
+BUILD FAILED in 34s
 67 actionable tasks: 1 executed, 66 up-to-date
