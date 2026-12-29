@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.ConflictScreenDeviceTest" tests="8" failures="1" errors="0" skipped="0" time="66.266" timestamp="2026-12-29T03:42:20" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="keepFirstRestoresTheCloudAmount" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="15.373" />
+  <testcase name="keepSecondOnTheDemoBuild" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="6.882" />
+  <testcase name="theQuestionDoesNotAppearOnAnotherPatient" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="4.431" />
+  <testcase name="assistantWithoutAccountsSeesNoAmount" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="6.902" />
+  <testcase name="bothAreRightKeepsBothPayments" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="7.243" />
+  <testcase name="keepSecondWithAVoidingStore" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="7.554" />
+  <testcase name="theQuestionAppearsOnThePatientWhoOwnsIt" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="8.169">
+    <failure>java.lang.AssertionError: question on the owner
+the date is complete, not cut and not broken — «29/12/2026» line 1 is ellipsized — the date is cut
+at com.drbadr.myclinic.ConflictScreenDeviceTest.closeOut(ConflictScreenDeviceTest.kt:273)
+at com.drbadr.myclinic.ConflictScreenDeviceTest.theQuestionAppearsOnThePatientWhoOwnsIt(ConflictScreenDeviceTest.kt:431)
+</failure>
+  </testcase>
+  <testcase name="laterKeepsTheRecordAndStaysQuiet" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="7.844" />
+</testsuite>
