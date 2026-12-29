@@ -69,11 +69,16 @@ object ReminderFallback {
             return 0
         }
         val arr = runCatching { JSONArray(raw) }.getOrNull() ?: return 0
+        // **الصلاحية بتتسأل وقت الإرسال، مش وقت التخزين.** التذكيرات المخزنة اتحسبت
+        // على جهاز وكان فيه «الحسابات» ساعتها؛ لو الصلاحية اتشالت بعد كده، النسخة
+        // القديمة كانت بتتبعت بأرقامها — مبلغ على جهاز مساعد مالوش حسابات.
+        val accounts = DeviceRegistry.canSeeAccounts(ctx)
         var sent = 0
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
             val key = o.optString("key")
             if (key.isBlank() || ReminderLog.wasSent(ctx, key)) continue
+            if (!accounts && isMoneyRoute(o.optString("route"))) continue
             val details = mutableListOf<Pair<String, String>>()
             val d = o.optJSONArray("details")
             if (d != null) for (j in 0 until d.length()) {
@@ -96,6 +101,12 @@ object ReminderFallback {
         )
         return sent
     }
+
+    /**
+     * التذكيرات اللي فيها أرقام فلوس: المديونيات (الحسابات) والتقارير اليومية
+     * والأسبوعية والشهرية. المستلزمات والمتابعات مالهمش علاقة بالفلوس.
+     */
+    internal fun isMoneyRoute(route: String): Boolean = route == "accounts" || route == "reports"
 
     /** جولة فشلت وقبلها ماكانش فيه حاجة مخزّنة. */
     fun recordFailure(ctx: Context, why: String) {

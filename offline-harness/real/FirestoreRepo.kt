@@ -2,6 +2,7 @@ package com.drbadr.myclinic.core
 
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.WriteBatch
@@ -55,7 +56,13 @@ class FirestoreRepo(
      * الدكتور يقرا «مين»، والاسم ده موجود في الهوية. مستودع بيتعمل في الشغل الخلفي
      * (نسخة/تذكير) بيتبني من غير هوية، ومالوش مسح ملفات مريض أصلاً.
      */
-    private val actor: IdentityState.Ready? = null
+    private val actor: IdentityState.Ready? = null,
+    /**
+     * سياق التطبيق — عشان سجل التعارض يتكتب على القرص (`PaymentConflicts`) والتنبيه
+     * يطلع من جهاز المدير. بيتحط من `AppState`؛ الاختبارات اللي بتبني المستودع لوحدها
+     * بتسيبه فاضي، وساعتها التعارض بيتسجل في `lastConflict` بس.
+     */
+    private val appContext: android.content.Context? = null
 ) : ClinicRepo, ClinicInfo {
 
     private val db: FirebaseFirestore get() = injectedDb ?: Cloud.db()
@@ -98,6 +105,14 @@ class FirestoreRepo(
      */
     var unreadableDates: Int = 0
         private set
+
+    /**
+     * المجموعات اللي السحابة رفضتها (`permission-denied`) في آخر قراية.
+     *
+     * مش فشل: دي مجموعات مش من حق الحساب ده، والقراية الباقية سليمة. بتتسجل عشان
+     * التشخيص يقول «إيه اللي مش ليك» بدل ما الشاشة تقول «القراية ناقصة» على الكل.
+     */
+    val deniedCollections = mutableSetOf<String>()
 
     private val patientList = mutableListOf<Patient>()
     private val bookingList = mutableListOf<Booking>()
@@ -356,9 +371,32 @@ class FirestoreRepo(
     }
 
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
+    /**
+     * المجموعات اللي الحساب ده مسموح يقراها.
+     *
+     * الشاشات كانت بتخفي الرقم، والقراية كانت بتنزّل كل حاجة: تليفون المساعد كان فيه
+     * المدفوعات والمصروفات والخصومات في الكاش، ومستمع شغال عليها — فإخفاء الرقم في
+     * الـUI ماكانش حدّ أمني. الحد هو اللي بيتقرا.
+     *
+     * `visits` مش هنا **بالقصد**: قايمة زيارات النهاردة والطابور شغل المساعد نفسه.
+     * و`actor == null` معناها شغل خلفي (نسخة احتياطية أو تذكيرات)، والاتنين للمدير
+     * أصلًا، فبياخدوا القايمة كلها.
+     */
+    private fun readableCollections(): List<String> {
+        val who = actor ?: return PENDING_COLLECTIONS
+        val canMoney = who.canSeeMoney()
+        return PENDING_COLLECTIONS.filter {
+            when (it) {
+                "visits", "payments", "discounts", "expenses" -> canMoney
+                else -> true
+            }
+        }
+    }
+
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
         unreadableDates = 0
-        val collections = PENDING_COLLECTIONS
+        deniedCollections.clear()
+        val collections = readableCollections()
         // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتتحدّث لحظياً من `watchClinic`.
         clinic.get().addOnSuccessListener { d -> applyClinic(ClinicSettings.from(d.getData())) }
         var remaining = collections.size
@@ -373,7 +411,19 @@ class FirestoreRepo(
                     rows += snap.documents.size
                     fill(name, snap.documents)
                 }
-                .addOnFailureListener { e -> if (failed == null) failed = "$name: ${e.message}" }
+                .addOnFailureListener { e ->
+                    // «مرفوض» مش «فشل». قبل كده أي `permission-denied` على مجموعة واحدة
+                    // كان بيعلّم القراية كلها فاشلة، فالتطبيق يعرض «القراية ناقصة» في كل
+                    // شاشة — والمساعد مايفرقش بين «النت واقع» و«إنت مش مسموح». المجموعة
+                    // اللي مش من حقه بتتخطى وتتسجل في اللوج، والباقي بيكمل عادي.
+                    val denied = (e as? FirebaseFirestoreException)?.code ==
+                        FirebaseFirestoreException.Code.PERMISSION_DENIED
+                    if (denied) {
+                        deniedCollections.add(name)
+                    } else if (failed == null) {
+                        failed = "$name: ${e.message}"
+                    }
+                }
                 .addOnCompleteListener {
                     remaining--
                     if (remaining == 0) {
@@ -611,6 +661,7 @@ class FirestoreRepo(
             .sortedBy { it.due }
     override fun visitsOf(patientId: String): List<Visit> = visitList.filter { it.patientId == patientId }
     override fun paymentsOf(patientId: String): List<Payment> = paymentList.filter { it.patientId == patientId }
+    override fun payments(): List<Payment> = paymentList.toList()
     /**
      * الخدمات بترتيب الصفحة، مش بترتيب المستندات.
      *
@@ -802,6 +853,7 @@ class FirestoreRepo(
         stopLive()
         loaded = false; lastError = null; unreadableDates = 0
         Outbox.parkForSignOut()
+        InstantPoll.forget()
     }
 
     // ---------- الكتابة ----------
@@ -817,6 +869,9 @@ class FirestoreRepo(
             "createdAt" to p.createdAt.toString(), "updatedBy" to uid,
             "updatedAt" to Instant.now().toString()
         ))
+        // النبضة: سكريبت تلجرام يعدّي دلوقتي بدل ما يستنى مؤقته (core/InstantPoll.kt).
+        // بعد الحفظ، مش قبله، ومابتستناش رد — الكتابة خلصت خلاص.
+        InstantPoll.ping("patient-new")
         return p
     }
 
@@ -830,10 +885,12 @@ class FirestoreRepo(
         if (idx < 0) return WriteReceipt("patients", p.id, WriteState.FAILED)
         patientList[idx] = p
         // `update()` زي الحجز: مريض اتمسح من الصفحة مايرجعش ملف فاضي باسم ورقم تليفون بس.
-        return patchExisting("patients", p.id, mapOf(
+        val receipt = patchExisting("patients", p.id, mapOf(
             "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { patientList.removeAll { it.id == p.id } }
+        InstantPoll.ping("patient-edit")
+        return receipt
     }
 
     /** مصروف — نفس حقول الصفحة: `category` (مش `type`)، `amount`، `date` يوم، `note`. */
@@ -852,7 +909,9 @@ class FirestoreRepo(
         if (status == BookingStatus.DONE) fields["doneAt"] = Instant.now().toString()
         // `update()` مش `set(merge)`: الحجز اللي اتمسح من الصفحة كان بيتكتب تاني كسجل
         // فاضي فيه الحالة بس — مريض «وصل» وهو مجاش، ومن غير اسم ولا ميعاد ولا سعر.
-        return patchExisting("bookings", id, fields) { bookingList.removeAll { it.id == id } }
+        val receipt = patchExisting("bookings", id, fields) { bookingList.removeAll { it.id == id } }
+        InstantPoll.ping("booking-status")
+        return receipt
     }
 
     override fun deleteExpense(id: String): WriteReceipt {
@@ -929,6 +988,7 @@ class FirestoreRepo(
         bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
         write("bookings", b.id, bookingFields(b, patient(b.patientId)?.phone ?: "", hhmm(b.at), uid, Instant.now()))
+        InstantPoll.ping("booking-new")
     }
 
     /**
@@ -944,7 +1004,7 @@ class FirestoreRepo(
         // البنود بتتكتب مع السعر: الصفحة بتحسب إجمالي الحجز من `items` (recGross)، فسعر
         // اتغيّر هنا و`items` فضلت زي ما هي = الحجز بيتحسب عليها بمبلغ تاني خالص.
         val gross = if (b.serviceGross > 0.0) b.serviceGross else b.price + b.discount
-        return patchExisting("bookings", b.id, mapOf(
+        val receipt = patchExisting("bookings", b.id, mapOf(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
@@ -956,6 +1016,8 @@ class FirestoreRepo(
             "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { bookingList.removeAll { it.id == b.id } }
+        InstantPoll.ping("booking-edit")
+        return receipt
     }
 
     /**
@@ -970,7 +1032,7 @@ class FirestoreRepo(
         val idx = bookingList.indexOfFirst { it.id == b.id }
         if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
         bookingList[idx] = b
-        return patchExisting("bookings", b.id, mapOf(
+        val receipt = patchExisting("bookings", b.id, mapOf(
             "date" to b.date.toString(),
             "origDate" to (b.origDate?.toString() ?: ""),
             "rollFrom" to (b.rollFrom?.toString() ?: ""),
@@ -978,6 +1040,8 @@ class FirestoreRepo(
             "rolledAt" to (b.rolledAt?.toString() ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { bookingList.removeAll { it.id == b.id } }
+        InstantPoll.ping("rollover-booking")
+        return receipt
     }
 
     /**
@@ -989,7 +1053,7 @@ class FirestoreRepo(
         val idx = followUpList.indexOfFirst { it.id == f.id }
         if (idx < 0) return WriteReceipt("followups", f.id, WriteState.FAILED)
         followUpList[idx] = f
-        return patchExisting("followups", f.id, mapOf(
+        val receipt = patchExisting("followups", f.id, mapOf(
             "date" to f.due.toString(),
             "origDate" to (f.origDate?.toString() ?: ""),
             "rollFrom" to (f.rollFrom?.toString() ?: ""),
@@ -997,6 +1061,8 @@ class FirestoreRepo(
             "rolledAt" to (f.rolledAt?.toString() ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { followUpList.removeAll { it.id == f.id } }
+        InstantPoll.ping("rollover-followup")
+        return receipt
     }
 
     /**
@@ -1012,7 +1078,7 @@ class FirestoreRepo(
         }
         paymentList.removeAll { it.id == p.id }
         paymentList.add(p)
-        return write("payments", p.id, mapOf(
+        val receipt = writePaymentGuarded(p.id, mapOf(
             "patientId" to p.patientId, "amount" to p.amount, "method" to p.method.label,
             // `date` يوم بس «YYYY-MM-DD»: الصفحة بتفلتر نصياً `d >= from && d <= to`،
             // فأي وقت جوه النص بيخلي الدفعة مستحيلة الظهور في نفس يومها.
@@ -1020,6 +1086,8 @@ class FirestoreRepo(
             "visitId" to p.visitId,
             "by" to p.recordedBy, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
+        InstantPoll.ping("payment-new")
+        return receipt
     }
 
     /**
@@ -1044,15 +1112,52 @@ class FirestoreRepo(
         val old = paymentList[idx]
         val now = Instant.now()
         paymentList[idx] = old.copy(amount = amount, method = method, editedAt = now)
-        return patchExisting("payments", id, mapOf(
+        val receipt = patchExisting("payments", id, mapOf(
             "amount" to amount, "method" to method.label,
             "editedAt" to now.toString(), "editedBy" to uid,
+            "updatedBy" to uid, "updatedAt" to now.toString()
+        )) { paymentList[idx] = old }
+        InstantPoll.ping("payment-edit")
+        return receipt
+    }
+
+    /**
+     * إلغاء بقرار: الكتابة **patch** على حقول الإلغاء بس.
+     *
+     * ليه patch مش `addPayment`: مسار الدفعة بيمرّ على transaction بيقارن المبلغ،
+     * والمبلغ هنا **مش بيتغيّر** — فلو مشينا من هناك، الـtransaction يقول «خلاص متسجلة»
+     * وحقول الإلغاء ماتوصلش للسحابة أبدًا. والحقول اللي بتتكتب هنا مش مبلغ، فمفيش
+     * التفاف على حارس التعارض.
+     */
+    override fun voidPayment(id: String, by: String): WriteReceipt {
+        refuseWrite("إلغاء دفعة")
+        val idx = paymentList.indexOfFirst { it.id == id }
+        if (idx < 0) {
+            lastError = "دفعة $id مش موجودة"
+            return WriteReceipt("payments", id, WriteState.FAILED)
+        }
+        val old = paymentList[idx]
+        val now = Instant.now()
+        paymentList[idx] = old.copy(voidedAt = now, voidedBy = by)
+        return patchExisting("payments", id, mapOf(
+            "voidedAt" to now.toString(),
+            "voidedBy" to by,
             "updatedBy" to uid, "updatedAt" to now.toString()
         )) { paymentList[idx] = old }
     }
 
     override fun deletePayment(id: String): WriteReceipt {
         refuseWrite("مسح دفعة")
+        // قبل الشيل: بعد `removeAll` مفيش حاجة تقول اسم المريض ولا المبلغ.
+        val gone = paymentList.firstOrNull { it.id == id }
+        Audit.write(
+            Audit.KIND_PAYMENT_DELETE,
+            actor,
+            targetId = id,
+            targetName = patientList.firstOrNull { it.id == gone?.patientId }?.name.orEmpty(),
+            // المبلغ في سطر السجل (جهاز المدير بس) — مش في نص الإشعار.
+            note = gone?.let { Fmt.money(it.amount) }.orEmpty()
+        )
         paymentList.removeAll { it.id == id }
         val key = "payments/$id"
         writeStates[key] = WriteState.QUEUED
@@ -1070,6 +1175,7 @@ class FirestoreRepo(
                 Outbox.schedule()
                 lastError = "حذف دفعة $id فشل: ${e.message}"
             }
+        InstantPoll.ping("payment-delete")
         return WriteReceipt("payments", id, writeState("payments", id))
     }
 
@@ -1105,6 +1211,14 @@ class FirestoreRepo(
         refuseWrite("مسح حجز")
         val b = bookingList.firstOrNull { it.id == id }
             ?: return WriteReceipt("bookings", id, WriteState.FAILED)
+        // السجل **قبل** المسح: الحجز لما يتمسح مابيسيبش مستند يتشاف، وده المكان الوحيد
+        // اللي المدير يعرف منه إنه اتمسح ومين مسحه. زي مسح ملف المريض بالحرف.
+        Audit.write(
+            Audit.KIND_BOOKING_DELETE,
+            actor,
+            targetId = id,
+            targetName = patientList.firstOrNull { it.id == b.patientId }?.name.orEmpty()
+        )
         // القاعدة نفسها في `core/BookingDelete.kt` — نفس الدالتين اللي `DemoRepo` بينادي عليهم،
         // عشان مسار المسح مايبقاش ليه نسختين يقدروا يختلفوا.
         val fromFollowUp = followUpToRestore(id, b.followUpId, followUpList)
@@ -1156,6 +1270,7 @@ class FirestoreRepo(
                 Outbox.schedule()
                 lastError = "حذف حجز $id فشل: ${e.message}"
             }
+        InstantPoll.ping("booking-delete")
         return WriteReceipt("bookings", id, writeState("bookings", id))
     }
 
@@ -1170,11 +1285,13 @@ class FirestoreRepo(
         val day = d.date.ifBlank { dayOf(Instant.now()) }
         discountList.removeAll { it.id == d.id }
         discountList.add(DiscountRec(d.id, d.patientId, d.amount, day, d.note, created))
-        return write("discounts", d.id, mapOf(
+        val receipt = write("discounts", d.id, mapOf(
             "patientId" to d.patientId, "amount" to d.amount,
             "date" to day, "note" to d.note, "createdAt" to created,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
+        InstantPoll.ping("discount-new")
+        return receipt
     }
 
     /**
@@ -1196,11 +1313,13 @@ class FirestoreRepo(
         val old = discountList[idx]
         val now = Instant.now()
         discountList[idx] = old.copy(amount = amount)
-        return patchExisting("discounts", id, mapOf(
+        val receipt = patchExisting("discounts", id, mapOf(
             "amount" to amount,
             "editedAt" to now.toString(), "editedBy" to uid,
             "updatedBy" to uid, "updatedAt" to now.toString()
         )) { discountList[idx] = old }
+        InstantPoll.ping("discount-edit")
+        return receipt
     }
 
     override fun deleteDiscount(id: String): WriteReceipt {
@@ -1222,6 +1341,7 @@ class FirestoreRepo(
                 Outbox.schedule()
                 lastError = "حذف خصم $id فشل: ${e.message}"
             }
+        InstantPoll.ping("discount-delete")
         return WriteReceipt("discounts", id, writeState("discounts", id))
     }
 
@@ -1526,17 +1646,21 @@ class FirestoreRepo(
 
     override fun deletePatient(id: String) {
         refuseWrite("مسح ملف مريض")
+        // النبضة على النية: المسح نفسه async (قراية + دفعة)، والحدث اللي بيتنبّه عليه
+        // هو الطلب. لو فشل، السجل بيدخل الطابور والمؤقت بيلقطه بعد كده.
+        InstantPoll.ping("patient-delete")
         // سجل المسح **قبل** المسح. المريض لما يتمسح مابيسيبش مستند يتشاف، فده المكان
         // الوحيد اللي المدير يعرف منه مين مسح وأنهي ملف. بيتكتب قبل أي حاجة تتحرك،
         // ولو المسح نفسه فشل السجل بيفضل — إشعار عن مسح ماحصلش أهون من مسح بلا إشعار.
-        if (actor?.role == Role.ASSISTANT) {
-            Audit.write(
-                Audit.KIND_DELETE,
-                actor,
-                targetId = id,
-                targetName = patientList.firstOrNull { it.id == id }?.name.orEmpty()
-            )
-        }
+        // **كل مسح، مش مسح المساعد بس.** كان محروس على `role == ASSISTANT`، فمسح
+        // الدكتور نفسه ماكانش بيتسجل — والدكتور طلب ٢٨/١٢ إنه يتسجل كمان. جهاز
+        // الدكتور ما بيبلّغوش عن نفسه في [AuditFeed]، فالسطر بيفيد السجل مش الإشعار.
+        Audit.write(
+            Audit.KIND_DELETE,
+            actor,
+            targetId = id,
+            targetName = patientList.firstOrNull { it.id == id }?.name.orEmpty()
+        )
         // الـ ids من المرآة **قبل** ما تتشال: لو القراءة من السحابة فشلت (ومن غير نت
         // بتفشل دايمًا)، دي الوسيلة الوحيدة اللي نعرف بيها دفعاته وحجوزاته عشان
         // تتسجل في الطابور. قبل كده المسح كان بيقول FAILED ومايدخلش الطابور خالص:
@@ -1674,6 +1798,73 @@ class FirestoreRepo(
                 }
             }
         return WriteReceipt(collection, id, writeState(collection, id))
+    }
+
+    /**
+     * آخر تعارض دفعة اتكتب من المسار المباشر — للاختبارات وللشاشة.
+     *
+     * السجل الرسمي على القرص (`PaymentConflicts`)، وده نسخة الذاكرة عشان التست يقدر
+     * يشوف اللي حصل من غير ما يقرا SharedPreferences.
+     */
+    @Volatile
+    var lastConflict: PaymentConflict? = null
+        private set
+
+    /**
+     * **كتابة الدفعة من المسار المباشر — بنفس حارس الطابور.**
+     *
+     * قبل كده `addPayment` كانت بتنادي `write()` = `set(merge)`: مفيش transaction،
+     * فدفعتين على نفس المعرّف بمبلغين مختلفين كان التاني بيمسح الأول في صمت. الحارس
+     * كان في `OutboxWorker` بس — يعني أونلاين، وهو الحالة الغالبة، مكنش شغال خالص.
+     * (اتقاس ٢٩/١٢: الطابور بيفضل فاضي في الأوفلاين لأن فايرستور هو اللي بيكتب،
+     * فالحارس كان غايب في الحالتين.)
+     *
+     * الفشل (نت واقف) بيدخل الطابور زي الأول، والـworker بينادي نفس الدالة.
+     */
+    private fun writePaymentGuarded(id: String, rawFields: Map<String, Any?>): WriteReceipt {
+        // نفس اللي كان `write()` بيعمله: الحقول الفاضية ماتتكتبش.
+        val fields = rawFields.filterValues { it != null }
+        val key = "payments/$id"
+        pendingWrites.add(key)
+        writeStates[key] = WriteState.QUEUED
+        val queuedRev = Outbox.revOf("payments", id)
+        writePaymentOnce(db, clinic.collection("payments").document(id), id, fields)
+            .addOnSuccessListener { result ->
+                pendingWrites.remove(key)
+                val outcome = result.first
+                val conflict = result.second
+                writeStates[key] = WriteState.ACKED
+                if (conflict != null) {
+                    lastConflict = conflict
+                    // **السؤال بيتسجل قبل ما الشاشة ترسم.** من غير كده الدكتور يشوف
+                    // الرقم القديم ومحدش يسأله، والدفعة التانية تضيع بلا قرار.
+                    appContext?.let { ctx ->
+                        PaymentConflicts.add(ctx, conflict)
+                        NotifyGate.once(
+                            ctx,
+                            "conflict:" + id,
+                            6L * 60L * 60L * 1000L,
+                            "دفعة متعارضة",
+                            "دفعة اتسجلت على نفس الحجز بمبلغ مختلف من جهاز تاني — راجع الحسابات",
+                            "accounts"
+                        )
+                    }
+                    lastError = "دفعة متعارضة على نفس المستند — اتسجلت في السجل، والمبلغ الأصلي ما اتغيّرش"
+                }
+                if (outcome == PaymentOutcome.WROTE || outcome == PaymentOutcome.ALREADY || outcome == PaymentOutcome.CONFLICT) {
+                    if (queuedRev >= 0) Outbox.removeIfUnchanged("payments", id, queuedRev)
+                }
+                onLiveChange?.invoke()
+            }
+            .addOnFailureListener { e ->
+                pendingWrites.remove(key)
+                if (refusedForGood(key, e)) return@addOnFailureListener
+                writeStates[key] = WriteState.QUEUED
+                Outbox.enqueue("payments", id, fields, uid)
+                Outbox.schedule()
+                lastError = "كتابة payments/$id فشلت — اتحفظت في الطابور: ${e.message}"
+            }
+        return WriteReceipt("payments", id, writeState("payments", id))
     }
 
     /**
@@ -1952,7 +2143,9 @@ internal fun rowOf(
         at = instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
         recordedBy = f.str("by").ifBlank { f.str("recordedBy") },
         note = f.str("note"),
-        visitId = f.str("visitId")
+        visitId = f.str("visitId"),
+        voidedAt = instant(f.str("voidedAt")),
+        voidedBy = f.str("voidedBy")
     )
     "followups" -> FollowUp(
         id = id,

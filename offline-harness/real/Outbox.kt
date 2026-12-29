@@ -23,7 +23,11 @@ import kotlin.coroutines.resumeWithException
  *
  * كل كتابة ما اتأكدتش من السحابة بتتخزن هنا على الجهاز، وبتتعاد لما النت يرجع،
  * حتى لو التطبيق اتقفل أو الموبايل اتقفل. الطابور **مختوم بـ uid**: كتابة اتحفظت
- * لحساب ممنوع تتبعت لحساب تاني، و`Identity.reset()` بيمسحه.
+ * لحساب ممنوع تتبعت لحساب تاني.
+ *
+ * والخروج من الحساب **مابيمسحهوش**: [parkForSignOut] بتشيله بس وهو فاضي. قبل كده
+ * `clear()` كانت بتتندى من الخروج ومن `reset()`، فدفعة اتسجلت والسحابة مقفولة كانت
+ * بتضيع بمجرد ما حد يخرج — وده كان أسوأ من إنها تتأخر.
  *
  * مفيش أي قراءة من السحابة هنا — الطابور بيبعت بس.
  */
@@ -50,6 +54,53 @@ object Outbox {
     private const val KEY_LAST = "last_failure_code"
 
     /**
+     * الشغل اللي بيستنى القفل يخلص. اسم لوحده بقصد.
+     *
+     * لو استخدمنا نفس اسم [WORK] بـ`REPLACE` والعامل هو اللي بيجدول، الشغل الحالي
+     * بيتلغي في نصه. اسم تاني = سلسلة مستقلة، والعامل اللي لقي القفل بيخلص دوره
+     * بسلام واللفة الجاية محجوزة.
+     */
+    private const val WORK_PAUSED = "outbox-paused"
+    private const val KEY_PAUSED = "paused_until"
+
+    /**
+     * آخر لحظة مسموح فيها بمحاولة، بعد ما السحابة تقفل بالحصة اليومية. صفر = مفيش قفل.
+     *
+     * ليه على القرص: القفل اللي في الذاكرة بس بيروح مع موت العملية، وأول كتابة بعد
+     * كده بترجع تضرب على حساب مقفول كأن حاجة محصلتش. نفس سبب [lastFailureCode].
+     */
+    @Volatile
+    var pausedUntil: Long = 0L
+        private set
+
+    /** السحابة رجّعت «الحصة خلصت»: مفيش محاولة قبل [QUOTA_PAUSE_MS] من دلوقتي. */
+    internal fun pauseForQuota(now: Long = System.currentTimeMillis()): Long {
+        val until = quotaPauseFrom(now)
+        pausedUntil = until
+        runCatching { prefs()?.edit()?.putLong(KEY_PAUSED, until)?.apply() }
+        return until
+    }
+
+    internal fun clearPause() {
+        if (pausedUntil == 0L) return
+        pausedUntil = 0L
+        runCatching { prefs()?.edit()?.remove(KEY_PAUSED)?.apply() }
+    }
+
+    /** علامة قديمة على القرص وقتها عدّى: بتتشال، مش تفضل تمنع محاولة. */
+    internal fun clearExpiredPause(now: Long = System.currentTimeMillis()) {
+        if (pausedUntil != 0L && pausedUntil <= now) clearPause()
+    }
+
+    /** كام مللي ثانية فاضلين قبل المحاولة الجاية. صفر = مفيش قفل. */
+    internal fun pauseRemaining(now: Long = System.currentTimeMillis()): Long =
+        quotaPauseLeft(pausedUntil, now)
+
+    internal fun loadPause() {
+        pausedUntil = runCatching { prefs()?.getLong(KEY_PAUSED, 0L) }.getOrNull() ?: 0L
+    }
+
+    /**
      * آخر سبب فشل للطابور، بكود فايربيز نفسه.
      *
      * ليه ده موجود: الشاشة كانت بتقول «هيتبعت لما النت يرجع» على كل كتابة مستنية.
@@ -68,6 +119,9 @@ object Outbox {
     }
 
     internal fun noteSent() {
+        // كتابة عدّت معناها السحابة مفتوحة: القفل مالوش لازمة بعد كده، ولو سيبناها
+        // كانت هتمنع أول كتابة جاية من غير سبب.
+        clearPause()
         if (lastFailureCode == null) return
         lastFailureCode = null
         runCatching { prefs()?.edit()?.remove(KEY_LAST)?.apply() }
@@ -84,6 +138,9 @@ object Outbox {
         // السبب بيتقرا من القرص مع الإقلاع: التطبيق اللي اتقفل والسحابة مقفولة لازم
         // يقول الحقيقة لما يفتح تاني، مش يرجع لـ«النت واقف» لمجرد إن العملية جديدة.
         loadLastFailure()
+        // ونفس الكلام للقفل: الطابور اللي اتقفل امبارح بالحصة ممنوع يضرب تاني بمجرد
+        // إن التطبيق فتح، قبل ما وقته يخلص.
+        loadPause()
     }
 
     /** علامة على بند في الطابور معناه «امسح المستند ده من السحابة». */
@@ -109,10 +166,16 @@ object Outbox {
      * الحجز والمريض والتعديلات بيفضلوا `apply()`: أسرع، واللي يضيع منهم بيتكتب تاني.
      * المفتاح هنا هو **المجموعة**: دفعات بس.
      */
-    private fun persist(p: android.content.SharedPreferences, json: String, sync: Boolean) {
+    private fun persist(p: android.content.SharedPreferences, json: String, sync: Boolean): Boolean {
         val e = p.edit().putString(KEY, json)
-        if (sync) e.commit() else e.apply()
+        // **النتيجة مش بتترمي** (٢٩/١٢): commit() بيرجّع false لما القرص يرفض (ذاكرة
+        // مليانة). قبل كده النتيجة كانت بتتشال، فاللي بينادي مايعرفش إن الكتابة
+        // ماحصلتش، والشاشة تقول «مستني يتبعت» والدنيا فاضية.
         lastPersistSync = sync
+        return if (sync) e.commit() else {
+            e.apply()
+            true
+        }
     }
 
     /** آخر كتابة للطابور: متزامنة ولا لأ. للتست بس — الحقل نفسه مش بيأثر على حاجة. */
@@ -120,12 +183,28 @@ object Outbox {
     internal var lastPersistSync: Boolean = false
         private set
 
+    /**
+     * آخر كتابة للطابور رفضها القرص — الشاشة بتقراها عشان تقول الحقيقة.
+     *
+     * **ولازم الشاشة تعرف إنها اتغيّرت.** الحقل لوحده `var` عادي، وCompose مابتعرّفش
+     * إنه اتغيّر؛ على الجهاز كان العلم `true` والصفوف لسه بتقول «هيتبعت لما النت يرجع».
+     * فاللي بيحصل هنا بينادي [onPersistFailed]، والتطبيق بيوصّله `bumpRevision()` —
+     * نفس الطريق اللي كل تغيير تاني في الشاشة بيمشي عليه.
+     */
+    @Volatile
+    var lastPersistFailed: Boolean = false
+        private set
+
+    /** بيتنادى لما الكتابة تفشل. التطبيق بيحطه على `bumpRevision`. */
+    @Volatile
+    var onPersistFailed: (() -> Unit)? = null
+
     /** بيضيف كتابة، وبيشيل أي نسخة قديمة لنفس السجل — سجل واحد في الطابور لكل مستند. */
     @Synchronized
-    fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String, patch: Boolean = false) {
+    fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String, patch: Boolean = false): Boolean {
         // نسخة القراءة فقط: مفيش طابور ومفيش إرسال، حتى لو حد نادى هنا.
-        if (BuildConfig.READ_ONLY) return
-        val p = prefs() ?: return
+        if (BuildConfig.READ_ONLY) return false
+        val p = prefs() ?: return false
         val old = JSONArray(p.getString(KEY, "[]"))
         val out = JSONArray()
         // بند موجود لنفس المستند: الحقول الجديدة بتتضم فوق القديمة، مش بتحلّ محلها.
@@ -186,8 +265,15 @@ object Outbox {
         if (isPatch) obj.put("patch", true)
         obj.put("fields", merged)
         out.put(obj)
-        persist(p, out.toString(), sync = collection == MONEY)
+        val ok = persist(p, out.toString(), sync = collection == MONEY)
         changed()
+        // القرص رفض: البند مش على الجهاز، واللي نادى لازم يقولها للدكتور بدل ما
+        // الشاشة تقول «مستني يتبعت» وهو مش مستني حاجة.
+        if (!ok) {
+            lastPersistFailed = true
+            onPersistFailed?.invoke()
+        }
+        return ok
     }
 
     /**
@@ -219,7 +305,10 @@ object Outbox {
         obj.put(DELETE, true)
         obj.put("fields", JSONObject())
         out.put(obj)
-        persist(p, out.toString(), sync = collection == MONEY)
+        if (!persist(p, out.toString(), sync = collection == MONEY)) {
+            lastPersistFailed = true
+            onPersistFailed?.invoke()
+        }
         changed()
     }
 
@@ -429,6 +518,9 @@ object Outbox {
         val pending = pendingCount()
         if (pending == 0) {
             NotifyGate.clear(ctx, KEY_STUCK)
+            // الحلقة خلصت: الحدث اللي في السحابة بيتمسح من الذاكرة، فالفشل اللي بعدها
+            // بيتقال من جديد. من غير السطر ده التنبيه كان بيتقال مرة في عمر التليفون.
+            UploadAlert.reset(ctx)
             return
         }
         val age = System.currentTimeMillis() - oldestQueuedAt()
@@ -442,6 +534,10 @@ object Outbox {
             pending.toString() + " تسجيل لسه على التليفون — أقدمهم من " + minutes + " دقيقة",
             "notifications"
         )
+        // نفس اللحظة ونفس الشرط، ونسخة في السحابة عشان سكريبت تلجرام يبعتها.
+        // الكتابة على Firestore مباشرة، مش عن طريق الطابور: الطابور وعمّاله
+        // مابيتغيّروش، والحدث بيتكتب مرة واحدة لكل حلقة ([UploadAlert]).
+        UploadAlert.onStuck(ctx, pending, age)
     }
 
     @Synchronized
@@ -452,10 +548,28 @@ object Outbox {
         if (had) changed()
     }
 
-    /** بيطلب من النظام محاولة إرسال الطابور لما يبقى فيه نت. */
+    /**
+     * بيطلب من النظام محاولة إرسال الطابور لما يبقى فيه نت.
+     *
+     * السحابة مقفولة بالحصة؟ مفيش طلب دلوقتي: الطلب بيتحجز بمعاده ([pauseRemaining]).
+     * من غير الفحص ده كل كتابة الدكتور بيسجلها كانت بتضيف طلب جديد بـbackoff من 30
+     * ثانية، يعني محاولة كل نص دقيقة على حساب مقفول — اللي بيطوّل القفل نفسه.
+     */
     fun schedule() {
         if (BuildConfig.READ_ONLY) return
         val c = ctx ?: return
+        clearExpiredPause()
+        val left = pauseRemaining()
+        if (left > 0L) {
+            val paused = OneTimeWorkRequestBuilder<OutboxWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setInitialDelay(left, TimeUnit.MILLISECONDS)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .build()
+            WorkManager.getInstance(c)
+                .enqueueUniqueWork(WORK_PAUSED, ExistingWorkPolicy.REPLACE, paused)
+            return
+        }
         val req = OneTimeWorkRequestBuilder<OutboxWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
@@ -464,13 +578,41 @@ object Outbox {
     }
 }
 
-/** بيفرّغ الطابور على السحابة. اللي بيفشل بيفضل في الطابور — مفيش ضياع. */
+/** كل قد إيه يتقال إن فيه دفعة متعارضة على نفس الحجز. */
+private const val CONFLICT_GAP_MS = 6L * 60L * 60L * 1000L
+
+/**
+ * كتابة دفعة **مرة واحدة** من الطابور.
+ *
+ * القاعدة والتفاصيل في `paymentTransaction` (`PaymentWrite.kt`) — والمسار المباشر
+ * (`FirestoreRepo.addPayment`) بينادي نفس الدالة، فالحارس واحد على الاتنين.
+ */
+private suspend fun flushPayment(
+    ref: com.google.firebase.firestore.DocumentReference,
+    id: String,
+    map: Map<String, Any?>
+): Pair<PaymentOutcome, PaymentConflict?> =
+    writePaymentOnce(Cloud.db(), ref, id, map).await()
+
 class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {
         // في نسخة القراءة فقط الشغل ده مالوش وجود: مفيش كتابة تتبعت.
         if (BuildConfig.READ_ONLY) return Result.success()
         if (!Cloud.configured) return Result.success()
+        // السحابة مقفولة بالحصة: مفيش ولا بند بيتبعت في اللفة دي. الفحص قبل أي حاجة
+        // تانية، فاللفة اللي بتوصل والقفل شغال بتخرج من غير ما تلمس الشبكة — بدل ما
+        // تضرب على حساب مقفول وتعيد نفس الرفض.
+        Outbox.clearExpiredPause()
+        when (outboxStart(Outbox.pausedUntil, System.currentTimeMillis())) {
+            is OutboxStart.Locked -> {
+                // لو اللفة دي نفسها هي المحجوزة اللي فتحت بدري، الجدولة دي بتستبدلها
+                // بواحدة على المعاد الصح؛ الطابور مابيتغيّرش في الحالتين.
+                Outbox.schedule()
+                return Result.success()
+            }
+            OutboxStart.Send -> Unit
+        }
         val uid = try {
             com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
         } catch (e: Exception) {
@@ -479,6 +621,8 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         if (uid == null) return Result.retry()
 
         var failed = 0
+        // السحابة قفلت في نص اللفة: مفيش فايدة من باقي البنود، كلهم هيرجعوا نفس الرفض.
+        var locked = false
         for (item in Outbox.all()) {
             val collection = item.optString("collection")
             val id = item.optString("id")
@@ -524,7 +668,47 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                         if (terminalRefusal(e)) {
                             Outbox.removeIfUnchanged(collection, id, sentRev)
                             Outbox.recordRefusal(collection, id, item.optString("uid"), refusalCode(e))
-                        } else failed++
+                        } else {
+                            // السبب بيتحفظ هنا كمان: الشاشة بتقرا آخر كود، ولو التعديل هو
+                            // اللي ضرب بالقفل لازم تقول «الحد اليومي» مش سبب قديم.
+                            Outbox.noteFailure(e)
+                            if (quotaExhausted(refusalCode(e))) {
+                                locked = true
+                                break
+                            }
+                            failed++
+                        }
+                    }
+                    continue
+                }
+                // **الدفعة مش كتابة عمياء** (مراجعة 29/12، فلوسه): جهازين على نفس
+                // الحجز بيكتبوا نفس المستند، فالتاني كان بيمسح الأول من غير ما حد
+                // يعرف. الكتابة بقت في transaction: موجود بنفس المبلغ ونفس اللي
+                // سجّله = خلص خلاص؛ موجود بمبلغ تاني = المستند الأصلي مايتلمسش
+                // وبيتكتب تعارض جنبه، والاتنين بيفضلوا في السجل.
+                if (collection == "payments") {
+                    val (outcome, conflict) = flushPayment(doc, id, map)
+                    when (outcome) {
+                        PaymentOutcome.WROTE, PaymentOutcome.ALREADY ->
+                            Outbox.removeIfUnchanged(collection, id, sentRev)
+                        PaymentOutcome.CONFLICT -> {
+                            Outbox.removeIfUnchanged(collection, id, sentRev)
+                            // **السؤال بيتسجل قبل ما الطابور يتفضّ.** لو السجل ده كان
+                            // بيتشال مع البند، الدكتور كان بيخسر السؤال أول ما الطابور
+                            // يخلص — وده بالظبط اللي طلبه مايحصلش.
+                            conflict?.let { PaymentConflicts.add(applicationContext, it) }
+                            Outbox.recordRefusal(collection, id, item.optString("uid"), "CONFLICT")
+                            // ممنوع يكون صامت: الدكتور يعرف من جهازه إن فيه دفعة
+                            // متعارضة مستنية قراره. من غير مبالغ — القرار في الشاشة.
+                            NotifyGate.once(
+                                applicationContext,
+                                "conflict:" + id,
+                                CONFLICT_GAP_MS,
+                                "دفعة متعارضة",
+                                "دفعة اتسجلت على نفس الحجز بمبلغ مختلف من جهاز تاني — راجع الحسابات",
+                                "accounts"
+                            )
+                        }
                     }
                     continue
                 }
@@ -536,11 +720,24 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     Outbox.removeIfUnchanged(collection, id, sentRev)
                     Outbox.recordRefusal(collection, id, item.optString("uid"), refusalCode(e))
                 } else {
-                    failed++
                     // السبب بيتحفظ عشان الشاشة تقول الحقيقة: قفل حصة ≠ نت واقف.
                     Outbox.noteFailure(e)
+                    if (quotaExhausted(refusalCode(e))) {
+                        locked = true
+                        break
+                    }
+                    failed++
                 }
             }
+        }
+        // السحابة مقفولة: القفل بيتسجل، واللفة الجاية بعد ما يخلص — مش كل ٣٠ ثانية
+        // لحد ٥ ساعات. الطابور زي ما هو والكتابة تفضل QUEUED: مفيش حاجة بتتشال عشان
+        // القفل، والجملة اللي على الشاشة هي جملة الحصة ([queuedLabel]).
+        if (locked) {
+            Outbox.pauseForQuota()
+            Outbox.checkStuck(applicationContext)
+            Outbox.schedule()
+            return Result.success()
         }
         // بند دخل الطابور والشغل شغال: من غير المسحة دي بيفضل مستني حاجة تانية تصحّيه.
         // Outbox. صريحة: العامل كلاس لوحده، ودوال الـ object مش في نطاقه.
@@ -578,6 +775,6 @@ internal suspend fun <T> com.google.android.gms.tasks.Task<T>.await(): T =
  * القديم كان بيقول «هيتبعت لما النت يرجع» في الحالتين، وده بيدوّره على عطل مش موجود.
  */
 internal fun queuedLabel(code: String?): String = when (code) {
-    "RESOURCE_EXHAUSTED" -> "مستني السحابة تفتح — الحد اليومي خلص"
+    QUOTA_EXHAUSTED_CODE -> "مستني السحابة تفتح — الحد اليومي خلص"
     else -> "هيتبعت لما النت يرجع"
 }

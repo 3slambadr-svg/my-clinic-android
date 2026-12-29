@@ -112,7 +112,7 @@ fun PatientTabs(
                     color = pal.muted
                 )
             } else {
-                visits.forEach { v -> VisitRow(v, canSeeMoney) }
+                visits.forEach { v -> VisitRow(v, canSeeMoney, state.repo) }
                 // **الزيادة المدفوعة سطر باسمها** (قراره ٢٩/١٢): كانت بتتحسب وتختفي في
                 // الرصيد كـcredit، والدفعتين اللي عملوها ماكانوش بيتقالوا. دلوقتي بتتعرض
                 // كبند مستقل، ومابتتخصمش من مديونية زيارة تانية — القرار قراره.
@@ -351,7 +351,7 @@ private fun Line(
  * `recItemsHTML` (البنود ثم الخصم) ونفس عمود السعر اللي بيحط «الخدمات X» تحت الصافي.
  */
 @Composable
-private fun VisitRow(v: Visit, showPrices: Boolean = true) {
+private fun VisitRow(v: Visit, showPrices: Boolean = true, repo: com.drbadr.myclinic.core.ClinicRepo? = null) {
     val pal = LocalPalette.current
     val items = visitItems(v)
     val disc = visitDiscount(v)
@@ -378,6 +378,20 @@ private fun VisitRow(v: Visit, showPrices: Boolean = true) {
                         style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
                         color = pal.muted
                     )
+                }
+                // **«زايد X» قراره ٢٩/١٢**: عمود «الباقي» في الصفحة بيكتب الزيادة باسمها،
+                // وفي التطبيق السطر ده هو اللي بيقولها جنب الزيارة نفسها. «مسدد» و«فاضل»
+                // ليهم سطرهم في كشف الحساب، فمابيتكرروش هنا — اللي بيتقال هنا الزيادة بس.
+                if (repo != null) {
+                    val visitMoney = com.drbadr.myclinic.core.Money(repo).visitMoney(v)
+                    if (visitMoney.paid > visitMoney.net) {
+                        Text(
+                            com.drbadr.myclinic.core.Money(repo).visitStateText(v),
+                            style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                            fontWeight = FontWeight.Bold,
+                            color = pal.warn
+                        )
+                    }
                 }
             }
         }

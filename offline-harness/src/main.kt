@@ -301,6 +301,17 @@ fun main() {
             both.paymentsOf(pid).map { it.id }.distinct().size.toString() + "|" +
                 both.paymentsOf(pid).all { it.visitId == visitId },
             "2|true")
+
+        // قراره ٢٩/١٢: زيادة عن سعر الزيارة تتكتب «زايد X» مش «مسدد». قبل كده ٨٠٠ على
+        // زيارة ٥٠٠ كانت بتقرا «مسدد» — نفس كلمة اللي دفع بالظبط.
+        // ٣٥٠ مش ٣٠٠: `paymentRefusal` بيرفض نفس المبلغ بنفس الطريقة والحساب مسدد —
+        // وده اللي بيمنع الدوسة المكررة، فمابنستخدمهوش كدفعة زيادة في التست.
+        payOffline("د/ سارة", 350.0)
+        drain()
+        val over = cloud()
+        pcheck("split.overpaid.state_text",
+            Money(over).visitStateText(over.visitsOf(pid).first()), "زايد 350 ج.م")
+        pcheck("split.overpaid.balance", Money(over).balance(pid).toString(), "-35000")
     }
 
     // ---------------------------------------------------------------- T2

@@ -281,11 +281,18 @@ class Money(private val repo: ClinicRepo) {
     fun visitMoney(v: Visit): VisitMoney =
         VisitMoney(visitGross(v), visitDiscount(v), visitNet(v), visitPaid(v), visitState(v))
 
-    /** «فاضل X» / «مسدد» / «بالخصم» / «مدفعش» — ممنوع «مسدد» على زيارة من غير فلوس. */
+    /**
+     * «فاضل X» / «مسدد» / **«زايد X»** / «بالخصم» / «مدفعش» — ممنوع «مسدد» على زيارة من
+     * غير فلوس.
+     *
+     * **«زايد X» قراره ٢٩/١٢**، بنفس صيغة عمود «الباقي» في الصفحة: «لو زاد عن حقي يكتب
+     * زايد كزا، إنما لو مش زايد يكتب مسدد». قبل كده الزيادة كانت بتتقري «مسدد» — نفس
+     * كلمة اللي دفع بالظبط، فالفرق بين ٥٠٠ و٨٠٠ كان بيختفي في الكلمة.
+     */
     fun visitStateText(v: Visit): String {
         val m = visitMoney(v)
         return when (m.state) {
-            VisitState.PAID -> "مسدد"
+            VisitState.PAID -> if (m.paid > m.net) "زايد " + text(m.paid - m.net) else "مسدد"
             VisitState.REMAINING -> "فاضل " + text(m.net - m.paid)
             VisitState.BY_DISCOUNT -> "بالخصم"
             VisitState.UNPAID -> "مدفعش"

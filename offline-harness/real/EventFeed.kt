@@ -98,6 +98,7 @@ object EventFeed {
      */
     private const val EDITED = "patients"
 
+
     private val registrations = mutableListOf<ListenerRegistration>()
 
     @Volatile
@@ -132,7 +133,12 @@ object EventFeed {
             }
             if (running) return@launch
             running = true
+            // المدفوعات والخصومات مابيتعلّقوش لحساب مش من حقه يقراهم. المستمع بيسحب
+            // المستندات نفسها — مش بيعرض رقم — فإخفاء الرقم في الشاشة ماكانش بيمنع
+            // إن الدفعات تبقى على تليفون المساعد. `visits` كمان: فيها السعر جوه المستند.
+            val canMoney = MembershipGate.canSeeMoney(uid)
             for (name in WATCHED) {
+                if (!canMoney && (name == "visits" || name == "payments" || name == "discounts")) continue
                 attach(app, uid, name, EVENT_FIELD, notify = true)
                 attach(app, uid, name, CHANGE_FIELD, notify = false)
             }
