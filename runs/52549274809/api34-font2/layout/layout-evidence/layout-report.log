@@ -1,0 +1,69 @@
+CONFLICTCHECK STORE keepFirst before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK PASS «احتفظ بالأول» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS «احتفظ بالأول» leaves one payment document — paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK PASS «احتفظ بالأول» puts the cloud amount back — paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK PASS the visit total is unchanged by the decision — paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK SHOT conflict-04-keep-first /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-04-keep-first.png 1080x2340
+CONFLICTCHECK PASS keep first — every check in this test passed
+CONFLICTCHECK STORE keepSecondDemo before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «احتفظ بالتاني» closes the question on the shipped demo store — conflict.both still up=false | store: paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «احتفظ بالتاني» voids the first payment on the shipped demo store — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK SHOT conflict-05-keep-second-demo-build /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-05-keep-second-demo-build.png 1080x2340
+CONFLICTCHECK PASS keep second (demo) — every check in this test passed
+CONFLICTCHECK PASS another patient's file shows no question — conflict.both present=false | on screen: ‹ رجوع | تعديل البيانات | ملف المريض | منى سعيد | 01000000002 | واتساب | تعديل الفلوس | مسح الملف بالكامل | خدمات الزيارة الحالية | 250 ج.م | 19/12/2026 | متأخر من قبل | مفيش | رصيد له | 300 ج.م | + زيارة / خدمة | + دفعة | + خصم | تعديل الفلوس | + متابعة | + روشتة | 📍 دمنهور | كشف الحساب | له 300 ج.م | البيان | المبلغ | الباقي | 19/12/2026 · السبت | تنظيف جير | 250 |  ج.م | عليه 250 ج.م | 20/12/2
+CONFLICTCHECK SHOT conflict-02-no-question-on-other-patient-p2 /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-02-no-question-on-other-patient-p2.png 1080x2340
+CONFLICTCHECK PASS no question on another patient — every check in this test passed
+CONFLICTCHECK PASS the assistant is told this is the doctor's permission — on screen: ‹ رجوع | تعديل البيانات | ملف المريض | أحمد محمود | 01000000001 | واتساب | + زيارة / خدمة | + دفعة | + خصم | تعديل الفلوس | + متابعة | + روشتة | 📍 ابودره | الزيارات (1) | المدفوعات (—) | الخصومات (—) | المتابعات (1) | الروشتات (1) | 26/12/2026 | حشو | محتاج صلاحية الحسابات | الشاشة دي فيها مبلغين مسجلين على نفس الدفعة. الدكتور يقدر يفعّل الحسابات للمساعد من الإعدادات ← المستخدمين والصلاحيات. | تمام
+CONFLICTCHECK PASS no amount is drawn for the assistant — money-shaped texts on screen: 
+CONFLICTCHECK PASS the amounts of the conflict are not on screen either — the money question itself is drawn for an assistant without «الحسابات»
+CONFLICTCHECK SHOT conflict-08-assistant-without-accounts /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-08-assistant-without-accounts.png 1080x2340
+CONFLICTCHECK PASS assistant guard — every check in this test passed
+CONFLICTCHECK STORE bothAreRight before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «الدفعتين صح» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS «الدفعتين صح» leaves two payment documents — paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «الدفعتين صح» adds up both amounts — paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS the visit total is unchanged by the decision — paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK SHOT conflict-03-both-are-right /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-03-both-are-right.png 1080x2340
+CONFLICTCHECK PASS both are right — every check in this test passed
+CONFLICTCHECK STORE keepSecondVoiding before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «احتفظ بالتاني» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS the first payment is still in the record, marked voided — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS the second amount is a payment of its own — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS only the second amount counts — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS the visit total is unchanged by the decision — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK SHOT conflict-06-keep-second-voiding-store /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-06-keep-second-voiding-store.png 1080x2340
+CONFLICTCHECK PASS keep second (voiding store) — every check in this test passed
+CONFLICTCHECK PASS the question is on the owner's file — tag conflict.both present=true | on screen: ‹ رجوع | تعديل البيانات | ملف المريض | أحمد محمود | 01000000001 | واتساب | تعديل الفلوس | مسح الملف بالكامل | خدمات الزيارة الحالية | 400 ج.م | 26/12/2026 | متأخر من قبل | مفيش | رصيد له | 200 ج.م | + زيارة / خدمة | + دفعة | + خصم | تعديل الفلوس | + متابعة | + روشتة | 📍 ابودره | كشف الحساب | له 200 ج.م | البيان | المبلغ | الباقي | 26/12/2026 · السبت | حشو | 400 |  ج.م | عليه 400 ج.م | 27/12/2026 · الأحد | دفعة · كاش | 300 |  ج.م | عليه 100 ج.م | الزيارات (1) | المدفوعات (1) | الخصومات (0) | الم
+CONFLICTCHECK PASS both amounts are readable on the question — texts=400 ج.م | 200 ج.م | له 200 ج.م |  ج.م | عليه 400 ج.م |  ج.م | عليه 100 ج.م | 400 ج.م | 400 ج.م | 200 ج.م | 300 ج.م
+CONFLICTCHECK PASS the three buttons are on screen — both/keepFirst/keepSecond/later = conflict.both=true,conflict.keepFirst=true,conflict.keepSecond=true,conflict.later=true
+CONFLICTCHECK SHOT conflict-01-question-on-owner-p1 /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-01-question-on-owner-p1.png 1080x2340
+CONFLICTCHECK PASS «بعدين» is on screen without any scroll — screen=1080x2138conflict.both box=89,1356..791,1503 inside=true neededScroll=false clickable=true | conflict.keepFirst box=89,1520..429,1770 inside=true neededScroll=false clickable=true | conflict.keepSecond box=451,1520..791,1770 inside=true neededScroll=false clickable=true | conflict.later box=89,1770..305,1917 inside=true neededScroll=false clickable=true
+CONFLICTCHECK PASS every control is on screen before any scroll — screen=1080x2138conflict.both box=89,1356..791,1503 inside=true neededScroll=false clickable=true | conflict.keepFirst box=89,1520..429,1770 inside=true neededScroll=false clickable=true | conflict.keepSecond box=451,1520..791,1770 inside=true neededScroll=false clickable=true | conflict.later box=89,1770..305,1917 inside=true neededScroll=false clickable=true
+CONFLICTCHECK PASS the date is complete, not cut and not broken — both dates are drawn whole on one line
+CONFLICTCHECK PASS the name of whoever recorded it is complete — «منى (مساعد)» and «د. محمود» are drawn without ellipsis
+CONFLICTCHECK NOTE reach after one scroll: conflict.both box=89,1356..791,1503 inside=true neededScroll=false clickable=true | conflict.keepFirst box=89,1520..429,1770 inside=true neededScroll=false clickable=true | conflict.keepSecond box=451,1520..791,1770 inside=true neededScroll=false clickable=true | conflict.later box=89,1770..305,1917 inside=true neededScroll=false clickable=true
+CONFLICTCHECK SHOT conflict-01b-same-question-after-bounds-check /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-01b-same-question-after-bounds-check.png 1080x2340
+CONFLICTCHECK PASS question on the owner — every check in this test passed
+CONFLICTCHECK PASS «بعدين» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS «بعدين» keeps the record — records=1
+CONFLICTCHECK PASS the question does not come back in the same session — after bumpRevision conflict.both up=false
+CONFLICTCHECK SHOT conflict-07-later /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-07-later.png 1080x2340
+CONFLICTCHECK NOTE after leaving the file and coming back: question up=true records=1
+CONFLICTCHECK PASS later — every check in this test passed
+POLISHCHECK INFO device sdk_gphone64_x86_64 api 34 font_scale 2.0 screen 1080x2138
+POLISHCHECK SHOT polish-01-home /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/polish-01-home.png 1080x2340
+POLISHCHECK PASS white strip at the top — pure white 0% of the status bar — mean rgb 239/241/242 over 5184 px in the top 145px
+POLISHCHECK PASS the strip is the app's own background, not the system's — measured 239/241/242 vs expected 244/246/248 (light palette bg)
+POLISHCHECK PASS follow-up card shows عليه / سدد / فاضل — the card reads: «الميعاد 28/12/2026 · مراجعة حشو · عليه 400 ج.م · سدد 200 ج.م · فاضل 200 ج.م · متأخرة يوم · متحوّل من 27/12/2026»
+POLISHCHECK PASS no haze band above the bottom bar — brightness at 27px above the bar is 218 and at 247px it is 222 (worst difference 4 at x=8) — bar top 1951px
+POLISHCHECK PASS bottom bar labels match the font size — font_scale 2.0 → labels inside the bar: [الرئيسية] (at 2.0 only the active tab keeps its word)
+POLISHCHECK PASS the active label clears the capsule edge — «الرئيسية» is 17px inside the capsule edge
+POLISHCHECK SHOT polish-01b-bar-closeup /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/polish-01b-bar-closeup.png 1080x687 (crop y=1511..2198)
+POLISHCHECK SHOT polish-02-more-screen /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/polish-02-more-screen.png 1080x2340
+POLISHCHECK FAIL the four «المزيد» rows are gone — these are still rows in «المزيد»: [الرئيسية, الحجوزات, المرضى, التقارير] — rows on screen: [اقفل الآن, خروج, الرئيسية, الحجوزات, المرضى, الحسابات, حسابات النهاردة, المدفوعات, المصروفات, مستلزمات العيادة, الروشتات, التقارير, التنبيهات, سجل الأخطاء, الإعدادات]
+POLISHCHECK SHOT polish-03-reports /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/polish-03-reports.png 1080x2340
+POLISHCHECK FAIL months are numbers — no Arabic month name on the screen; numeric month labels: []
+POLISHCHECK PASS «ربح» is gone from the reports screen — the word does not appear anywhere on the screen
+POLISHCHECK SHOT polish-02-drawer /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/polish-02-drawer.png 1080x2340
+POLISHCHECK PASS the four rows are not in the drawer — the drawer has none of them as a row — drawer texts: [doctor@clinic.test, مدير, فعّل الإشعارات على الجهاز ده, من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة., اسمح بالإشعارات, أهلاً doctor@clinic.test, 29/12/2026, حجز جديد, حجوزات النهاردة, 2, مفيش حد خلص, مستنيين الدكتور, 0, مفيش حد مستني]
+POLISHCHECK INFO drawer — the four appear elsewhere on the screen (bottom bar): [الرئيسية]

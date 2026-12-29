@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.ConflictScreenDeviceTest" tests="9" failures="1" errors="0" skipped="0" time="81.089" timestamp="2026-12-29T15:41:35" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="keepFirstRestoresTheCloudAmount" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="15.637" />
+  <testcase name="keepSecondOnTheDemoBuild" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="6.65" />
+  <testcase name="theQuestionDoesNotAppearOnAnotherPatient" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="4.801" />
+  <testcase name="assistantWithoutAccountsSeesNoAmount" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="5.654" />
+  <testcase name="bothAreRightKeepsBothPayments" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="6.63" />
+  <testcase name="keepSecondWithAVoidingStore" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="7.608" />
+  <testcase name="theQuestionAppearsOnThePatientWhoOwnsIt" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="8.386" />
+  <testcase name="laterKeepsTheRecordAndStaysQuiet" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="9.418" />
+  <testcase name="theSixThingsTheDoctorAskedFor" classname="com.drbadr.myclinic.PolishDeviceTest" time="14.556">
+    <failure>java.lang.AssertionError: the six things on the main screen
+the four «المزيد» rows are gone — these are still rows in «المزيد»: [الرئيسية, الحجوزات, المرضى, التقارير] — rows on screen: [اقفل الآن, خروج, الرئيسية, الحجوزات, المرضى, الحسابات, حسابات النهاردة, المدفوعات, المصروفات, مستلزمات العيادة, الروشتات, التقارير, التنبيهات, سجل الأخطاء, الإعدادات]
+months are numbers — no Arabic month name on the screen; numeric month labels: []
+at com.drbadr.myclinic.PolishDeviceTest.theSixThingsTheDoctorAskedFor(PolishDeviceTest.kt:413)
+</failure>
+  </testcase>
+</testsuite>
