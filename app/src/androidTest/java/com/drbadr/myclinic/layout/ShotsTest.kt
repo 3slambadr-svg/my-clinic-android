@@ -2,6 +2,9 @@ package com.drbadr.myclinic.layout
 
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -184,12 +187,34 @@ class ShotsTest : LayoutTestBase() {
     fun bottomBarDayNightFrames() {
         setFontScale(2.0f)
         val day = themeFrame("فاتح", "bottom-bar-day-f2.0")
+        // **نفس الشاشة بعد سكرول**: الدكتور عايز يشوف الكارت وهو تحت البار وبيتحرك
+        // وراه (٢٩/١٢ ٢٢:١٤: «أول ما اسكرول يبان من تحتها إن الحاجات بتتحرك»).
+        val dayScrolled = scrollFrame("bottom-bar-day-scrolled-f2.0")
         val night = themeFrame("ليلي", "bottom-bar-night-f2.0")
+        val nightScrolled = scrollFrame("bottom-bar-night-scrolled-f2.0")
         // رجّع الافتراضي
         if (fromDrawer("الإعدادات")) clickTextContains("حسب النظام")
         rule.waitForIdle()
-        log("SHOTS themes day=$day night=$night")
+        log("SHOTS themes day=$day dayScrolled=$dayScrolled night=$night nightScrolled=$nightScrolled")
         finish("bottom bar day/night")
+    }
+
+    /**
+     * يسحب القايمة لفوق ويصوّر — الإطار اللي بيوري المحتوى وهو بيعدّي **تحت** البار.
+     *
+     * السحب من نص الشاشة مش من تحت: لمسة في آخر ١٠٠px كانت هتقع على الكبسولة نفسها
+     * والتاب يتفتح، والصورة تبقى لشاشة تانية.
+     */
+    private fun scrollFrame(name: String): Boolean {
+        runCatching {
+            rule.onAllNodes(androidx.compose.ui.test.isRoot())[0].performTouchInput {
+                swipeUp(startY = centerY + 250f, endY = centerY - 450f, durationMillis = 450)
+            }
+        }.onFailure { log("SCROLL failed: ${it.message}") }
+        rule.waitForIdle()
+        Thread.sleep(500)
+        settleScreen(name)
+        return shot(name) != null
     }
 
     /** يفتح الإعدادات، يدوس شيبس الثيم، يرجع للرئيسية، ويصوّر الشريط. */
