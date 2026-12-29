@@ -57,16 +57,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.ClipOp
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -732,30 +727,10 @@ fun ClinicBottomBar(
         Box(
             modifier = Modifier.width(pillW).height(60.dp).testTag("bottom-bar-pill")
         ) {
-            // ---- الظل: طبقة لوحدها **ورا** الحباية، مقصوصة على «برّه الحباية بس» ----
-            // `Modifier.shadow` بيرسم ظل الـ١٢dp **تحت** الحباية كمان، والزجاج شفاف
-            // (أبيض ٠٫٥٨) فبيبان من جوه وبيغمّق الجسم: نهار جسم 219 والشريط 236
-            // (فرق +١٧)، ليل 88 والشريط 95 (فرق +٧) على نفس الصفوف y2214..2236
-            // (إطارات البوابة، 1080×2340 @440، api34-font2).
-            // القصّ بـ`ClipOp.Difference` بيشيل كل اللي **جوه** شكل الحباية من الطبقة
-            // دي، فميفضلش غير الظل اللي برّاها.
-            Box(
-                Modifier.matchParentSize().drawWithContent {
-                    val pillOutline = Path().apply {
-                        addRoundRect(
-                            RoundRect(0f, 0f, size.width, size.height, CornerRadius(26.dp.toPx()))
-                        )
-                    }
-                    clipPath(pillOutline, clipOp = ClipOp.Difference) {
-                        this@drawWithContent.drawContent()
-                    }
-                }
-            ) {
-                // **الظل ١٢dp اتخف لـ٢dp** (طلبه ٢٩/١٢: «شيل المساحة الضبابية اللي فوقهم دي
-                // خالص»). الظل الكبير على خلفية فاتحة بيقرا هالة ضباب فوق الأيقونات،
-                // مش عمق. ٢dp بيسيب الحباية واقفة على السطح من غير ما يرسم شريط.
-                Box(Modifier.matchParentSize().shadow(2.dp, RoundedCornerShape(26.dp), clip = false))
-            }
+            // ---- **الظل اتشال خالص** (طلبه ٢٩/١٢، رابع مرة: «في شريط ضبابي فوق الأيقون»).
+            // كان ١٢dp ثم ٢dp، والهالة فضلت. الطبقة كانت بترسم ظل الحباية **برّاها**
+            // (قصّ `ClipOp.Difference`)، وأي ظل على خلفية فاتحة بيقرا ضباب مش عمق.
+            // الحباية معتمة وحدها لامع، فمفيش حاجة محتاجة ظل عشان تفصلها عن اللي وراها.
             Box(
                 Modifier.matchParentSize()
                 .clip(RoundedCornerShape(26.dp))
