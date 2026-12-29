@@ -229,15 +229,23 @@ def start_live_service():
     instrument; what the bar says is the app's own reading of the network.
     """
     comp = "%s/com.drbadr.myclinic.core.ClinicLiveService" % PKG
+    drive.sh("logcat", "-c")
     for verb in ("start-foreground-service", "startservice"):
         out = drive.dev_sh("run-as %s am %s -n %s" % (PKG, verb, comp)) or ""
         out = " ".join(out.split())[:180]
-        say("%s -> %s" % (verb, out or "(no output)"))
+        say("run-as %s -> %s" % (verb, out or "(no output)"))
         time.sleep(2.5)
         n = drive.dev_sh("dumpsys notification --noredact | grep -c 'pkg=%s'" % PKG) or "0"
+        say("after run-as %s: %s app notification line(s)" % (verb, n.strip()))
         if n.strip() not in ("", "0"):
-            say("the app now has %s notification line(s) in dumpsys" % n.strip())
-            return verb
+            return "run-as " + verb
+    # as the shell uid: this is expected to be refused (the service is not exported),
+    # and the refusal is worth having in the log as the reason the trick above exists
+    out = drive.dev_sh("am start-foreground-service -n %s" % comp) or ""
+    say("shell start-foreground-service -> %s" % " ".join(out.split())[:200])
+    log = drive.dev_sh("logcat -d | grep -iE 'ClinicLiveService|ForegroundService|SecurityException|FATAL EXCEPTION|AndroidRuntime' | tail -12") or ""
+    for line in log.splitlines():
+        say("logcat: %s" % line.strip()[:200])
     return None
 
 
@@ -248,6 +256,42 @@ def shade_line():
     t = texts()
     say("shade texts: %s" % " | ".join(t)[:400])
     return t
+
+
+def _grab():
+    """One raw frame from the device, header stripped. No PIL on a runner: the
+    pixels are compared as bytes."""
+    data = drive.adb_bytes("exec-out", "screencap")
+    if len(data) < 16:
+        return None
+    w = int.from_bytes(data[0:4], "little")
+    h = int.from_bytes(data[4:8], "little")
+    if w <= 0 or h <= 0 or len(data) < 12 + w * h * 4:
+        return None
+    return (w, h, data[12:])
+
+
+def _band_diff(ref, cur, y0, y1, step=12):
+    """How much of a horizontal band changed, 0..1. The money tiles and the queue
+    count live in this band; while the app is still starting it is blank."""
+    if not ref or not cur:
+        return 1.0
+    w, h, a = ref
+    w2, h2, b = cur
+    if (w, h) != (w2, h2):
+        return 1.0
+    y1 = min(y1, h)
+    same = 0
+    total = 0
+    for y in range(y0, y1, step):
+        row = y * w * 4
+        for x in range(0, w, step):
+            i = row + x * 4
+            total += 1
+            if (abs(a[i] - b[i]) <= 12 and abs(a[i + 1] - b[i + 1]) <= 12
+                    and abs(a[i + 2] - b[i + 2]) <= 12):
+                same += 1
+    return 1.0 - (same / float(total or 1))
 
 
 def unread_from_prefs():
@@ -493,6 +537,14 @@ def main():
     dump("08-used-before")
     snap("08-used-before.png")
 
+    # the reference: the home screen with its numbers, as it looks when the app is up
+    drive.visible_rect()
+    band = (int(drive.screen_height() * 0.28), int(drive.screen_height() * 0.52))
+    ref_frame = _grab()
+    FACTS["reference_frame"] = bool(ref_frame)
+    FACTS["band"] = band
+    say("reference frame for the stopwatch: %s, band=%s" % ("captured" if ref_frame else "MISSING", band))
+
     trials = []
     for i in range(3):
         drive.sh("logcat", "-c")
@@ -504,17 +556,19 @@ def main():
         total = re.search(r"TotalTime:\s*(\d+)", am)
         last_without = None
         first_with = None
-        dumps = 0
-        for _ in range(40):
-            xml = drive._dump_xml()
-            dumps += 1
-            tt = drive.texts(xml)
+        grabs = 0
+        # poll raw frames: one uiautomator dump costs ~2.2 s, which is wider than the
+        # thing being measured. A frame costs ~200-300 ms and the band comparison is
+        # done here, so the stopwatch resolution is the grab, not the dump.
+        while (time.time() - t0) < 20.0:
+            cur = _grab()
+            grabs += 1
             now = (time.time() - t0) * 1000.0
-            has_home = any("حجوزات النهاردة" in x for x in tt)
-            has_money = any("ج.م" in x for x in tt)
-            if has_home and has_money:
-                first_with = now
-                break
+            if cur is not None and ref_frame is not None:
+                d = _band_diff(ref_frame, cur, band[0], band[1])
+                if d < 0.02:
+                    first_with = now
+                    break
             last_without = now
         disp = drive.dev_sh("logcat -d -s ActivityTaskManager:I") or ""
         shown = [l for l in disp.splitlines() if "Displayed" in l]
@@ -522,14 +576,14 @@ def main():
             "trial": i + 1,
             "am_total_ms": int(total.group(1)) if total else None,
             "am_wall_ms": int(t_am),
-            "dumps": dumps,
+            "grabs": grabs,
             "numbers_seen_ms": int(first_with) if first_with else None,
             "last_dump_without_ms": int(last_without) if last_without else None,
             "displayed_log": (shown[-1].split("]", 1)[-1].strip()[:120] if shown else ""),
         })
-        say("trial %d: am TotalTime=%s ms · numbers seen at %s ms (last dump without: %s ms, %d dumps) · %s"
+        say("trial %d: am TotalTime=%s ms · numbers matched at %s ms (last frame without: %s ms, %d frames) · %s"
             % (i + 1, trials[-1]["am_total_ms"], trials[-1]["numbers_seen_ms"],
-               trials[-1]["last_dump_without_ms"], dumps, trials[-1]["displayed_log"]))
+               trials[-1]["last_dump_without_ms"], trials[-1]["grabs"], trials[-1]["displayed_log"]))
         snap("09-cold-start-%d.png" % (i + 1))
         dump("09-cold-start-%d" % (i + 1))
     FACTS["startup_trials"] = trials
