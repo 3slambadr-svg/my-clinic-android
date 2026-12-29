@@ -93,9 +93,15 @@ fun PatientTabs(
             // ماعندوش تاريخ وهو عنده خمس زيارات.
             // عدّاد الزيارات مش رقم فلوس: التاب بيتقرا دلوقتي لكل الحسابات (الأسماء
             // والتواريخ)، فالعدّاد بيعدّ معاه بدل ما يقول «—» على تاب مفتوح.
+            // **خصم الزيارة خصم.** عدّاد «الخصومات» كان بيعدّ سجلات الخصم المستقلة بس،
+            // فزيارة «الخدمات 650 بعد خصم 50» كانت بتتحسب صفر — الدكتور شاف «الخصومات
+            // (0)» والخصم مطبّق على السطر (٢٩/١٢). الخصم اللي جوه الزيارة بيتعدّ هنا
+            // زي اللي على الحساب، والتاب بيعرضه بسطر زي ما بيعرض التاني.
+            val visitDiscs = visits.filter { com.drbadr.myclinic.core.Money.discountOf(it) > 0 }
             TabChip("visits", "الزيارات", visits.size.toString(), tab, onTab)
             TabChip("payments", "المدفوعات", if (canMoney) pays.size.toString() else "—", tab, onTab)
-            TabChip("discounts", "الخصومات", if (canMoney) discs.size.toString() else "—", tab, onTab)
+            TabChip("discounts", "الخصومات",
+                if (canMoney) (discs.size + visitDiscs.size).toString() else "—", tab, onTab)
             TabChip("followups", "المتابعات", fus.size.toString(), tab, onTab)
             TabChip("rx", "الروشتات", rxs.size.toString(), tab, onTab)
         }
@@ -160,6 +166,14 @@ fun PatientTabs(
                 )
             } else {
                 var askDelete by remember { mutableStateOf<String?>(null) }
+                // خصومات الزيارات الأول: دي اللي كانت بتتعدّ صفر والخصم على الشاشة.
+                visitDiscs.forEach { v ->
+                    Line(
+                        left = Fmt.date(v.at),
+                        mid = "خصم على زيارة",
+                        right = Fmt.money(com.drbadr.myclinic.core.Money.discountOf(v) / 100.0)
+                    )
+                }
                 discs.forEach { d ->
                     Line(
                         left = d.date,
@@ -273,7 +287,7 @@ fun PatientTabs(
         // تاب مقفول على الحساب ده مش تاب فاضي: رسالة الصلاحية كفاية. «الزيارات» مش
         // مقفول لأي حساب بقى (بيتعرض بلا أسعار)، فقايمة فاضية فيه بتقول «مفيش حاجة».
         val locked = (tab == "payments" || tab == "discounts") && !canMoney
-        if (!locked && empty(tab, visits.size, pays.size, discs.size, fus.size, rxs.size) && !(tab == "rx" && !rxsLoaded)) {
+        if (!locked && empty(tab, visits.size, pays.size, discs.size + visitDiscs.size, fus.size, rxs.size) && !(tab == "rx" && !rxsLoaded)) {
             Text(
                 "مفيش حاجة في التاب ده لسه",
                 Modifier.padding(top = 8.dp),
