@@ -21,6 +21,13 @@ gradle :app:connectedDemoAndroidTest --no-daemon \
 rc=$?
 tail -n 40 results/stress/gradle.log
 
+# ٣) حوارات الزجاج على خط ٢.٠: تراكب النصوص ووصول الأزرار (GlassDialogsAtFont2Test).
+gradle :app:connectedDemoAndroidTest --no-daemon \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.GlassDialogsAtFont2Test \
+  -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+  > results/stress/gradle-dialogs.log 2>&1
+echo "dialogs rc=$?"; tail -n 30 results/stress/gradle-dialogs.log
+
 mkdir -p results/stress/xml
 cp -r app/build/outputs/androidTest-results/connected/. results/stress/xml/ 2>/dev/null
 

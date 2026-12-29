@@ -68,9 +68,19 @@ class RotationInDialogsTest : StatesBase() {
         openMoreRow("المصروفات")
         awaitScreenChanged("«المصروفات»", before)
         // «آخر واحد» مش «أول واحد»: نفس النص ممكن يكون عنوان كارت وفوقه زرار.
+        // **أصغر عقدة، مش آخر واحدة.** الرن ٥٢٤٣٤١٩٤٨٣٧ طبع حدود اللي اتلمس:
+        // Rect.fromLTRB(39, 336, 408, 446) — ٣٦٩×١١٠، يعني أب مدمج بيلفّ التاب
+        // وحامل نص الزرار، مش الزرار نفسه. الدوس في نص الأب مش دوسة على الزرار،
+        // فالحوار مافتحش ٥ رنات على ٣ كوميتات وكان شكلها عيب تطبيق. الزرار الحقيقي
+        // أصغر عقدة بنفس النص.
         val candidates = rule.onAllNodes(hasText("+ مصروف جديد") and hasClickAction())
-        val clicked = candidates.onLast()
-        val bounds = runCatching { clicked.fetchSemanticsNode().boundsInRoot.toString() }.getOrDefault("?")
+        val found = candidates.fetchSemanticsNodes()
+        val idx = found.indices.minByOrNull {
+            found[it].boundsInRoot.width * found[it].boundsInRoot.height
+        } ?: 0
+        val clicked = candidates[idx]
+        val bounds = found.getOrNull(idx)?.boundsInRoot?.toString() ?: "?" +
+            " (${found.size} عقدة بنفس النص)"
         clicked.performScrollTo().performClick()
         rule.waitForIdle()
         shot("rotate-expense-clicked")
