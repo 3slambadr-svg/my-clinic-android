@@ -445,7 +445,9 @@ fun SuppliesTab(state: AppState) {
             title = { Text("مسح الاستور") },
             confirmButton = {
                 TextButton(onClick = {
-                    its.forEach { item -> local.setStore(item, other?.id ?: "") }
+                    // الأصناف بتمشي مع الاستور اللي فاضل بالحالة اللي هي عليها (تاريخ الإرسال
+                    // مابيتفضّاش) — مسار المسح مختلف عن النقل بإرادة، زي الصفحة.
+                    its.forEach { item -> local.carryOver(item, other?.id ?: "") }
                     local.deleteStore(s.id)
                     state.bumpRevision()
                     local.load { }

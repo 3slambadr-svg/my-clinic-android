@@ -120,8 +120,9 @@ fun MoveSupplyDialog(
                 options.forEach { s ->
                     OutlinedButton(
                         onClick = {
+                            // `setStore` وحده بيرجّعه «مطلوب» وبيفضّي تاريخ الإرسال ويسجّل
+                            // الاستور اللي اتساب (`SupplyMove`) — نداء `back` تاني كان كتابة زيادة.
                             local.setStore(item, s.id)
-                            local.back(item)
                             onMoved("اتحوّل لـ ${s.name} — رجع مطلوب")
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -130,7 +131,6 @@ fun MoveSupplyDialog(
                 if (item.storeId.isNotBlank()) {
                     TextButton(onClick = {
                         local.setStore(item, "")
-                        local.back(item)
                         onMoved("بقى من غير استور")
                     }) { Text("من غير استور") }
                 }
