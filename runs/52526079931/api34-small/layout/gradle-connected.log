@@ -1,0 +1,92 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDemoBuild UP-TO-DATE
+> Task :app:generateDemoBuildConfig UP-TO-DATE
+> Task :app:checkDemoAarMetadata UP-TO-DATE
+> Task :app:generateDemoResValues UP-TO-DATE
+> Task :app:mapDemoSourceSetPaths UP-TO-DATE
+> Task :app:generateDemoResources UP-TO-DATE
+> Task :app:mergeDemoResources UP-TO-DATE
+> Task :app:packageDemoResources UP-TO-DATE
+> Task :app:parseDemoLocalResources UP-TO-DATE
+> Task :app:createDemoCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDemo UP-TO-DATE
+> Task :app:processDemoMainManifest UP-TO-DATE
+> Task :app:processDemoManifest UP-TO-DATE
+> Task :app:processDemoManifestForPackage UP-TO-DATE
+> Task :app:processDemoResources UP-TO-DATE
+> Task :app:compileDemoKotlin UP-TO-DATE
+> Task :app:javaPreCompileDemo UP-TO-DATE
+> Task :app:compileDemoJavaWithJavac UP-TO-DATE
+> Task :app:bundleDemoClassesToCompileJar UP-TO-DATE
+> Task :app:preDemoAndroidTestBuild SKIPPED
+> Task :app:processDemoAndroidTestManifest UP-TO-DATE
+> Task :app:generateDemoAndroidTestBuildConfig UP-TO-DATE
+> Task :app:checkDemoAndroidTestAarMetadata UP-TO-DATE
+> Task :app:generateDemoAndroidTestResValues UP-TO-DATE
+> Task :app:mapDemoAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:generateDemoAndroidTestResources UP-TO-DATE
+> Task :app:mergeDemoAndroidTestResources UP-TO-DATE
+> Task :app:processDemoAndroidTestResources UP-TO-DATE
+> Task :app:compileDemoAndroidTestKotlin UP-TO-DATE
+> Task :app:javaPreCompileDemoAndroidTest UP-TO-DATE
+> Task :app:compileDemoAndroidTestJavaWithJavac UP-TO-DATE
+> Task :app:mergeDemoShaders UP-TO-DATE
+> Task :app:compileDemoShaders NO-SOURCE
+> Task :app:generateDemoAssets UP-TO-DATE
+> Task :app:mergeDemoAssets UP-TO-DATE
+> Task :app:compressDemoAssets UP-TO-DATE
+> Task :app:desugarDemoFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDemo UP-TO-DATE
+> Task :app:mergeDemoGlobalSynthetics UP-TO-DATE
+> Task :app:processDemoJavaRes UP-TO-DATE
+> Task :app:mergeDemoJavaResource UP-TO-DATE
+> Task :app:checkDemoDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDemo UP-TO-DATE
+> Task :app:mergeLibDexDemo UP-TO-DATE
+> Task :app:mergeProjectDexDemo UP-TO-DATE
+> Task :app:mergeDemoJniLibFolders UP-TO-DATE
+> Task :app:mergeDemoNativeLibs UP-TO-DATE
+> Task :app:stripDemoDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDemo UP-TO-DATE
+> Task :app:writeDemoAppMetadata UP-TO-DATE
+> Task :app:writeDemoSigningConfigVersions UP-TO-DATE
+> Task :app:packageDemo UP-TO-DATE
+> Task :app:createDemoApkListingFileRedirect UP-TO-DATE
+> Task :app:mergeDemoAndroidTestShaders UP-TO-DATE
+> Task :app:compileDemoAndroidTestShaders NO-SOURCE
+> Task :app:generateDemoAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDemoAndroidTestAssets UP-TO-DATE
+> Task :app:compressDemoAndroidTestAssets UP-TO-DATE
+> Task :app:desugarDemoAndroidTestFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDemoAndroidTest UP-TO-DATE
+> Task :app:mergeDemoAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :app:processDemoAndroidTestJavaRes UP-TO-DATE
+> Task :app:mergeDemoAndroidTestJavaResource UP-TO-DATE
+> Task :app:checkDemoAndroidTestDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeLibDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeProjectDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeDemoAndroidTestJniLibFolders UP-TO-DATE
+> Task :app:mergeDemoAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDemoAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDemoAndroidTest UP-TO-DATE
+> Task :app:writeDemoAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :app:packageDemoAndroidTest UP-TO-DATE
+> Task :app:createDemoAndroidTestApkListingFileRedirect UP-TO-DATE
+[EmulatorConsole]: Failed to start Emulator console for 5554
+
+> Task :app:connectedDemoAndroidTest
+Starting 8 tests on emulator-5554 - 14
+
+emulator-5554 - 14 Tests 0/8 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 2/8 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 5/8 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 7/8 completed. (0 skipped) (0 failed)
+Finished 8 tests on emulator-5554 - 14
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798549594716.json
+
+BUILD SUCCESSFUL in 1m 19s
+67 actionable tasks: 1 executed, 66 up-to-date
