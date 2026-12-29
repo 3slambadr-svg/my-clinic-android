@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.ui.patients
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
@@ -273,8 +274,17 @@ fun PatientTabs(
                             Modifier.fillMaxSize().imePadding().screenEdgeInset(),
                             color = androidx.compose.ui.graphics.Color.Transparent
                         ) {
-                            FrostedPanel(Modifier.fillMaxSize(), shape = RectangleShape, edgeLine = false) {
-                            PrescriptionView(state, rx, onClose = { viewing = null })
+                            // **الزجاج طبقة ورا المحتوى، مش صندوق حواليه.** الشيت لما بقى
+                            // `FrostedPanel(Modifier.fillMaxSize()) { PrescriptionView(...) }`
+                            // الورقة أخدت ارتفاع الشاشة كله وصف الأزرار (واتساب · انسخ
+                            // الروشتة · إغلاق) مبقاش بيتحسب خالص: C19 أحمر على الست لينات
+                            // اللي حكمت في رن 52613349892، ونفس اللينة عدّته في رن
+                            // 52572420916 قبل التغيير. البانل دلوقتي `matchParentSize()`
+                            // في الـBox والمحتوى شقيقه، فمقاس الورقة بييجي من الـBox زي
+                            // ما كان مع `GlassBackdrop`.
+                            Box(Modifier.fillMaxSize()) {
+                                FrostedPanel(Modifier.matchParentSize(), shape = RectangleShape, edgeLine = false) {}
+                                PrescriptionView(state, rx, onClose = { viewing = null })
                             }
                         }
                     }
