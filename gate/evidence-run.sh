@@ -3,6 +3,17 @@
 # الملف ده موجود عشان سكربت الـemulator بيتنفّذ سطر سطر و`#` جوّه سطر بيعلّق باقيه.
 set +e
 adb wait-for-device
+i=0
+while [ "$i" -lt 180 ]; do
+  b=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+  [ "$b" = "1" ] && break
+  i=$((i+1))
+  sleep 2
+done
+echo "boot_completed=$b after $((i*2))s"
+sleep 30
+adb shell input keyevent KEYCODE_HOME
+sleep 5
 adb shell settings put global window_animation_scale 0.0
 adb shell settings put global transition_animation_scale 0.0
 adb shell settings put global animator_duration_scale 0.0
