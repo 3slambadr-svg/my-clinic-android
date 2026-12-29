@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
@@ -19,7 +22,7 @@ import androidx.core.view.WindowCompat
  * `mutableStateOf` مش `var` عادي: التغيير لازم يعيد الرسم عشان الـ[SideEffect] يطبّق اللون.
  */
 object SystemBarTuning {
-    var opaque by androidx.compose.runtime.mutableStateOf(false)
+    var opaque by mutableStateOf(false)
 }
 
 /**
