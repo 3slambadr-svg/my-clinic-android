@@ -348,8 +348,22 @@ class PolishDeviceTest {
     private fun checkReports(state: AppState) {
         state.open(Route.Reports)
         rule.waitForIdle()
+        // **«النهاردة» هي الافتراضية، ومعاها مفيش جدول ولا شهور** — الشاشة بتقول
+        // «مفيش بيانات في الفترة دي»، فأي حكم على الشهور أو «ربح» منها حكم فاضي
+        // (رن 52549274809: الفحصين عدّوا/فشلوا على شاشة فاضية). بنحوّل الفترة لـ«شهر».
+        runCatching {
+            rule.onAllNodesWithText("شهر").onFirst().performClick()
+        }.onFailure { log("POLISHCHECK INFO could not switch the period to «شهر» — ${it.message}") }
+        rule.waitForIdle()
         shot("polish-03-reports")
         val all = texts()
+        if (all.any { it.contains("مفيش بيانات") }) {
+            log("POLISHCHECK NOT-MEASURED months are numbers — the period has no data on screen, so there is no month label to judge")
+            log("POLISHCHECK NOT-MEASURED «ربح» is gone from the reports screen — same reason: no chart or table on screen")
+            state.open(Route.Home)
+            rule.waitForIdle()
+            return
+        }
 
         val arabicMonths = listOf("يناير", "فبراير", "مارس", "أبريل", "ابريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
         val named = all.filter { t -> arabicMonths.any { t.contains(it) } }
