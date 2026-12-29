@@ -114,7 +114,9 @@ fun ExpensesTab(state: AppState) {
     var month by remember { mutableStateOf(YearMonth.of(today.year, today.monthValue)) }
     var monthText by remember { mutableStateOf(monthTextOf(month)) }
     var monthBad by remember { mutableStateOf(false) }
-    var addOpen by remember { mutableStateOf(false) }
+    // **الدوران مايقفلش الحوار**: `remember` كان بيضيّع «مفتوح» مع إعادة إنشاء الشاشة،
+    // فيرجع الدكتور لصفحة المصروفات والحوار اختفى وكل اللي كتبه معاه.
+    var addOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Expense?>(null) }
     var catOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<Expense?>(null) }
