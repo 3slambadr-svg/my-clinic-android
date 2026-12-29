@@ -100,9 +100,16 @@ class OverlayWiringTest {
         assertTrue("loadAll لازم تفتح المستمع بعد تحميل ناجح", repo.contains("if (failed == null) attachLive()"))
         assertTrue("reset لازم يقفل المستمع", repo.contains("stopLive()"))
         val app = flat(source("src/main/java/com/drbadr/myclinic/ui/App.kt"))
+        // السطر اتكتب تاني في `324f854` (الـsetter بقى يفتح المستمعين كمان)، فالتثبيت
+        // على الشكل القديم كان هيقع على سلوك موجود. اللي بيتأكد هنا: الربط بإعادة الرسم،
+        // وفتح المستمعين معاه — الاتنين في نفس الـsetter.
         assertTrue(
             "AppState لازم يربط onLiveChange بإعادة الرسم",
-            app.contains("(value as? FirestoreRepo)?.onLiveChange = { bumpRevision() }")
+            app.contains("r.onLiveChange = { bumpRevision() }")
+        )
+        assertTrue(
+            "ويفتح المستمعين بعد الربط (مستودع اتحمّل قبل ما AppState يتولّد)",
+            app.contains("r.resumeLive()")
         )
     }
 

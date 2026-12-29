@@ -1763,7 +1763,11 @@ fun crossFrontEnd(): Int {
     // كان ٨ تسجيلات (٤ مجموعات × حدث+تغيير) وكتب قبل `739084b`، فبقى بيقيس سلوك اتشال.
     check("eventfeed.active.attaches",
         "attached=$attached|paths=" + FakeServer.listeners.map { it.path.substringAfterLast('/') }.sorted().joinToString(","),
-        "attached=true|paths=bookings,bookings,visits,visits")
+        // و`visits` كمان مابيتعلّقش: الحجز بيوصله السعر، والزيارة سعرها الفلوس.
+        // التوقع القديم كان مكتوب قبل ما `visits` تدخل قايمة التخطي، فبقى بيقيس
+        // سلوك اتشال — والصفحة الحية مابتفتحش `visits` لحساب من غير «الحسابات»
+        // (`firebase-sync.js:157` بتفلتر `activeColls`، و192 هي الاشتراك الوحيد).
+        "attached=true|paths=bookings,bookings")
     EventFeed.stop()
 
     // ونفس السؤال للمدير: لازم يشوف المجموعات الأربعة كلها. من غير الفحص ده، «مستمع
