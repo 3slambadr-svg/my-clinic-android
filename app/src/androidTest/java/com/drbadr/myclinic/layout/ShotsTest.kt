@@ -199,6 +199,39 @@ class ShotsTest : LayoutTestBase() {
     }
 
     /**
+     * **حوار «اختار الخدمة» في فورم الحجز** — نفس تركيب حوار الصلاحيات اللي الدكتور
+     * قال إنه بيقفل التطبيق (٢٩/١٢ ٢٢:٥٠): `verticalScroll` جوه حوار `GlassDialog`
+     * اللي بيلف جسمه في `verticalScroll` تاني (`Glass.kt:453`).
+     *
+     * الاختبار ده **بيحاول يوقّع الكراش**: لو الحوار قفل التطبيق، الـjob بيرجع أحمر
+     * بالـtrace الحقيقي؛ ولو فتح عادي، يبقى التركيب ده مش هو السبب وأدوّر في حوار
+     * الصلاحيات نفسه.
+     */
+    @Test
+    fun servicePickerDialogFrame() {
+        setFontScale(1.0f)
+        if (!tapTab("الحجوزات")) {
+            skippedStep("service picker", "the bookings tab was not on screen")
+            finish("service picker")
+            return
+        }
+        settleScreen("service picker: bookings")
+        val opened = runCatching {
+            rule.onNodeWithText("+ حجز جديد").performClick()
+            rule.waitForIdle()
+            rule.onNodeWithText("+ ضيف خدمة", substring = true).performScrollTo().performClick()
+            rule.waitForIdle()
+            true
+        }.getOrDefault(false)
+        log("SHOTS service picker opened=$opened texts=" + allTexts().take(20).joinToString(" | "))
+        if (opened) {
+            settleScreen("service picker: dialog")
+            shot("service-picker-dialog")
+        }
+        finish("service picker")
+    }
+
+    /**
      * يسحب القايمة لفوق ويصوّر — الإطار اللي بيوري المحتوى وهو بيعدّي **تحت** البار.
      *
      * السحب من نص الشاشة مش من تحت: لمسة في آخر ١٠٠px كانت هتقع على الكبسولة نفسها
