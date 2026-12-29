@@ -13,8 +13,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import com.drbadr.myclinic.ui.GlassBackdrop
-import com.drbadr.myclinic.ui.screenBottomInset
+import com.drbadr.myclinic.ui.FrostedPanel
+import com.drbadr.myclinic.ui.screenEdgeInset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Fmt
@@ -50,7 +51,6 @@ import com.drbadr.myclinic.ui.RxPdf
 import com.drbadr.myclinic.ui.TS
 import kotlinx.coroutines.launch
 import com.drbadr.myclinic.ui.rememberKeptScroll
-import com.drbadr.myclinic.ui.screenEdgeInset
 
 /**
  * تابات ملف المريض الخمسة بترتيب القديم: الزيارات · المدفوعات · الخصومات · المتابعات ·
@@ -264,15 +264,16 @@ fun PatientTabs(
                         onDismissRequest = { viewing = null },
                         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
                     ) {
-                        // شاشة الروشتة الكاملة زجاج زي باقي الشاشات الكاملة: `Surface`
-                        // شفاف و`GlassBackdrop` جواه، والورقة وأزرارها زي ما هي.
+                        // شاشة الروشتة الكاملة زجاج حقيقي: `Surface` شفاف و`FrostedPanel`
+                        // جواه (لقطة مضبّبة من اللي ورا الشيت تحت التلوين)، والورقة
+                        // وأزرارها زي ما هي.
                         androidx.compose.material3.Surface(
                             // الروشتة كاملة الشاشة: من غير الحافة، أزرارها تحت شريط
                             // التنقل على أندرويد ١٥.
                             Modifier.fillMaxSize().imePadding().screenEdgeInset(),
                             color = androidx.compose.ui.graphics.Color.Transparent
                         ) {
-                            GlassBackdrop {
+                            FrostedPanel(Modifier.fillMaxSize(), shape = RectangleShape, edgeLine = false) {
                             PrescriptionView(state, rx, onClose = { viewing = null })
                             }
                         }

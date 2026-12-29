@@ -26,7 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.drbadr.myclinic.ui.GlassAlertDialog
-import com.drbadr.myclinic.ui.GlassBackdrop
+import com.drbadr.myclinic.ui.FrostedPanel
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +50,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
@@ -1069,10 +1070,12 @@ internal fun CheckoutDialog(
     }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        // شاشة كاملة زجاج زي `EditMoneyDialog`: `Surface` شفاف (بوابة S27 محتاجاه)
-        // و`GlassBackdrop` جواه، والمحتوى والأزرار المثبتة زي ما هي بالحرف.
+        // شاشة كاملة زجاج **حقيقي**: `Surface` شفاف (بوابة S27 محتاجاه) و`FrostedPanel`
+        // جواه — بياخد لقطة من اللي ورا الشيت ويضبّبها ويرسمها تحت التلوين، فالشاشة
+        // بقت ضباب متحرك زي الألواح والحوارات، مش تدرّج شفاف ولا لون مصمت.
+        // والمحتوى والأزرار المثبتة زي ما هي بالحرف.
         Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
-            GlassBackdrop {
+            FrostedPanel(Modifier.fillMaxSize(), shape = RectangleShape, edgeLine = false) {
             // نفس عيب أندرويد ١٥: «حفظ» تحت شريط التنقل لو الحافة ماتاخدتش.
             Column(Modifier.fillMaxSize().imePadding().screenEdgeInset()) {
                 Column(
@@ -1514,7 +1517,7 @@ private fun BookingFormDialog(
     Dialog(onDismissRequest = { guard.close(onClose) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         // نفس الزجاج: «حجز جديد» و«تعديل حجز» شاشة واحدة، والعنوان هو اللي بيتغيّر.
         Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
-            GlassBackdrop {
+            FrostedPanel(Modifier.fillMaxSize(), shape = RectangleShape, edgeLine = false) {
             // نفس عيب أندرويد ١٥: أزرار فورم الحجز تحت شريط التنقل.
             Column(Modifier.fillMaxSize().imePadding().screenEdgeInset()) {
                 Column(

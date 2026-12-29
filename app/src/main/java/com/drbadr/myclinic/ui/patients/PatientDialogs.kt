@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Discount
@@ -50,7 +51,7 @@ import com.drbadr.myclinic.core.visitWriteRefusal
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.GlassAlertDialog
-import com.drbadr.myclinic.ui.GlassBackdrop
+import com.drbadr.myclinic.ui.FrostedPanel
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.rememberWriteAttempt
 import java.time.Instant
@@ -532,8 +533,9 @@ fun EditMoneyDialog(
     }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        // زجاج حقيقي زي الحوارات الصغيرة: لقطة مضبّبة من اللي ورا الشيت تحت التلوين.
         Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Transparent) {
-            GlassBackdrop {
+            FrostedPanel(Modifier.fillMaxSize(), shape = RectangleShape, edgeLine = false) {
                 // **حافة الشريط + الكيبورد** (عيب أندرويد ١٥): الحوار كامل الشاشة
                 // وحوافه مابيتاخدوش، فآخر حاجة فيه بتقعد تحت شريط التنقل.
                 Column(

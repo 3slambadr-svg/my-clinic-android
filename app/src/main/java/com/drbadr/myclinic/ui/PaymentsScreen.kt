@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.ClinicRepo
@@ -529,9 +530,10 @@ internal fun PaymentDialog(
     // الكارت القديم كان أطول من المساحة فوق الكيبورد، فالكيبورد أو لوحة الحافظة بتغطي
     // «احفظ» — واللي مش شايف الزرار بيدوس عليه مرتين ومفيش حاجة بتحصل.
     Dialog(onDismissRequest = { guard.close(onDismiss) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        // الشاشة الكاملة زجاج زي `EditMoneyDialog`: `Surface` شفاف و`GlassBackdrop` جواه.
+        // الشاشة الكاملة زجاج حقيقي: `Surface` شفاف و`FrostedPanel` جواه (لقطة مضبّبة
+        // من اللي ورا الشيت تحت التلوين)، مش تدرّج شفاف ولا لون مصمت.
         Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Transparent) {
-            GlassBackdrop {
+            FrostedPanel(Modifier.fillMaxSize(), shape = RectangleShape, edgeLine = false) {
             // **حافة الشريط + الكيبورد** (عيب أندرويد ١٥، ٢٩/١٢): على api35-pixel7
             // زرار «احفظ» كان مرسوم تحت شريط التنقل — أندرويد ١٥ بيفرض edge-to-edge
             // والحوار الكامل مابياخدش الحافة، فالزرار بيبقى مش بيتوصل له.

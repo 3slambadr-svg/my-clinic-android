@@ -258,6 +258,11 @@ fun GlassPanel(
  *
  * «تقليل الحركة» مقفول؟ [GlassSpec.plan] بيرجّع لوح مصمت: تلوين كامل، مفيش لقطة،
  * مفيش لمعة. أبدًا لوح نصّه ضباب ونصّه شفاف.
+ *
+ * [edgeLine] = false للوح اللي بياخد الشاشة كلها: الحد الشعري والخط الغامق في القاع
+ * اترسموا عشان يقولوا «حرف لوح». على شاشة كاملة الحرف هو حرف الشاشة، فالخط بيبان
+ * إطار حوالين الشاشة — وده بالظبط اللي الدكتور شافوه عيب في الكروت (٢٩/١٢).
+ * الشيتات الكاملة بتمرق `false`، والقوايم والحوارات والشريط بيسيبوها `true`.
  */
 @Composable
 fun FrostedPanel(
@@ -265,6 +270,7 @@ fun FrostedPanel(
     shape: Shape = RoundedCornerShape(26.dp),
     tint: Color? = null,
     strength: Float = 1f,
+    edgeLine: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
     val p = LocalPalette.current
@@ -371,34 +377,38 @@ fun FrostedPanel(
                         }
                     }
                 }
-                // ٥) خط داخلي غامق في القاع: السُمك.
-                drawLine(
-                    color = p.glassFoot.copy(
-                        alpha = if (dark) GlassSpec.FOOT_ALPHA * 0.5f else GlassSpec.FOOT_ALPHA
-                    ),
-                    start = Offset(0f, size.height - 1.dp.toPx()),
-                    end = Offset(size.width, size.height - 1.dp.toPx()),
-                    strokeWidth = 1.dp.toPx()
-                )
+                // ٥) خط داخلي غامق في القاع: السُمك. مش على لوح بياخد الشاشة كلها.
+                if (edgeLine) {
+                    drawLine(
+                        color = p.glassFoot.copy(
+                            alpha = if (dark) GlassSpec.FOOT_ALPHA * 0.5f else GlassSpec.FOOT_ALPHA
+                        ),
+                        start = Offset(0f, size.height - 1.dp.toPx()),
+                        end = Offset(size.width, size.height - 1.dp.toPx()),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
             }
             .drawWithContent {
                 drawContent()
                 // الحد فوق المحتوى: علوي وبداية بس، وبيخفت للطرف التاني. الحد الأبيض
                 // اللي كان حوالين اللوح كله هو اللي كان بيخليه يبان إطار مش حرف.
-                val edge = if (dark) GlassSpec.EDGE_ALPHA_DARK else GlassSpec.EDGE_ALPHA_LIGHT
-                drawOutline(
-                    outline = shape.createOutline(size, layoutDirection, this),
-                    brush = Brush.linearGradient(
-                        colorStops = arrayOf(
-                            0f to p.glassEdge.copy(alpha = edge),
-                            0.62f to Color.Transparent,
-                            1f to Color.Transparent
+                val edgeAlpha = if (dark) GlassSpec.EDGE_ALPHA_DARK else GlassSpec.EDGE_ALPHA_LIGHT
+                if (edgeLine) {
+                    drawOutline(
+                        outline = shape.createOutline(size, layoutDirection, this),
+                        brush = Brush.linearGradient(
+                            colorStops = arrayOf(
+                                0f to p.glassEdge.copy(alpha = edgeAlpha),
+                                0.62f to Color.Transparent,
+                                1f to Color.Transparent
+                            ),
+                            start = if (rtl) Offset(size.width, 0f) else Offset.Zero,
+                            end = if (rtl) Offset(0f, size.height) else Offset(size.width, size.height)
                         ),
-                        start = if (rtl) Offset(size.width, 0f) else Offset.Zero,
-                        end = if (rtl) Offset(0f, size.height) else Offset(size.width, size.height)
-                    ),
-                    style = Stroke(width = 1.dp.toPx())
-                )
+                        style = Stroke(width = 1.dp.toPx())
+                    )
+                }
             },
         content = content
     )
