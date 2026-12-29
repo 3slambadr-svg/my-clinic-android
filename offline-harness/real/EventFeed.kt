@@ -139,8 +139,13 @@ object EventFeed {
             val canMoney = MembershipGate.canSeeMoney(uid)
             for (name in WATCHED) {
                 if (!canMoney && (name == "visits" || name == "payments" || name == "discounts")) continue
-                attach(app, uid, name, EVENT_FIELD, notify = true)
-                attach(app, uid, name, CHANGE_FIELD, notify = false)
+                // **ومستند الحجز نفسه مابيتسحبش على تليفونه.** فيه `price` و`items[].price`،
+                // والمستمع بيسحب المستند كامل. الحساب اللي من غير «الحسابات» بيسمع على
+                // `bookingBrief` — نفس الحجز بلا فلوس — والاسم والميعاد اللي الإشعار
+                // محتاجهم موجودين فيه.
+                val read = if (!canMoney && name == "bookings") "bookingBrief" else name
+                attach(app, uid, read, EVENT_FIELD, notify = true)
+                attach(app, uid, read, CHANGE_FIELD, notify = false)
             }
             // تعديلات ملفات المرضى + سجل الأحداث (مسح ملف، انتقال بين الشاشات):
             // للمدير بس. جهاز المساعد مالوش لازمة يقرا حاجة عشان يبلّغ عنها المدير —

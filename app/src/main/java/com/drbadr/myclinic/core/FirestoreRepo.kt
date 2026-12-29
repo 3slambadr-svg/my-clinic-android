@@ -196,7 +196,7 @@ class FirestoreRepo(
         if (liveRegistrations.isNotEmpty()) return
         // مفيش مرآة بعد: `loadAll` هتنادي تاني لما تخلص بنجاح.
         if (!loaded) return
-        for (w in LIVE_WINDOWS) {
+        for (w in liveWindows()) {
             val reg = liveQuery(w).addSnapshotListener { snap, error ->
                 if (error != null || snap == null) return@addSnapshotListener
                 applyLiveWindow(w, snap)
@@ -262,7 +262,7 @@ class FirestoreRepo(
         val from = w.days?.let { LocalDate.now().minusDays(it) } ?: return
         val fromInstant = from.atStartOfDay(ZoneId.systemDefault()).toInstant()
         when (w.name) {
-            "bookings" -> bookingList.removeAll { it.id !in ids && it.date >= from }
+            "bookings", BOOKING_BRIEF -> bookingList.removeAll { it.id !in ids && it.date >= from }
             "followups" -> followUpList.removeAll { it.id !in ids && it.due >= from }
             "visits" -> visitList.removeAll { it.id !in ids && it.at >= fromInstant }
             "payments" -> paymentList.removeAll { it.id !in ids && it.at >= fromInstant }
@@ -384,13 +384,26 @@ class FirestoreRepo(
      */
     private fun readableCollections(): List<String> {
         val who = actor ?: return PENDING_COLLECTIONS
-        val canMoney = who.canSeeMoney()
+        if (who.canSeeMoney()) return PENDING_COLLECTIONS
+        // **جهاز من غير «الحسابات» مابيقراش الحجز نفسه.** مستند الحجز فيه `price` و
+        // `items[].price`، وفايرستور مابيقدرش يخفي حقل — فالحل مستند تاني بلا فلوس.
         return PENDING_COLLECTIONS.filter {
-            when (it) {
-                "visits", "payments", "discounts", "expenses" -> canMoney
-                else -> true
-            }
-        }
+            it !in setOf("visits", "payments", "discounts", "expenses")
+        }.map { if (it == "bookings") BOOKING_BRIEF else it }
+    }
+
+    /**
+     * نوافذ المستمع اللحظي للحساب اللي فاتح دلوقتي.
+     *
+     * نفس قاعدة [readableCollections]: من غير «الحسابات» مفيش مستمع على `bookings`
+     * ولا على المجموعات المالية — المستمع بيسحب المستندات نفسها، مش بيعرض رقم.
+     */
+    private fun liveWindows(): List<LiveWindow> {
+        val canMoney = actor?.canSeeMoney() ?: true
+        if (canMoney) return LIVE_WINDOWS
+        return LIVE_WINDOWS
+            .filter { it.name !in setOf("visits", "payments", "discounts", "expenses") }
+            .map { if (it.name == "bookings") LiveWindow(BOOKING_BRIEF, it.field, it.days) else it }
     }
 
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
@@ -509,7 +522,7 @@ class FirestoreRepo(
     private fun clearRows(name: String) {
         when (name) {
             "patients" -> patientList.clear()
-            "bookings" -> bookingList.clear()
+            "bookings", BOOKING_BRIEF -> bookingList.clear()
             "visits" -> visitList.clear()
             "payments" -> paymentList.clear()
             "followups" -> followUpList.clear()
@@ -529,7 +542,7 @@ class FirestoreRepo(
         if (ids.isEmpty()) return
         when (name) {
             "patients" -> patientList.removeAll { it.id in ids }
-            "bookings" -> bookingList.removeAll { it.id in ids }
+            "bookings", BOOKING_BRIEF -> bookingList.removeAll { it.id in ids }
             "visits" -> visitList.removeAll { it.id in ids }
             "payments" -> paymentList.removeAll { it.id in ids }
             "followups" -> followUpList.removeAll { it.id in ids }
@@ -586,7 +599,7 @@ class FirestoreRepo(
     private fun mergeRow(name: String, row: Any) {
         when (name) {
             "patients" -> { val r = row as Patient; patientList.removeAll { it.id == r.id }; patientList.add(r) }
-            "bookings" -> { val r = row as Booking; bookingList.removeAll { it.id == r.id }; bookingList.add(r) }
+            "bookings", BOOKING_BRIEF -> { val r = row as Booking; bookingList.removeAll { it.id == r.id }; bookingList.add(r) }
             "visits" -> { val r = row as Visit; visitList.removeAll { it.id == r.id }; visitList.add(r) }
             "payments" -> { val r = row as Payment; paymentList.removeAll { it.id == r.id }; paymentList.add(r) }
             "followups" -> { val r = row as FollowUp; followUpList.removeAll { it.id == r.id }; followUpList.add(r) }
@@ -910,6 +923,13 @@ class FirestoreRepo(
         // `update()` مش `set(merge)`: الحجز اللي اتمسح من الصفحة كان بيتكتب تاني كسجل
         // فاضي فيه الحالة بس — مريض «وصل» وهو مجاش، ومن غير اسم ولا ميعاد ولا سعر.
         val receipt = patchExisting("bookings", id, fields) { bookingList.removeAll { it.id == id } }
+        // الحالة بتتغيّر في نسخة المساعد كمان: من غيرها طابوره بيفضل على «محجوز»
+        // والمريض واقف قدامه.
+        patchExisting(BOOKING_BRIEF, id, mapOf(
+            "status" to status,
+            "cancelKind" to cancelKind,
+            "updatedAt" to Instant.now().toString()
+        )) { }
         InstantPoll.ping("booking-status")
         return receipt
     }
@@ -987,7 +1007,13 @@ class FirestoreRepo(
         refuseWrite("حجز جديد")
         bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
-        write("bookings", b.id, bookingFields(b, patient(b.patientId)?.phone ?: "", hhmm(b.at), uid, Instant.now()))
+        val now = Instant.now()
+        val phone = patient(b.patientId)?.phone ?: ""
+        write("bookings", b.id, bookingFields(b, phone, hhmm(b.at), uid, now))
+        // **النسخة اللي بلا فلوس بتتكتب مع كل حجز، في نفس اللحظة.** لو اتكتبت بعدين
+        // (أو من الصفحة بس)، فيه وقت بيبقى فيه حجز بلا brief — والمساعد على الشاشة
+        // اللي بتقرا الـbrief بس بيشوف طابور ناقص من غير ما يعرف ليه.
+        write(BOOKING_BRIEF, b.id, bookingBriefFields(b, phone, hhmm(b.at), now))
         InstantPoll.ping("booking-new")
     }
 
@@ -1016,6 +1042,14 @@ class FirestoreRepo(
             "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { bookingList.removeAll { it.id == b.id } }
+        // نفس الحقول بلا فلوس في نسخة المساعد.
+        patchExisting(BOOKING_BRIEF, b.id, mapOf(
+            "patientId" to b.patientId, "patientName" to b.patientName,
+            "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
+            "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+            "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
+            "updatedAt" to Instant.now().toString()
+        )) { }
         InstantPoll.ping("booking-edit")
         return receipt
     }
@@ -1040,6 +1074,13 @@ class FirestoreRepo(
             "rolledAt" to (b.rolledAt?.toString() ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { bookingList.removeAll { it.id == b.id } }
+        patchExisting(BOOKING_BRIEF, b.id, mapOf(
+            "date" to b.date.toString(),
+            "time" to hhmm(b.at), "at" to b.at.toString(),
+            "origDate" to (b.origDate?.toString() ?: ""),
+            "rollFrom" to (b.rollFrom?.toString() ?: ""),
+            "updatedAt" to Instant.now().toString()
+        )) { }
         InstantPoll.ping("rollover-booking")
         return receipt
     }
@@ -1270,6 +1311,23 @@ class FirestoreRepo(
                 Outbox.schedule()
                 lastError = "حذف حجز $id فشل: ${e.message}"
             }
+        // نسخة المساعد بتتمسح مع الحجز: مستند brief بلا حجز = صف شبح في طابوره.
+        run {
+            val bkey = "$BOOKING_BRIEF/$id"
+            writeStates[bkey] = WriteState.QUEUED
+            val briefRev = Outbox.revOf(BOOKING_BRIEF, id)
+            clinic.collection(BOOKING_BRIEF).document(id).delete()
+                .addOnSuccessListener {
+                    writeStates[bkey] = WriteState.ACKED
+                    Outbox.removeIfUnchanged(BOOKING_BRIEF, id, briefRev)
+                }
+                .addOnFailureListener { e ->
+                    if (refusedForGood(bkey, e)) return@addOnFailureListener
+                    writeStates[bkey] = WriteState.QUEUED
+                    Outbox.enqueueDelete(BOOKING_BRIEF, id, uid)
+                    Outbox.schedule()
+                }
+        }
         InstantPoll.ping("booking-delete")
         return WriteReceipt("bookings", id, writeState("bookings", id))
     }
@@ -1924,6 +1982,15 @@ internal data class LiveWindow(val name: String, val field: String?, val days: L
  * و٤٠ يوم للمصروفات. اللي بره النافذة بيتحدّث في القراية الكاملة (الإقلاع + كل
  * ٦ ساعات) — ومكتوب في `docs/LIVE-REFRESH.md` بالحرف.
  */
+/**
+ * **نسخة الحجز بلا فلوس.** مستند تاني لكل حجز، فيه اللي المساعد محتاجه (الاسم والميعاد
+ * والحالة والخدمة) ومن غير `price` ولا `discount` ولا `serviceGross` ولا `items[].price`.
+ *
+ * ليه مجموعة تانية ومش «نشيل السعر من الشاشة»: فايرستور مابيقدرش يمنع حقل جوه مستند —
+ * المستند كله بيتقري أو مابيتقريش. فأي إخفاء على الشاشة بيسيب الرقم في الرام وعلى القرص.
+ */
+internal const val BOOKING_BRIEF = "bookingBrief"
+
 internal val LIVE_WINDOWS = listOf(
     LiveWindow("bookings", "date", 7),
     LiveWindow("followups", "date", 60),
@@ -2109,6 +2176,32 @@ internal fun rowOf(
         rolledAt = f.str("rolledAt").takeIf { it.isNotBlank() }
             ?.let { instant(it) ?: unknownInstant("$collection/$id.rolledAt", onUnreadableDate) }
     )
+    // **نسخة المساعد**: نفس الحجز من غير أي رقم فلوس. السعر صفر عن قصد — الشاشات
+    // اللي بتعرض فلوس مقفولة على «الحسابات» أصلًا، والرقم مش موجود في المستند.
+    BOOKING_BRIEF -> Booking(
+        id = id,
+        patientId = f.str("patientId"),
+        patientName = f.str("patientName"),
+        date = localDate(f.str("date")) ?: unknownDate("$collection/$id.date", onUnreadableDate),
+        at = bookingInstant(f.str("time"), f.str("at"), f.str("date"))
+            ?: unknownInstant("$collection/$id.at", onUnreadableDate),
+        isFollowUp = f.bool("followUp") || f.str("fromFollowup").isNotBlank(),
+        followUpId = f.str("fromFollowup").let { v ->
+            if (v == "true" || v == "false") "" else v
+        },
+        note = f.str("notes").ifBlank { f.str("note") },
+        serviceName = f.str("serviceName"),
+        serviceId = f.str("serviceId"),
+        price = 0.0,
+        discount = 0.0,
+        serviceGross = 0.0,
+        status = f.str("status").ifBlank { BookingStatus.BOOKED },
+        cancelKind = f.str("cancelKind"),
+        origDate = f.str("origDate").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.origDate", onUnreadableDate) },
+        rollFrom = f.str("rollFrom").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.rollFrom", onUnreadableDate) }
+    )
     "visits" -> {
         // بنود الزيارة (`items` في SPEC 5.10) — من غيرها كشف الحساب بيفقد سطور الخدمات.
         val lines = mutableListOf<VisitLine>()
@@ -2261,6 +2354,30 @@ internal fun outboxRows(
  *
  * `items[].price` لازم يكون **قبل** الخصم (`serviceGross`)، و`price` يفضل الصافي.
  */
+/**
+ * حقول [BOOKING_BRIEF]: نفس حقول الحجز **بدون فلوس**.
+ *
+ * أي حقل جديد يتضاف للحجز وبيبان للمساعد لازم يتضاف هنا كمان؛ اللي بيتضاف هنا بالغلط
+ * بسعر بيبان على تليفونه، واللي بيتنسي هنا بيختفي من طابوره.
+ */
+internal fun bookingBriefFields(
+    b: Booking,
+    phone: String,
+    time: String,
+    now: java.time.Instant
+): Map<String, Any?> = mapOf(
+    "patientId" to b.patientId, "patientName" to b.patientName,
+    "date" to b.date.toString(), "time" to time, "at" to b.at.toString(),
+    "status" to b.status, "phone" to phone,
+    "serviceId" to b.serviceId, "serviceName" to b.serviceName,
+    "notes" to b.note, "createdAt" to now.toString(),
+    "followUp" to b.isFollowUp,
+    "fromFollowup" to (if (b.followUpId.isNotBlank()) b.followUpId else b.isFollowUp),
+    "origDate" to (b.origDate?.toString() ?: ""),
+    "rollFrom" to (b.rollFrom?.toString() ?: ""),
+    "updatedAt" to now.toString()
+)
+
 internal fun bookingFields(
     b: Booking,
     phone: String,

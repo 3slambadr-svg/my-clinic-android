@@ -363,6 +363,55 @@ fun main() {
         pcheck("back.home_leaves_the_app", step(false, false, 0, false), "EXIT")
     }
 
+    // ---------------------------------------------------------------- T3
+    // **جهاز المساعد مابيشوفش سعر الحجز، لا في الشاشة ولا في المستند.** مستند الحجز فيه
+    // `price` و`items[].price`، وفايرستور مابيقدرش يخفي حقل — فالحل مجموعة تانية
+    // (`bookingBrief`) بلا فلوس، والمساعد بيقراها هي وبس.
+    hdr("T3", "an assistant's device reads bookingBrief, never the booking document")
+    run {
+        val pid = "p-brief"
+        val bid = "bk-brief"
+        FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
+        seed("patients/$pid", "name" to "سلمى", "phone" to "0101", "address" to "", "notes" to "")
+        seed(
+            "bookings/$bid",
+            "patientId" to pid, "patientName" to "سلمى", "date" to day.toString(),
+            "time" to "10:30", "at" to at.toString(), "status" to "BOOKED",
+            "price" to 500.0, "discount" to 0.0, "serviceGross" to 500.0,
+            "serviceName" to "حشو", "items" to listOf(mapOf("name" to "حشو", "price" to 500.0, "qty" to 1))
+        )
+        seed(
+            "bookingBrief/$bid",
+            "patientId" to pid, "patientName" to "سلمى", "date" to day.toString(),
+            "time" to "10:30", "at" to at.toString(), "status" to "BOOKED",
+            "serviceName" to "حشو"
+        )
+        FakeServer.log.clear()
+        val assistant = FirestoreRepo(
+            "uid-assistant",
+            readOnly = false,
+            actor = IdentityState.Ready("uid-assistant", "a@y", Role.ASSISTANT, emptyMap())
+        )
+        assistant.loadAll { _, _ -> }
+        // الفيك بيسجل القراية على شكل «Q <المسار>» — المسار كامل من غير شرطة في الآخر.
+        val readBookingDoc = FakeServer.log.any { it.contains("clinics/main2/bookings") }
+        val readBrief = FakeServer.log.any { it.contains("clinics/main2/bookingBrief") }
+        pcheck("brief.assistant.reads_brief", readBrief.toString(), "true")
+        pcheck("brief.assistant.no_booking_doc", readBookingDoc.toString(), "false")
+        val b = assistant.bookings().firstOrNull { it.id == bid }
+        pcheck("brief.assistant.row_exists", (b != null).toString(), "true")
+        pcheck("brief.assistant.no_price", (b?.price ?: -1.0).toString() + "|" + (b?.serviceGross ?: -1.0), "0.0|0.0")
+        pcheck("brief.assistant.name_kept", (b?.patientName ?: ""), "سلمى")
+        pcheck("brief.assistant.service_kept", (b?.serviceName ?: ""), "حشو")
+
+        // والمدير على نفس البيانات: بيقرا مستند الحجز، وبالسعر.
+        FakeServer.log.clear()
+        val doctor = FirestoreRepo("uid-doctor", readOnly = false, actor = IdentityState.Ready("uid-doctor", "d@y", Role.ADMIN, emptyMap()))
+        doctor.loadAll { _, _ -> }
+        pcheck("brief.doctor.reads_booking_doc", FakeServer.log.any { it.contains("clinics/main2/bookings") }.toString(), "true")
+        pcheck("brief.doctor.price", (doctor.bookings().firstOrNull { it.id == bid }?.price ?: -1.0).toString(), "500.0")
+    }
+
     // ---------------------------------------------------------------- N
     hdr("N", "the readonly build: a payment, a booking, an expense")
     FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
@@ -1821,13 +1870,17 @@ fun crossFrontEnd(): Int {
     // `discounts` خالص (`739084b`: المستمع بيسحب المستندات نفسها، مش بيعرض رقم — فإخفاء
     // الرقم في الشاشة ماكانش بيمنع إن الدفعات تبقى على تليفون المساعد). التوقع القديم هنا
     // كان ٨ تسجيلات (٤ مجموعات × حدث+تغيير) وكتب قبل `739084b`، فبقى بيقيس سلوك اتشال.
-    check("eventfeed.active.attaches",
+    // **بقت app-only عن قصد.** الصفحة هي العميل المالي، فبتفضل مشتركة على `bookings`
+    // (`firebase-sync.js:157`)، والتطبيق على تليفون المساعد بقى بيسمع على `bookingBrief`
+    // — النسخة اللي بلا `price` و`items[].price`. الاتنين صح، وكل واحد على مجموعة
+    // مختلفة، فمقارنتهم ببعض بقيت بتقول «فشل» على سلوك مقصود.
+    pcheck("eventfeed.active.attaches",
         "attached=$attached|paths=" + FakeServer.listeners.map { it.path.substringAfterLast('/') }.sorted().joinToString(","),
         // و`visits` كمان مابيتعلّقش: الحجز بيوصله السعر، والزيارة سعرها الفلوس.
         // التوقع القديم كان مكتوب قبل ما `visits` تدخل قايمة التخطي، فبقى بيقيس
         // سلوك اتشال — والصفحة الحية مابتفتحش `visits` لحساب من غير «الحسابات»
         // (`firebase-sync.js:157` بتفلتر `activeColls`، و192 هي الاشتراك الوحيد).
-        "attached=true|paths=bookings,bookings")
+        "attached=true|paths=bookingBrief,bookingBrief")
     EventFeed.stop()
 
     // ونفس السؤال للمدير: لازم يشوف المجموعات الأربعة كلها. من غير الفحص ده، «مستمع
