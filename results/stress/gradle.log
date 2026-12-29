@@ -79,43 +79,33 @@ Daemon will be stopped at the end of the build
 [EmulatorConsole]: Failed to start Emulator console for 5554
 
 > Task :app:connectedDemoAndroidTest
-Starting 8 tests on emulator-5554 - 14
+Starting 12 tests on emulator-5554 - 14
 
-emulator-5554 - 14 Tests 0/8 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 1/8 completed. (0 skipped) (0 failed)
-
-> Task :app:connectedDemoAndroidTest
-
-com.drbadr.myclinic.states.AnimationsOffTest > everyScreenStillOpensWithAnimatorsDisabled[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 1:24 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 1:24 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
-	at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
-
-emulator-5554 - 14 Tests 2/8 completed. (0 skipped) (1 failed)
-
-> Task :app:connectedDemoAndroidTest
-
-com.drbadr.myclinic.states.BackFromEveryScreenTest > backFromEveryTabReturnsHome[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 29/12/2026, اليوم التالي ›, النهاردة, النهاردة · 29/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 1:24 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 1:24 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب, الرئيسية]
-	at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
-
-emulator-5554 - 14 Tests 3/8 completed. (0 skipped) (2 failed)
+emulator-5554 - 14 Tests 0/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 1/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 2/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 3/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 4/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 5/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 6/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 7/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 8/12 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 9/12 completed. (0 skipped) (0 failed)
 
 > Task :app:connectedDemoAndroidTest
 
-com.drbadr.myclinic.states.BackFromEveryScreenTest > backFromEveryDrawerScreenReturnsHome[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 1:25 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 1:25 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
-	at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+com.drbadr.myclinic.states.RotationInDialogsTest > rotationKeepsTheExpenseDialogAndItsAmount[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=false، وبعد الرجوع=false. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا]
+	at org.junit.Assert.fail(Assert.java:89)
 
-emulator-5554 - 14 Tests 4/8 completed. (0 skipped) (3 failed)
-emulator-5554 - 14 Tests 5/8 completed. (0 skipped) (3 failed)
-emulator-5554 - 14 Tests 7/8 completed. (0 skipped) (3 failed)
-Finished 8 tests on emulator-5554 - 14
+emulator-5554 - 14 Tests 11/12 completed. (0 skipped) (1 failed)
+Finished 12 tests on emulator-5554 - 14
 
 > Task :app:connectedDemoAndroidTest
-Tests on emulator-5554 - 14 failed: There was 3 failure(s).
+Tests on emulator-5554 - 14 failed: There was 1 failure(s).
 
 > Task :app:connectedDemoAndroidTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798507402323.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798508061942.json
 
 FAILURE: Build failed with an exception.
 
@@ -129,5 +119,5 @@ Execution failed for task ':app:connectedDemoAndroidTest'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 2m 53s
+BUILD FAILED in 2m 22s
 67 actionable tasks: 1 executed, 66 up-to-date
