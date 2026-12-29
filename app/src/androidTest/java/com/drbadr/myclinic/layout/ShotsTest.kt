@@ -1,9 +1,17 @@
 package com.drbadr.myclinic.layout
 
+import android.graphics.Bitmap
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.drbadr.myclinic.core.Prescription
+import com.drbadr.myclinic.core.RxLine
+import com.drbadr.myclinic.ui.RxPaper
+import java.io.File
+import java.io.FileOutputStream
+import java.time.Instant
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -50,6 +58,44 @@ class ShotsTest : LayoutTestBase() {
             shot("settings-services-f$scale")
         }
         finish("settings services")
+    }
+
+    /**
+     * **ورقة الروشتة كما تطبع، مش كما تظهر على الشاشة.**
+     *
+     * الدكتور عنده روشتة ورقية بيشتغل بيها، والسؤال «التطبيق بيطبع زيها؟» مالوش إجابة
+     * إلا صورة للورق نفسه. اللي بيتقاس هنا هو نفس الكود اللي الطباعة بتناديه
+     * (`RxPaper.a4Page`) — نفس البكسلات اللي هتطلع على الطابعة، من غير شاشة في النص.
+     *
+     * الترويسة في نسخة العرض بيانات مخترعة (اسم العيادة والعنوان من الإعدادات
+     * الافتراضية)، فالصورة بتجاوب على الشكل والترتيب، مش على نص الترويسة.
+     */
+    @Test
+    fun prescriptionPrintSheet() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val rx = Prescription(
+            id = "rx-shot",
+            patientId = "p-shot",
+            patientName = "منى عبد الرحمن",
+            at = Instant.now(),
+            lines = listOf(
+                RxLine("Augmentin 1g", "قرص كل ١٢ ساعة", 21),
+                RxLine("Brufen 600mg", "قرص عند اللزوم", 10),
+                RxLine("Chlorhexidine mouthwash", "غرغرة ٣ مرات يوميًا", 1)
+            )
+        )
+        val bmp = runCatching { RxPaper.a4Page(ctx, rx, age = "٣٢", notes = "", index = 0, dpi = 120) }
+            .onFailure { log("SHOTS rx print sheet FAILED: " + it) }
+            .getOrNull()
+        if (bmp == null) {
+            problem("rx print sheet: the page did not render")
+            return
+        }
+        val dir = File(ctx.filesDir, "layout-evidence/layout-shots").apply { mkdirs() }
+        val f = File(dir, "rx-print-sheet.png")
+        FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        log("SHOTS rx print sheet ${bmp.width}x${bmp.height} pages=" + RxPaper.pageCount(ctx, rx) + " -> " + f.absolutePath)
+        bmp.recycle()
     }
 
     /** شاشة القفل — «البار في شاشة القفل» مش معروف هو أنهي بار، والإطار بيقول. */
