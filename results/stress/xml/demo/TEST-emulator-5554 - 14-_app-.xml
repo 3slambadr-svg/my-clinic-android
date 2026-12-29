@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.states.DoctorSixShotsTest" tests="3" failures="1" errors="0" skipped="0" time="20.893" timestamp="2026-12-29T12:02:34" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="theDrawerHasTheWholeMenuAndTheTwoRows" classname="com.drbadr.myclinic.states.DoctorSixShotsTest" time="9.086" />
+  <testcase name="theStatusBarIsTheAppColour" classname="com.drbadr.myclinic.states.DoctorSixShotsTest" time="3.866" />
+  <testcase name="theDiscountCounterCountsTheVisitDiscount" classname="com.drbadr.myclinic.states.DoctorSixShotsTest" time="6.759">
+    <failure>java.lang.AssertionError: عداد الخصومات لسه صفر والخصم على السطر: «الخصومات (0)» — اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, 25, الإشعارات, الحسابات, ‹ رجوع, ملف المريض, تعديل البيانات, أحمد محمود, 01000000001, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 400 ج.م, 26/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 200 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, 📍 ابودره, كشف الحساب, عليه 200 ج.م, البيان, المبلغ, الباقي, 26/12/2026 · السبت, حشو, 400,  ج.م, عليه 400 ج.م]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.DoctorSixShotsTest.theDiscountCounterCountsTheVisitDiscount(DoctorSixShotsTest.kt:73)
+</failure>
+  </testcase>
+</testsuite>
