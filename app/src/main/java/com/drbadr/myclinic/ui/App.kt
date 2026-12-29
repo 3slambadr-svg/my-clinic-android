@@ -78,6 +78,7 @@ import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Identity
 import com.drbadr.myclinic.core.IdentityCache
 import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.SettingsStore
 import com.drbadr.myclinic.core.LastGoodState
 import com.drbadr.myclinic.core.Membership
 import com.drbadr.myclinic.core.shouldStartSession
@@ -1577,6 +1578,10 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             }
         }
     }
+    // **اسم المستخدم لو ناقص** (طلبه ٢٩/١٢ ٢٣:١٤): الحساب اللي اتعمل من الصفحة
+    // مستنده فيه الإيميل بس، فتنبيه النشاط كان بيقول «مساعد» بدل الاسم. سؤال واحد
+    // عند أول دخول، وبعدها الاسم بيتكتب على مستند العضوية والتنبيهات بتقراه.
+    if (!state.locked) NamePrompt(state)
     // برّه `MyClinicTheme` عن قصد: بترسم لقطة قديمة، مش بتقرا لوحة.
     ThemeRevealOverlay(themeReveal)
     }
@@ -1860,4 +1865,63 @@ private fun AutoUnlock(state: AppState) {
         // عكس SPEC §3.3 و REQUIREMENTS #6. المسارين بقوا واحد.
         promptBiometric(activity, mode, onOk = { state.onUnlocked() }, onFail = { /* الباسورد زي ما هو */ })
     }
+}
+
+/**
+ * سؤال الاسم مرة واحدة.
+ *
+ * بيظهر بس لما الهوية تبقى [IdentityState.Ready] واسمها فاضي — يعني الحساب موجود
+ * والصلاحيات اتقرت، الناقص هو الاسم بس. الحفظ بيكتب `name` على مستند العضوية
+ * (`SettingsStore.setUserName`)، وبعده:
+ *  - `PresenceHeartbeat` بيبعت `who.name` في نبضة الحضور (اسم المساعد في تنبيه النشاط)،
+ *  - و`EventPoster.userName` بيقرا نفس الحقل لسطر `by` في السجل.
+ * يعني كتابة واحدة، والتلاتة بيقروا منها.
+ *
+ * حقل واحد ونص عربي وزر واحد: مفيش أي تغيير تاني في مسار الدخول.
+ */
+@Composable
+private fun NamePrompt(state: AppState) {
+    val ready = state.identity as? IdentityState.Ready ?: return
+    if (ready.name.isNotBlank()) return
+    val p = LocalPalette.current
+    var text by remember(ready.uid) { mutableStateOf("") }
+    var saving by remember(ready.uid) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    GlassAlertDialog(
+        onDismissRequest = { /* مفيش إغلاق: الاسم مطلوب عشان التنبيهات تقول مين */ },
+        title = { Text("اسمك إيه؟") },
+        text = {
+            Column {
+                Text(
+                    "الاسم ده هو اللي بيظهر في تنبيهات نشاط المساعدين وفي سطر «بواسطة» في السجل.",
+                    style = TextStyle(fontSize = TS.meta, color = p.muted)
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    singleLine = true,
+                    label = { Text("الاسم") },
+                    modifier = Modifier.fillMaxWidth().testTag("name_prompt_field")
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = text.isNotBlank() && !saving,
+                onClick = {
+                    val name = text.trim()
+                    if (name.isBlank()) return@TextButton
+                    saving = true
+                    scope.launch {
+                        SettingsStore.setUserName(ready.uid, name)
+                        // الهوية في الذاكرة: الهيدر والتنبيهات بيقروا منها على طول.
+                        state.identity = ready.copy(name = name)
+                        state.bumpRevision()
+                        saving = false
+                    }
+                }
+            ) { Text(if (saving) "بيتحفظ…" else "حفظ") }
+        }
+    )
 }

@@ -316,6 +316,21 @@ object SettingsStore {
         }
     }
 
+    /**
+     * **اسم المستخدم على مستند العضوية.** (طلبه ٢٩/١٢ ٢٣:١٤)
+     *
+     * الحساب اللي اتعمل من الصفحة مستنده فيه الإيميل بس، فتنبيه النشاط كان بيقول
+     * «مساعد» بدل اسمه: `presence.name` بياخد `who.name` من هنا، و`EventPoster.userName`
+     * بيقرا نفس الحقل. حقل واحد بيتكتب مرة، والتلاتة يقرّوه.
+     */
+    suspend fun setUserName(uid: String, name: String) {
+        if (!Cloud.isReady() || uid.isBlank()) return
+        runCatching {
+            Cloud.db().document(Cloud.CLINIC_PATH).collection("users").document(uid)
+                .set(mapOf("name" to name.trim()), SetOptions.merge()).await()
+        }
+    }
+
     // ------------------------------------------------------------------ كلمة السر
 
     sealed interface PasswordResult {
