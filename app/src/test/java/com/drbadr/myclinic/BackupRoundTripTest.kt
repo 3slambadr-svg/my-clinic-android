@@ -118,8 +118,17 @@ class BackupRoundTripTest {
     }
 
     companion object {
+        /**
+         * الظهر بتوقيت **القاهرة**، مش بتوقيت الماكينة.
+         *
+         * الكاتب بيحوّل الساعة للقاهرة عمدًا (`Drive.clockOf` — الصفحة بتقرا ساعة
+         * العيادة)، فالفحص اللي بيبني الظهر بتوقيت الرَنَر كان بيقيس توقيت الـCI
+         * مش سلوك التطبيق: على رَنَر UTC الظهر بيطلع ١٤:٠٠، والتوقّع «12:00» بيسقط
+         * على أداة مش على كود (رن `52520848906`).
+         */
         private fun atNoon(day: String): Instant =
-            LocalDate.parse(day.take(10)).atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()
+            LocalDate.parse(day.take(10)).atTime(12, 0)
+                .atZone(ZoneId.of("Africa/Cairo")).toInstant()
 
         private fun fullRepo(): MemRepo {
             val r = MemRepo()
