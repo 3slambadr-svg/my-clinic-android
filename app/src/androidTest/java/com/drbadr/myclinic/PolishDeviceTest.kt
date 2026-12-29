@@ -8,6 +8,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -16,6 +17,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role as AccountRole
 import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.DarkPalette
+import com.drbadr.myclinic.ui.LightPalette
 import com.drbadr.myclinic.ui.MyClinicApp
 import com.drbadr.myclinic.ui.Route
 import org.junit.Rule
@@ -146,6 +149,8 @@ class PolishDeviceTest {
      * الخلفية النهارية `#F4F6F8` (٢٤٤/٢٤٦/٢٤٨) — قريبة من الأبيض بس مش هي، فالفارق
      * اللي بيتقاس هو «أبيض صريح» (٢٤٦+ في التلات قنوات) مش «فاتح».
      */
+    private var darkNow = false
+
     private fun checkWhiteStrip(bmp: Bitmap?) {
         if (bmp == null) return
         val sb = statusBarPx().coerceAtMost(bmp.height / 6)
@@ -176,6 +181,15 @@ class PolishDeviceTest {
         val share = white.toFloat() / n
         val mean = "mean rgb ${sumR / n}/${sumG / n}/${sumB / n} over $n px in the top ${sb}px"
         check("white strip at the top", share <= 0.5f, "pure white ${(share * 100).toInt()}% of the status bar — $mean")
+        // **مين اللي بيلوّن الشريط: التطبيق ولا المحاكي؟** المقارنة مع لوحة التطبيق
+        // نفسها: الشريط لازم يساوي `bg` بتاع الوضع الحالي، مش لون نظام.
+        val want = if (darkNow) DarkPalette.bg else LightPalette.bg
+        val wantRgb = "expected ${(want.red * 255).toInt()}/${(want.green * 255).toInt()}/${(want.blue * 255).toInt()} (${if (darkNow) "dark" else "light"} palette bg)"
+        val got = "measured ${sumR / n}/${sumG / n}/${sumB / n}"
+        val close = kotlin.math.abs(sumR / n - (want.red * 255).toInt()) <= 10 &&
+            kotlin.math.abs(sumG / n - (want.green * 255).toInt()) <= 10 &&
+            kotlin.math.abs(sumB / n - (want.blue * 255).toInt()) <= 10
+        check("the strip is the app's own background, not the system's", close, "$got vs $wantRgb")
     }
 
     /** ٥) كارت المتابعة: تلات أرقام على نفس السطر. */
@@ -236,6 +250,50 @@ class PolishDeviceTest {
             "brightness at ${px(10f)}px above the bar is $worstNear and at ${px(90f)}px it is $worstFar " +
                 "(worst difference $worst at x=$worstX) — bar top ${barTop.toInt()}px"
         )
+    }
+
+    /** كل النصوص جوه عقدة معيّنة (الشريط السفلي مثلًا)، من الشجرة نفسها. */
+    private fun textsInside(tag: String): List<String> = runCatching {
+        val root = rule.onNodeWithTag(tag).fetchSemanticsNode()
+        val out = mutableListOf<String>()
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            n.config.getOrNull(SemanticsProperties.Text)?.forEach { out += it.text.trim() }
+            n.children.forEach { walk(it) }
+        }
+        walk(root)
+        out.filter { it.isNotEmpty() }
+    }.getOrElse { emptyList() }
+
+    /**
+     * الشريط السفلي عند خط ٢٫٠: التسميات بتختفي كلها إلا النشطة (`if (!degraded || active)`
+     * في `Shell.kt`)، واللي يفضل لازم مايلزقش في حرف الحباية. القياس: عدد التسميات
+     * جوه الشريط، وبُعد حبر التسمية النشطة عن حدود الحباية.
+     */
+    private fun checkBarLabels() {
+        val scale = ctx.resources.configuration.fontScale
+        val labels = textsInside("bottom-bar")
+        val expected = if (scale >= 1.5f) 1 else 5
+        val detail = "font_scale $scale → labels inside the bar: $labels"
+        check(
+            "bottom bar labels match the font size",
+            labels.size == expected,
+            if (scale >= 1.5f) "$detail (at 2.0 only the active tab keeps its word)"
+            else "$detail (at 1.0 all five should be there)"
+        )
+        if (scale >= 1.5f && labels.size == 1) {
+            val gap = runCatching {
+                val bar = rule.onNodeWithTag("bottom-bar").fetchSemanticsNode().boundsInRoot
+                val pill = rule.onNodeWithTag("bottom-bar-pill").fetchSemanticsNode().boundsInRoot
+                val label = rule.onAllNodesWithText(labels.first()).onFirst().fetchSemanticsNode().boundsInRoot
+                minOf(label.left - pill.left, pill.right - label.right)
+            }.getOrElse { null }
+            check(
+                "the active label clears the capsule edge",
+                gap != null && gap >= px(2f),
+                if (gap == null) "could not measure the label against the capsule"
+                else "«${labels.first()}» is ${gap.toInt()}px inside the capsule edge"
+            )
+        }
     }
 
     /** ٢) الأربع صفوف اللي اتشالوا من «المزيد». */
@@ -321,6 +379,7 @@ class PolishDeviceTest {
     @Test
     fun theSixThingsTheDoctorAskedFor() {
         val state = doctor()
+        darkNow = state.dark
         rule.setContent { MyClinicApp(state) }
         rule.waitForIdle()
 
@@ -335,6 +394,7 @@ class PolishDeviceTest {
         checkWhiteStrip(home)
         checkFollowUpCard()
         checkHazeAboveBar(home)
+        checkBarLabels()
         // قصّة ١:١ من حوالين الشريط: ١٦٠dp فوقه + الشريط نفسه. الضباب بيتشاف هنا.
         runCatching {
             val barTop = rule.onNodeWithTag("bottom-bar").fetchSemanticsNode().boundsInRoot.top.toInt()
