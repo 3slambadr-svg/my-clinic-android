@@ -24,6 +24,16 @@ tail -n 40 results/stress/gradle.log
 mkdir -p results/stress/xml
 cp -r app/build/outputs/androidTest-results/connected/. results/stress/xml/ 2>/dev/null
 
+# التحكم: اختبار الريبو نفسه للحالة دي (`LiveRefreshTest`: دفعة من عميل تاني توصل
+# للشاشة المفتوحة). لو ده عدّى والاختبار بتاعنا لأ، الفرق في الهارنس مش في التطبيق.
+gradle :app:connectedDemoAndroidTest --no-daemon \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.LiveRefreshTest \
+  > results/stress/gradle-control.log 2>&1
+control_rc=$?
+mkdir -p results/stress/xml-control
+cp -r app/build/outputs/androidTest-results/connected/. results/stress/xml-control/ 2>/dev/null
+printf 'control_rc=%s\n' "$control_rc" >> results/stress/verdict.txt
+
 # الصور: الاختبارات بتكتبها في files/stress جوه التطبيق، والـrun-as هو الطريق المسموح.
 adb exec-out run-as com.drbadr.myclinic.demo ls -l files/stress > results/stress/shots-listing.txt 2>&1
 adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - stress' > /tmp/stress-shots.tar 2>/dev/null

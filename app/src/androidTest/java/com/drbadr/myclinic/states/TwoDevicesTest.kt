@@ -205,6 +205,11 @@ class TwoDevicesTest {
             paymentsOnServer() == 0
         )
 
+        // النافذة الأول، وقبل أي سباق: قد إيه التطبيق المفتوح بياخد لحد ما يشوف دفعة
+        // الجهاز التاني. الرقم ده مستقل عن نتيجة السباق، وهو اللي بيقول السباق ده
+        // نظري ولا حقيقي.
+        val window = measureWindowMs()
+
         // الدكتور بيفتح التطبيق: بيقرا 300 على المريض.
         val repo = FirestoreRepo(UID, readOnly = false)
         val latch = CountDownLatch(1)
@@ -244,7 +249,6 @@ class TwoDevicesTest {
         awaitTrue(20_000) { paymentsOnServer() >= 1 }
 
         val count = paymentsOnServer()
-        val window = measureWindowMs()
         assertEquals(
             "المريض دفع 300 مرة واحدة، والسيرفر عنده " + count + " دفعة. " +
                 "الجهاز التاني سجّل الدفعة والدكتور سجّل نفسها — " +
