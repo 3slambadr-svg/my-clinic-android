@@ -53,9 +53,9 @@ if [ "$PHASE" = "verdict" ]; then
   A="$OUT/A/A.txt"; B="$OUT/B/B.txt"
   verdict=NOT-MEASURED
   if [ -s "$A" ] && [ -s "$B" ]; then
-    id_a=$(field "$A" paymentId); rec_a=$(field "$A" receipt); q_a=$(field "$A" queuePayments)
-    id_b=$(field "$B" paymentId); rec_b=$(field "$B" receipt); q_b=$(field "$B" queuePayments)
-    if [ "$rec_a" = "QUEUED" ] && [ "$rec_b" = "QUEUED" ] && [ "$q_a" = "1" ] && [ "$q_b" = "1" ]; then
+    id_a=$(field "$A" paymentId); rec_a=$(field "$A" receipt); h_a=$(field "$A" heldLocally)
+    id_b=$(field "$B" paymentId); rec_b=$(field "$B" receipt); h_b=$(field "$B" heldLocally)
+    if [ "$rec_a" = "QUEUED" ] && [ "$rec_b" = "QUEUED" ] && [ "$h_a" = "yes" ] && [ "$h_b" = "yes" ]; then
       if [ "$id_a" = "$id_b" ]; then verdict=PASS; else verdict=FAIL; fi
     else
       verdict=FAIL
@@ -63,8 +63,8 @@ if [ "$PHASE" = "verdict" ]; then
   fi
   {
     echo "two-device verdict=$verdict booking=$BOOKING"
-    echo "device A: id=$(field "$A" paymentId) amount=$(field "$A" amount) receipt=$(field "$A" receipt) queue=$(field "$A" queuePayments) row_on_screen=$(field "$A" queuedRowOnScreen) balance=$(field "$A" balance) model=$(field "$A" model) api=$(field "$A" api) pid=$(field "$A" pid)"
-    echo "device B: id=$(field "$B" paymentId) amount=$(field "$B" amount) receipt=$(field "$B" receipt) queue=$(field "$B" queuePayments) row_on_screen=$(field "$B" queuedRowOnScreen) balance=$(field "$B" balance) model=$(field "$B" model) api=$(field "$B" api) pid=$(field "$B" pid)"
+    echo "device A: id=$(field "$A" paymentId) amount=$(field "$A" amount) receipt=$(field "$A" receipt) queue=$(field "$A" queuePayments) row_on_screen=$(field "$A" queuedRowOnScreen) held=$(field "$A" heldIn) balance=$(field "$A" balance) model=$(field "$A" model) api=$(field "$A" api) pid=$(field "$A" pid)"
+    echo "device B: id=$(field "$B" paymentId) amount=$(field "$B" amount) receipt=$(field "$B" receipt) queue=$(field "$B" queuePayments) row_on_screen=$(field "$B" queuedRowOnScreen) held=$(field "$B" heldIn) balance=$(field "$B" balance) model=$(field "$B" model) api=$(field "$B" api) pid=$(field "$B" pid)"
     echo "phones ran one after the other on the same runner, each offline, each with its own app process and its own queue; they never talk to each other"
     if [ "$verdict" = "PASS" ]; then
       echo "finding=ONE-SETTLEMENT-KEY-TWO-AMOUNTS: both phones queued the same document id with different amounts, so the cloud can only keep one of them"
