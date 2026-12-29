@@ -400,6 +400,15 @@ def main():
                     % (presses, bounds, drive._VISIBLE.get("bar_top")))
         return presses, unread_from_prefs()[1]
 
+    # one notification on its own first: a single card shows the large icon, while a
+    # group of twelve shows a count chip and only the small icon (run 52509834486)
+    posted1, _ = press_until(1, 3)
+    if posted1:
+        drive.sh("cmd", "statusbar", "expand-notifications")
+        time.sleep(2.5)
+        snap("04a-single-notification.png")
+        drive.sh("cmd", "statusbar", "collapse")
+        time.sleep(1.0)
     posted, unread = press_until(12, 40)
     FACTS["posted"] = posted
     time.sleep(1.0)
