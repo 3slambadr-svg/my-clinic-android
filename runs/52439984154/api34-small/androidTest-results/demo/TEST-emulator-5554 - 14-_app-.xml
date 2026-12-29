@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.ConflictScreenDeviceTest" tests="8" failures="1" errors="0" skipped="0" time="37.42" timestamp="2026-12-29T03:25:11" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="keepFirstRestoresTheCloudAmount" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="5.304" />
+  <testcase name="keepSecondOnTheDemoBuild" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="4.562" />
+  <testcase name="theQuestionDoesNotAppearOnAnotherPatient" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.445" />
+  <testcase name="assistantWithoutAccountsSeesNoAmount" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="4.79" />
+  <testcase name="bothAreRightKeepsBothPayments" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="4.789" />
+  <testcase name="keepSecondWithAVoidingStore" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.507" />
+  <testcase name="theQuestionAppearsOnThePatientWhoOwnsIt" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="5.502">
+    <failure>java.lang.AssertionError: question on the owner
+the date is not broken inside the number — «26/12/2026» is ellipsized (didOverflowWidth)
+the name of whoever recorded it is complete — «منى (مساعد)» is ellipsized (didOverflowWidth)
+at com.drbadr.myclinic.ConflictScreenDeviceTest.closeOut(ConflictScreenDeviceTest.kt:255)
+at com.drbadr.myclinic.ConflictScreenDeviceTest.theQuestionAppearsOnThePatientWhoOwnsIt(ConflictScreenDeviceTest.kt:413)
+</failure>
+  </testcase>
+  <testcase name="laterKeepsTheRecordAndStaysQuiet" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="4.702" />
+</testsuite>
