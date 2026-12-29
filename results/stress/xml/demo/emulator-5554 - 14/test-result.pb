@@ -1,7 +1,7 @@
 
-�
-}
-AirplaneTestcom.drbadr.myclinic.states5theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk2��������:��������"�
+�
+|
+AirplaneTestcom.drbadr.myclinic.states5theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk2������ǚ:�������i"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.AirplaneTest-theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk.txt"�
@@ -13,9 +13,18 @@
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 w
-AnimationsOffTestcom.drbadr.myclinic.states*everyScreenStillOpensWithAnimatorsDisabled2��������:��������"�
+AnimationsOffTestcom.drbadr.myclinic.states*everyScreenStillOpensWithAnimatorsDisabled2�������:ח���̚��
+�java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 1:24 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 1:24 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+at com.drbadr.myclinic.states.StatesBase.awaitHome$default(StatesBase.kt:53)
+at com.drbadr.myclinic.states.AnimationsOffTest.everyScreenStillOpensWithAnimatorsDisabled(AnimationsOffTest.kt:77)
+java.lang.AssertionError�java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 1:24 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 1:24 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+at com.drbadr.myclinic.states.StatesBase.awaitHome$default(StatesBase.kt:53)
+at com.drbadr.myclinic.states.AnimationsOffTest.everyScreenStillOpensWithAnimatorsDisabled(AnimationsOffTest.kt:77)
+"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.AnimationsOffTest-everyScreenStillOpensWithAnimatorsDisabled.txt"�
@@ -27,9 +36,18 @@ w
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-n
-BackFromEveryScreenTestcom.drbadr.myclinic.statesbackFromEveryTabReturnsHome2������՜:��������"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+m
+BackFromEveryScreenTestcom.drbadr.myclinic.statesbackFromEveryTabReturnsHome2ؗ�����:���������
+�java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 29/12/2026, اليوم التالي ›, النهاردة, النهاردة · 29/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 1:24 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 1:24 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب, الرئيسية]
+at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+at com.drbadr.myclinic.states.StatesBase.awaitHome$default(StatesBase.kt:53)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTabReturnsHome(BackFromEveryScreenTest.kt:25)
+java.lang.AssertionError�java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 29/12/2026, اليوم التالي ›, النهاردة, النهاردة · 29/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 1:24 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 1:24 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب, الرئيسية]
+at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+at com.drbadr.myclinic.states.StatesBase.awaitHome$default(StatesBase.kt:53)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTabReturnsHome(BackFromEveryScreenTest.kt:25)
+"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.BackFromEveryScreenTest-backFromEveryTabReturnsHome.txt"�
@@ -41,9 +59,18 @@ n
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-v
-BackFromEveryScreenTestcom.drbadr.myclinic.states$backFromEveryDrawerScreenReturnsHome2��������:�������G"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+w
+BackFromEveryScreenTestcom.drbadr.myclinic.states$backFromEveryDrawerScreenReturnsHome2������τ:�������
+�java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 1:25 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 1:25 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+at com.drbadr.myclinic.states.StatesBase.awaitHome$default(StatesBase.kt:53)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome(BackFromEveryScreenTest.kt:39)
+java.lang.AssertionError�java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 1:25 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 1:25 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+at com.drbadr.myclinic.states.StatesBase.awaitHome$default(StatesBase.kt:53)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome(BackFromEveryScreenTest.kt:39)
+"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.BackFromEveryScreenTest-backFromEveryDrawerScreenReturnsHome.txt"�
@@ -57,7 +84,7 @@ v
 device-info.cpuinfoandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 n
-CheckoutServiceListTestcom.drbadr.myclinic.statestheCheckoutShowsThePriceList2�������L:��������"�
+CheckoutServiceListTestcom.drbadr.myclinic.statestheCheckoutShowsThePriceList2��������:�������n"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.CheckoutServiceListTest-theCheckoutShowsThePriceList.txt"�
@@ -69,9 +96,9 @@ n
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-r
-EditMoneyTestcom.drbadr.myclinic.states)theMoneyEditorOpensWithThePatientsNumbers2��������:��������"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+p
+EditMoneyTestcom.drbadr.myclinic.states)theMoneyEditorOpensWithThePatientsNumbers2�������s:�������W"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.EditMoneyTest-theMoneyEditorOpensWithThePatientsNumbers.txt"�
@@ -83,18 +110,9 @@ r
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-r
-StorageFailureTestcom.drbadr.myclinic.states$aFailedDiskWriteReachesThePaymentRow2��������:�������
-�java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص وهو شغال — مفيش فشل يتقاس بعدها
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.StorageFailureTest.aFailedDiskWriteReachesThePaymentRow(StorageFailureTest.kt:102)
-java.lang.AssertionError�java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص وهو شغال — مفيش فشل يتقاس بعدها
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.StorageFailureTest.aFailedDiskWriteReachesThePaymentRow(StorageFailureTest.kt:102)
-"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+q
+StorageFailureTestcom.drbadr.myclinic.states$aFailedDiskWriteReachesThePaymentRow2�������X:��������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.StorageFailureTest-aFailedDiskWriteReachesThePaymentRow.txt"�
@@ -106,20 +124,9 @@ at com.drbadr.myclinic.states.StorageFailureTest.aFailedDiskWriteReachesThePayme
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-v
-TwoDevicesTestcom.drbadr.myclinic.states-theSamePaymentTakenOnBothDevicesIsChargedOnce2������ܫ:������3�	
-�java.lang.AssertionError: المريض دفع 300 مرة واحدة، والسيرفر عنده 2 دفعة. الجهاز التاني سجّل الدفعة والدكتور سجّل نفسها — المريض اتحاسب 2 مرات على نفس الفلوس. نافذة التحديث المقاسة: -1 مللي. expected:<1> but was:<2>
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.failNotEquals(Assert.java:835)
-at org.junit.Assert.assertEquals(Assert.java:120)
-at com.drbadr.myclinic.states.TwoDevicesTest.theSamePaymentTakenOnBothDevicesIsChargedOnce(TwoDevicesTest.kt:248)
-java.lang.AssertionError�java.lang.AssertionError: المريض دفع 300 مرة واحدة، والسيرفر عنده 2 دفعة. الجهاز التاني سجّل الدفعة والدكتور سجّل نفسها — المريض اتحاسب 2 مرات على نفس الفلوس. نافذة التحديث المقاسة: -1 مللي. expected:<1> but was:<2>
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.failNotEquals(Assert.java:835)
-at org.junit.Assert.assertEquals(Assert.java:120)
-at com.drbadr.myclinic.states.TwoDevicesTest.theSamePaymentTakenOnBothDevicesIsChargedOnce(TwoDevicesTest.kt:248)
-"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+w
+TwoDevicesTestcom.drbadr.myclinic.states-theSamePaymentTakenOnBothDevicesIsChargedOnce2��������:�����ᝡ"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.TwoDevicesTest-theSamePaymentTakenOnBothDevicesIsChargedOnce.txt"�

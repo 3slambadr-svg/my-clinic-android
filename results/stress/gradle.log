@@ -83,30 +83,39 @@ Starting 8 tests on emulator-5554 - 14
 
 emulator-5554 - 14 Tests 0/8 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 1/8 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 2/8 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 3/8 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 4/8 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 5/8 completed. (0 skipped) (0 failed)
 
 > Task :app:connectedDemoAndroidTest
 
-com.drbadr.myclinic.states.StorageFailureTest > aFailedDiskWriteReachesThePaymentRow[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص وهو شغال — مفيش فشل يتقاس بعدها
-	at org.junit.Assert.fail(Assert.java:89)
+com.drbadr.myclinic.states.AnimationsOffTest > everyScreenStillOpensWithAnimatorsDisabled[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 1:24 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 1:24 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+	at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
 
-emulator-5554 - 14 Tests 7/8 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 2/8 completed. (0 skipped) (1 failed)
 
 > Task :app:connectedDemoAndroidTest
 
-com.drbadr.myclinic.states.TwoDevicesTest > theSamePaymentTakenOnBothDevicesIsChargedOnce[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: المريض دفع 300 مرة واحدة، والسيرفر عنده 2 دفعة. الجهاز التاني سجّل الدفعة والدكتور سجّل نفسها — المريض اتحاسب 2 مرات على نفس الفلوس. نافذة التحديث المقاسة: -1 مللي. expected:<1> but was:<2>
-	at org.junit.Assert.fail(Assert.java:89)
-Tests on emulator-5554 - 14 failed: There was 2 failure(s).
+com.drbadr.myclinic.states.BackFromEveryScreenTest > backFromEveryTabReturnsHome[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 29/12/2026, اليوم التالي ›, النهاردة, النهاردة · 29/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 1:24 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 1:24 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب, الرئيسية]
+	at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
 
+emulator-5554 - 14 Tests 3/8 completed. (0 skipped) (2 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.states.BackFromEveryScreenTest > backFromEveryDrawerScreenReturnsHome[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 1:25 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 1:25 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+	at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+
+emulator-5554 - 14 Tests 4/8 completed. (0 skipped) (3 failed)
+emulator-5554 - 14 Tests 5/8 completed. (0 skipped) (3 failed)
+emulator-5554 - 14 Tests 7/8 completed. (0 skipped) (3 failed)
 Finished 8 tests on emulator-5554 - 14
 
+> Task :app:connectedDemoAndroidTest
+Tests on emulator-5554 - 14 failed: There was 3 failure(s).
+
 > Task :app:connectedDemoAndroidTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798503536678.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798507402323.json
 
 FAILURE: Build failed with an exception.
 
@@ -120,5 +129,5 @@ Execution failed for task ':app:connectedDemoAndroidTest'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 2m 14s
+BUILD FAILED in 2m 53s
 67 actionable tasks: 1 executed, 66 up-to-date

@@ -1,29 +1,34 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuite name="com.drbadr.myclinic.states.AirplaneTest" tests="8" failures="2" errors="0" skipped="0" time="101.641" timestamp="2026-12-29T00:21:05" hostname="localhost">
+<testsuite name="com.drbadr.myclinic.states.AirplaneTest" tests="8" failures="3" errors="0" skipped="0" time="141.842" timestamp="2026-12-29T01:26:10" hostname="localhost">
   <properties>
     <property name="device" value="emulator-5554 - 14" />
     <property name="flavor" value="" />
     <property name="project" value=":app" />
   </properties>
-  <testcase name="theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk" classname="com.drbadr.myclinic.states.AirplaneTest" time="12.201" />
-  <testcase name="everyScreenStillOpensWithAnimatorsDisabled" classname="com.drbadr.myclinic.states.AnimationsOffTest" time="14.708" />
-  <testcase name="backFromEveryTabReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="8.149" />
-  <testcase name="backFromEveryDrawerScreenReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="12.41" />
-  <testcase name="theCheckoutShowsThePriceList" classname="com.drbadr.myclinic.states.CheckoutServiceListTest" time="7.757" />
-  <testcase name="theMoneyEditorOpensWithThePatientsNumbers" classname="com.drbadr.myclinic.states.EditMoneyTest" time="7.573" />
-  <testcase name="aFailedDiskWriteReachesThePaymentRow" classname="com.drbadr.myclinic.states.StorageFailureTest" time="2.352">
-    <failure>java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص وهو شغال — مفيش فشل يتقاس بعدها
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.StorageFailureTest.aFailedDiskWriteReachesThePaymentRow(StorageFailureTest.kt:102)
+  <testcase name="theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk" classname="com.drbadr.myclinic.states.AirplaneTest" time="11.333" />
+  <testcase name="everyScreenStillOpensWithAnimatorsDisabled" classname="com.drbadr.myclinic.states.AnimationsOffTest" time="39.697">
+    <failure>java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 1:24 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 1:24 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+at com.drbadr.myclinic.states.StatesBase.awaitHome$default(StatesBase.kt:53)
+at com.drbadr.myclinic.states.AnimationsOffTest.everyScreenStillOpensWithAnimatorsDisabled(AnimationsOffTest.kt:77)
 </failure>
   </testcase>
-  <testcase name="theSamePaymentTakenOnBothDevicesIsChargedOnce" classname="com.drbadr.myclinic.states.TwoDevicesTest" time="35.216">
-    <failure>java.lang.AssertionError: المريض دفع 300 مرة واحدة، والسيرفر عنده 2 دفعة. الجهاز التاني سجّل الدفعة والدكتور سجّل نفسها — المريض اتحاسب 2 مرات على نفس الفلوس. نافذة التحديث المقاسة: -1 مللي. expected:&lt;1&gt; but was:&lt;2&gt;
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.failNotEquals(Assert.java:835)
-at org.junit.Assert.assertEquals(Assert.java:120)
-at com.drbadr.myclinic.states.TwoDevicesTest.theSamePaymentTakenOnBothDevicesIsChargedOnce(TwoDevicesTest.kt:248)
+  <testcase name="backFromEveryTabReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="33.789">
+    <failure>java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 29/12/2026, اليوم التالي ›, النهاردة, النهاردة · 29/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 1:24 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 1:24 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب, الرئيسية]
+at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+at com.drbadr.myclinic.states.StatesBase.awaitHome$default(StatesBase.kt:53)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTabReturnsHome(BackFromEveryScreenTest.kt:25)
 </failure>
   </testcase>
+  <testcase name="backFromEveryDrawerScreenReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="34.033">
+    <failure>java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية خلال 30 ثانية. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 1:25 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 1:25 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.awaitHome(StatesBase.kt:55)
+at com.drbadr.myclinic.states.StatesBase.awaitHome$default(StatesBase.kt:53)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome(BackFromEveryScreenTest.kt:39)
+</failure>
+  </testcase>
+  <testcase name="theCheckoutShowsThePriceList" classname="com.drbadr.myclinic.states.CheckoutServiceListTest" time="7.378" />
+  <testcase name="theMoneyEditorOpensWithThePatientsNumbers" classname="com.drbadr.myclinic.states.EditMoneyTest" time="7.944" />
+  <testcase name="aFailedDiskWriteReachesThePaymentRow" classname="com.drbadr.myclinic.states.StorageFailureTest" time="2.532" />
+  <testcase name="theSamePaymentTakenOnBothDevicesIsChargedOnce" classname="com.drbadr.myclinic.states.TwoDevicesTest" time="4.16" />
 </testsuite>
