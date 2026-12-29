@@ -66,7 +66,7 @@ internal fun paymentTransaction(
             "at" to com.google.firebase.firestore.FieldValue.serverTimestamp()
         )
     )
-    PaymentOutcome.CONFLICT to PaymentConflict(
+    return PaymentOutcome.CONFLICT to PaymentConflict(
         conflictDocId = conflictId,
         paymentId = id,
         patientId = map["patientId"] as? String ?: "",
