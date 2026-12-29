@@ -1089,18 +1089,6 @@ fun HomeScreen(state: AppState) {
                             "هيتمسح خالص: هيخرج من طابور النهاردة، ومن العدّادات، ومن التقارير.",
                             style = TextStyle(fontSize = TS.meta, color = p.muted)
                         )
-                        if (pointing.isNotEmpty()) {
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                "ومعاه " + (when {
-                                    pointing.size == 1 -> "متابعة واحدة اتعملت"
-                                    pointing.size == 2 -> "متابعتين اتعملوا"
-                                    pointing.size in 3..10 -> "${pointing.size} متابعات اتعملوا"
-                                    else -> "${pointing.size} متابعة اتعملوا"
-                                }) + " من الحجز ده.",
-                                style = TextStyle(fontSize = TS.meta, color = p.muted)
-                            )
-                        }
                     }
                     if (visitsFromIt.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
