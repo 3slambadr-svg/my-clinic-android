@@ -60,13 +60,26 @@ printf 'control_rc=%s\n' "$control_rc" >> results/stress/verdict.txt
 # `unknown package` والسحب بيفشل — والسكربت كان بيكمّل ويكتب ملف من رن قديم بنفس الاسم.
 # عشان كده: إعادة تركيب الـAPK قبل السحب.
 adb install -r -t "$apk" >/dev/null 2>&1
-adb exec-out run-as com.drbadr.myclinic.demo ls -l files/stress > results/stress/shots-listing.txt 2>&1
-adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - stress' > /tmp/stress-shots.tar 2>/dev/null
+# **مكان الصور: external files، مش internal.** `StatesBase.shot` بيكتب في
+# `getExternalFilesDir(null)/stress` = `/sdcard/Android/data/<pkg>/files/stress`.
+# السكربت كان بيسحب `files/stress` (الداخلي) فبيرجع «No such file or directory»
+# في كل رن، والصور عمرها ما وصلت — عشان كده `المزيد` والشريط السفلي ماكانش ليهم
+# دليل بصري في أي رن.
+SHOTS_DIR=/sdcard/Android/data/com.drbadr.myclinic.demo/files/stress
+adb shell ls -l "$SHOTS_DIR" > results/stress/shots-listing.txt 2>&1
+rm -rf /tmp/stress-shots && mkdir -p /tmp/stress-shots
+adb pull "$SHOTS_DIR" /tmp/stress-shots/ >> results/stress/shots-listing.txt 2>&1
+# والطريق القديم (run-as) بيفضل كاحتياط لو الجهاز ماسمحش بالـpull.
+if [ ! -d /tmp/stress-shots/stress ] || [ -z "$(ls -A /tmp/stress-shots/stress 2>/dev/null)" ]; then
+  adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - stress' > /tmp/stress-shots.tar 2>/dev/null
+  mkdir -p /tmp/stress-shots && tar -xf /tmp/stress-shots.tar -C /tmp/stress-shots 2>/dev/null
+fi
+mv /tmp/stress-shots/stress /tmp/stress-shots/_s 2>/dev/null || true
 # **وتفريغ قبل الاستخراج**: من غير `rm -rf` الملفات القديمة بتفضل، وملف رن قديم
 # بيتنقل باسم رن جديد — وده اللي خلّى `-1` يبان في رنات كتير كأنه قياس.
 rm -rf results/stress/shots
 mkdir -p results/stress/shots
-tar -xf /tmp/stress-shots.tar -C results/stress/shots 2>/dev/null
+cp -a /tmp/stress-shots/_s/. results/stress/shots/ 2>/dev/null || true
 find results/stress/shots -type f | sed 's/^/shot: /' >> results/stress/shots-listing.txt
 
 adb exec-out screencap -p > results/stress/final.png 2>/dev/null
