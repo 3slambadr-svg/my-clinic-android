@@ -67,7 +67,7 @@ jobs:
         id: plan
         env:
           LANES: ${{ inputs.lanes }}
-          CHECKS: ${{ inputs.checks }}
+          CHECKS: 'money,lock'
         run: python3 gate/lanes_plan.py >> "$GITHUB_OUTPUT"
       - name: Say what is about to run
         run: |
