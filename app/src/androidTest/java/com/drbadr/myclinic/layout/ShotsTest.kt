@@ -1,8 +1,11 @@
 package com.drbadr.myclinic.layout
 
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -70,6 +73,47 @@ class ShotsTest : LayoutTestBase() {
         log("SHOTS lock screen texts=" + allTexts().take(12).joinToString(" | "))
         shot("lock-screen-f1.0")
         finish("lock screen")
+    }
+
+    /**
+     * شاشة «خلص» بعد ما يختار خدمة ويكتب خصم — الإطار اللي بيوري خانة الخصم وخانة السعر
+     * بعينهم (طلبه 29/12 18:24). الإطار مش فحص: الفحص على نفس الخانتين في
+     * `CheckoutDiscountTest`؛ ده عشان الدكتور يشوف الشكل قبل أي رفع.
+     */
+    @Test
+    fun checkoutDiscountFrame() {
+        setFontScale(1.0f)
+        if (!tapTab("الحجوزات")) {
+            skippedStep("checkout frame", "the bookings tab was not on screen")
+            finish("checkout frame")
+            return
+        }
+        settleScreen("checkout frame: bookings")
+        val opened = runCatching {
+            rule.onNodeWithTag("booking_row_b1").performScrollTo().performClick()
+            rule.waitForIdle()
+            rule.onNodeWithText("خلص وحساب").performClick()
+            rule.waitForIdle()
+            true
+        }.getOrDefault(false)
+        if (!opened) {
+            skippedStep("checkout frame", "the checkout dialog did not open")
+            finish("checkout frame")
+            return
+        }
+        // خدمة من القايمة، وخصم مكتوب — عشان الإطار يوري الخانتين بمحتواهم.
+        runCatching {
+            rule.onNodeWithTag("checkout_pick_s1").performScrollTo().performClick()
+            rule.waitForIdle()
+        }
+        runCatching {
+            rule.onNodeWithTag("checkout_discount").performScrollTo().performTextInput("20")
+            rule.waitForIdle()
+        }
+        settleScreen("checkout frame: dialog")
+        log("SHOTS checkout texts=" + allTexts().take(16).joinToString(" | "))
+        shot("checkout-discount-f1.0")
+        finish("checkout frame")
     }
 
     /** الشريط في آخر شاشة حقيقية، على 1.0 و2.0 — الإطار اللي بيتحكم على «الزجاج» والشريط. */
