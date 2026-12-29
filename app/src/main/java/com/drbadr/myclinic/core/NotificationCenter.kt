@@ -5,9 +5,17 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.MainActivity
 import com.drbadr.myclinic.R
@@ -77,8 +85,17 @@ object NotificationCenter {
      * بيتسجل نفس النص المسموح.
      */
     fun event(ctx: Context, kind: String, by: String, log: Pair<String, String>? = null, route: String = "") {
-        val (title, body) = NotifyText.forKind(kind, by)
-        AlertLog.record(ctx, log?.first ?: title, log?.second ?: body)
+        // **الإشعار بيقول إيه اللي حصل ومين ومتى** (قرار الدكتور 28/12 23:34:
+        // «كل الاشعارات عوزها تتعرف»). قبل كده كان `NotifyText.forKind` بيبعت
+        // «افتح التطبيق للتفاصيل» والاسم والمبلغ محبوسين في السجل المحلي بس.
+        // النص التفصيلي هو نفسه اللي `EventDetails` بتبنيه للسجل — مصدر واحد،
+        // فالإشعار والسجل مابيفترقوش.
+        // **مسار واحد:** التفاصيل بتدخل `NotifyText`، والنص النهائي بيطلع منه —
+        // مفيش فرعين ولا نص عام بديل.
+        val (title, body) = NotifyText.forKind(kind, by, log)
+        AlertLog.record(ctx, title, body)
+        // مفيش حاجة تتقال = مفيش إشعار. إشعار فاضي أسوأ من مفيش إشعار.
+        if (body.isBlank()) return
         deliver(ctx, channelFor(kind), title, body, route.ifBlank { routeFor(kind) }, nextId(ctx))
     }
 
@@ -103,18 +120,27 @@ object NotificationCenter {
             ctx, id, intentFor(ctx, route),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val n = NotificationCompat.Builder(ctx, channel)
+        val builder = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_tooth)
+            // أيقونة التطبيق الكبيرة (SPEC 12.4، وطلبه 28/12 23:32): نفس الأصل اللي
+            // على اللانشر — السنة الدهبي على الأسود — مش مربع أبيض.
+            .setLargeIcon(largeIconBitmap(ctx))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
+            // **التفاصيل على شاشة القفل كمان** (قراره 28/12 23:34: «عادي تبان مفيش
+            // مشكلة») — **على جهاز المدير بس**. النسخة العامة كانت بتتحط على كل جهاز
+            // بلا شرط، فاللي بيقرا نص الإشعار على قفل جهاز المساعد هو نص الدكتور.
+            // النص نفسه بقى مفلتر قبل هنا ([Notify] مابياخدش نص جاي من بره لو
+            // الجهاز مابيشوفش فلوس)، والقفل بيمشي على نفس القرار.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setGroup(groupFor(channel))
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
-            .build()
+        if (NotifyGate.isManager(ctx)) builder.setPublicVersion(publicVersion(ctx, channel, title, body))
+        val n = builder.build()
         NotificationManagerCompat.from(ctx).notify(id, n)
         // الحقيقة اللي الشاشة بتعرضها: إشعار خرج فعلاً.
         NotifyHealth.delivered(ctx)
@@ -126,6 +152,7 @@ object NotificationCenter {
         val group = groupFor(channel)
         val s = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_tooth)
+            .setLargeIcon(largeIconBitmap(ctx))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.InboxStyle().addLine(body))
@@ -137,6 +164,77 @@ object NotificationCenter {
             .build()
         NotificationManagerCompat.from(ctx).notify(stableId("summary:" + group), s)
     }
+
+    /** الأيقونة الكبيرة بعد ما تترسم — مرة واحدة في عمر العملية. */
+    private var iconCache: Bitmap? = null
+
+    /**
+     * أيقونة التطبيق نفسها كصورة كبيرة — مرة واحدة وبتتحفظ.
+     *
+     * **مش `R.mipmap.ic_fg` لوحدها.** دي طبقة الأيقونة الأمامية بس: ضرس ذهبي على
+     * شفافية جوه هامش الـ108dp بتاع الأيقونات التكيّفية. قِسنا الأصل: المحتوى
+     * 120×123 بكسل جوه 324×324 — الضرس بياخد ~37% من العرض، والباقي فراغ، ومفيش
+     * اللوحة السودا اللي على اللانشر. فاللي بيترسم هنا: اللوحة السودا من
+     * `@color/ic_bg` (نفس مصدر الأيقونة، مش لون مكتوب بالإيد) والضرس فوقها، وحدود
+     * الرسم بتتاخد من قناة الشفافية بدل الهامش، فيبان بحجمه مش نقطة في نص مربع.
+     */
+    internal fun largeIconBitmap(ctx: Context): Bitmap? {
+        iconCache?.let { return it }
+        val bmp = runCatching {
+            val fg = BitmapFactory.decodeResource(ctx.resources, R.mipmap.ic_fg)
+                ?: return@runCatching null
+            val size = (64 * ctx.resources.displayMetrics.density).toInt().coerceIn(96, 288)
+            val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val c = Canvas(out)
+            val plate = Paint(Paint.ANTI_ALIAS_FLAG)
+            plate.color = ContextCompat.getColor(ctx, R.color.ic_bg)
+            val corner = size * 0.22f
+            c.drawRoundRect(0f, 0f, size.toFloat(), size.toFloat(), corner, corner, plate)
+            val ink = inkBounds(fg)
+            val room = size * 0.74f
+            val k = minOf(room / ink.width(), room / ink.height())
+            val w = ink.width() * k
+            val h = ink.height() * k
+            val left = (size - w) / 2f
+            val top = (size - h) / 2f
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            c.drawBitmap(fg, ink, RectF(left, top, left + w, top + h), paint)
+            out
+        }.getOrNull() ?: return null
+        iconCache = bmp
+        return bmp
+    }
+
+    /** حدود الرسم الفعلية في أصل شفاف: الهامش بيتشال والضرس هو اللي يفضل. */
+    private fun inkBounds(bmp: Bitmap): Rect {
+        var l = bmp.width
+        var t = bmp.height
+        var r = -1
+        var b = -1
+        for (y in 0 until bmp.height) {
+            for (x in 0 until bmp.width) {
+                if (Color.alpha(bmp.getPixel(x, y)) > 24) {
+                    if (x < l) l = x
+                    if (x > r) r = x
+                    if (y < t) t = y
+                    if (y > b) b = y
+                }
+            }
+        }
+        return if (r < l || b < t) Rect(0, 0, bmp.width, bmp.height)
+        else Rect(l, t, r + 1, b + 1)
+    }
+
+    /** نسخة القفل: نفس النص التفصيلي، بنفس القناة والأيقونة. */
+    private fun publicVersion(ctx: Context, channel: String, title: String, body: String) =
+        NotificationCompat.Builder(ctx, channel)
+            .setSmallIcon(R.drawable.ic_stat_tooth)
+            .setLargeIcon(largeIconBitmap(ctx))
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .build()
 
     private fun groupFor(channel: String): String =
         if (channel == CHANNEL_SYSTEM) GROUP_SYSTEM else GROUP_EVENTS

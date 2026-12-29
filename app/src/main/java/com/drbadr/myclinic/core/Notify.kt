@@ -35,7 +35,22 @@ class Notify : FirebaseMessagingService() {
         if (BuildConfig.READ_ONLY) return
         val kind = message.data["kind"].orEmpty()
         val by = message.data["by"].orEmpty()
-        NotificationCenter.event(this, kind, by)
+        // **الـpush بيقول التفاصيل اللي جواه** — مش نص عام بيحيل للتطبيق
+        // (قراره 28/12 23:34). الحقول اختيارية: اللي جاي بيتقال، واللي مش جاي
+        // بيتخطى — مفيش نص عام بدل المعلومة.
+        //
+        // **الفلتر (مراجعة 29/12):** النص الجاي في الـpayload مش بتاعنا — اللي ماسك
+        // مفتاح FCM يقدر يحط أي جملة على كل موبايل في العيادة. والجهاز اللي مابيشوفش
+        // فلوس (مساعد من غير «الحسابات») مايتعرضلهوش نص جاي من بره خالص: بيتبني له
+        // النص على الجهاز من [NotifyText] بنفس مسار الحدث المحلي. النتيجة إن أي
+        // مبلغ في الـpayload مابيوصلش لجهاز مساعد، حتى لو حد بعته.
+        val canSeeMoney = DeviceRegistry.role(this) == Role.ADMIN || DeviceRegistry.canSeeAccounts(this)
+        val title = message.data["title"].orEmpty()
+        val body = message.data["body"].orEmpty()
+        val log = if (canSeeMoney && body.isNotBlank()) {
+            title.ifBlank { "تحديث في العيادة" } to body
+        } else null
+        NotificationCenter.event(this, kind, by, log)
     }
 
     /**

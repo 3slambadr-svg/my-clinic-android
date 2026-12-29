@@ -9,6 +9,9 @@ on:
   push:
     branches:
       - feat/glass-skin
+      # فرع الشغل الحالي: المعاينة بتتطلب من هنا لأن توكن الدفع مالوش صلاحية
+      # `workflow_dispatch` — الضغطة اليدوية محتاجة Actions:write.
+      - fix/checkout-service-list
 
 permissions:
   contents: read

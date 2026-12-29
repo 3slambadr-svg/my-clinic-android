@@ -255,18 +255,33 @@ def main():
               "device locale, so on an English device every row, the bottom bar and the drawer mirror. "
               "SPEC 1 says Arabic and RTL from the first screen to the last")
 
-    # S12 a lock screen is a public place: the notification text may carry no patient name
-    # and no amount. Two things are checked, both on code with comments stripped:
+    # S12 the notification text is now allowed to carry the same detail the app already
+    # keeps behind the lock — the patient's name, the amount, the service, who recorded it —
+    # because the doctor asked for it by name on 28/12 23:34: «كل الاشعارات عوزها تتعرف».
+    # He was standing on the lock screen when he said it, so the lock screen is in scope.
+    # What is still forbidden: a phone number in the text, and any payload key other than
+    # `kind` and `by` (the payload is not the place the details come from — EventDetails is).
+    # Two things are checked, both on code with comments stripped:
     #   what the payload is allowed to contribute (kind, by), and
     #   what the builder is allowed to interpolate into the visible text.
+    # Audit.kt بيبني نص إشعار المسح من غير ما يلمس NotificationCompat، فكان خارج
+    # الفحص وهو بيبعت نص عام — بقى داخل.
+    # **كل ملف بيبني نص إشعار**، مش اللي بيلامس NotificationCompat بس: النص بيتولد
+    # في EventDetails/NotifyText/EventPoster/RolloverNotify، وكانوا كلهم بره الفحص.
+    TEXT_BUILDERS = ("EventDetails.kt", "NotifyText.kt", "EventPoster.kt",
+                     "RolloverNotify.kt", "Audit.kt")
     notif = [p for p in src
-             if ("FirebaseMessagingService" in read(p)) or ("NotificationCompat" in read(p))]
+             if ("FirebaseMessagingService" in read(p)) or ("NotificationCompat" in read(p))
+             or os.path.basename(p) in TEXT_BUILDERS]
     if not notif:
         check("S12", "notification_text_has_no_patient_data", "NOT-APPLICABLE",
               "no FirebaseMessagingService and no NotificationCompat in this build, so there is "
               "no notification path to scan")
     else:
-        allowed_keys = {"kind", "by"}
+        # `title` و`body` اتضافوا بقراره 28/12 23:34: الـpush من السيرفر بيبعت النص
+        # التفصيلي جاهز بدل «افتح التطبيق للتفاصيل». لسه ممنوع: أي مفتاح تاني،
+        # وأي رقم موبايل في النص.
+        allowed_keys = {"kind", "by", "title", "body"}
         bad = []
         for p in notif:
             rel = os.path.relpath(p, root)
@@ -279,9 +294,66 @@ def main():
                 if arg not in ("title", "body"):
                     bad.append("%s puts %r into the notification text instead of the builder's output"
                                % (rel, arg))
+
+        # المسار نفسه، مش أسماء المتغيرات: EventDetails ← NotifyText ← NotificationCenter.
+        by_name = {os.path.basename(p): strip_comments(read(p)) for p in src}
+        notify_text = by_name.get("NotifyText.kt", "")
+        event_details = by_name.get("EventDetails.kt", "")
+        event_poster = by_name.get("EventPoster.kt", "")
+        notification_center = by_name.get("NotificationCenter.kt", "")
+        if not all((notify_text, event_details, event_poster, notification_center)):
+            bad.append("the EventDetails -> NotifyText -> NotificationCenter path is incomplete")
+        else:
+            compact_notify = re.sub(r"\s+", " ", notify_text)
+            compact_center = re.sub(r"\s+", " ", notification_center)
+            compact_poster = re.sub(r"\s+", " ", event_poster)
+            if not re.search(
+                    r"fun\s+forKind\s*\([^)]*details\s*:\s*Pair\s*<\s*String\s*,\s*String\s*>\s*\?",
+                    compact_notify):
+                bad.append("NotifyText.forKind does not accept EventDetails output")
+            if not re.search(
+                    r'details\?\.takeIf\s*\{\s*it\.first\.isNotBlank\(\)\s*&&\s*'
+                    r'it\.second\.isNotBlank\(\)\s*&&\s*it\.second\s*!=\s*"افتح التطبيق للتفاصيل"',
+                    compact_notify):
+                bad.append("NotifyText does not reject empty or generic-only detail text")
+            if not re.search(r'val\s+safeBody\s*=\s*body\.ifBlank\s*\{\s*"[^"]+"\s*\}', compact_notify):
+                bad.append("NotifyText has no non-empty fallback body")
+            if 'NotifyText.forKind(kind, by, log)' not in compact_center:
+                bad.append("NotificationCenter.event bypasses NotifyText for EventDetails input")
+            if not re.search(r"EventDetails\.booking\s*\(", event_poster) or \
+                    not re.search(r"EventDetails\.payment\s*\(", event_poster):
+                bad.append("booking/payment details are not built by EventDetails")
+            for kind in ("BOOKING", "PAYMENT"):
+                if not re.search(
+                        r"NotificationCenter\.event\([^)]*NotifyText\.KIND_" + kind +
+                        r"[^)]*\bdetails\b", compact_poster):
+                    bad.append("%s detail output does not reach NotificationCenter.event" % kind.lower())
+            for label, code in (("EventDetails", event_details), ("NotifyText", notify_text)):
+                for m in re.finditer(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)", code):
+                    if re.search(r"(phone|mobile)", m.group(1), re.I):
+                        bad.append("%s interpolates phone data into notification text" % label)
+        # **النص العام ممنوع** (قراره 28/12 23:34: كل إشعار يعرّف نفسه). الفحص
+        # القديم كان بيبص على أسماء المتغيرات بس، فمسار النص العام كان بيعدّي.
+        # `NotifyText` مستثنى: عنده الجملة كمقارنة بيرفضها بيها، مش كنص بيتبعت.
+        for p in notif:
+            rel = os.path.relpath(p, root)
+            if os.path.basename(p) == "NotifyText.kt":
+                continue
+            code = strip_comments(read(p))
+            # **رقم الموبايل ممنوع بأي طريقة**: `$name` أو `+ name` أو جمع نصي —
+            # الفحص القديم كان بيمسك الـ`$` بس، فـ`"ت: " + phone` كان بيعدّي.
+            for m in re.finditer(r"[A-Za-z_][A-Za-z0-9_]*", code):
+                if re.search(r"(phone|mobile)", m.group(0), re.I):
+                    bad.append("%s uses %r in notification code" % (rel, m.group(0)))
+                    break
+            for lit in ("افتح التطبيق للتفاصيل", "افتح التنبيهات للتفاصيل"):
+                if lit in code:
+                    bad.append("%s still sends the generic line %r" % (rel, lit))
             for m in re.finditer(r'\$\{?([A-Za-z_][A-Za-z0-9_]*)', code):
                 tok = m.group(1)
-                if re.search(r"(patient|amount|phone|mobile|money|balance|total|price|debt)", tok, re.I):
+                # الأرقام والأسماء مسموحة بقراره؛ **رقم الموبايل لأ** — ده اللي بيتسرّب
+                # لما حد يشوف شاشة مقفولة، وهو اللي لسه الفحص بيمنعه.
+                if re.search(r"(phone|mobile)", tok, re.I):
                     bad.append("%s interpolates %r into a notification string" % (rel, tok))
         if bad:
             check("S12", "notification_text_has_no_patient_data", "FAIL", "; ".join(bad[:6]))
@@ -870,6 +942,89 @@ def main():
           ("%d custom dialog(s) open onto a Surface, and the error log reads the palette"
            % dialogs) if not bare else "; ".join(bare[:6]))
 
+    # S29 the glass is real frost, not a translucent box
+    #
+    # The doctor rejected "liquid glass" twice, and the third attempt shipped a panel whose
+    # fill was 0.46 alpha with no blur at all: the patient names and prices of the list behind
+    # it read straight through the menu items. `Modifier.blur` cannot fix that - it blurs the
+    # element, not what is behind it - so this check pins the mechanism that can: a capture of
+    # the window drawn by hand (never PixelCopy, which would pick up another app's window), at
+    # quarter scale, one box pass, painted inside the panel under the tint, with a shadow, a
+    # sheen and a solid fallback when animators are off.
+    glass_p, frost_p = os.path.join(root, UI_DIR, "Glass.kt"), os.path.join(root, UI_DIR, "Frost.kt")
+    g_bad = []
+    if not os.path.exists(frost_p):
+        g_bad.append("ui/Frost.kt is missing, so nothing captures the layer behind the panel")
+        frost = ""
+    else:
+        frost = strip_comments(read(frost_p))
+        for need, why in (
+            ("Bitmap.createBitmap", "the window is never drawn into a bitmap"),
+            ("view.draw(", "the capture does not draw our own view tree"),
+            ("FLAG_SECURE", "a window marked secure could still be captured"),
+        ):
+            if need not in frost:
+                g_bad.append("ui/Frost.kt: %s" % why)
+        for bad_call, why in (
+            ("PixelCopy", "PixelCopy grabs whatever is on screen, including another app's window"),
+            ("compress(", "the capture is written out as an image file"),
+            ("FileOutputStream", "the capture is written to disk"),
+        ):
+            if bad_call in frost:
+                g_bad.append("ui/Frost.kt: %s" % why)
+        if "fun blur(" not in frost:
+            g_bad.append("ui/Frost.kt: no box blur, so the capture is painted sharp")
+    glass = strip_comments(read(glass_p))
+    panel = function_body(glass, "fun FrostedPanel(") or ""
+    spec = function_body(glass, "object GlassSpec") or ""
+    if not panel:
+        g_bad.append("ui/Glass.kt: FrostedPanel is gone")
+    else:
+        if "drawImage(" not in panel or "srcOffset" not in panel:
+            g_bad.append("FrostedPanel paints no capture of the layer behind it")
+        if "drawRect(" not in panel or "veil" not in panel:
+            g_bad.append("FrostedPanel paints no tint over the capture")
+        if ".blur(" in panel or "Modifier.blur" in panel:
+            g_bad.append("FrostedPanel blurs itself again, which is the bug this check exists for")
+        if "drawOutline(" not in panel:
+            g_bad.append("FrostedPanel has no hairline border")
+        if "shadow(" not in panel:
+            g_bad.append("FrostedPanel has no shadow, so nothing lifts it off the list")
+
+    def spec_num(name, default=None):
+        m = re.search(r"const val %s\s*=\s*([0-9.]+)f?" % name, spec)
+        return float(m.group(1)) if m else default
+
+    if not spec:
+        g_bad.append("ui/Glass.kt: GlassSpec is gone, so the glass numbers have no single home")
+    else:
+        scale = spec_num("CAPTURE_SCALE")
+        if scale != 0.25:
+            g_bad.append("the capture is not at quarter scale (%s)" % scale)
+        if (spec_num("BLUR_RADIUS", 0) or 0) < 4:
+            g_bad.append("the blur radius is too small to hide the text behind the panel")
+        for name in ("VEIL_DARK", "VEIL_LIGHT"):
+            v = spec_num(name)
+            if v is None or not (0.72 <= v <= 0.80):
+                g_bad.append("%s is %s, outside the 0.72-0.80 the panel has to sit in" % (name, v))
+        sh = spec_num("SHADOW_DP")
+        if sh is None or not (20 <= sh <= 24):
+            g_bad.append("the shadow is %sdp, not 20-24dp" % sh)
+        al = spec_num("SHADOW_ALPHA")
+        if al is None or abs(al - 0.28) > 0.02:
+            g_bad.append("the shadow is %s black, not about 28%%" % al)
+        ms = spec_num("SHEEN_MS")
+        if ms is None or not (150 <= ms <= 200):
+            g_bad.append("the sheen is %sms, not 150-200ms" % ms)
+        if "frost = false" not in spec or "sheenMs = 0" not in spec:
+            g_bad.append("reduce motion does not fall back to a solid panel")
+        if "frost = true" not in spec:
+            g_bad.append("the normal opening never asks for a capture")
+    check("S29", "glass_is_real_frost", "PASS" if not g_bad else "FAIL",
+          ("the panel paints a quarter-scale box-blurred capture of our own window under the "
+           "tint, with a 22dp shadow, a 180ms sheen and a solid fallback")
+          if not g_bad else "; ".join(g_bad[:6]))
+
     # S28 the pin on the shipping branch actually guards the APK
     #
     # `.github/signing-pin.txt` was written on main and nothing read it, so it guarded nothing:
@@ -954,6 +1109,62 @@ def main():
             check("S28", "signing_pin_guards_the_apk", "PASS" if why is None else "FAIL",
                   ("the APK is signed by the pinned certificate (%s…)" % got[:16])
                   if why is None else why)
+
+    # S30 the instant poll is reachable, and it never runs on the caller's thread
+    #
+    # The first version of this feature put `InstantPoll.ping(...)` on the line AFTER
+    # `return write(...)` in eight save functions. Kotlin compiles that with a warning and
+    # the call never happens: the save works, the notification is one minute late, and
+    # nothing anywhere says why. The harness caught it (a payment wrote and no call left),
+    # this check keeps it caught.
+    poll_bad = []
+    poll_sites = 0
+    for p in src:
+        if not p.endswith(".kt"):
+            continue
+        body = strip_comments(read(p))
+        lines = body.splitlines()
+        for n, line in enumerate(lines):
+            if "InstantPoll.ping(" not in line:
+                continue
+            poll_sites += 1
+            # The statement before the ping can be a multi-line call (`return write(`
+            # on its own line, `))` four lines later). Walking back one line only reads
+            # `))` and passes the bug — so walk back to where the statement starts:
+            # keep going while the parens are still open.
+            prev = ""
+            back = n - 1
+            while back >= 0 and not lines[back].strip():
+                back -= 1
+            depth = 0
+            while back >= 0:
+                depth += lines[back].count(")") - lines[back].count("(")
+                if depth <= 0:
+                    prev = lines[back].strip()
+                    break
+                back -= 1
+            if prev.startswith("return "):
+                poll_bad.append("%s:%d the ping sits after a return" % (os.path.relpath(p, root), n + 1))
+    core_poll = os.path.join(root, "app/src/main/java/com/drbadr/myclinic/core/InstantPoll.kt")
+    if not os.path.exists(core_poll):
+        poll_bad.append("core/InstantPoll.kt is gone, but save functions still call it")
+    else:
+        body = strip_comments(read(core_poll))
+        if re.search(r"fun ping\(", body) is None:
+            poll_bad.append("InstantPoll has no ping()")
+        else:
+            ping_body = body.split("fun ping(", 1)[1]
+            ping_body = ping_body[:ping_body.find("\n    }")]
+            for forbidden in ("openConnection", "HttpURLConnection", "latch.await", ".get()"):
+                if forbidden in ping_body:
+                    poll_bad.append("ping() itself does %r — that would run on the caller's thread"
+                                    % forbidden)
+            if "scope.launch" not in ping_body:
+                poll_bad.append("ping() does not hand the work to the IO scope")
+    check("S30", "instant_poll_is_reachable_and_off_the_caller_thread",
+          "PASS" if not poll_bad else "FAIL",
+          ("%d ping site(s), each one reachable, and ping() only launches" % poll_sites)
+          if not poll_bad else "; ".join(poll_bad[:6]))
 
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red

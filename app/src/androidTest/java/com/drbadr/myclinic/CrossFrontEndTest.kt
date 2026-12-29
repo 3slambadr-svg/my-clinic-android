@@ -1,6 +1,7 @@
 package com.drbadr.myclinic
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -187,9 +188,10 @@ class CrossFrontEndTest {
      * app.js:5090-5095 — «لم يحضر» refuses to record a miss before the appointment's day:
      * "الميعاد لسه … — الغياب بيتسجل يوم الميعاد".
      *
-     * The app refuses the same way: «لم يحضر» calls followupMissAllowed(f.due, today) first and
-     * only moves the follow-up when the appointment is today or already past; before that it
-     * shows a toast and writes nothing (Screens.kt:439-457, core/FollowupMiss.kt).
+     * The app refuses the same way, but the refusal is now visible instead of a toast:
+     * the chip is drawn disabled (no click action) and the card carries the reason
+     * «الغياب بيتسجل يوم الميعاد · <date>». The rule itself is untouched — a follow-up
+     * is never moved earlier by a miss.
      */
     @Test
     fun missingAFutureFollowUpDoesNotMoveItEarlier() {
@@ -199,7 +201,8 @@ class CrossFrontEndTest {
         repo.addFollowUp(FollowUp("fu1", "p1", "هدى", due, note = "", everyDays = 7))
         showHome(repo)
 
-        rule.onAllNodesWithText("لم يحضر")[0].performScrollTo().performClick()
+        // الزرار بيبان بس مش بيدوس: «مش شغال» كانت شكوى الدكتور، مش إن الدوسة بتعدّل حاجة.
+        rule.onAllNodesWithText("لم يحضر")[0].performScrollTo().assertHasNoClickAction()
         rule.waitForIdle()
 
         val after = repo.followUps().first { it.id == "fu1" }

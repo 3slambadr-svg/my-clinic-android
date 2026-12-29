@@ -71,6 +71,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -82,6 +84,7 @@ import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 
@@ -343,14 +346,25 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                             "ابحث عن مريض بالاسم أو الرقم",
                                             style = TextStyle(fontSize = 17.sp, color = p.muted),
                                             maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            overflow = TextOverflow.Ellipsis,
+                                            // **في نص الخانة** (طلبه 29/12 00:18): كان
+                                            // ملزوق في ناحية العدسة وسايب فراغ كبير على
+                                            // الناحية التانية، فالشكل بيبان مكسور.
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            modifier = Modifier.fillMaxWidth()
                                         )
                                     }
                                     BasicTextField(
                                         value = q,
                                         onValueChange = { q = it },
                                         singleLine = true,
-                                        textStyle = TextStyle(fontSize = 17.sp, color = p.text),
+                                        textStyle = TextStyle(
+                                            fontSize = 17.sp,
+                                            color = p.text,
+                                            // نفس مكان الوقوف: اللي بيكتب بيكمّل في نص
+                                            // الخانة، مش ينط من ناحية لناحية.
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                        ),
                                         cursorBrush = SolidColor(p.primaryDark),
                                         modifier = Modifier.fillMaxWidth()
                                             .focusRequester(focus)
@@ -418,10 +432,24 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         HEAD_ACTIONS.forEach { action ->
+                            // مكان الزرار على الشاشة: الدايرة بتفتح من هنا. **مكان كل
+                            // زرار لوحده** — اللي بيتقاس هو اللي بيتضغط، مش آخر واحد
+                            // اترسم (القمر كان بياخد مكان المحفظة اللي جنبه).
+                            val reveal = LocalThemeReveal.current
+                            val view = androidx.compose.ui.platform.LocalView.current
+                            var at by androidx.compose.runtime.remember(action) {
+                                androidx.compose.runtime.mutableStateOf(Offset.Zero)
+                            }
+                            // **مفيش `clip` على الصندوق اللي شايل الشارة.** القصّ الدايري
+                            // على 40dp كان بيقطع ركن الشارة فوق يمين، فالرقم يبان ناقص
+                            // (شكوى الدكتور 28/12 23:27: «الرقم مش بيبان كامل»). القصّ
+                            // اتنقل جوه على زرار الأيقونة نفسه، والشارة بترسم على الصندوق.
                             Box(
-                                Modifier.size(40.dp).clip(RoundedCornerShape(50)).clickable {
+                                Modifier.size(44.dp)
+                                    .onGloballyPositioned { at = it.boundsInRoot().center }
+                                    .clickable {
                                     when (action) {
-                                        HeadAction.MOON -> state.toggleDark()
+                                        HeadAction.MOON -> if (!reveal.flip(view, state, at)) state.toggleDark()
                                         HeadAction.BELL -> state.open(Route.Notifications)
                                         HeadAction.WALLET -> state.open(Route.Accounts)
                                     }
@@ -445,8 +473,18 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                 // في مساحة الأيقونة بالحرف اللي التطبيق بيرسمه بيه، الشارة
                                 // بترجع نقطة بدل رقم مقصوص — رقم مقصوص أسوأ من نقطة.
                                 val badge = when (action) {
-                                    HeadAction.BELL -> if (unread > 0) (if (unread > 9) "9+" else unread.toString()) else null
-                                    HeadAction.WALLET -> if (todayMoney > 0L) Money.textOf(todayMoney) else null
+                                    // **الرقم كامل، من غير سقف** (طلبه 28/12 23:40): كان
+                                    // بيتقصّر على «9+» والرقم الحقيقي مايبانش.
+                                    HeadAction.BELL -> if (unread > 0) unread.toString() else null
+                                    // الرقم بس من غير «ج.م»: الشارة مش سطر فلوس، والنص
+                                    // الطويل كان بياخد مساحة الأيقونة كلها.
+                                    // **الشارة دي فلوس**: محصّل النهاردة. الشارة كانت
+                                    // بتترسم لكل الحسابات — مساعد من غير «الحسابات» كان
+                                    // بيشوف إجمالي اللي اتلمّ في الهيدر من غير ما يفتح
+                                    // أي شاشة. الزرار بيفضل (بيفتح الحسابات وبقول السبب)،
+                                    // والرقم بس هو اللي بيتقفل.
+                                    HeadAction.WALLET -> if (state.identity.canSeeMoney() && todayMoney > 0L)
+                                        Money.textOf(todayMoney).substringBefore(" ") else null
                                     else -> null
                                 }
                                 if (badge != null) {
@@ -533,27 +571,13 @@ private fun NumberBadge(
     ink: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier
 ) {
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val density = androidx.compose.ui.platform.LocalDensity.current
     val style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold)
-    val needsPx = measurer.measure(
-        androidx.compose.ui.text.AnnotatedString(text),
-        style,
-        maxLines = 1,
-        softWrap = false
-    ).size.width
-    // هامش الشارة من حرف الأيقونة 4dp من كل ناحية، والنص جواه 3+3.
-    val roomDp = 40.dp - 4.dp - 6.dp
-    val fits = with(density) { needsPx.toDp() } <= roomDp
-    if (!fits) {
-        Box(
-            modifier.padding(top = 7.dp, end = 7.dp).size(7.dp)
-                .clip(RoundedCornerShape(50)).background(color)
-        )
-        return
-    }
+    // **الرقم بيترسم دايمًا، ومابيتحولش لنقطة.** قبل كده لو النص مش داخل في 30dp
+    // الشارة بقت نقطة 7dp — الدكتور شاف نقطة حمرا مكان الرقم وسمّاها «الرقم مش بيبان
+    // كامل». الحل: الشارة بتاخد عرضها، والقصّ الدايري على الأيقونة اتشال من الصندوق
+    // اللي شايلها، فبتطلع كاملة فوق يمين.
     Box(
-        modifier.padding(top = 2.dp, end = 2.dp)
+        modifier.padding(top = 1.dp, end = 1.dp)
             .heightIn(min = 14.dp)
             .clip(RoundedCornerShape(50))
             .background(color)
@@ -962,9 +986,10 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         // مابيظهرش في الدرج أصلاً. قبل كده المساعد كان بيشوف «الحسابات» و«التقارير»
         // وبيدوسها فيلاقي شاشة بتقول له مش مسموح — عنصر قايمة بيوعد بحاجة مش موجودة.
         fun allowed(perm: String?): Boolean = perm == null || state.identity.can(perm)
-        DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("book")) DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("patients")) DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
+        // الرئيسية · الحجوزات · المرضى · التقارير اتشالوا من الدرج بأمره (27/12 23:49:
+        // «شيل منها الرئيسية · الحجوزات · المرضي · التقارير» — «اللي انا قولته شيله
+        // والباقي سيبه»). الأربعة دول في الشريط السفلي أصلًا، ووجودهم مرتين في نفس
+        // الشاشة كان بيلخبطه. التنقّل ليهم زي ما هو من الشريط.
         if (allowed("accounts")) DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
         if (allowed("expenses")) DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
         // شارة النواقص على «مستلزمات العيادة» في يوم الطلب بس — زي `supplyNavBadgeHTML`
@@ -983,7 +1008,6 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
             badge = suppliesDue, labelsAlpha = labelsAlpha
         )
         if (allowed("prescribe")) DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("reports")) DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
         val ctx = LocalContext.current
         val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
@@ -997,8 +1021,15 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         Spacer(Modifier.height(8.dp))
         // الوضع الليلي: كان قمر صغير فوق في البار، وبقى صف هنا زي صف «Night mode» في
         // الفيديو — نفس التبديل، بس في مكان بيبان ومش مزحوم.
+        val drawerReveal = LocalThemeReveal.current
+        val drawerView = androidx.compose.ui.platform.LocalView.current
+        var drawerAt by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf(Offset.Zero)
+        }
         Row(
-            Modifier.fillMaxWidth().clickable { state.toggleDark() }
+            Modifier.fillMaxWidth()
+                .onGloballyPositioned { drawerAt = it.boundsInRoot().center }
+                .clickable { if (!drawerReveal.flip(drawerView, state, drawerAt)) state.toggleDark() }
                 .padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1032,21 +1063,9 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
                 )
             }
         }
-        Row(
-            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            LineIcon(R.drawable.ic_logout, 23, p.muted)
-            Text("اقفل الآن", style = TextStyle(fontSize = TS.drawerItem, color = p.text))
-        }
-        Row(
-            Modifier.fillMaxWidth().clickable { state.signOut(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            LineIcon(R.drawable.ic_logout, 23, p.danger)
-            Text("خروج", style = TextStyle(fontSize = TS.drawerItem, color = p.danger))
-        }
+        // «اقفل الآن» و«خروج» اتشالوا من الدرج بأمره (28/12 23:24: «في كلمة اقفل
+        // الآن وخروج برضو هنا شيلهم»). الوظيفتين زي ما هما وطريقهما باقي في
+        // الإعدادات: «اقفل الآن» (`SettingsPage.kt:479`) و«تسجيل الخروج»
+        // (`SettingsPage.kt:137`). اللي اتشال هو المكان المكرر، مش الوظيفة.
     }
 }

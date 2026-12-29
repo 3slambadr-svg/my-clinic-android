@@ -372,7 +372,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
 
     val pendingDelete = deleteToday
     if (pendingDelete != null) {
-        androidx.compose.material3.AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { deleteToday = null },
             title = { Text("احذف الدفعة") },
             text = { Text("الدفعة هتتشال من الحساب. متأكد؟", style = MaterialTheme.typography.bodyLarge) },

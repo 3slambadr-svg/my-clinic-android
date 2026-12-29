@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -108,11 +109,19 @@ fun SignInScreen(state: AppState) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            painterResource(R.drawable.ic_tooth),
+        // **نفس أيقونة اللانشر، مش رسمة متشابهة.** الأصل اللي بيطلع على شاشة
+        // التليفون هو `@mipmap/ic_fg` على خلفية `@color/ic_bg` (الـadaptive icon
+        // في `mipmap-anydpi-v26/ic_launcher.xml`). قبل كده كانت هنا `ic_tooth`،
+        // رسمة تانية بنفس الفكرة — والدكتور طلب نفس الأصل بالحرف (28/12 23:31).
+        androidx.compose.foundation.Image(
+            painter = painterResource(R.mipmap.ic_fg),
             contentDescription = null,
-            tint = p.accent,
-            modifier = Modifier.size(56.dp)
+            modifier = Modifier.size(72.dp)
+                .clip(RoundedCornerShape(18.dp))
+                // نفس خلفية أيقونة اللانشر من نفس المصدر (`@color/ic_bg`)، مش لون
+                // مكتوب بالإيد — بوابة S21 بتمنع اللون الثابت اللي بيتجاهل اللوحة.
+                .background(androidx.compose.ui.res.colorResource(R.color.ic_bg))
+                .padding(6.dp)
         )
         Spacer(Modifier.height(10.dp))
         Text(
@@ -235,7 +244,7 @@ private fun ResetDialog(initialEmail: String, onDismiss: () -> Unit, onSent: (St
     var err by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("استرجاع كلمة السر") },
         text = {
@@ -279,7 +288,7 @@ private fun SignupDialog(onDismiss: () -> Unit, onDone: (String) -> Unit) {
     var err by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("مساعد جديد؟ اعمل حساب") },
         text = {

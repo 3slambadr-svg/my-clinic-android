@@ -316,6 +316,24 @@ object MembershipGate {
      * (النسخ الاحتياطي والتذكيرات) ومالهمش هوية في الذاكرة.
      * أي فشل في القراية = منع.
      */
+    /**
+     * «فلوس للقراية» من مستند العضوية — لنفس سبب [canBrowsePatients]: المستمع اللحظي
+     * بيشتغل من الخدمة الدايمة اللي مالهاش هوية في الذاكرة، والمستودع بيتبني في الشغل
+     * الخلفي من غير `actor`. أي فشل في القراية = منع.
+     */
+    suspend fun canSeeMoney(uid: String): Boolean = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH)
+            .collection("users").document(uid).get().await()
+        val perms = snap.get("perms") as? Map<*, *>
+        snap.exists() && (
+            snap.getString("role") == "admin" ||
+                perms?.get("accounts") == true ||
+                perms?.get(Perms.MONEY_VIEW) == true
+            )
+    } catch (e: Exception) {
+        false
+    }
+
     suspend fun canBrowsePatients(uid: String): Boolean = try {
         val snap = Cloud.db().document(Cloud.CLINIC_PATH)
             .collection("users").document(uid).get().await()

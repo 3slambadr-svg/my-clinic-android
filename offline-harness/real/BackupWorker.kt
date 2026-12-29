@@ -102,6 +102,9 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         return when (val r = DriveBackup(tokens, applicationContext).backupNow(json, "clinic-backup-$stamp.json")) {
             is DriveBackup.Result.Ok<BackupFile> -> {
                 diag.record("BACKUP", "تم", "نسخة احتياطية: ${r.value.name} (${r.value.size} بايت)")
+                // علامة الفحص الدوري: «آخر نجاح» مش «آخر محاولة». من غيرها الفحص
+                // مايعرفش يفرّق بين باكب بيفشل (وبيقول) وباكب مابقاش بيتشغّل أصلاً.
+                HealthState.backupOk(applicationContext)
                 // نجحت: أول فشل بعدها يبلّغ من جديد بدل ما يفضل صامت لآخر اليوم.
                 NotifyGate.clear(applicationContext, DriveAuth.KEY_DRIVE)
                 Result.success()

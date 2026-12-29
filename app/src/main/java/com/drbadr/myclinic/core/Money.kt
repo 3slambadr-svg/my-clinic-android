@@ -30,6 +30,21 @@ enum class PayBucket(val label: String) {
 }
 
 /** حساب زيارة واحدة بالقروش. `paid` هو نصيبها من الدفعات بالتوزيع على الأقدم أول. */
+/**
+ * زيادة مدفوعة على زيارة: اتدفع عليها أكتر من صافيها.
+ *
+ * [payments] هي الدفعات اللي على الزيارة دي (المبلغ واسم اللي سجّله) — السطر اللي
+ * بيتعرض بيسمّيهم، عشان الزيادة تبقى ليها هوية مش رقم سايب.
+ */
+data class VisitCredit(
+    val visitId: String,
+    val at: java.time.Instant,
+    val paid: Long,
+    val net: Long,
+    val excess: Long,
+    val payments: List<Pair<Double, String>>
+)
+
 data class VisitMoney(
     val gross: Long,
     val discount: Long,
@@ -194,6 +209,7 @@ class Money(private val repo: ClinicRepo) {
         var sum = 0L
         for (p in repo.paymentsOf(v.patientId)) {
             if (p.visitId != v.id) continue
+            if (p.isVoided) continue
             val amount = piasters(p.amount)
             if (amount > 0L) sum += amount
         }
@@ -216,6 +232,34 @@ class Money(private val repo: ClinicRepo) {
      * (ممنوع «فاضل −100»)، فالزيادة دي بتظهر في الرصيد كcredit ومش في عمود الزيارات —
      * السطر في تاب الزيارات بيسميها عشان المعادلة تفضل صح في كل الحالات.
      */
+    /**
+     * الزيادة المدفوعة **زيارة زيارة**، ومعاها الدفعات اللي عملتها.
+     *
+     * [visitCredit] بترجّع الرقم الكلي، وكان الرقم ده بيتحسب ومحدش بيعرضه — يعني الزيادة
+     * كانت بتختفي في الرصيد كـcredit من غير سطر يقول منين. القرار (٢٩/١٢): الزيادة
+     * بتتعرض كسطر مستقل باسمها، والدفعات اللي عملوها بيتقالوا، ومايتخصموش من مديونية
+     * زيارة تانية.
+     */
+    fun visitCreditLines(patientId: String): List<VisitCredit> {
+        val pays = repo.paymentsOf(patientId)
+        return repo.visitsOf(patientId).mapNotNull { v ->
+            val paid = visitPaid(v)
+            val net = visitNet(v)
+            val excess = (paid - net).coerceAtLeast(0L)
+            if (excess <= 0L) return@mapNotNull null
+            VisitCredit(
+                visitId = v.id,
+                at = v.at,
+                paid = paid,
+                net = net,
+                excess = excess,
+                payments = pays.filter { it.visitId == v.id && it.amount > 0.0 }
+                    .sortedBy { it.at }
+                    .map { p -> p.amount to p.recordedBy }
+            )
+        }.sortedByDescending { it.at }
+    }
+
     fun visitCredit(patientId: String): Long =
         repo.visitsOf(patientId).sumOf { (visitPaid(it) - visitNet(it)).coerceAtLeast(0L) }
 
@@ -237,11 +281,18 @@ class Money(private val repo: ClinicRepo) {
     fun visitMoney(v: Visit): VisitMoney =
         VisitMoney(visitGross(v), visitDiscount(v), visitNet(v), visitPaid(v), visitState(v))
 
-    /** «فاضل X» / «مسدد» / «بالخصم» / «مدفعش» — ممنوع «مسدد» على زيارة من غير فلوس. */
+    /**
+     * «فاضل X» / «مسدد» / **«زايد X»** / «بالخصم» / «مدفعش» — ممنوع «مسدد» على زيارة من
+     * غير فلوس.
+     *
+     * **«زايد X» قراره ٢٩/١٢**، بنفس صيغة عمود «الباقي» في الصفحة: «لو زاد عن حقي يكتب
+     * زايد كزا، إنما لو مش زايد يكتب مسدد». قبل كده الزيادة كانت بتتقري «مسدد» — نفس
+     * كلمة اللي دفع بالظبط، فالفرق بين ٥٠٠ و٨٠٠ كان بيختفي في الكلمة.
+     */
     fun visitStateText(v: Visit): String {
         val m = visitMoney(v)
         return when (m.state) {
-            VisitState.PAID -> "مسدد"
+            VisitState.PAID -> if (m.paid > m.net) "زايد " + text(m.paid - m.net) else "مسدد"
             VisitState.REMAINING -> "فاضل " + text(m.net - m.paid)
             VisitState.BY_DISCOUNT -> "بالخصم"
             VisitState.UNPAID -> "مدفعش"
@@ -273,6 +324,8 @@ class Money(private val repo: ClinicRepo) {
         var sum = 0L
         // المبلغ السالب مش دفعة: بيتجاهل في الحساب، والكتابة بترفضه (`isValidAmount`).
         for (p in repo.paymentsOf(patientId)) {
+            // **الملغاة مش داخلة** (٢٩/١٢): المبلغ لسه في المستند والسجل، بس مش فلوس.
+            if (p.isVoided) continue
             val amount = piasters(p.amount)
             if (amount > 0L) sum += amount
         }

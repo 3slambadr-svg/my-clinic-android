@@ -458,7 +458,10 @@ class MoneyRulesTest {
         val m = Money(r)
         val v = r.visitsOf("p1").single()
         assertEquals(VisitState.PAID, m.visitState(v))
-        assertEquals("مسدد", m.visitStateText(v))
+        // **قراره ٢٩/١٢**: «لو زاد عن حقي يكتب زايد كزا انما لو مش زايد يكتب مسدد».
+        // زيارة بسعر صفر واتاخد عليها ١٠٠ = زيادة ١٠٠، والرصيد نفسه بيقول «له 100 ج.م».
+        // «مسدد» هنا كانت بتخفي المية اللي على حسابه.
+        assertEquals("زايد 100 ج.م", m.visitStateText(v))
         assertEquals(10000L, m.visitPaid(v))
         assertEquals(0L, m.visitRemaining(v))
         assertEquals("له 100 ج.م", m.owed(m.balance("p1")))

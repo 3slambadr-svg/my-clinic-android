@@ -76,8 +76,18 @@ data class Payment(
      * أثر التعديل: وقت آخر تعديل على المبلغ/الطريقة. `null` = الدفعة زي ما اتسجلت.
      * بيسيب أثر مقروء بدل ما الرقم يتغيّر من غير ما حد يعرف إنه اتغيّر.
      */
-    val editedAt: Instant? = null
-)
+    val editedAt: Instant? = null,
+    /**
+     * الدفعة اتلغت بقرار الدكتور بعد تعارض (٢٩/١٢): المبلغ لسه في المستند، والسجل لسه
+     * فيه مين سجّلها وإمتى — بس **مش بتتحسب** في أي مجموع. ده اللي بيخلي «احتفظ
+     * بالتاني» يتحقق من غير ما يمسح دفعة حصلت فعلًا.
+     */
+    val voidedAt: Instant? = null,
+    val voidedBy: String = ""
+) {
+    /** ملغاة = مش داخلة في أي حساب. */
+    val isVoided: Boolean get() = voidedAt != null
+}
 
 enum class PayMethod(val label: String) {
     CASH("كاش"),
@@ -524,6 +534,13 @@ interface ClinicRepo {
      * وكل تعديل بيسيب أثر: `editedAt` و`editedBy`.
      * الافتراضي فشل مش نجاح: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
      */
+    /**
+     * إلغاء دفعة بقرار بعد تعارض: **بتفضل في السجل** بمبلغها ومين سجّلها، وبتخرج من
+     * المجاميع بس. مش مسح — المسح بيمسح الدليل.
+     */
+    fun voidPayment(id: String, by: String): WriteReceipt =
+        WriteReceipt("payments", id, WriteState.FAILED)
+
     fun editPayment(id: String, amount: Double, method: PayMethod): WriteReceipt =
         WriteReceipt("payments", id, WriteState.FAILED)
 
@@ -1166,6 +1183,24 @@ class DemoRepo(
         val idx = paymentList.indexOfFirst { it.id == id }
         if (idx < 0 || amount <= 0) return WriteReceipt("payments", id, WriteState.FAILED)
         paymentList[idx] = paymentList[idx].copy(amount = amount, method = method, editedAt = Instant.now())
+        queue("payments", id)
+        return WriteReceipt("payments", id, WriteState.QUEUED)
+    }
+
+    /**
+     * الإلغاء بقرار بعد تعارض — بنفس شكل المستودع الحقيقي (`FirestoreRepo.voidPayment`):
+     * الدفعة **بتفضل في السجل** بمبلغها ومين سجّلها، وبتخرج من المجاميع بس (`isVoided`)،
+     * والكتابة بتحمل وقت الإلغاء ومين ألغى.
+     *
+     * ليه ده مهم هنا تحديدًا: الواجهة `ClinicRepo.voidPayment` بترجّع FAILED افتراضيًا،
+     * و`ConflictResolve.keepSecond` بيلغي الأول وبيوقف لو الإلغاء فشل. من غير الدالة دي
+     * نسخة العرض كانت بتقول «مقدرتش» على زر شغال في النسخة الحقيقية — وكل تست على
+     * الجهاز بيمرّ على نسخة العرض، فكان بيقيس سلوك مش موجود في التطبيق اللي الدكتور بيستخدمه.
+     */
+    override fun voidPayment(id: String, by: String): WriteReceipt {
+        val idx = paymentList.indexOfFirst { it.id == id }
+        if (idx < 0) return WriteReceipt("payments", id, WriteState.FAILED)
+        paymentList[idx] = paymentList[idx].copy(voidedAt = Instant.now(), voidedBy = by)
         queue("payments", id)
         return WriteReceipt("payments", id, WriteState.QUEUED)
     }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -76,7 +75,7 @@ fun StorePayDialog(
         "" to amount,
         "" to note,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text(store.name) },
         text = {
@@ -207,7 +206,7 @@ fun DeleteStorePayDialog(
     onCancel: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onCancel,
         title = { Text("مسح الدفعة") },
         text = {

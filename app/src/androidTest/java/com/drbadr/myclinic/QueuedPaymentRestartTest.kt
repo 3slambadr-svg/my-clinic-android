@@ -18,6 +18,7 @@ import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.couldNotRead
+import com.drbadr.myclinic.core.loadError
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
@@ -305,17 +306,42 @@ class QueuedPaymentRestartTest {
         val repo = FirestoreRepo(
             UID, readOnly = false, canBrowsePatients = true, injectedDb = testDb()
         )
-        // الشبكة مقفولة، وفايرستور بيرد على `get()` من الكاش المحلي **بنجاح**. يعني
-        // `loaded` بيبقى true والقراية ناقصة — والفحص القديم هنا كان بيعتبر ده فشل
-        // (`assertFalse(loadOffline(repo))`)، وده كان بيوصف تطبيق سحابي مش تطبيق
-        // الدكتور: التليفون هو الأصل والسحابة للاسترجاع. اللي بيتقاس بدله: التطبيق
-        // يقول إن القراية ناقصة بدل ما يعرض عيادة فاضية كأنها الحقيقة.
+        // الشبكة مقفولة، والرد على `get()` بيتغيّر حسب الجهاز: جهاز شاف السحابة قبل
+        // كده بيرد من الكاش المحلي **بنجاح** (`isFromCache=true`)، وجهاز نضيف مالقاش
+        // كاش **بيفشل**. الاتنين قراية ناقصة، والفحص القديم كان بيعتبر الأول فشل
+        // (`assertFalse(loadOffline(repo))`) وبيتطلب نص رسالة واحد — وده كان بيوصف
+        // تطبيق سحابي مش تطبيق الدكتور: التليفون هو الأصل والسحابة للاسترجاع.
+        // اللي بيتقاس: التطبيق يقول إن القراية ناقصة بأي شكل، بدل ما يعرض عيادة
+        // فاضية كأنها الحقيقة.
         val loaded = loadOffline(repo)
         stage(ctx, "stage-load.txt", "loaded=$loaded couldNotRead=${repo.couldNotRead()}")
+        // **القراية الناقصة ليها شكلين، والفحص كان بيقبل واحد بس.**
+        // `couldNotRead()` معناها بالحرف «كله جه من الكاش وصفر سطور» — يعني الجهاز شاف
+        // السحابة قبل كده مرة، وبعدين قفل النت. الشكل التاني: مفيش كاش أصلاً، فالقراية
+        // **بتفشل** (`lastError != null`) و`couldNotRead()` بترجع false بالتصميم.
+        //
+        // على المحاكي الشكل التاني هو اللي بيحصل دايمًا: التست بيبني تطبيق فايربيز باسمه
+        // ومشروع مش حقيقي (`pointAtNothingReal`)، فكل قراية بترجع فشل. يعني الشرط القديم
+        // (`assertTrue(repo.couldNotRead())`) **مستحيل يعدّي على جهاز نضيف**، وكان بيقف
+        // قبل سطر الصف بأربعة سطور — واللي بيتقري «الصف مش بيتسحب» وهو «التست ماوصلش ليه».
+        //
+        // اللي بيتقاس هنا بدله: القراية **ناقصة بأي شكل**، وده اللي الشاشة بتوعى بيه
+        // (`if (!ready || couldNotRead)`). الشكل «كله من الكاش» نفسه مقيس في الهارنس
+        // على JVM (بلوك G و L) — هناك الكاش بيتحكم فيه، وهنا لأ.
+        val shape = when {
+            !repo.isLoaded() -> "failed"
+            repo.couldNotRead() -> "cache-only"
+            else -> "full"
+        }
+        stage(
+            ctx, "read-shape.txt",
+            "shape=$shape loaded=$loaded isLoaded=${repo.isLoaded()} " +
+                "couldNotRead=${repo.couldNotRead()} error=${repo.loadError()}"
+        )
         assertTrue(
-            "قراية كلها من الكاش لازم تتعلّم إنها ناقصة — من غير كده قايمة فاضية " +
-                "بتتقري «عيادة فاضية» مش «مش قادر أقرا»",
-            repo.couldNotRead()
+            "الشبكة مقفولة والقراية طلعت كاملة (shape=$shape) — التست مش بيقيس الحالة " +
+                "اللي بيدّعيها، فأي حكم بعده مالوش معنى",
+            shape != "full"
         )
 
         val pay = repo.paymentsOf(PATIENT_ID).singleOrNull()
@@ -336,7 +362,13 @@ class QueuedPaymentRestartTest {
         renderPayments(repo)
         // سطر «مفيش نت» بيتقاس **قبل** السحب: هو فوق القايمة، والسحب لتحت بيطلعه من
         // الشاشة على 384x592dp — فطلبه بعد السحب كان بيتناقض مع طلب إن الصف يبان.
-        rule.onNode(hasText("مفيش نت ومفيش حاجة محفوظة", substring = true)).assertIsDisplayed()
+        //
+        // والنص اللي بيتطلب هو اللي الشكلين بيتشاركوا فيه («اتأكد من النت»)، مش نص واحد
+        // منهم: الشاشة بتقول «مفيش نت ومفيش حاجة محفوظة» في حالة الكاش، و«البيانات ما
+        // اتحمّلتش من السحابة» في حالة الفشل — والاتنين معناهم واحد للدكتور، والاتنين
+        // بيقولوا له يتأكد من النت. طلب نص واحد منهم كان بيخلّي الفحص يعدّي على جهاز
+        // واحد بس ويحمرّ على التاني من غير عيب في التطبيق.
+        rule.onNode(hasText("اتأكد من النت", substring = true)).assertIsDisplayed()
         // وبعدين الصف: بيتسحب ليه، وبيتقاس **حجمه من التخطيط** وبعده **ظهوره**.
         try {
             // التاج شرطي (`writeStateOf(...) != ACKED`)، فلو الحالة بقت ACKED في نص التست
@@ -366,9 +398,21 @@ class QueuedPaymentRestartTest {
             // شافت الدفعة» وماطبعش سطرَي الحجم)، والملف بيتسحب في الأرتيفاكت.
             val rowSize = row.size
             val rowVisible = row.boundsInRoot
+            // **القياس لازم يقول على أنهي شاشة.** «الصف ظاهر» على تابلت مش دليل على إنه
+            // ظاهر على 384x592dp، واللانة اللي بتشغّل التست ده بتتقري كأنها قاست الشاشة
+            // الصغيرة. فمقاس النافذة بيتكتب في نفس السطر مع مقاس الصف واللستة، والحكم
+            // اللي تحت بيتقاس على اللي اتكتب ده — مش على الشاشة اللي اللانة فاكرة نفسها فيها.
+            val density = ctx.resources.displayMetrics.density
+            val windowPx = rule.onRoot().fetchSemanticsNode().size
+            val listSize = rule.onNodeWithTag("payments_list").fetchSemanticsNode().size
+            val floorPx = Math.round(48f * density)
             stage(
                 ctx, "queued-row.txt",
-                "size=${rowSize.width}x${rowSize.height}px visible=${rowVisible.width}x${rowVisible.height}px"
+                "window=${windowPx.width}x${windowPx.height}px " +
+                    "(${(windowPx.width / density).toInt()}x${(windowPx.height / density).toInt()}dp) " +
+                    "list=${listSize.width}x${listSize.height}px " +
+                    "size=${rowSize.width}x${rowSize.height}px " +
+                    "visible=${rowVisible.width}x${rowVisible.height}px"
             )
             // `stage` بتلف الكتابة في runCatching، فملف مرحلة فاشل بيسيب التست يعدّي وهو
             // فاكر إنه سجّل دليل. اللانة بتقرا الملف ده كدليل، فغيابه لازم يبان هنا بالاسم
@@ -381,6 +425,17 @@ class QueuedPaymentRestartTest {
             assertTrue(
                 "الصف متحطّ بمساحة ${rowSize.width}x${rowSize.height}px — لازم يبقى له عرض وارتفاع",
                 rowSize.width > 0 && rowSize.height > 0
+            )
+            // الأرضية اللي الصف بيدّعيها (48dp) بتتقاس بالبكسل، مش «أكبر من صفر»: صف
+            // بارتفاع ٣px بيعدّي «أكبر من صفر» وهو مش صف حد يقدر يدوس عليه.
+            assertTrue(
+                "ارتفاع الصف ${rowSize.height}px أقل من الأرضية 48dp = ${floorPx}px",
+                rowSize.height >= floorPx
+            )
+            // ونفس الحاجة في العرض: صف متلمّ لصفر عرض موجود في الشجرة وبلا معنى على الشاشة.
+            assertTrue(
+                "عرض الصف ${rowSize.width}px من ${listSize.width}px — مش واخد عرض اللستة",
+                rowSize.width * 2 >= listSize.width
             )
             // وبعد السحب لازم يبقى **ظاهر**: الجزء المقصوص منه على الشاشة مش فاضي.
             println("QUEUED-ROW: visible=${rowVisible.width}x${rowVisible.height}px")

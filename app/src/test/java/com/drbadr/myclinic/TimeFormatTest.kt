@@ -91,8 +91,7 @@ class TimeFormatTest {
      */
     @Test
     fun `the booking log line shows the time in twelve hour form`() {
-        val (_, body) = EventDetails.booking(
-            name = "منى سعيد",
+        val (_, body) = EventDetails.booking(true, name = "منى سعيد",
             day = "16/12/2026",
             time = "16:30",
             service = "حشو",
@@ -105,7 +104,7 @@ class TimeFormatTest {
     /** الدفعة مالهاش وقت، فالسطر مايتغيّرش — التحويل مابيضيفش حاجة مش موجودة. */
     @Test
     fun `a payment line has no time to convert`() {
-        val (_, body) = EventDetails.payment(Role.ADMIN, "منى سعيد", "250 ج.م", "كاش", "منى")
+        val (_, body) = EventDetails.payment(true, "منى سعيد", "250 ج.م", "كاش", "منى")
         assertEquals("250 ج.م · كاش · سجّلها منى", body)
     }
 

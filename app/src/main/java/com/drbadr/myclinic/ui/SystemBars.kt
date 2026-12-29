@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 
 /**
@@ -21,7 +22,7 @@ import androidx.core.view.WindowCompat
  * بأيقونات غلط لما الوضع يتغيّر والتطبيق مفتوح.
  */
 @Composable
-fun SystemBarIcons(dark: Boolean) {
+fun SystemBarIcons(dark: Boolean, background: androidx.compose.ui.graphics.Color? = null) {
     val view = LocalView.current
     if (view.isInEditMode) return
     SideEffect {
@@ -29,6 +30,21 @@ fun SystemBarIcons(dark: Boolean) {
         WindowCompat.getInsetsController(activity.window, view).apply {
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark
+        }
+        // **شريط الحالة بلون التطبيق، مش أسود** (طلبه 28/12 23:44). على أندرويد 15
+        // `statusBarColor` بقى متجاهل، فالمهم هو خلفية النافذة نفسها: اللي بيتحط هنا
+        // هو اللي بيبان ورا الساعة والأيقونات. بيتغيّر مع الدارك/اللايت لأنه من اللوحة.
+        background?.let { bg ->
+            @Suppress("DEPRECATION")
+            activity.window.statusBarColor = bg.toArgb()
+            @Suppress("DEPRECATION")
+            activity.window.navigationBarColor = bg.toArgb()
+            activity.window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(bg.toArgb()))
+            // **والـDecorView كمان.** مقاس على الإيميوليتور 29/12: التطبيق بقى ليل
+            // والشريط فوق فضل أبيض. التطبيق edge-to-edge، فالشريط بيبان منه اللي
+            // ورا المحتوى — وخلفية النافذة لوحدها مابتغطيهوش. الـDecorView بيغطي
+            // النافذة كلها، فهو اللي بيلوّن الشريط فعلًا.
+            activity.window.decorView.setBackgroundColor(bg.toArgb())
         }
     }
 }

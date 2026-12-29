@@ -37,7 +37,18 @@ data class Palette(
     /** الزجاج المحايد: أبيض نهارًا وأسود مرفوع ليلًا — من غير أي صبغة. */
     val glassVeil: Color,
     /** حبر الأيقونات غير النشطة جوه الشريط. */
-    val iconInk: Color
+    val iconInk: Color,
+    /**
+     * الزجاج: لمعة السطح وحرفه وسُمكه وظلّه.
+     *
+     * الأربعة دول في اللوحة مش أرقام في `Glass.kt` — البوابة بتقرا أي لون ثابت
+     * مش متبوّب على اللوحة على إنه نسيان للوضع الليلي، وأبيض ٠٫١ وأسود ٠٫١٦ في
+     * نص الـcomposable هو بالظبط اللون اللي بيتنسى.
+     */
+    val glassSheen: Color,
+    val glassEdge: Color,
+    val glassFoot: Color,
+    val glassShadow: Color
 )
 
 val LightPalette = Palette(
@@ -66,7 +77,12 @@ val LightPalette = Palette(
     infoWeak = Color(0xFFE9F1FB),
     onFill = Color(0xFFFFFFFF),
     glassVeil = Color(0xFFFFFFFF),
-    iconInk = Color(0xFF33404B)
+    iconInk = Color(0xFF33404B),
+    glassSheen = Color(0xFFFFFFFF),
+    glassEdge = Color(0xFFFFFFFF),
+    // سُمك نهارًا: خط دافي غامق، مش أسود صريح — أسود على لوح لبن بيبان حبر.
+    glassFoot = Color(0xFF3A3228),
+    glassShadow = Color(0xFF000000)
 )
 
 val DarkPalette = Palette(
@@ -92,7 +108,12 @@ val DarkPalette = Palette(
     infoWeak = Color(0xFF13202E),
     onFill = Color(0xFF131C24),
     glassVeil = Color(0xFF1C2126),
-    iconInk = Color(0xFFFFFFFF)
+    iconInk = Color(0xFFFFFFFF),
+    glassSheen = Color(0xFFFFFFFF),
+    glassEdge = Color(0xFFFFFFFF),
+    // وسُمكه ليلًا: خط أبيض خافت — أسود على لوح غامق مابيبانش أصلاً.
+    glassFoot = Color(0xFFFFFFFF),
+    glassShadow = Color(0xFF000000)
 )
 
 val LocalPalette = staticCompositionLocalOf { LightPalette }

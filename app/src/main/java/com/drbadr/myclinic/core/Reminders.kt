@@ -109,7 +109,11 @@ object Reminders {
             Reminder(
                 key = "fu-" + now.toLocalDate(),
                 title = "متابعات مستحقة النهاردة",
-                body = followUps.size.toString() + " متابعة مستحقة — افتح الرئيسية",
+                // **أسماء أصحاب المتابعات في النص** (قراره 28/12 23:34: كل إشعار يعرّف
+                // نفسه). كان «N متابعة مستحقة — افتح الرئيسية» والأسماء في السجل بس.
+                body = followUps.size.toString() + " متابعة: " +
+                    followUps.take(NAMES_SHOWN).joinToString("، ") { it.first } +
+                    (if (followUps.size > NAMES_SHOWN) " وكمان " + (followUps.size - NAMES_SHOWN) else ""),
                 route = "home",
                 details = followUps
             )
@@ -124,7 +128,8 @@ object Reminders {
         accountsAllowed: Boolean,
         day: DayNumbers?,
         week: PeriodNumbers?,
-        month: PeriodNumbers?
+        month: PeriodNumbers?,
+        year: PeriodNumbers? = null
     ): List<Reminder> {
         if (now.hour < EVENING_HOUR) return emptyList()
         val today = now.toLocalDate()
@@ -139,6 +144,8 @@ object Reminders {
             if (day != null) out.add(dayReminder(today, day))
             if (week != null && now.dayOfWeek == DayOfWeek.SATURDAY) out.add(weekReminder(week))
             if (month != null && now.dayOfMonth == 1) out.add(monthReminder(month))
+            // التقرير السنوي زي الشهري بالحرف (طلبه 28/12 23:32): أول يوم في السنة.
+            if (year != null && now.dayOfMonth == 1 && now.monthValue == 1) out.add(yearReminder(year))
         }
         return out
     }
@@ -162,12 +169,29 @@ object Reminders {
             .map { it.id + ":" + debtMark(it.days) + ":" + (it.lastActivity ?: "") }
             .sorted()
             .joinToString("|")
+        // **«مديونية — الاسم / المبلغ · متأخر N يوم»** (طلبه 28/12 23:34). مريض
+        // واحد: اسمه في العنوان وسطر واحد تحته. أكتر من واحد: سطر لكل واحد (أول
+        // [NAMES_SHOWN])، والباقي بيتعدّ — وإشعار واحد بمفتاح ثابت، مش إشعار لكل
+        // مريض، عشان الساعة 9 بالليل ماتبقاش 30 إشعار.
+        val shown = due.take(NAMES_SHOWN)
+        val more = if (due.size > NAMES_SHOWN) "وكمان " + (due.size - NAMES_SHOWN) + " تاني" else ""
+        val title = if (due.size == 1) {
+            "مديونية — " + due[0].name
+        } else {
+            "مديونية — " + Ar.count(due.size, "", "مريض واحد", "مريضين", "مرضى", "مريض")
+        }
+        val body = if (due.size == 1) {
+            due[0].owed + " · " + Ar.overdueByDays(due[0].days.toInt())
+        } else {
+            (shown.map { it.name + " · " + it.owed + " · " + Ar.overdueByDays(it.days.toInt()) } +
+                listOfNotNull(more.ifBlank { null })).joinToString("\n")
+        }
         return Reminder(
             key = key,
-            title = "تذكير مديونية",
-            body = "عندك " + due.size + " مريض متأخر — افتح الحسابات",
+            title = title,
+            body = body,
             route = "accounts",
-            details = due.map { it.name to (it.owed + " · متأخر " + it.days + " يوم") }
+            details = due.map { it.name to (it.owed + " · " + Ar.overdueByDays(it.days.toInt())) }
         )
     }
 
@@ -184,6 +208,14 @@ object Reminders {
         title = "تقرير الأسبوع",
         body = "من " + Fmt.date(week.from) + " لـ " + Fmt.date(week.to) + ": محصّل " +
             week.collected + " · مصروفات " + week.spent + " · الصافي " + week.net,
+        route = "reports"
+    )
+
+    private fun yearReminder(year: PeriodNumbers): Reminder = Reminder(
+        key = "year-" + year.from.year,
+        title = "تقرير السنة",
+        body = "من " + Fmt.date(year.from) + " لـ " + Fmt.date(year.to) + ": محصّل " +
+            year.collected + " · مصروفات " + year.spent + " · الصافي " + year.net,
         route = "reports"
     )
 

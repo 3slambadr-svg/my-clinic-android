@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -76,7 +75,7 @@ fun StoreOrderButtons(
     }
 
     if (confirmSent) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { confirmSent = false },
             title = { Text("تم الإرسال") },
             text = { Text("تحوّل ${Ar.items(items.size)} لـ «اتطلب»؟") },
@@ -105,7 +104,7 @@ fun MoveSupplyDialog(
     onMoved: (String) -> Unit
 ) {
     val options = local.stores.filter { it.id != item.storeId }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("تحويل الصنف") },
         text = {

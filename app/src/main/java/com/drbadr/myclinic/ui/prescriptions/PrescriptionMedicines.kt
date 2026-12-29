@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Drug
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.drugPickerView
+import com.drbadr.myclinic.ui.GlassAlertDialog
 
 /**
  * قايمة الأدوية المحفوظة (SPEC 4.9): بتفلتر بالعربي وانت بتكتب (أي جزء من الاسم)،
@@ -103,7 +103,7 @@ fun MedicinePicker(
     }
 
     askDelete?.let { m ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { askDelete = null },
             title = { Text("تحذف الدواء ده؟") },
             text = { Text("تحذف «${m.name}» من قائمة الأدوية؟ مش هيرجع تاني.") },

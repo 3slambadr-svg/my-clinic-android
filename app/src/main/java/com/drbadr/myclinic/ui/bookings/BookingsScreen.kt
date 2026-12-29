@@ -25,7 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.drbadr.myclinic.ui.GlassAlertDialog
+import com.drbadr.myclinic.ui.GlassBackdrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -475,7 +476,7 @@ fun BookingsPage(state: AppState) {
     }
 
     state.refusal?.let { r ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { state.refusal = null },
             title = { Text("محتاج حاجة كمان") },
             text = { Text(r.cause, style = TextStyle(fontSize = TS.body)) },
@@ -653,10 +654,12 @@ private fun BookingActionSheet(
     val canBook = state.identity.can("book")
     val canMoney = state.identity.can("accounts")
     val open = booking.status != BookingStatus.DONE && booking.status != BookingStatus.CANCELLED
-    AlertDialog(
-        onDismissRequest = onClose,
+    // **زجاج، مش سطح مصمت** (طلبه 28/12 23:43: «الحوارات مش زجاجية»). نفس
+    // `FrostedPanel` اللي الشريط السفلي شغال بيه — مفيش ستايل تاني.
+    com.drbadr.myclinic.ui.GlassDialog(
+        onDismiss = onClose,
         title = { Text(booking.patientName + " · " + Fmt.time(booking.at), style = TextStyle(fontSize = TS.h2)) },
-        text = {
+        body = {
             Column {
                 if (canCheckin && booking.status == BookingStatus.BOOKED) SheetItem("وصل (تسجيل حضور)") {
                     onMove(BookingStatus.ARRIVED, "اتسجل حضوره")
@@ -686,7 +689,7 @@ private fun BookingActionSheet(
                 if (canDelete) SheetItem("حذف", danger = true) { onDelete() }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text("إغلاق") } }
+        confirm = { TextButton(onClick = onClose) { Text("إغلاق") } }
     )
 }
 
@@ -710,7 +713,7 @@ private fun CancelBookingDialog(
     onClose: () -> Unit,
     onConfirm: (String, String) -> Unit
 ) {
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("إلغاء الحجز") },
         text = {
@@ -755,7 +758,7 @@ private fun DeleteBookingDialog(
 ) {
     val visits = state.repo.visitsOf(booking.patientId).filter { it.bookingId == booking.id }
     val fromFollowUp = booking.isFollowUp || state.repo.followUps().any { it.bookingId == booking.id }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("حذف الحجز") },
         text = {
@@ -832,21 +835,37 @@ internal fun CheckoutDialog(
     // طريقة تسجّل خدمة تانية اتعملت في نفس الزيارة — ودي نص «خلص وحساب» عند الدكتور.
     // النص بيتخزن سطر لكل خدمة («اسم\tسعر») عشان يفضل مع الدوران زي باقي الحقول.
     var extrasText by rememberSaveable { mutableStateOf("") }
-    var newServiceName by rememberSaveable { mutableStateOf("") }
-    var newServicePrice by rememberSaveable { mutableStateOf("") }
+    // سطر لكل خدمة: «المعرّف \t الاسم \t السعر». **المعرّف من قايمة الأسعار** —
+    // قبل كده كان بيتكتب فاضي، فسطر الزيارة ماكانش مربوط بالخدمة اللي في القايمة.
     val extras = remember(extrasText) {
         extrasText.split('\n').mapNotNull { line ->
             val parts = line.split('\t')
-            if (parts.size != 2) null
-            else parts[0].trim().takeIf { it.isNotEmpty() }?.let { name ->
+            if (parts.size != 3) null
+            else parts[1].trim().takeIf { it.isNotEmpty() }?.let { name ->
                 // amountOf مش toDoubleOrNull: الدكتور بيكتب ٢٥ بأرقام عربية على تليفون
                 // مصري، وtoDoubleOrNull بترجّع null عليها — الخدمة تبقى صفر في الحساب.
-                name to amountOf(parts[1])
+                Triple(parts[0].trim(), name, amountOf(parts[2]))
             }
         }
     }
-    val extraTotal = round2(extras.sumOf { it.second })
+    val extraTotal = round2(extras.sumOf { it.third })
     val totalDue = round2(price + extraTotal)
+
+    /**
+     * خدمة بتتضاف من قايمة الأسعار، بمعرّفها.
+     *
+     * **الكتابة الحرة اتشالت خلاص** (قراره 28/12 23:40: «مش المفروض اما بخلص اختار
+     * خدمه»). الخدمة اللي مش في القايمة بتتضاف من الإعدادات، مش بتتكتب هنا.
+     */
+    fun addExtra(id: String, name: String, amount: Double) {
+        val wasWhole = paidText.trim() == totalDue.toLong().toString() || paidText.isBlank()
+        val clean = round2(amount)
+        extrasText = (extrasText.split('\n').filter { it.isNotBlank() } +
+            (id + "\t" + name + "\t" + clean.toLong())).joinToString("\n")
+        // لو المدفوع كان مساوي الإجمالي القديم، بيتحرك مع الإجمالي الجديد — الدكتور مش
+        // مطالب يجمع في دماغه.
+        if (wasWhole) paidText = round2(totalDue + clean).toLong().toString()
+    }
     // ---- «الميعاد الجاي (متابعة)»: نفس قسم شاشة «خلص الحساب» في الصفحة (`ckFollowupHTML`،
     // app.js:4089). الميعاد اللي في الخانة وقت «حفظ» هو اللي بيتحفظ، وفاضي = مفيش متابعة.
     // `openFu` هي المتابعة القايمة اللي بتظهر في الخانة وبيتغير ميعادها من هنا — لو فيه.
@@ -892,7 +911,7 @@ internal fun CheckoutDialog(
         // سعر الحجز صافي بعد الخصم، فسطر الخدمة بياخد الإجمالي والخصم بيتسجل لوحده.
         val lines = buildList {
             if (booking.serviceName.isNotBlank()) add(VisitLine(booking.serviceId, booking.serviceName, round2(w.gross)))
-            extras.forEach { (name, amount) -> add(VisitLine("", name, round2(amount))) }
+            extras.forEach { (id, name, amount) -> add(VisitLine(id, name, round2(amount))) }
         }
         // خصم أكبر من سعر الحجز: الزيارة تتسجل بخصم قد سعرها، والزيادة سطر على حساب
         // المريض — من غيرها الـ200 الزيادة كانت بتختفي والرصيد يفضل صفر (SPEC 5.3/M2).
@@ -936,7 +955,12 @@ internal fun CheckoutDialog(
         if (!hideMoney && paid > 0.0) {
             when (val result = recordPayment(
                 state, booking.patientId, paid, method, at, "حساب الحجز", visitId,
-                paymentId = "pay" + booking.id
+                // **كل دفعة سجل لوحدها** — قرار الدكتور ٢٩/١٢. المعرّف الثابت
+                // `"pay" + booking.id` كان بيخلي دفعتين على نفس الحجز يكتبوا نفس
+                // المستند: التانية بتمسح الأولى في صمت (وكانت كمان سبب إن دفعة
+                // اتاخدت مرتين تبان دفعة واحدة). `recordPayment` بيعمل معرّف فريد
+                // افتراضيًا، فمابنمررش واحد ثابت.
+                paymentId = com.drbadr.myclinic.core.newId("pay")
             )) {
                 is PaymentResult.Refused -> text = "الزيارة اتسجلت بس الدفعة مرفوضة: " + result.cause
                 is PaymentResult.Recorded -> if (result.state == WriteState.FAILED) {
@@ -964,7 +988,7 @@ internal fun CheckoutDialog(
     }
 
     if (!canMoney) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = onClose,
             title = { Text("خلص الحجز") },
             text = { Text("هيتسجل زيارة بالخدمات. الفلوس والحساب عند المدير.", style = TextStyle(fontSize = TS.body)) },
@@ -975,7 +999,10 @@ internal fun CheckoutDialog(
     }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = p.surface) {
+        // شاشة كاملة زجاج زي `EditMoneyDialog`: `Surface` شفاف (بوابة S27 محتاجاه)
+        // و`GlassBackdrop` جواه، والمحتوى والأزرار المثبتة زي ما هي بالحرف.
+        Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
+            GlassBackdrop {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberKeptScroll("bookingsscreen:2")).padding(16.dp)
@@ -997,7 +1024,7 @@ internal fun CheckoutDialog(
                         Text("خصم " + Fmt.money(discount), style = TextStyle(fontSize = TS.secondary, color = p.muted))
                     }
                     // الخدمات اللي اتضافت هنا — كل واحدة بسطرها وبسعرها، وبتتشال بـ«×»
-                    extras.forEachIndexed { index, (name, amount) ->
+                    extras.forEachIndexed { index, (_, name, amount) ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 "• " + name + " — " + Fmt.money(round2(amount)),
@@ -1010,40 +1037,35 @@ internal fun CheckoutDialog(
                             }) { Text("×") }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedTextField(
-                            value = newServiceName,
-                            onValueChange = { newServiceName = it },
-                            singleLine = true,
-                            placeholder = { Text("خدمة زيادة", style = TextStyle(fontSize = TS.secondary)) },
-                            modifier = Modifier.weight(2f).testTag("checkout_service_name")
+                    // قايمة الأسعار: دوسة على الخدمة بتضيفها بسعرها. الكتابة الحرة
+                    // (تحت) فضلت زي ما هي — خيار تاني مش بديل.
+                    val priceList = state.repo.services().filter { it.active }
+                    if (priceList.isNotEmpty()) {
+                        Text(
+                            "اختار خدمة من قايمة الأسعار",
+                            style = TextStyle(fontSize = TS.fieldLabel, color = p.muted),
+                            modifier = Modifier.padding(top = 10.dp)
                         )
-                        OutlinedTextField(
-                            value = newServicePrice,
-                            onValueChange = { newServicePrice = it },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            placeholder = { Text("السعر", style = TextStyle(fontSize = TS.secondary)) },
-                            modifier = Modifier.weight(1f).testTag("checkout_service_price")
-                        )
-                        Button(onClick = {
-                            val name = newServiceName.trim()
-                            if (name.isEmpty()) {
-                                error = "اكتب اسم الخدمة الأول"
-                            } else {
-                                val wasWhole = paidText.trim() == totalDue.toLong().toString() || paidText.isBlank()
-                                val amount = round2(amountOf(newServicePrice))
-                                extrasText = (extrasText.split('\n').filter { it.isNotBlank() } +
-                                    (name + "\t" + amount.toLong())).joinToString("\n")
-                                newServiceName = ""
-                                newServicePrice = ""
-                                error = null
-                                // لو المدفوع كان مساوي الإجمالي القديم، بيتحرك مع الإجمالي
-                                // الجديد — الدكتور مش مطالب يجمع في دماغه.
-                                if (wasWhole) paidText = round2(totalDue + amount).toLong().toString()
+                        FlowRow(
+                            Modifier.fillMaxWidth().padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            priceList.forEach { s ->
+                                OutlinedButton(
+                                    onClick = { addExtra(s.id, s.name, s.price); error = null },
+                                    modifier = Modifier.testTag("checkout_pick_" + s.id)
+                                ) {
+                                    Text(
+                                        s.name + " · " + Fmt.money(s.price),
+                                        style = TextStyle(fontSize = TS.secondary)
+                                    )
+                                }
                             }
-                        }) { Text("إضافة") }
+                        }
                     }
+                    // **مفيش كتابة حرة هنا** (قراره 28/12 23:40). الخدمة بتتاختار من
+                    // قايمة الأسعار فوق بس، واللي مش في القايمة بيتضاف من الإعدادات.
                     Spacer(Modifier.height(10.dp))
                     Text(
                         "الإجمالي بعد الخصم: " + Fmt.money(totalDue),
@@ -1143,6 +1165,7 @@ internal fun CheckoutDialog(
                     Button(onClick = { submit(false) }, modifier = Modifier.weight(2f)) { Text("حفظ") }
                 }
             }
+            }
         }
     }
 }
@@ -1185,22 +1208,6 @@ private fun BookingFormDialog(
     val canMoney = state.identity.can("accounts")
     val canBook = state.identity.can("book")
     val money = Money(state.repo)
-
-    /**
-     * الرجوع من الفورم بيقفل الفورم، وخلاص.
-     *
-     * قبل كده الفورم كان معتمد على `onDismissRequest` بتاع الحوار لوحده، والتطبيق
-     * كله فيه `BackHandler` واحد في `App.kt` بيتفعّل لما `canGoBack` تبقى true —
-     * وهي true على شاشة الحجوزات (مش الرئيسية). الرجوع كان بيترمي بين الاتنين:
-     * حوار في نافذة تانية ومعالج في نافذة النشاط. النتيجة اللي الدكتور شافها إن
-     * الرجوع على فورم نصّه مكتوب كان بيقفل حاجة تانية غير الفورم، أو بيقفل الفورم
-     * ويسيب نصه وراه.
-     *
-     * الحارس هنا بيرجّع الرجوع للفورم بالظبط: نداء واحد، يقفل الفورم، من غير ما
-     * يلمس مسار التنقل. و`onDismissRequest` بتاع الحوار لسه شغال لو الرجوع جه من
-     * نافذة الحوار — الاتنين بينادوا نفس `onClose`، فمفيش أثر مزدوج.
-     */
-    androidx.activity.compose.BackHandler(enabled = true) { onClose() }
 
     // الحقول بتفضل مع الدوران: الفورم ده اللي بيتكتب فيه اسم مريض جديد قدامه.
     // القيم اللي الفورم فتح عليها. الرجوع بيسأل بس لو الدكتور غيّر حاجة عنها —
@@ -1252,6 +1259,25 @@ private fun BookingFormDialog(
         wasHour to hour,
         wasMinute to minute,
     )
+    // **الرجوع بقى من مكان واحد.** الفورم بيسجّل نفسه مالك لمفتاح الرجوع وهو مفتوح،
+    // فقرار التطبيق (`core/BackStep.kt`) مابينقلش الشاشة وهو على الشاشة — وده اللي كان
+    // بيسيب الحوار فوق شاشة تانية (شبح). والنداء بيروح للحارس، مش لـ`onClose` مباشرة:
+    // فورم فيه اسم ورقم بيسأل «فيه بيانات مش محفوظة» قبل ما يرمي اللي اتكتب.
+    //
+    // `rememberUpdatedState` مش رفاهية: `guard` بيتعمل من جديد مع كل إعادة رسم بقيمة
+    // `dirty` الحالية، والقفل اللي بيمسك أول نسخة كان بيرد على فورم فاضي حتى بعد ما
+    // يتكتب فيه — يعني يسأل غلط أو مايسألش خالص.
+    val backOut by androidx.compose.runtime.rememberUpdatedState<() -> Unit> { guard.close(onClose) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        state.modalBack = {
+            backOut()
+            true
+        }
+        onDispose { state.modalBack = null }
+    }
+    // ونفس الطريق لو الدوسة وصلت لنافذة الحوار نفسها (مش لنافذة النشاط).
+    androidx.activity.compose.BackHandler(enabled = true) { backOut() }
+
     var saving by rememberSaveable { mutableStateOf(false) }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     // منتقي التاريخ والوقت بتوعنا: منتقي أندرويد بيرسم اسم الشهر بلغة الجهاز
@@ -1380,7 +1406,9 @@ private fun BookingFormDialog(
     }
 
     Dialog(onDismissRequest = { guard.close(onClose) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = p.surface) {
+        // نفس الزجاج: «حجز جديد» و«تعديل حجز» شاشة واحدة، والعنوان هو اللي بيتغيّر.
+        Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
+            GlassBackdrop {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberKeptScroll("bookingsscreen:3")).padding(16.dp)
@@ -1398,6 +1426,7 @@ private fun BookingFormDialog(
 
                     // ---------- المريض
                     Text("المريض", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    Spacer(Modifier.height(6.dp))
                     if (patient != null) {
                         Text("المريض: " + patient.name, style = TextStyle(fontSize = TS.body, color = p.text))
                         val info = buildList {
@@ -1447,8 +1476,12 @@ private fun BookingFormDialog(
                     }
 
                     // ---------- مريض جديد
-                    Spacer(Modifier.height(10.dp))
+                    // في التعديل والمريض متحدد، الحقول دي مش بتتقرا في الحفظ،
+                    // فإظهارها كان بوعد إن الحجز هيتبدّل لمريض تاني وهو مش هيحصل.
+                    if (editing == null || patientId == null) {
+                    Spacer(Modifier.height(14.dp))
                     Text("أو مريض جديد", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    Spacer(Modifier.height(6.dp))
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it; error = null },
@@ -1456,6 +1489,7 @@ private fun BookingFormDialog(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().focusRequester(nameFocus).testTag("booking_new_name")
                     )
+                    Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = newPhone,
                         onValueChange = { newPhone = it },
@@ -1464,6 +1498,7 @@ private fun BookingFormDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier.fillMaxWidth()
                     )
+                    Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = address,
                         onValueChange = { address = it },
@@ -1472,15 +1507,18 @@ private fun BookingFormDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (newName.trim().isNotEmpty() && patientId != null) {
+                        Spacer(Modifier.height(6.dp))
                         Text(
                             "الحجز هيتسجل لمريض جديد: " + newName.trim(),
                             style = TextStyle(fontSize = TS.secondary, fontWeight = FontWeight.Bold, color = p.warn)
                         )
                     }
+                    }
 
                     // ---------- الخدمات
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(14.dp))
                     Text("الخدمات (اختياري)", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    Spacer(Modifier.height(6.dp))
                     if (serviceName.isNotBlank()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(serviceName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
@@ -1509,6 +1547,7 @@ private fun BookingFormDialog(
 
                     // ---------- الخصم والإجمالي (لـ«الحسابات» بس)
                     if (canMoney) {
+                        Spacer(Modifier.height(14.dp))
                         OutlinedTextField(
                             value = discountText,
                             onValueChange = { discountText = it },
@@ -1517,6 +1556,7 @@ private fun BookingFormDialog(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth()
                         )
+                        Spacer(Modifier.height(6.dp))
                         Text(
                             "الإجمالي بعد الخصم: " + Fmt.money(net),
                             style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
@@ -1524,8 +1564,9 @@ private fun BookingFormDialog(
                     }
 
                     // ---------- الميعاد
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(14.dp))
                     Text("الميعاد", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    Spacer(Modifier.height(6.dp))
                     // زرارين التاريخ والوقت في صف ثابت: `SmallButton` بيكتب سطر واحد
                     // (`maxLines = 1, softWrap = false`)، فعند 2.0 الأول بياخد الصف كله
                     // والتاني بيتقصّ من غير نقط. `FlowRow` بينزل التاني سطر لوحده.
@@ -1538,7 +1579,7 @@ private fun BookingFormDialog(
                     }
 
                     // ---------- ملاحظات
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(14.dp))
                     OutlinedTextField(
                         value = notes,
                         onValueChange = { notes = it },
@@ -1554,6 +1595,7 @@ private fun BookingFormDialog(
                         Text(if (editing != null) "حفظ التعديل" else "حفظ الحجز")
                     }
                 }
+            }
             }
         }
     }
@@ -1603,7 +1645,7 @@ private fun ServicePickerDialog(
     var customName by remember { mutableStateOf("") }
     var customPrice by remember { mutableStateOf("") }
     val services = state.repo.services().filter { it.active }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("اختار الخدمة") },
         text = {
@@ -1664,7 +1706,7 @@ private fun NumericDateDialog(
     var m by remember { mutableStateOf(Fmt.two(initial.monthValue)) }
     var y by remember { mutableStateOf(initial.year.toString()) }
     val parsed = Fmt.day(d + "/" + m + "/" + y)
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("التاريخ", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)) },
         text = {
@@ -1741,7 +1783,7 @@ private fun TwelveHourTimeDialog(
     val preview = if (ok) Fmt.time(
         LocalDate.now().atTime(out24, mi!!).atZone(java.time.ZoneId.systemDefault()).toInstant()
     ) else ""
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("الوقت", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)) },
         text = {

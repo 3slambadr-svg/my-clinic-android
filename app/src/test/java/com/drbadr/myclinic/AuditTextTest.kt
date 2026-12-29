@@ -10,26 +10,31 @@ import org.junit.Test
 /**
  * نص إشعار المسح: إيه اللي بيبان على الشاشة، وإيه اللي بيتسجل في السجل.
  *
- * الدكتور طلب ٢٨/١٢ إن مسح الحجز ومسح الدفعة يوصلوه. القاعدة زي باقي الإشعارات:
- * الشاشة المقفولة مافيهاش اسم مريض ولا مبلغ، والاسم والمبلغ في سطر السجل المحلي
- * على جهاز المدير — والسجل ده للمدير بس.
+ * الدكتور طلب ٢٨/١٢ إن مسح الحجز ومسح الدفعة يوصلوه، وطلب كمان (28/12 23:34) إن
+ * كل إشعار يقول هو إيه ومين عمل إيه: **«مسح ملف — منى» / «مسحه سارة»**. الاسم كان
+ * محبوس في السجل، والسطر كان بيقول «افتح التنبيهات للتفاصيل».
+ *
+ * والمبلغ بيفضل في سطر السجل المحلي بس — رقم فلوس مش لازم يعدّي في نص إشعار.
  */
 class AuditTextTest {
 
     @Test
-    fun everyDeleteHasItsOwnTitle() {
-        assertEquals("ملف مريض اتمسح", AuditText.title(Audit.KIND_DELETE))
-        assertEquals("حجز اتمسح", AuditText.title(Audit.KIND_BOOKING_DELETE))
-        assertEquals("دفعة اتمسحت", AuditText.title(Audit.KIND_PAYMENT_DELETE))
+    fun everyDeleteNamesWhatWasDeletedAndWhose() {
+        assertEquals("مسح ملف — منى", AuditText.title(Audit.KIND_DELETE, "منى"))
+        assertEquals("مسح حجز — منى", AuditText.title(Audit.KIND_BOOKING_DELETE, "منى"))
+        assertEquals("مسح دفعة — منى", AuditText.title(Audit.KIND_PAYMENT_DELETE, "منى"))
     }
 
     @Test
-    fun theVisibleBodyNamesTheAssistantAndNothingElse() {
-        val body = AuditText.body("سارة")
-        assertTrue(body.contains("سارة"))
-        assertFalse("مفيش رقم في نص الإشعار: $body", body.any { it.isDigit() })
-        assertFalse("مفيش كلمة فلوس: $body", body.contains("ج.م"))
-        // ومفيش اسم مريض: الدالة مابتديهاش اسم مريض أصلاً.
+    fun aMissingNameIsSaidNotLeftBlank() {
+        assertEquals("مسح ملف — من غير اسم", AuditText.title(Audit.KIND_DELETE, ""))
+    }
+
+    @Test
+    fun theVisibleBodyNamesWhoDeletedIt() {
+        assertEquals("مسحه سارة", AuditText.body("سارة"))
+        // مفيش «افتح التنبيهات للتفاصيل» في أي مسار: اللي مش معروف بيتشال.
+        assertEquals("", AuditText.body(""))
     }
 
     @Test
@@ -49,11 +54,5 @@ class AuditTextTest {
             "ونص الإشعار اللي بيبان على الشاشة مافيهوش المبلغ",
             AuditText.body("سارة").contains("1,250")
         )
-    }
-
-    @Test
-    fun aMissingNameIsSaidNotLeftBlank() {
-        val (title, _) = AuditText.detail(Audit.KIND_DELETE, "", "سارة", "")
-        assertEquals("ملف مريض اتمسح: من غير اسم", title)
     }
 }

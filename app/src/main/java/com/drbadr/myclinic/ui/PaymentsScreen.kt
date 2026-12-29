@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
 import androidx.compose.material3.Surface
@@ -223,23 +223,36 @@ fun PaymentsScreen(state: AppState) {
                                 if (queuedNow) testTag = "queued_row"
                             }
                     ) {
-                        // **المبلغ ليه مكانه على 2.0 مهما كان طول الاسم.**
-                        // الصف `SpaceBetween` من غير `weight`: النص الأول بياخد العرض
-                        // اللي هو محتاجه (على 2.0 الاسم الطويل 4-5 سطور بعرض الصف كله)،
-                        // والمبلغ بيتزنق في اللي فاضل — صفر أو بره الصف. نفس العيب اللي
-                        // اتصلح في ليستة المرضى بـ`weight(1f)` على العمود.
-                        // من 1.5 وفوق الاسم بياخد `weight` والمبلغ بياخد حاجته الأول؛
-                        // تحت 1.5 الصف زي ما هو بالحرف.
-                        val keepAmount = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
+                        // **المبلغ ليه مكانه على أي خط وأي عرض — والاسم هو اللي يتنازل.**
+                        //
+                        // `Row` بيقيس الأولاد بالترتيب: اللي مالوش `weight` بيتقاس الأول
+                        // بالعرض اللي فاضل، واللي ليه `weight` بيتقاس بعده. الصف ده كان
+                        // من غير `weight` خالص، فالاسم (اللي مالوش weight) بيتقاس الأول
+                        // وياخد اللي هو عايزه، والمبلغ بيتقاس بـ**صفر** اللي فاضل —
+                        // صف من غير فلوس، وده أسوأ حاجة على شاشة فلوس.
+                        //
+                        // `weight(1f)` على الاسم بيخلّي المبلغ يتقاس **الأول** بالعرض
+                        // الكامل، فالاسم مايقدرش ياخد منه حاجة أبداً — مش «غالباً» ولا
+                        // «على 2.0» بس.
+                        //
+                        // و`fill = false` مقصودة: الاسم بياخد قدّ اللي هو محتاجه لما
+                        // يبقى فاضل مكان (نفس الشكل بالحرف على الخط العادي)، وبس يبقى
+                        // هو اللي بيتقصّر (وبيلفّ سطر زيادة) لما مايفضلش.
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
                                 patient?.name ?: "—",
-                                if (keepAmount) Modifier.weight(1f) else Modifier,
+                                Modifier.weight(1f, fill = false),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            if (keepAmount) Spacer(Modifier.width(8.dp))
-                            MoneyText(money, money.piasters(pay.amount), MaterialTheme.colorScheme.onSurface)
+                            Spacer(Modifier.width(8.dp))
+                            // العلامة على صندوق حوالين المبلغ: الفحص بيقيس عرض المبلغ
+                            // نفسه، مش عرض الصف. وبيقراها من الشجرة **غير المدمجة**
+                            // (`useUnmergedTree`)، لأن الصف عنده `mergeDescendants` فالتاج
+                            // ده بيختفي من الشجرة المدمجة و`onNodeWithTag` مابتلاقيهوش.
+                            Box(Modifier.testTag("row_amount")) {
+                                MoneyText(money, money.piasters(pay.amount), MaterialTheme.colorScheme.onSurface)
+                            }
                         }
                         Text(
                             Fmt.dateTime(pay.at) + " · " + pay.method.label +
@@ -267,7 +280,7 @@ fun PaymentsScreen(state: AppState) {
 
     val pendingDelete = deleting
     if (pendingDelete != null) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text("مسح الدفعة") },
             text = {
@@ -327,11 +340,27 @@ private fun PaymentBox(content: @Composable () -> Unit) {
 @Composable
 internal fun PaymentWriteLine(state: AppState, paymentId: String, onRetry: () -> Unit = {}) {
     val write = writeStateOf(state.repo, "payments", paymentId)
+    // **التعارض قبل أي حالة تانية** (قراره ٢٩/١٢): الدفعة اللي ليها تعارض مابتقولش
+    // «هتتبعت» ولا «خلصت» — بتقول إن فيه سؤال مستني قراره، والصف بيفضل كده لحد ما يجاوب.
+    // قراية `revision` بتخلي الصف يتمرّس لما الطابور يتغيّر — من غيرها العلم بيتغيّر
+    // والصف بيفضل على كلامه القديم (ده اللي حصل على الجهاز).
+    val rev = state.revision
+    val conflicted = com.drbadr.myclinic.core.PaymentConflicts
+        .all(androidx.compose.ui.platform.LocalContext.current)
+        .any { it.paymentId == paymentId }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // **القرص رفض الكتابة**: ممنوع الصف يقول «مستني يتبعت» والطابور مش على الجهاز.
+        // ده كان أسوأ حالة في التطبيق: الدكتور يقفل ويحسب الدفعة محفوظة وهي مش موجودة.
+        val diskFailed = com.drbadr.myclinic.core.Outbox.lastPersistFailed &&
+            write != WriteState.ACKED
         Text(
-            writeLabel(write),
+            when {
+                conflicted -> "متعارضة — راجع"
+                diskFailed -> "الكتابة على التليفون فشلت — راجع مساحة الجهاز"
+                else -> writeLabel(write)
+            },
             style = MaterialTheme.typography.bodyMedium,
-            color = when (write) {
+            color = if (conflicted || diskFailed) MaterialTheme.colorScheme.error else when (write) {
                 WriteState.ACKED -> MaterialTheme.colorScheme.onSurface
                 WriteState.QUEUED -> MaterialTheme.colorScheme.primary
                 WriteState.FAILED -> MaterialTheme.colorScheme.error
@@ -396,7 +425,7 @@ internal fun PaymentDialog(
     var visitId by remember(patientId) { mutableStateOf(unpaidVisits.firstOrNull()?.id ?: "") }
 
     if (!state.identity.can("accounts")) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = onDismiss,
             title = { Text("دفعة جديدة") },
             text = { Text("الحساب ده مش مسموح له بتسجيل دفعة. الدكتور يقدر يفعّل «الحسابات» من الإعدادات ← المستخدمين والصلاحيات.") },
@@ -487,7 +516,9 @@ internal fun PaymentDialog(
     // الكارت القديم كان أطول من المساحة فوق الكيبورد، فالكيبورد أو لوحة الحافظة بتغطي
     // «احفظ» — واللي مش شايف الزرار بيدوس عليه مرتين ومفيش حاجة بتحصل.
     Dialog(onDismissRequest = { guard.close(onDismiss) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        // الشاشة الكاملة زجاج زي `EditMoneyDialog`: `Surface` شفاف و`GlassBackdrop` جواه.
+        Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Transparent) {
+            GlassBackdrop {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(
                     Modifier
@@ -651,6 +682,7 @@ internal fun PaymentDialog(
                         modifier = Modifier.weight(2f)
                     ) { Text(if (saving) "بيتحفظ…" else "احفظ") }
                 }
+            }
             }
         }
     }

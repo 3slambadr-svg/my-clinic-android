@@ -136,12 +136,38 @@ object FakeServer {
         return t
     }
 
+    /**
+     * قواعد فايرستور بترفض القراية (PERMISSION_DENIED) — مش نت مقطوع. الفرق مهم:
+     * الأولى نهائية على الجهاز ده، والتانية بتتصلح لوحدها.
+     */
+    var denyReads = false
+
     fun read(path: String): Task<DocumentSnapshot> {
         val t = Task<DocumentSnapshot>()
+        if (denyReads) {
+            log.add("DENIED $path")
+            t.fail(FirebaseFirestoreException("PERMISSION_DENIED: no", FirebaseFirestoreException.Code.PERMISSION_DENIED))
+            return t
+        }
         when (mode) {
             Mode.PENDING -> {}
             Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
             Mode.ONLINE -> { log.add("GET $path"); t.succeed(DocumentSnapshot(path.substringAfterLast('/'), docs[path], DocumentReference(path))) }
+        }
+        return t
+    }
+
+    fun <T> transaction(block: (Transaction) -> T): Task<T> {
+        val t = Task<T>()
+        when (mode) {
+            Mode.PENDING -> {}
+            Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE"))
+            Mode.ONLINE -> {
+                val tx = Transaction()
+                val out = block(tx)
+                tx.commit()
+                t.succeed(out)
+            }
         }
         return t
     }
@@ -168,6 +194,15 @@ class FirebaseFirestore private constructor() {
     fun document(path: String): DocumentReference = DocumentReference(path)
     fun collection(path: String): CollectionReference = CollectionReference(path)
     fun batch(): WriteBatch = WriteBatch()
+
+    /**
+     * transaction: بيقرا الحالة الحالية، بينادي البلوك، وبعدين بينفّذ الكتابات.
+     *
+     * ليه موجود: كتابة الدفعة بقت في transaction (٢٩/١٢) عشان جهازين مايمسحوش بعض.
+     * من غير الستب ده الهارنس مابيكومپايلش خالص — وده اللي حصل على `3daf295`.
+     * الفيك مش بيعمل تعارض حقيقي: بيقرا ثم بيكتب، زي السيرفر اللي ماعليهوش زحمة.
+     */
+    fun <T> runTransaction(block: (Transaction) -> T): Task<T> = FakeServer.transaction(block)
 }
 
 class DocumentReference(val path: String) {
@@ -176,6 +211,13 @@ class DocumentReference(val path: String) {
     fun collection(name: String): CollectionReference = CollectionReference("$path/$name")
     fun set(fields: Map<String, Any?>, options: SetOptions): Task<Void?> = FakeServer.set(path, fields)
     fun update(fields: Map<String, Any>): Task<Void?> = FakeServer.update(path, fields)
+    /**
+     * المجموعة اللي فيها المستند — بيتحسب من المسار نفسه (`a/b/c/d` → `a/b/c`).
+     * محتاجة في كتابة التعارض: مستند جنب الدفعة على نفس المسار.
+     */
+    val parent: CollectionReference
+        get() = CollectionReference(path.substringBeforeLast('/'))
+
     fun get(): Task<DocumentSnapshot> = FakeServer.read(path)
     fun delete(): Task<Void?> = FakeServer.delete(path)
     /**
@@ -286,6 +328,32 @@ class WriteBatch {
             FakeServer.Mode.ONLINE -> { deletes.forEach { FakeServer.docs.remove(it) }; t.succeed(null) }
         }
         return t
+    }
+}
+
+/**
+ * الـtransaction في الفيك: القراية من نفس الحالة اللي في الذاكرة، والكتابة بتتنفّذ
+ * بعد ما البلوك يخلص. `FieldValue` هنا مجرد علامة — الفيك مابيمثّلش طوابع وقت.
+ */
+class Transaction {
+    private val pending = mutableListOf<() -> Unit>()
+    fun get(ref: DocumentReference): DocumentSnapshot = FakeServer.documentSnapshot(ref.path)
+    fun set(ref: DocumentReference, fields: Map<String, Any?>) {
+        pending.add { FakeServer.set(ref.path, fields) }
+    }
+    internal fun commit() { pending.forEach { it() } }
+}
+
+/**
+ * `FieldValue.serverTimestamp()` — في الفيك علامة فاضية. الهارنس مابيمثّلش طوابع
+ * وقت من السيرفر، وأي كود بيقراها بيقرا `null`.
+ *
+ * مكانها هنا مش في `firebase.kt`: الكود بينادي عليها بالاسم الكامل
+ * `com.google.firebase.firestore.FieldValue`، والملف التاني في باكدج تاني.
+ */
+class FieldValue private constructor() {
+    companion object {
+        fun serverTimestamp(): FieldValue = FieldValue()
     }
 }
 

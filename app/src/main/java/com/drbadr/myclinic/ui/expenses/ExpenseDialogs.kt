@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -86,7 +86,7 @@ internal fun ExpenseDialog(
     // الأنواع اللي بتتعرض: القايمة + نوع المصروف نفسه لو النوع ده اتشال منها بعد ما
     // اتسجل (المصروفات القديمة مابتتغيّرش، والدكتور لازم يشوف نوعها متعَلِّم).
     val chips = ExpenseCats.forEditing(cats, editing?.type.orEmpty())
-    var cat by remember(pick) {
+    var cat by androidx.compose.runtime.saveable.rememberSaveable(pick) {
         mutableStateOf(
             pick?.takeIf { it.isNotBlank() }
                 ?: if (editing == null) (cats.firstOrNull() ?: ExpenseCats.OTHER)
@@ -94,12 +94,12 @@ internal fun ExpenseDialog(
                 else ExpenseCats.forSaving(editing.type)
         )
     }
-    var amount by remember { mutableStateOf(editing?.let { plainAmount(it.amount) } ?: "") }
-    var dateText by remember {
+    var amount by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(editing?.let { plainAmount(it.amount) } ?: "") }
+    var dateText by androidx.compose.runtime.saveable.rememberSaveable {
         mutableStateOf(Fmt.date(editing?.at ?: Instant.now()))
     }
-    var note by remember { mutableStateOf(editing?.note ?: "") }
-    var line by remember { mutableStateOf<String?>(null) }
+    var note by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(editing?.note ?: "") }
+    var line by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     // المصروف فلوس خارجة: معرّف واحد للمحاولة + حارس، بيتحفظوا مع الدوران.
     val attempt = rememberWriteAttemptFor(editing?.id, "ex")
     var saving by remember { mutableStateOf(false) }
@@ -110,7 +110,7 @@ internal fun ExpenseDialog(
         Fmt.date(editing?.at ?: Instant.now()) to dateText,
         (editing?.note ?: "") to note,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text(if (editing == null) "مصروف جديد" else "تعديل المصروف") },
         text = {
@@ -247,8 +247,8 @@ internal fun ExpenseCatDialog(
     onSaved: (String, String) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
-    var line by remember { mutableStateOf<String?>(null) }
-    AlertDialog(
+    var line by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("نوع مصروف جديد") },
         text = {

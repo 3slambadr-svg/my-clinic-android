@@ -9,8 +9,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import com.drbadr.myclinic.BuildConfig
+import com.drbadr.myclinic.R
+import java.time.Instant
 
 /**
  * خدمة في المقدمة بتخلّي التطبيق عايش، فالـ`addSnapshotListener` بتاع `EventFeed`
@@ -22,18 +26,42 @@ import com.drbadr.myclinic.BuildConfig
  * بيرجع من الأول كل مرة التطبيق يرجع للمقدمة — يعني طول ما الدكتور بيستخدم التطبيق
  * الفوري شغال، ولو سابه مقفول أكتر من ٦ ساعات بيرجع للمزامنة كل ربع ساعة.
  *
- * الإشعار الدايم: «العيادة شغالة» وبس. مفيش اسم مريض ولا مبلغ ولا عدد — الإشعار ده
- * بيتشاف على شاشة القفل، وأي حد بيشيل الموبايل بيقراه.
+ * الإشعار الدايم: «العيادة شغالة» وسطر بيقول آخر مزامنة كانت إمتى. مفيش اسم مريض
+ * ولا مبلغ ولا عدد — الإشعار ده بيتشاف على شاشة القفل، وأي حد بيشيل الموبايل بيقراه.
  */
 class ClinicLiveService : Service() {
 
     companion object {
         const val CHANNEL = "clinic-live"
         const val NOTIF_ID = 7001
-        private const val TEXT = "العيادة شغالة"
+
+        /** عنوان الشريط: قصير وثابت — اللي بيتغيّر هو السطر اللي تحته. */
+        private const val TITLE = "العيادة شغالة"
+
+        /** كل قد إيه الشريط يسأل «فيه مزامنة جديدة؟» — قراية من التفضيلات، من غير شبكة. */
+        private const val EVERY_MS = 60_000L
 
         private const val PREFS = "clinic_live"
         private const val K_ON = "enabled"
+
+        /**
+         * السطر بيقول هو بيعمل إيه **وآخر مزامنة كانت إمتى** (طلبه 28/12 23:32)، بدل
+         * وصف عام. الوقت من [NotifyHealth] — نفس المصدر اللي صفحة الإشعارات بتعرضه،
+         * فالسطر والشاشة مابيقولوش حاجتين مختلفين. مفيش وقت = بنقول كده، مش بنخمّن.
+         */
+        fun line(ctx: Context): String {
+            val at = NotifyHealth.lastCheckAt(ctx)
+            val whenText = if (at <= 0L) "لسه ما زامنش" else Fmt.time(Instant.ofEpochMilli(at))
+            // **الحقيقة مش الشعار.** «متصل بالسحابة» كانت بتتقال والنت واقف؛
+            // `NetWatch.online` عارف الشبكة، و`NotifyHealth.stale` عارف لو آخر
+            // مزامنة بقالها كتير.
+            val state = when {
+                !NetWatch.online(ctx) -> "مفيش نت"
+                NotifyHealth.stale(ctx) -> "آخر مزامنة قديمة"
+                else -> "متصل"
+            }
+            return state + " · آخر مزامنة " + whenText + " · بيستقبل حجوزات ودفعات"
+        }
 
         /** المفتاح في صفحة الإشعارات. مفتوح افتراضياً لأنه هو اللي وافق عليه. */
         fun enabled(ctx: Context): Boolean =
@@ -63,6 +91,26 @@ class ClinicLiveService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private val handler = Handler(Looper.getMainLooper())
+    private var painted = ""
+
+    /** كل دقيقة: لو آخر مزامنة اتغيّرت، السطر يتغيّر معاها. */
+    private val tick = object : Runnable {
+        override fun run() {
+            paint()
+            handler.postDelayed(this, EVERY_MS)
+        }
+    }
+
+    /** الشريط بيتحدّث لما السطر يتغيّر بس — مش كل دقيقة إشعار زي ما هو. */
+    private fun paint() {
+        val text = line(this)
+        if (text == painted) return
+        painted = text
+        val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        runCatching { mgr.notify(NOTIF_ID, build()) }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notif = build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -73,8 +121,12 @@ class ClinicLiveService : Service() {
         // الخدمة هي اللي بتحمي العملية، ودي حاجة تانية خالص عن إن فيه مستمع مربوط.
         // العملية لما تترجع بعد ما النظام قتلها مفيش فيها `Activity`، ومفيش `onResume`
         // هيتنادى — فالمستمع كان بيفضل مقطوع والشريط يقول «العيادة شغالة».
+        painted = line(this)
         NotifyHealth.serviceStarted(this)
         EventFeed.startFromService(this)
+        // من هنا الشريط بيتحدّث لوحده لما المزامنة تحصل — من غير ما حد ينادي الخدمة.
+        handler.removeCallbacks(tick)
+        handler.postDelayed(tick, EVERY_MS)
         // START_STICKY: لو النظام قتلها، بيرجّعها. ولو مارجعهاش، فتح التطبيق بيبدأها
         // تاني — واللي بيحصل في الحالتين إن الفوري يتأخر، مش إن حاجة تضيع.
         return START_STICKY
@@ -96,6 +148,7 @@ class ClinicLiveService : Service() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(tick)
         // الخدمة هي اللي بخلّي العملية عايشة. وقفت = العملية هتتقفل، فمستمع فاضل مربوط
         // على عملية ميتة مالوش لازمة. والتطبيق مفتوح = المستمع بتاعه، مش بتاع الخدمة.
         if (!Foreground.active) EventFeed.stop()
@@ -119,9 +172,13 @@ class ClinicLiveService : Service() {
         )
         val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this)
-        return b.setContentTitle(TEXT)
-            .setContentText("بيستقبل حجوزات ودفعات")
-            .setSmallIcon(android.R.drawable.stat_notify_sync)
+        return b.setContentTitle(TITLE)
+            .setContentText(line(this))
+            // **أيقونة التطبيق، مش `stat_notify_sync`** (طلبه 28/12 23:32): الضرس
+            // الصغير الأبيض في الشريط، والأيقونة الكبيرة اللي على اللانشر في الظلة.
+            .setSmallIcon(R.drawable.ic_stat_tooth)
+            .setLargeIcon(NotificationCenter.largeIconBitmap(this))
+            .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setContentIntent(pi)
             .build()

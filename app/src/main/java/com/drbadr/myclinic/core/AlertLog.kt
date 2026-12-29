@@ -137,13 +137,17 @@ object AlertLog {
         val (title, body) = Notify.textFor("test", "")
         val n = NotificationCompat.Builder(ctx, Notify.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tooth)
+            // زرار «جرّب إشعار» كان الوحيد من غير الأيقونة الكبيرة.
+            .setLargeIcon(NotificationCenter.largeIconBitmap(ctx))
             .setContentTitle(title)
             .setContentText(body)
             .setAutoCancel(true)
             .setContentIntent(open)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
-        NotificationManagerCompat.from(ctx).notify((System.currentTimeMillis() % 100000).toInt(), n)
+        // **معرّف في نطاق لوحده.** `currentTimeMillis() % 100000` كان بيقع جوه نطاق
+        // `nextId()` (1000..101000)، فإشعار «جرّب» كان ممكن يمسح بانر حقيقي.
+        NotificationManagerCompat.from(ctx).notify(900000 + (System.currentTimeMillis() % 90000).toInt(), n)
         record(ctx, title, body)
         return true
     }

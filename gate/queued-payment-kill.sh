@@ -78,7 +78,7 @@ fi
 # ---- 1) امسح أثر أي جري قديم: pid قديم أو طابور قديم بيتقروا كأنهم من الجري ده
 if [ "$abort" -eq 0 ]; then
   adb shell am force-stop "$Q_PKG" >/dev/null 2>&1 || true
-  adb shell run-as "$Q_PKG" rm -f shared_prefs/outbox.xml files/queued/read-data-ok.txt files/queued/stage-load.txt files/queued/queued-row.txt files/queued/payments-semantics.txt files/queued/payments-screen.png > "$OUT/wipe.txt" 2>&1 || true
+  adb shell run-as "$Q_PKG" rm -f shared_prefs/outbox.xml files/queued/read-data-ok.txt files/queued/stage-load.txt files/queued/read-shape.txt files/queued/queued-row.txt files/queued/payments-semantics.txt files/queued/payments-screen.png > "$OUT/wipe.txt" 2>&1 || true
   if adb shell run-as "$Q_PKG" ls shared_prefs/outbox.xml 2>/dev/null | tr -d '\r' | grep -q outbox; then
     note SEED-NEVER-STARTED "ملف الطابور القديم ماتمسحش — الطابور اللي هيتقاس مش مضمون إنه من الجري ده"
     abort=1; failed=1
@@ -207,8 +207,12 @@ if [ "$abort" -eq 0 ]; then
     # فاضي، وملف فاضي في الأرتيفاكت بيبان كأنه دليل.
     data_ok=$(adb shell run-as "$Q_PKG" cat files/queued/read-data-ok.txt 2>/dev/null | tr -d '\r')
     stage_load=$(adb shell run-as "$Q_PKG" cat files/queued/stage-load.txt 2>/dev/null | tr -d '\r')
+    # شكل القراية الناقصة (فشل / كله من الكاش): الحكم تحت بيفرق بينهم، والأرتيفاكت
+    # لازم يقول أنهي واحد حصل — من غير السطر ده «القراية ناقصة» كلام مش مقيس.
+    read_shape=$(adb shell run-as "$Q_PKG" cat files/queued/read-shape.txt 2>/dev/null | tr -d '\r')
     [ -n "$data_ok" ] && printf '%s\n' "$data_ok" > "$OUT/read-data-ok.txt"
     [ -n "$stage_load" ] && printf '%s\n' "$stage_load" > "$OUT/stage-load.txt"
+    [ -n "$read_shape" ] && printf '%s\n' "$read_shape" > "$OUT/read-shape.txt"
     if [ -n "$data_ok" ]; then
       note SCREEN-DID-NOT-SHOW-QUEUED "مرحلة read قرت الدفعة من الطابور ($data_ok) والشاشة ماعرضتش الصف — الطابور عاش، العرض اللي وقع (شوف phase-read.txt)"
     elif [ -n "$stage_load" ]; then

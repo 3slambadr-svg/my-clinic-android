@@ -1,6 +1,5 @@
 package com.drbadr.myclinic.ui
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,7 +54,7 @@ fun rememberDirtyGuard(vararg changes: Pair<Any?, Any?>): DirtyGuard {
 @Composable
 fun UnsavedChangesDialog(guard: DirtyGuard, onDiscard: () -> Unit) {
     if (!guard.asking) return
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.keep() },
         title = { Text("فيه بيانات مش محفوظة") },
         text = { Text("تقفل؟ اللي كتبته هيترمي.") },

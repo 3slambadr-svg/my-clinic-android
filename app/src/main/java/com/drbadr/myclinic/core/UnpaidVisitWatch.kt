@@ -63,10 +63,14 @@ object UnpaidVisit {
             Duration.between(v.at, now).toMinutes() >= graceMinutes
     }
 
-    fun title(): String = "زيارة من غير دفع"
+    /**
+     * **الاسم في العنوان** (قراره 28/12 23:34: كل إشعار يقول إيه ومين). الاسم كان
+     * بيتقرا من مستند المريض وبعدين يترمي في سطر السجل، والشاشة تقول «افتح الحسابات».
+     */
+    fun title(name: String): String = "زيارة من غير دفع — " + name.ifBlank { "من غير اسم" }
 
-    /** اللي بيبان على الشاشة: مفيش اسم ولا مبلغ. */
-    fun body(): String = "مفيش دفعة اتسجلت ومفيش متابعة — افتح الحسابات"
+    /** اللي بيبان على الشاشة: إيه اللي حصل. مفيش سطر بيوعد بتفاصيل. */
+    fun body(): String = "مفيش دفعة اتسجلت ومفيش متابعة"
 
     /** سطر السجل المحلي على جهاز المدير: الاسم واليوم. */
     fun detail(patientName: String, at: Instant): Pair<String, String> {
@@ -203,7 +207,7 @@ class SweepWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                     app,
                     "unpaid:" + v.id,
                     Long.MAX_VALUE / 4,
-                    UnpaidVisit.title(),
+                    UnpaidVisit.title(name),
                     UnpaidVisit.body(),
                     "accounts",
                     listOf(UnpaidVisit.detail(name, v.at))

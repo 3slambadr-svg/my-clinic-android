@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -40,6 +39,7 @@ import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.refuse
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
@@ -116,13 +116,60 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         Unit
     }
     val ctx = LocalContext.current
-    val money = remember(state.revision, patientId) { patientMoney(state.repo, patientId) }
+    val money = remember(state.revision, patientId) {
+        patientMoney(
+            state.repo,
+            patientId,
+            // التعارض المستني قرار بيتشال من الإجمالي، والزيادة المدفوعة ليها سطرها.
+            com.drbadr.myclinic.core.PaymentConflicts.pendingAmount(ctx)
+        )
+    }
     val rows = remember(state.revision, patientId) { statementRows(state.repo, patientId) }
     var dialog by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var tab by remember { mutableStateOf("visits") }
     var editPay by remember { mutableStateOf<com.drbadr.myclinic.core.Payment?>(null) }
     var editDisc by remember { mutableStateOf<com.drbadr.myclinic.core.Discount?>(null) }
+
+    // **تعارض دفعة**: نفس الفلوس مسجلة مرتين على نفس المريض. السؤال بيتعرض على ملف
+    // المريض صاحبه — المكان اللي الرقم الغلط بيبان فيه — والحوار نفسه `ConflictScreenGuarded`
+    // بيسأل عن صلاحية «الحسابات» قبل ما يرسم أي مبلغ.
+    //
+    // القرار بيكتب عبر `ConflictResolve` (اللي بيمرّ على نفس حارس التعارض في
+    // `FirestoreRepo`)، وبعد ما ينجح السطر بيتشال من السجل المحلي. «بعدين» مش قرار:
+    // بيسيب السجل زي ما هو والحوار مايفتحش تاني في نفس الجلسة.
+    val actor = (state.identity as? IdentityState.Ready)
+        ?.let { com.drbadr.myclinic.core.displayNameOf(it).ifBlank { "—" } } ?: "—"
+    val pendingConflict = remember(state.revision) {
+        com.drbadr.myclinic.core.PaymentConflicts.all(ctx).firstOrNull { it.patientId == patientId }
+    }
+    var conflictLater by remember { mutableStateOf<String?>(null) }
+    if (pendingConflict != null && conflictLater != pendingConflict.conflictDocId) {
+        val c = pendingConflict
+        com.drbadr.myclinic.ui.ConflictScreenGuarded(
+            state = state,
+            conflict = c,
+            onBothAreRight = {
+                if (com.drbadr.myclinic.core.ConflictResolve.bothAreRight(state.repo, c, actor)) {
+                    com.drbadr.myclinic.core.PaymentConflicts.remove(ctx, c.conflictDocId)
+                }
+                state.bumpRevision()
+            },
+            onKeepFirst = {
+                if (com.drbadr.myclinic.core.ConflictResolve.keepFirst(state.repo, c, actor)) {
+                    com.drbadr.myclinic.core.PaymentConflicts.remove(ctx, c.conflictDocId)
+                }
+                state.bumpRevision()
+            },
+            onKeepSecond = {
+                if (com.drbadr.myclinic.core.ConflictResolve.keepSecond(state.repo, c, actor)) {
+                    com.drbadr.myclinic.core.PaymentConflicts.remove(ctx, c.conflictDocId)
+                }
+                state.bumpRevision()
+            },
+            onLater = { conflictLater = c.conflictDocId }
+        )
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:3"))) {
         HeadRow(
@@ -156,6 +203,29 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         if (canSeeMoney) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
                 PatientMoneyTiles(money)
+                // **الزيادة المدفوعة ليها سطر** (قراره ٢٩/١٢): الرصيد كان بيمتصّها،
+                // وصفر صامت هو اللي خلّى الدفعة المضاعفة تفضل مستخبية. الرقم بيتعرض
+                // باسمه لحد ما يتفضّ، ومابيتخصمش من مديونية زيارة تانية.
+                val credits = com.drbadr.myclinic.core.Money(state.repo).visitCreditLines(patientId)
+                if (credits.isNotEmpty()) {
+                    val total = credits.sumOf { it.excess }
+                    Text(
+                        "زيادة مدفوعة على زيارة: " + com.drbadr.myclinic.core.Fmt.money(total / 100.0),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = LocalPalette.current.warn,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                    credits.forEach { c ->
+                        Text(
+                            com.drbadr.myclinic.core.Fmt.date(c.at) + " · اتدفع " +
+                                com.drbadr.myclinic.core.Fmt.money(c.paid / 100.0) + " وصافيها " +
+                                com.drbadr.myclinic.core.Fmt.money(c.net / 100.0),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = LocalPalette.current.muted
+                        )
+                    }
+                }
             }
         }
 
@@ -230,7 +300,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         "fu" -> AddFollowUpDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
         "money" -> EditMoneyDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }, allowed = canMoney)
         "data" -> EditPatientDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
-        "delete" -> AlertDialog(
+        "delete" -> GlassAlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text("مسح الملف بالكامل؟") },
             text = { Text("ملف ${p.name} وكل زياراته ومدفوعاته هيتشالوا. مش هينفع يرجعوا.") },
@@ -247,7 +317,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
 
     // رفض الفعل: بيظهر جوه الملف نفسه، بسبب وزرار — مش زرار بيختفي في صمت.
     state.refusal?.let { r ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { state.refusal = null },
             title = { Text("محتاج حاجة كمان") },
             text = { Text(r.cause, style = MaterialTheme.typography.bodyMedium) },

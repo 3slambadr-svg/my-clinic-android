@@ -17,16 +17,14 @@ import com.drbadr.myclinic.core.Wa
  */
 object RxShare {
     fun intent(phone: String, text: String): Intent? = Wa.intent(phone, text, business = true)
-}
 
-/**
- * رقم مصري للصيغة الدولية: 01000000001 -> 201000000001. أقل من ٩ أرقام = مش رقم.
- *
- * على المستوى الأعلى مش جوّه `RxShare`: `PatientScreen` بيستوردها بالاسم
- * (`import com.drbadr.myclinic.ui.international`) وبينادي عليها من زرار واتساب،
- * فلما كانت جوّه الأوبجكت البناء وقع بـ`Unresolved reference` في acceptance#645.
- *
- * القاعدة نفسها في `Wa.number` (مكان واحد للتطبيق كله، زي الصفحة): «00» في الأول
- * بتتشال و«01…» بتبقى «201…». الدالة دي بس بترفض اللي أقصر من رقم.
- */
-fun international(phone: String): String? = Wa.number(phone).takeIf { it.length >= 9 }
+    /**
+     * **يفتح شات المريض في واتساب بيزنس. وبس** (قراره 28/12 23:40: «زر واتس ده يفتح
+     * شات المريض بس، والنسخ ده انا هنسخ قبل ما ادخل»).
+     *
+     * مفيش صورة بتتبعت، ومفيش نص بيتحط في الشات، ومفيش نسخ تلقائي. اللي اتعمل قبل كده
+     * (PNG + FileProvider + ACTION_SEND) **اترجع** — الدكتور عايز الشات نفسه، والنسخ
+     * بيعمله بإيده من زرار «انسخ الروشتة» قبل ما يدخل.
+     */
+    fun chatIntent(phone: String): Intent? = Wa.intent(phone, "", business = true)
+}

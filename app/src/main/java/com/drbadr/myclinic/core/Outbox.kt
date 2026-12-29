@@ -166,10 +166,16 @@ object Outbox {
      * الحجز والمريض والتعديلات بيفضلوا `apply()`: أسرع، واللي يضيع منهم بيتكتب تاني.
      * المفتاح هنا هو **المجموعة**: دفعات بس.
      */
-    private fun persist(p: android.content.SharedPreferences, json: String, sync: Boolean) {
+    private fun persist(p: android.content.SharedPreferences, json: String, sync: Boolean): Boolean {
         val e = p.edit().putString(KEY, json)
-        if (sync) e.commit() else e.apply()
+        // **النتيجة مش بتترمي** (٢٩/١٢): commit() بيرجّع false لما القرص يرفض (ذاكرة
+        // مليانة). قبل كده النتيجة كانت بتتشال، فاللي بينادي مايعرفش إن الكتابة
+        // ماحصلتش، والشاشة تقول «مستني يتبعت» والدنيا فاضية.
         lastPersistSync = sync
+        return if (sync) e.commit() else {
+            e.apply()
+            true
+        }
     }
 
     /** آخر كتابة للطابور: متزامنة ولا لأ. للتست بس — الحقل نفسه مش بيأثر على حاجة. */
@@ -177,12 +183,28 @@ object Outbox {
     internal var lastPersistSync: Boolean = false
         private set
 
+    /**
+     * آخر كتابة للطابور رفضها القرص — الشاشة بتقراها عشان تقول الحقيقة.
+     *
+     * **ولازم الشاشة تعرف إنها اتغيّرت.** الحقل لوحده `var` عادي، وCompose مابتعرّفش
+     * إنه اتغيّر؛ على الجهاز كان العلم `true` والصفوف لسه بتقول «هيتبعت لما النت يرجع».
+     * فاللي بيحصل هنا بينادي [onPersistFailed]، والتطبيق بيوصّله `bumpRevision()` —
+     * نفس الطريق اللي كل تغيير تاني في الشاشة بيمشي عليه.
+     */
+    @Volatile
+    var lastPersistFailed: Boolean = false
+        private set
+
+    /** بيتنادى لما الكتابة تفشل. التطبيق بيحطه على `bumpRevision`. */
+    @Volatile
+    var onPersistFailed: (() -> Unit)? = null
+
     /** بيضيف كتابة، وبيشيل أي نسخة قديمة لنفس السجل — سجل واحد في الطابور لكل مستند. */
     @Synchronized
-    fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String, patch: Boolean = false) {
+    fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String, patch: Boolean = false): Boolean {
         // نسخة القراءة فقط: مفيش طابور ومفيش إرسال، حتى لو حد نادى هنا.
-        if (BuildConfig.READ_ONLY) return
-        val p = prefs() ?: return
+        if (BuildConfig.READ_ONLY) return false
+        val p = prefs() ?: return false
         val old = JSONArray(p.getString(KEY, "[]"))
         val out = JSONArray()
         // بند موجود لنفس المستند: الحقول الجديدة بتتضم فوق القديمة، مش بتحلّ محلها.
@@ -243,8 +265,15 @@ object Outbox {
         if (isPatch) obj.put("patch", true)
         obj.put("fields", merged)
         out.put(obj)
-        persist(p, out.toString(), sync = collection == MONEY)
+        val ok = persist(p, out.toString(), sync = collection == MONEY)
         changed()
+        // القرص رفض: البند مش على الجهاز، واللي نادى لازم يقولها للدكتور بدل ما
+        // الشاشة تقول «مستني يتبعت» وهو مش مستني حاجة.
+        if (!ok) {
+            lastPersistFailed = true
+            onPersistFailed?.invoke()
+        }
+        return ok
     }
 
     /**
@@ -276,7 +305,10 @@ object Outbox {
         obj.put(DELETE, true)
         obj.put("fields", JSONObject())
         out.put(obj)
-        persist(p, out.toString(), sync = collection == MONEY)
+        if (!persist(p, out.toString(), sync = collection == MONEY)) {
+            lastPersistFailed = true
+            onPersistFailed?.invoke()
+        }
         changed()
     }
 
@@ -486,6 +518,9 @@ object Outbox {
         val pending = pendingCount()
         if (pending == 0) {
             NotifyGate.clear(ctx, KEY_STUCK)
+            // الحلقة خلصت: الحدث اللي في السحابة بيتمسح من الذاكرة، فالفشل اللي بعدها
+            // بيتقال من جديد. من غير السطر ده التنبيه كان بيتقال مرة في عمر التليفون.
+            UploadAlert.reset(ctx)
             return
         }
         val age = System.currentTimeMillis() - oldestQueuedAt()
@@ -499,6 +534,10 @@ object Outbox {
             pending.toString() + " تسجيل لسه على التليفون — أقدمهم من " + minutes + " دقيقة",
             "notifications"
         )
+        // نفس اللحظة ونفس الشرط، ونسخة في السحابة عشان سكريبت تلجرام يبعتها.
+        // الكتابة على Firestore مباشرة، مش عن طريق الطابور: الطابور وعمّاله
+        // مابيتغيّروش، والحدث بيتكتب مرة واحدة لكل حلقة ([UploadAlert]).
+        UploadAlert.onStuck(ctx, pending, age)
     }
 
     @Synchronized
@@ -539,7 +578,22 @@ object Outbox {
     }
 }
 
-/** بيفرّغ الطابور على السحابة. اللي بيفشل بيفضل في الطابور — مفيش ضياع. */
+/** كل قد إيه يتقال إن فيه دفعة متعارضة على نفس الحجز. */
+private const val CONFLICT_GAP_MS = 6L * 60L * 60L * 1000L
+
+/**
+ * كتابة دفعة **مرة واحدة** من الطابور.
+ *
+ * القاعدة والتفاصيل في `paymentTransaction` (`PaymentWrite.kt`) — والمسار المباشر
+ * (`FirestoreRepo.addPayment`) بينادي نفس الدالة، فالحارس واحد على الاتنين.
+ */
+private suspend fun flushPayment(
+    ref: com.google.firebase.firestore.DocumentReference,
+    id: String,
+    map: Map<String, Any?>
+): Pair<PaymentOutcome, PaymentConflict?> =
+    writePaymentOnce(Cloud.db(), ref, id, map).await()
+
 class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {
@@ -623,6 +677,37 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                                 break
                             }
                             failed++
+                        }
+                    }
+                    continue
+                }
+                // **الدفعة مش كتابة عمياء** (مراجعة 29/12، فلوسه): جهازين على نفس
+                // الحجز بيكتبوا نفس المستند، فالتاني كان بيمسح الأول من غير ما حد
+                // يعرف. الكتابة بقت في transaction: موجود بنفس المبلغ ونفس اللي
+                // سجّله = خلص خلاص؛ موجود بمبلغ تاني = المستند الأصلي مايتلمسش
+                // وبيتكتب تعارض جنبه، والاتنين بيفضلوا في السجل.
+                if (collection == "payments") {
+                    val (outcome, conflict) = flushPayment(doc, id, map)
+                    when (outcome) {
+                        PaymentOutcome.WROTE, PaymentOutcome.ALREADY ->
+                            Outbox.removeIfUnchanged(collection, id, sentRev)
+                        PaymentOutcome.CONFLICT -> {
+                            Outbox.removeIfUnchanged(collection, id, sentRev)
+                            // **السؤال بيتسجل قبل ما الطابور يتفضّ.** لو السجل ده كان
+                            // بيتشال مع البند، الدكتور كان بيخسر السؤال أول ما الطابور
+                            // يخلص — وده بالظبط اللي طلبه مايحصلش.
+                            conflict?.let { PaymentConflicts.add(applicationContext, it) }
+                            Outbox.recordRefusal(collection, id, item.optString("uid"), "CONFLICT")
+                            // ممنوع يكون صامت: الدكتور يعرف من جهازه إن فيه دفعة
+                            // متعارضة مستنية قراره. من غير مبالغ — القرار في الشاشة.
+                            NotifyGate.once(
+                                applicationContext,
+                                "conflict:" + id,
+                                CONFLICT_GAP_MS,
+                                "دفعة متعارضة",
+                                "دفعة اتسجلت على نفس الحجز بمبلغ مختلف من جهاز تاني — راجع الحسابات",
+                                "accounts"
+                            )
                         }
                     }
                     continue

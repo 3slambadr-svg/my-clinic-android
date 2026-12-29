@@ -173,8 +173,8 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                 Card(Modifier.fillMaxWidth().padding(14.dp)) {
                     Column(Modifier.padding(14.dp)) {
                         Text(
-                            "واتساب بيزنس مش متسطب على التليفون — التطبيق بيبعت من رقم العيادة عن طريق " +
-                                "واتساب بزنس بس، ومفيش أي رسالة اتبعتت",
+                            "واتساب بيزنس مش متسطب على التليفون — التطبيق بيفتح شات المريض " +
+                                "عن طريق واتساب بيزنس بس، ومفيش أي رسالة اتبعتت",
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Spacer(Modifier.height(8.dp))
@@ -222,32 +222,19 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                     modifier = Modifier.weight(1f),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                     onClick = {
-                        val saved = runCatching { RxGallery.save(ctx, pages, rx.patientName) }
-                        if (saved.isFailure) {
-                            needsStorage = true
-                            line = "الصورة ماتحفظتش في المعرض: ${saved.exceptionOrNull()?.message}"
+                        // **يفتح شات المريض وبس** (قراره 28/12 23:40). مفيش صورة،
+                        // مفيش نص في الشات، مفيش نسخ تلقائي — «انسخ الروشتة» جنبه
+                        // وهو بينسخ بإيده قبل ما يدخل.
+                        val intent = RxShare.chatIntent(patient?.phone ?: "")
+                        if (intent == null) {
+                            line = "رقم المريض مش صالح للإرسال — صحّحه من ملفه"
                         } else {
-                            line = "الصورة اتحفظت في المعرض — دوس + في واتساب وارفقها"
-                            // الرقم والباكدج من Wa لوحده (SPEC 8.4): واتساب بزنس العيادة بس،
-                            // ومفيش chooser ومفيش ACTION_SEND ومفيش رجوع للواتساب الشخصي.
-                            // RxShare هو اللي بيبني الـ intent: رقم دولي، نص متكوّد،
-                            // وحزمة واتساب بيزنس. مفيش حزمة تانية في المسار ده.
-                            val intent = RxShare.intent(
-                                patient?.phone ?: "",
-                                RxText.forPatient(rx, notes, state.repo.clinicName(), state.repo.clinicPhone())
-                            )
-                            if (intent == null) {
-                                line = "رقم المريض مش صالح للإرسال — صحّحه من ملفه"
-                            } else {
-                                try {
-                                    ctx.startActivity(intent)
-                                } catch (e: ActivityNotFoundException) {
-                                    missingBiz = true
-                                } catch (e: Exception) {
-                                    // روم بيرمي حاجة تانية غير ActivityNotFoundException:
-                                    // من غير السطر ده التطبيق كان بيقفل بلا رسالة
-                                    line = "واتساب ماتفتحش: " + (e.message ?: e.javaClass.simpleName)
-                                }
+                            try {
+                                ctx.startActivity(intent)
+                            } catch (e: ActivityNotFoundException) {
+                                missingBiz = true
+                            } catch (e: Exception) {
+                                line = "واتساب ماتفتحش: " + (e.message ?: e.javaClass.simpleName)
                             }
                         }
                     }

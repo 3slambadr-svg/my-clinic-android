@@ -246,6 +246,13 @@ class AppState(
     var revision by mutableStateOf(0)
         private set
 
+    init {
+        // **الطابور بيعرف الشاشة لما القرص يرفض.** من غير الربط ده، `lastPersistFailed`
+        // بيتغيّر والصفوف بتفضل تقول «هيتبعت لما النت يرجع» — ده اللي اتقاس على
+        // الجهاز (٢٩/١٢). الربط هنا مش في `Outbox` عشان الهارنس يفضل بلا Compose.
+        com.drbadr.myclinic.core.Outbox.onPersistFailed = { bumpRevision() }
+    }
+
     /**
      * آخر نقطة لمس على الشاشة، نسبة من عرضها وارتفاعها.
      *
@@ -282,12 +289,25 @@ class AppState(
         get() = repoState
         set(value) {
             repoState = value
-            (value as? FirestoreRepo)?.onLiveChange = { bumpRevision() }
+            (value as? FirestoreRepo)?.let { r ->
+                r.onLiveChange = { bumpRevision() }
+                // نفس السبب اللي فوق: بلا `resumeLive` المستمعين مايفتحوش لو المستودع
+                // كان محمّل قبل ما `onLiveChange` يتظبط.
+                r.resumeLive()
+            }
         }
 
     init {
         // المستودع اللي بيتحقن في الاختبارات (واللي بيتبنى قبل الشاشة) بيمشي من نفس الباب.
-        (initialRepo as? FirestoreRepo)?.onLiveChange = { onLiveChangeBump() }
+        (initialRepo as? FirestoreRepo)?.let { r ->
+            r.onLiveChange = { onLiveChangeBump() }
+            // **والمستمعين بيتفتحوا هنا كمان.** `attachLive` بيرجع من غير ما يعمل حاجة
+            // لو `onLiveChange` لسه null — والاختبار بيعمل `loadOrFail()` قبل ما
+            // `AppState` يتولّد، فالمستمعين ماكانوش بيتفتحوا خالص: الصفحة اللي مفتوحة
+            // مابتشوفش دفعة اتاخدت من جهاز تاني (اتقاس على الجهاز ٢٩/١٢،
+            // `LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen`).
+            r.resumeLive()
+        }
     }
 
     /**
@@ -522,6 +542,21 @@ class AppState(
     var moreOpen by mutableStateOf(false)
 
     /**
+     * الحوار اللي ماسك مفتاح الرجوع دلوقتي، أو `null`.
+     *
+     * الرجوع كان بياخد قراره من غير ما يعرف إن فيه حوار مفتوح: على شاشة الحجوزات
+     * `canGoBack` بتفضل true، فدوسة رجوع على فورم نصّه مكتوب كانت بتنقل الشاشة
+     * والفورم لسه فوقها — حوار فوق شاشة تانية، والدكتور شايف شاشة مش اللي طلبها.
+     * الحوار بيسجّل نفسه هنا وهو مفتوح وبيشيل نفسه لما يتقفل، فالقرار في
+     * [com.drbadr.myclinic.core.backStep] بيعرف مين ماسك الدوسة. اللي بيرجع `false`
+     * معناها «مش شغلتي» والتطبيق يكمل زي الأول.
+     */
+    var modalBack: (() -> Boolean)? by mutableStateOf<(() -> Boolean)?>(null)
+
+    /** عمق مسار التفاصيل — للقرار بس؛ المسار نفسه مقفول جوه الشاشة. */
+    val trailDepth: Int get() = trail.size
+
+    /**
      * «حجز جديد» من برّه شاشة الحجوزات: الطلب معناه الفورم نفسه، مش قايمة الحجوزات.
      *
      * الرئيسية بتحط العلم وتفتح الحجوزات، والشاشة بتقراه مرة واحدة وتصفّره — فالدخول
@@ -729,14 +764,27 @@ class AppState(
         val now = java.time.Instant.now()
         val today = java.time.LocalDate.now()
         val roll = com.drbadr.myclinic.core.rolloverDue(repo.bookings(), repo.followUps(), today, now)
-        if (roll.isEmpty) return 0
-        val moved = com.drbadr.myclinic.core.applyRollover(repo, roll)
+        if (roll.isEmpty) {
+            // مفيش حاجة فايتة النهاردة: الـWorker مالهوش شغل، والعلامة بتوفر عليه قراية
+            // العيادة كلها عشان يتأكد من نفس الحاجة.
+            appContext?.let { com.drbadr.myclinic.core.RolloverSchedule.markDone(it, today.toString()) }
+            return 0
+        }
+        // الشغل الخلفي ممكن يكون مسك نفس الحدث في نفس الثانية — سطر واحد، إشعار واحد.
+        val moved = if (com.drbadr.myclinic.core.RolloverOnce.begin(roll)) {
+            com.drbadr.myclinic.core.applyRollover(repo, roll)
+        } else com.drbadr.myclinic.core.Rollover()
         // الإشعار اللي الدكتور طلبه ٢٠/١٢ (وكان كود ميت: `RolloverNotify.show` مالهاش
         // نداء في التطبيق كله). بيتنادى هنا مرة واحدة بعد ما الكتابة تنجح، عشان
         // «المواعيد اتحوّلت» مايتقالش قبل ما تتحوّل فعلاً.
         // المفتاح الثابت جوه [RolloverNotify] بيخليها إشعار واحد بيحل محل نفسه بدل
         // ما الشريط يتملي كل ما التطبيق يتفتح.
         appContext?.let { com.drbadr.myclinic.core.RolloverNotify.show(it, moved) }
+        // العلامة بتتكتب بس لو كله اتحوّل: اللي السحابة رفضته لسه فايت، والـWorker
+        // لازم تبقى له فرصة تانية النهاردة.
+        if (moved.count == roll.count) {
+            appContext?.let { com.drbadr.myclinic.core.RolloverSchedule.markDone(it, today.toString()) }
+        }
         bumpRevision()
         return moved.count
     }
@@ -811,7 +859,7 @@ class AppState(
             session.signIn(ready.uid)
             bindScrollOwner()
             if (repo !is FirestoreRepo) {
-                val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready)
+                val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready, appContext = appContext)
                 repo = r
                 r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
         // نفس السبب: `expenseCats` بيتغيّر من جهاز تاني، والمستند ماكانش ليه مستمع.
@@ -839,7 +887,7 @@ class AppState(
         appContext?.let { DeviceRegistry.rememberAccounts(it, ready.can("accounts")) }
         session.signIn(ready.uid)
         bindScrollOwner()
-        val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready)
+        val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready, appContext = appContext)
         repo = r
         r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
         // بقى فيه حساب مفعّل: دلوقتي بس يبقى فيه حاجة تتزامن وتتنسخ وتتفكّر.
@@ -872,6 +920,9 @@ class AppState(
         val ctx = appContext ?: return
         SyncSchedule.ensure(ctx)
         ReminderSchedule.ensure(ctx)
+        // الترحيل من غير ما التطبيق يتفتح: صحوة كل ساعة، بتحرسها علامة اليوم
+        // فمابتعملش قراية كاملة غير مرة واحدة في اليوم.
+        com.drbadr.myclinic.core.RolloverSchedule.ensure(ctx)
         BackupSchedule.ensure(ctx)
         // صحوة محلية من غير شرط شبكة: بتقول إن فيه شغل مستني حتى والتطبيق مقفول
         // والنت واقف. باقي الشغل كله بشرط `CONNECTED`، يعني في الحالة دي مفيش حاجة
@@ -990,6 +1041,8 @@ class AppState(
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء المزامنة فشل", it.message.orEmpty()) }
             runCatching { ReminderSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء التذكيرات فشل", it.message.orEmpty()) }
+            runCatching { com.drbadr.myclinic.core.RolloverSchedule.cancel(c) }
+                .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء الترحيل فشل", it.message.orEmpty()) }
             runCatching { BackupSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء النسخ الاحتياطي فشل", it.message.orEmpty()) }
         }
@@ -997,6 +1050,9 @@ class AppState(
         // الخروج بيقفل البصمة كمان: الحساب اللي بعده يدخل باسوره مرة (SPEC 239).
         BioArm.disarm(appContext)
         diag.clear()
+        // **وسجل التنبيهات كمان.** نصوص التنبيهات المالية بتتخزن على الجهاز عشان
+        // ماتتكررش، فحساب بيدخل بعد الخروج كان يقرا مبالغ مش من حقه (مراجعة ٢٩/١٢).
+        appContext?.let { c -> runCatching { com.drbadr.myclinic.core.NotifyGate.clearAll(c) } }
         // المرآة والطابور بيتفضّوا: حساب خارج مابيسيبش كتاباته ولا بياناته لحساب تاني.
         (repo as? FirestoreRepo)?.reset()
         Outbox.parkForSignOut()
@@ -1069,13 +1125,29 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     // أيقونات شريط الحالة والتنقل تتبع الوضع (نهار = غامقة، ليل = فاتحة) وبتتحدّث
     // مع تغييره والتطبيق مفتوح — على أندرويد 15 دي الحاجة الوحيدة اللي بتحدد إذا
     // كان الشريط مقروء، لأن ألوانه بقت متجاهلة.
-    SystemBarIcons(dark)
+    // ولون الشريط من اللوحة كمان، فبيتغيّر مع الوضع زي باقي الشاشة.
+    SystemBarIcons(dark, background = LocalPalette.current.bg)
     // «تقليل الحركة» (SPEC 2.7): لو الحركة مقفولة على الجهاز — خيارات المطوّر أو
     // إعدادات إمكانية الوصول — كل حاجة فورية. بتتقري كل مرة التطبيق يرجع للشاشة،
     // لأن الإعداد بيتغيّر والتطبيق شغال.
     var motionOn by remember {
         mutableStateOf(android.animation.ValueAnimator.areAnimatorsEnabled())
     }
+    // حاوية واحدة فوق التطبيق كله: اللقطة القديمة بتترسم فوقه طول حركة تبديل الوضع.
+    val themeReveal = androidx.compose.runtime.remember { ThemeRevealState() }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+    // «تقليل الحركة» بيوصل للحوارات من هنا كمان: الحوار بيترسم في نافذة تانية بس
+    // الـCompositionLocal بيعدي معاه، فمفيش حوار بيقرا الإعداد بنفسه.
+    // اللقطة اللي الزجاج بيضبّبها: شجرة الـView بتاعت التطبيق، مش الشاشة (Frost.kt).
+    // بتتزوّد من هنا عشان الحوارات — اللي بتفتح في نافذة لوحدها — تلاقي نفس اللقطة
+    // وتضبّب الليسته اللي وراها، مش محتوى الحوار نفسه.
+    val frostRoot = androidx.compose.ui.platform.LocalView.current
+    val frost = androidx.compose.runtime.remember(frostRoot) { FrostCapture(frostRoot) }
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalThemeReveal provides themeReveal,
+        LocalMotionOn provides motionOn,
+        LocalFrost provides frost
+    ) {
     MyClinicTheme(dark = dark) {
         // حالة الشبكة: مستمع واحد للتطبيق كله، والشريط اللي فوق وشارة المزامنة بيقروا
         // منها الاتنين. بيتشال لما الشاشة تقفل، ومايتسجّلش تاني مع كل رسم.
@@ -1220,20 +1292,39 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             }
         }
 
-        // مفتاح الرجوع، مرة واحدة للتطبيق كله: الدرج الأول، وبعده back().
+        // مفتاح الرجوع، مرة واحدة للتطبيق كله. الترتيب: الحوار اللي ماسك الدوسة،
+        // وبعده الدرج، وبعده المسار، وبعده الخروج — كله من `core/BackStep.kt`.
         // قبل كده مفيش `BackHandler` في أي ملف، فكل دوسة رجوع من أي شاشة كانت
-        // بتقفل التطبيق. الحوارات (فورم الحجز، شيت الإجراءات) مش هنا: هي نوافذ
-        // لوحدها و`onDismissRequest` بتاعها هو اللي بياخد الرجوع.
+        // بتقفل التطبيق؛ وبعد ما اتضاف، الحوارات ماكانتش داخلة في القرار خالص،
+        // فالرجوع على فورم مفتوح كان بينقل الشاشة والفورم لسه فوقها.
         //
         // **الدرج اللي لسه بيتحرك = مفتوح.** `isOpen` لوحده بيبقى false طول ما الدرج
         // بيدخل (بيتغيّر لما يستقر)، فدوسة رجوع في نص الفتح كانت بتروح للتطبيق:
         // التطبيق بيقفل والدرج نصّه على الشاشة.
         val drawerUp = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open
-        androidx.activity.compose.BackHandler(enabled = drawerUp || state.canGoBack) {
-            if (drawerUp) scope.launch { drawerState.close() }
-            else {
-                settle = true
-                state.back()
+        // القرار كله من `core/BackStep.kt` — مكان واحد، ومقيس في الهارنس (سيناريو U).
+        // **الحوار الأول**: فورم الحجز مفتوح = الدوسة له، الشاشة ماتتحركش. ده اللي كان
+        // ناقص: `canGoBack` بتفضل true على شاشة الحجوزات، فالرجوع كان بينقل الشاشة
+        // والفورم لسه فوقها.
+        val step = com.drbadr.myclinic.core.backStep(
+            modalOwnsBack = state.modalBack != null,
+            drawerUp = drawerUp,
+            trailDepth = state.trailDepth,
+            aboveHome = state.moreOpen || state.route != Route.Home
+        )
+        androidx.activity.compose.BackHandler(enabled = step != com.drbadr.myclinic.core.BackStep.EXIT) {
+            when (step) {
+                // الحارس بيسأل «فيه بيانات مش محفوظة» أو يقفل — والاتنين من الفورم نفسه.
+                com.drbadr.myclinic.core.BackStep.MODAL -> {
+                    if (state.modalBack?.invoke() != true) { settle = true; state.back() }
+                }
+                com.drbadr.myclinic.core.BackStep.DRAWER -> scope.launch { drawerState.close() }
+                com.drbadr.myclinic.core.BackStep.DETAIL,
+                com.drbadr.myclinic.core.BackStep.HOME -> {
+                    settle = true
+                    state.back()
+                }
+                com.drbadr.myclinic.core.BackStep.EXIT -> Unit
             }
         }
 
@@ -1467,6 +1558,10 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             )
             }
         }
+    }
+    // برّه `MyClinicTheme` عن قصد: بترسم لقطة قديمة، مش بتقرا لوحة.
+    ThemeRevealOverlay(themeReveal)
+    }
     }
 }
 

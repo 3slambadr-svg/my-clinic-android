@@ -21,3 +21,4 @@ class Task<T> {
         if (done) l() else { ok.add { l() }; bad.add { l() } }; return this
     }
 }
+

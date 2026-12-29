@@ -1,25 +1,134 @@
 package com.drbadr.myclinic.ui
 
 import android.os.Build
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.sin
+
+/**
+ * أرقام الزجاج في مكان واحد.
+ *
+ * ليه object مش أرقام مرمية في الـcomposable: نفس الأرقام بيتقاس عليها الاختبار
+ * (`GlassSpecTest`)، وبوابة الفحص الساكن (`S29` في `gate/static_checks.py`)، وصور
+ * المعاينة (`gate/glass_preview.py`). رقم بيتكرر في تلات ملفات بيفترقوا مع الوقت،
+ * وده بالظبط اللي خلّى «الزجاج» يطلع لوح شفاف ومحدش واخد باله.
+ */
+object GlassSpec {
+
+    /** مقاس اللقطة: ربع عرض النافذة. ربع المساحة = ربع شغل الضباب. */
+    const val CAPTURE_SCALE = 0.25f
+
+    /** نصف قطر صندوق الضباب على صورة الربع (≈ ٣٦px على المقاس الكامل ≈ ١٣dp). */
+    const val BLUR_RADIUS = 9
+
+    /** تلوين اللوح ليلًا: `glassVeil` مرفوع، أفتح من الخلفية عمدًا. */
+    const val VEIL_DARK = 0.76f
+
+    /** وتلوينه نهارًا. الاتنين جوه المدى المطلوب ٠٫٧٢–٠٫٨٠. */
+    const val VEIL_LIGHT = 0.78f
+
+    /** فرق التلوين بين فوق وتحت: ٠٫٠٦ بس، عشان اللوح مايبقاش تدرّج مصمت. */
+    const val VEIL_STEP = 0.06f
+
+    /** غشاء أبيض خفيف على السطح العلوي — الإضاءة اللي بتقول «سطح». */
+    const val TOP_OVERLAY = 0.10f
+
+    /** ظل اللوح: ٢٢dp بـ٢٨٪ أسود. من غيره اللوح بيبان مرسوم على الليسته مش فوقها. */
+    const val SHADOW_DP = 22
+    const val SHADOW_ALPHA = 0.28f
+
+    /** لمعة الفتح: ١٨٠ms، أطول من ١٥٠ وأقصر من ٢٠٠. */
+    const val SHEEN_MS = 180
+    const val SHEEN_ALPHA = 0.16f
+
+    /** حد علوي/بداية خفيف — مش حلقة بيضا حوالين اللوح. */
+    const val EDGE_ALPHA_LIGHT = 0.45f
+    const val EDGE_ALPHA_DARK = 0.28f
+
+    /** خط داخلي غامق ١dp في القاع: بيدي «سُمك» للوح. */
+    const val FOOT_ALPHA = 0.16f
+
+    fun veil(dark: Boolean, strength: Float = 1f): Float =
+        ((if (dark) VEIL_DARK else VEIL_LIGHT) * strength).coerceIn(0.60f, 0.86f)
+
+    /**
+     * قرار اللوح الواحد.
+     *
+     * `instant` = الحركة مقفولة («تقليل الحركة» على الجهاز، أو فتحة وسط انتقال).
+     * السقوط لـ**لوح مصمت** مقصود: التلوين بيبقى ١ (لون السطح كامل)، مفيش لقطة
+     * ومفيش لمعة. مفيش حالة تالتة — مش لوح نصّه ضباب ونصّه شفاف.
+     */
+    fun plan(dark: Boolean, instant: Boolean): GlassPlan =
+        if (instant) GlassPlan(frost = false, veil = 1f, shadowDp = SHADOW_DP, sheenMs = 0)
+        else GlassPlan(frost = true, veil = veil(dark), shadowDp = SHADOW_DP, sheenMs = SHEEN_MS)
+}
+
+/** اللوح في حالة واحدة: ضباب ولا مصمت، تلوين كام، ظل قد إيه، ولمعة ولا لأ. */
+data class GlassPlan(
+    val frost: Boolean,
+    val veil: Float,
+    val shadowDp: Int,
+    val sheenMs: Int
+)
+
+/** «تقليل الحركة»: بيتزوّد من `App.kt` بنفس `motionOn` اللي الشاشات بتقراه. */
+val LocalMotionOn = staticCompositionLocalOf { true }
+
+/** اللقطة اللي الزجاج بيضبّبها. بتتزوّد مرة واحدة عند جذر التطبيق. */
+val LocalFrost = staticCompositionLocalOf<FrostCapture?> { null }
 
 /**
  * الزجاج: طبقة مظهر، مش إعادة بناء.
@@ -28,9 +137,10 @@ import androidx.compose.ui.unit.dp
  *   1. خلفية ناعمة (تدرّج + بقعتين لونيتين) — الضباب الحقيقي عليها.
  *   2. الألواح فوقها شفافة بحد شعري رفيع.
  *
- * الضباب الحقيقي (RenderEffect) موجود من أندرويد 12. تحته بنستخدم نفس التدرّج الشفاف
- * والحد الشعري، والفرق في نعومة الخلفية مش في قراية النص — والبديل ده مابيكلفش حاجة
- * في الفريم، عشان الأجهزة القديمة زي فيفو V19 متتهزش.
+ * الضباب الحقيقي على أندرويد ١٢+ موجود جاهز في النظام، وتحته لأ — فالضباب هنا
+ * **مش** `Modifier.blur` ومش `RenderEffect`: لقطة من محتوى النافذة بمقاس الربع،
+ * صندوق ضباب واحد، واللقطة بترسم جوه اللوح ([FrostCapture]). نفس الطريق على
+ * أندرويد ١١ و١٢ و١٤ — مفيش نسختين من الشكل، ومفيش تكلفة في الفريم.
  */
 @Composable
 fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
@@ -114,15 +224,21 @@ fun GlassPanel(
 }
 
 /**
- * الزجاج شفاف مش بالون: اللي وراه بيتقرا تفاصيل، والحد الشعري اللامع هو اللي بيمسك الشكل.
- * (كان ٠.٩ تعبئة = بالون لبن؛ الدكتور رفضه بالحرف.)
+ * اللوح الزجاجي — **ضباب حقيقي** على اللي وراه، مش شفافية على لوح فاضي.
  *
- * على أندرويد مفيش «ضباب لما ورا العنصر» جاهز في Compose — `Modifier.blur` بيضبّب
- * العنصر نفسه مش اللي تحته. فاللي بيعمل الإحساس هنا تلات حاجات مع بعض:
- *   1. تعبئة عالية (٠.٩) بلون سطح التطبيق مش رمادي — فالمحتوى اللي ورا مش بيتقرا.
- *   2. حد أبيض شعري من فوق ومن ناحية البداية، بيخفت لتحت — ده اللي بيدّي «سُمك».
- *   3. ظل داخلي رفيع في القاع.
- * والحاجة اللي بتخليها زجاج مش بلاستيك: الحافة العلوية ألمع من باقي الحدود.
+ * اللي كان غلط: التعبئة ٠٫٤٦ على لون السطح. الألواح كانت بتبان زجاج في صورة، وعلى
+ * شاشة الدكتور أسماء المرضى والخدمات والأسعار اللي وراها بتتقرا من جوه بنود
+ * القائمة. الزجاج اللي بيتقرا منه اللي وراه مش زجاج، ده شباك.
+ *
+ * اللي بقى بيحصل عند الفتح (مرة واحدة، مش كل فريم):
+ *   1. اللقطة المضبّبة من [FrostCapture] بترسم جوه اللوح، مقصوصة على شكله وفي
+ *      مكانها من الخلفية — فاللي ورا بيبان ضباب بلونه، مش بقعة من نص الشاشة.
+ *   2. تلوين `glassVeil` فوقها (٠٫٧٦ ليلًا / ٠٫٧٨ نهارًا) + غشاء أبيض خفيف فوق.
+ *   3. ظل ٢٢dp بـ٢٨٪، وحد علوي/بداية خفيف، وخط غامق ١dp في القاع، ولمعة ١٨٠ms
+ *      بتعدّي على السطح وقت الفتح.
+ *
+ * «تقليل الحركة» مقفول؟ [GlassSpec.plan] بيرجّع لوح مصمت: تلوين كامل، مفيش لقطة،
+ * مفيش لمعة. أبدًا لوح نصّه ضباب ونصّه شفاف.
  */
 @Composable
 fun FrostedPanel(
@@ -134,38 +250,231 @@ fun FrostedPanel(
 ) {
     val p = LocalPalette.current
     val dark = p.bg.luminance() < 0.35f
-    val base = tint ?: p.surface
-    // شفاف مش بالون: ٠.٤٦ خلّت اللي ورا الزجاج يتقرا، والحد الشعري هو اللي بيمسك الشكل.
-    val a = (0.46f * strength).coerceIn(0.20f, 0.62f)
+    val motion = LocalMotionOn.current
+    val plan = GlassSpec.plan(dark = dark, instant = !motion)
+    val base = tint ?: p.glassVeil
+    val veil = if (plan.frost) GlassSpec.veil(dark, strength) else 1f
+    val frost = LocalFrost.current
+    val view = LocalView.current
+    // **مرة واحدة لكل فتحة.** `remember` مش `LaunchedEffect`: اللقطة لازم تاخد
+    // الخلفية قبل ما اللوح يترسم، وإلا بقت بتصوّر نفسها. واللقطة اللي بتفشل
+    // (نافذة مقفولة، مقاس صفر، FLAG_SECURE) بترجّع null واللوح بيقع على المصمت.
+    val shot = remember(frost, plan.frost) {
+        if (plan.frost) frost?.capture() else null
+    }
+    // مكان اللوح بالنسبة للنافذة اللي اتلقطت، عشان اللقطة تتحاذى مع اللي وراه.
+    var at by remember { mutableStateOf(Offset.Zero) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val sweep = remember { Animatable(if (plan.sheenMs > 0) 0f else 1f) }
+    LaunchedEffect(plan.sheenMs) {
+        if (plan.sheenMs > 0) {
+            sweep.snapTo(0f)
+            sweep.animateTo(1f, tween(plan.sheenMs, easing = LinearEasing))
+        }
+    }
+    val shadowColor = p.glassShadow.copy(alpha = GlassSpec.SHADOW_ALPHA)
     Box(
         modifier
+            .shadow(
+                elevation = plan.shadowDp.dp,
+                shape = shape,
+                clip = false,
+                ambientColor = shadowColor,
+                spotColor = shadowColor
+            )
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(base.copy(alpha = a), base.copy(alpha = a - 0.08f))
+            .onGloballyPositioned { coords ->
+                val here = coords.boundsInWindow().topLeft
+                val mine = IntArray(2)
+                view.getLocationOnScreen(mine)
+                val shotView = frost?.view ?: view
+                val base = IntArray(2)
+                shotView.getLocationOnScreen(base)
+                at = Offset(here.x + (mine[0] - base[0]), here.y + (mine[1] - base[1]))
+            }
+            .drawBehind {
+                // ١) الضباب: اللقطة في مكانها من الخلفية.
+                val src = shot
+                if (src != null) {
+                    val scale = GlassSpec.CAPTURE_SCALE
+                    val sx = (at.x * scale).toInt().coerceIn(0, maxOf(0, src.width - 1))
+                    val sy = (at.y * scale).toInt().coerceIn(0, maxOf(0, src.height - 1))
+                    val sw = (size.width * scale).toInt().coerceIn(1, src.width - sx)
+                    val sh = (size.height * scale).toInt().coerceIn(1, src.height - sy)
+                    drawImage(
+                        image = src,
+                        srcOffset = IntOffset(sx, sy),
+                        srcSize = IntSize(sw, sh),
+                        dstOffset = IntOffset.Zero,
+                        dstSize = IntSize(size.width.toInt(), size.height.toInt()),
+                        filterQuality = FilterQuality.Low
+                    )
+                }
+                // ٢) التلوين: سطح التطبيق فوق الضباب. ليلًا `glassVeil` مرفوع
+                // عمدًا — أسود على صفحة سودا بيبان خرم مش لوح.
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(base.copy(alpha = veil), base.copy(alpha = veil - GlassSpec.VEIL_STEP))
+                    ),
+                    size = size
                 )
-            )
-            .border(
-                1.dp,
-                Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = if (dark) 0.55f else 0.85f),
-                        Color.White.copy(alpha = if (dark) 0.16f else 0.35f)
-                    )
-                ),
-                shape
-            )
-    ) {
-        Box(
-            Modifier.matchParentSize().background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color.Transparent,
-                        (if (dark) Color.Black else Color(0xFF3A3228)).copy(alpha = 0.10f)
-                    )
-                ), shape
-            )
-        )
-        content()
+                // ٣) غشاء أبيض على النص العلوي: الإضاءة اللي بتقول «سطح».
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            p.glassSheen.copy(
+                                alpha = if (dark) GlassSpec.TOP_OVERLAY * 0.8f else GlassSpec.TOP_OVERLAY
+                            ),
+                            Color.Transparent
+                        )
+                    ),
+                    size = Size(size.width, size.height * 0.45f)
+                )
+                // ٤) اللمعة: شريط بيعبر السطح مرة واحدة وقت الفتح.
+                if (plan.sheenMs > 0) {
+                    val t = sweep.value
+                    if (t < 1f) {
+                        val band = sin(PI * t).toFloat() * GlassSpec.SHEEN_ALPHA
+                        if (band > 0.001f) {
+                            val x = (-0.35f + 1.7f * t) * size.width
+                            drawRect(
+                                brush = Brush.linearGradient(
+                                    listOf(
+                                        Color.Transparent,
+                                        p.glassSheen.copy(alpha = if (dark) band * 0.85f else band),
+                                        Color.Transparent
+                                    ),
+                                    start = Offset(x - size.width * 0.30f, 0f),
+                                    end = Offset(x + size.width * 0.30f, size.height)
+                                ),
+                                size = size
+                            )
+                        }
+                    }
+                }
+                // ٥) خط داخلي غامق في القاع: السُمك.
+                drawLine(
+                    color = p.glassFoot.copy(
+                        alpha = if (dark) GlassSpec.FOOT_ALPHA * 0.5f else GlassSpec.FOOT_ALPHA
+                    ),
+                    start = Offset(0f, size.height - 1.dp.toPx()),
+                    end = Offset(size.width, size.height - 1.dp.toPx()),
+                    strokeWidth = 1.dp.toPx()
+                )
+            }
+            .drawWithContent {
+                drawContent()
+                // الحد فوق المحتوى: علوي وبداية بس، وبيخفت للطرف التاني. الحد الأبيض
+                // اللي كان حوالين اللوح كله هو اللي كان بيخليه يبان إطار مش حرف.
+                val edge = if (dark) GlassSpec.EDGE_ALPHA_DARK else GlassSpec.EDGE_ALPHA_LIGHT
+                drawOutline(
+                    outline = shape.createOutline(size, layoutDirection, this),
+                    brush = Brush.linearGradient(
+                        colorStops = arrayOf(
+                            0f to p.glassEdge.copy(alpha = edge),
+                            0.62f to Color.Transparent,
+                            1f to Color.Transparent
+                        ),
+                        start = if (rtl) Offset(size.width, 0f) else Offset.Zero,
+                        end = if (rtl) Offset(0f, size.height) else Offset(size.width, size.height)
+                    ),
+                    style = Stroke(width = 1.dp.toPx())
+                )
+            },
+        content = content
+    )
+}
+
+/**
+ * حوار زجاجي — نفس الزجاج اللي في الهيكل، مش ستايل تاني (طلبه 28/12 23:43).
+ *
+ * `AlertDialog` بتاعت Material بتفرش سطح مصمت بلون الثيم، فالحوارات كانت بتبان
+ * «أسود مصمت» وسط تطبيق زجاجي. ده بيستخدم [FrostedPanel] نفسه اللي الشريط السفلي
+ * والقوائم شغالين بيه.
+ *
+ * **الحوارات اللي فيها خطر** (مسح ملف، حذف، تأكيد مبلغ) مابتستخدمهوش: الزجاج
+ * بيقلل التباين، والقرار الغلط في الحوارات دي بيكلّف. اللي بيستخدمه هو حوارات
+ * الاختيار العادية (فتح ملف، إغلاق، بنود الشيت).
+ *
+ * الحوار نافذة لوحدها، فشجرة التطبيق اللي بيتلقط منها الضباب مافهاش الحوار —
+ * يعني اللقطة بتاخد الليسته اللي وراه بالظبط، ومفيش تصوير للحوار نفسه.
+ */
+@Composable
+fun GlassDialog(
+    onDismiss: () -> Unit,
+    title: @Composable () -> Unit,
+    body: @Composable ColumnScope.() -> Unit,
+    confirm: @Composable () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        // `Surface` شفاف بره الزجاج: بوابة S27 بتتأكد إن كل حوار بيفتح على `Surface`
+        // بلون اللوحة، والزجاج نفسه هو اللي بيرسم.
+        androidx.compose.material3.Surface(
+            color = androidx.compose.ui.graphics.Color.Transparent,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+        // الهامش ده للظل: الظل بيتقاصّ على حدود نافذة الحوار، فلو اللوح ملزوق في
+        // الحرف بيتقطع من تحت ويبان مرسوم مش مرفوع.
+        FrostedPanel(
+            // **سقف واحد للوح كله، والأزرار برة التمرير.** قبل كده كان السقف على جسم
+            // الحوار لوحده بـ٥٥٪ من الشاشة: على خط ٢.٠ نافذة الحوار بتضغط الابن،
+            // فالكروت بتتقصّ من فوق و«بعدين» بتقرب من الحرف. اللوح هو اللي بيتحدّد،
+            // والجسم بياخد اللي فاضل ويتزحلق جواه.
+            modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)
+                .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.9f).dp)
+        ) {
+            Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                title()
+                Spacer(Modifier.height(6.dp))
+                // **الجسم بيتحرّك، والأزرار ثابتة.** على خط ٢.٠ حوار «دفعة متعارضة»
+                // كان بيطلع برة الشاشة من تحت و«بعدين» ماكانش موجود خالص — مفتاح
+                // الخروج من الحوار كان أول اللي بيتقصّ. السقف هنا بيضمن إن الأزرار
+                // توصلها دايمًا، والباقي بيتزحلق.
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                ) {
+                    body()
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.End) {
+                    confirm()
+                }
+            }
+        }
+        }
     }
+}
+
+/**
+ * بوابة واحدة للحوارات اللي شكلها زي `AlertDialog` بالظبط (`title` / `text` /
+ * `confirmButton` / `dismissButton`)، وبترسم بالزجاج.
+ *
+ * ليه مش تحويل كل حوار لـ[GlassDialog] بإيده: كل حوار في التطبيق مكتوب على شكل
+ * `title` / `text` / `confirmButton` / `dismissButton`، وده اللي بيتقرا في كل ملف.
+ * لو كل موقع اتعاد كتابته بالمعاملات التانية، كل موقع بيبقى فرصة إن زرار «إلغاء»
+ * يضيع أو يتنقل — والحوارات دي فيها مسح ودفع. الشكل واحد هنا ([GlassDialog] هو
+ * اللي بيرسم)، واللي بيتغيّر في الموقع سطر واحد: اسم الدالة.
+ *
+ * `dismissButton` و`confirmButton` بيقعدوا في نفس الصف زي ما ماتيريال بتحطهم:
+ * الإلغاء الأول وبعده الفعل.
+ */
+@Composable
+fun GlassAlertDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    text: (@Composable () -> Unit)? = null
+) {
+    GlassDialog(
+        onDismiss = onDismissRequest,
+        title = { title?.invoke() },
+        body = { text?.invoke() },
+        confirm = {
+            dismissButton?.invoke()
+            confirmButton()
+        },
+        modifier = modifier
+    )
 }

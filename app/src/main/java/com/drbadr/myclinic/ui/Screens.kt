@@ -31,7 +31,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Surface
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -126,16 +125,33 @@ private fun ActionChip(
     ink: androidx.compose.ui.graphics.Color,
     fill: androidx.compose.ui.graphics.Color,
     line: androidx.compose.ui.graphics.Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /**
+     * زرار مش هينفّذ حاجة دلوقتي: بيبان باقت وبلا دوسة.
+     *
+     * «لم يحضر» قبل يوم الميعاد كان بيبان زرار شغال وبيرمي Toast بس — الدكتور
+     * مش بيشوف التوست، فبيقول «مش شغال». الزرار اللي بيرفض دوسة لازم يبان إنه
+     * مش متاح، والسبب يتكتب على الكارت نفسه.
+     */
+    enabled: Boolean = true
 ) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = fill,
-        border = BorderStroke(1.dp, line),
-        modifier = modifier.heightIn(min = 48.dp).clickable(onClick = onClick)
+        color = if (enabled) fill else fill.copy(alpha = 0.35f),
+        border = BorderStroke(1.dp, if (enabled) line else line.copy(alpha = 0.35f)),
+        modifier = modifier.heightIn(min = 48.dp).then(
+            if (enabled) Modifier.clickable(onClick = onClick) else Modifier
+        )
     ) {
         Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-            Text(text, style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = ink))
+            Text(
+                text,
+                style = TextStyle(
+                    fontSize = TS.button,
+                    fontWeight = FontWeight.Bold,
+                    color = if (enabled) ink else ink.copy(alpha = 0.45f)
+                )
+            )
         }
     }
 }
@@ -254,6 +270,8 @@ fun HomeScreen(state: AppState) {
     var newPatientOpen by remember { mutableStateOf(false) }
     // المتابعة اللي على وشك تتلغي — الصفحة بتسأل قبل ما تلغي (`app.js:5264`).
     var cancelFollowUp by remember { mutableStateOf<com.drbadr.myclinic.core.FollowUp?>(null) }
+    // «تعديل الميعاد»: نفس مودال الصفحة (`followupModal`) — تاريخ وملاحظات.
+    var editFollowUp by remember { mutableStateOf<com.drbadr.myclinic.core.FollowUp?>(null) }
     // «خلص» من الطابور بيمشي على نفس مسار شاشة الحجوزات: بيفتح شاشة الحساب، مش بيحوّل
     // الحالة لـ`done` وخلاص. التحويل المباشر كان بيسيب الزيارة والفلوس مش مسجّلة —
     // نفس العيب اللي اتصلح في BookingsScreen:602.
@@ -474,43 +492,37 @@ fun HomeScreen(state: AppState) {
                                 maxLines = 4,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                            Text(
-                                Fmt.time(b.at),
-                                style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark)
-                            )
                             val sub = buildList {
                                 if (b.isFollowUp) add("متابعة")
                                 if (b.note.isNotBlank()) add(b.note)
                             }.joinToString(" · ")
-                            // سطر «متابعة · ملاحظة»: على 2.0 الوقت والقرص والزرار
-                            // والأيقونتين بياكلوا العرض، والعمود الفاضل بيبقى أضيق من
-                            // النص — «حساسية» طلعت بنقط (`ellipsized=true`، رن
-                            // 52043504865، api34-small، خط 2.0). بيلف على قد ما
-                            // يحتاج بدل ما يتقص، والسقف سطر واحد بيفضل تحت 1.5 عشان
-                            // شكل 1.0 مايتغيّرش.
-                            val subWrapAll = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
-                            if (sub.isNotBlank()) Text(
-                                sub, Modifier.weight(1f),
-                                style = TextStyle(fontSize = TS.meta, color = p.muted),
-                                maxLines = if (subWrapAll) Int.MAX_VALUE else 1,
-                                overflow = TextOverflow.Ellipsis
-                            ) else Spacer(Modifier.weight(1f))
-                            val warnNow = com.drbadr.myclinic.core.BookingStatus.waiting(st)
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = if (warnNow) p.warnWeak else p.surface2,
-                                border = BorderStroke(1.dp, if (warnNow) p.warn else p.line)
-                            ) {
+                            // سطر «متابعة · ملاحظة»: على 2.0 الوقت والقرص والزرار والأيقونتين
+                            // بياكلوا العرض، والعمود الفاضل بيبقى أضيق من أطول كلمة — «حساسية»
+                            // طلعت بنقط في عمود ٢٠dp (رن 52397345812، api34-font2:
+                            // paragraph=20x492، node=20x115، ellipsized=true). اللي كان ناقص
+                            // مش سقف السطور: العمود نفسه كان بيتعصر. من 1.5 وفوق السطر بياخد
+                            // عرض الشريط لوحده، والوقت والحالة والأزرار بيلفّوا في FlowRow
+                            // بدل ما يتزاحموا. تحت 1.5 الشكل زي ما هو بالحرف.
+                            val wideFont = LocalDensity.current.fontScale >= 1.5f
+                            val timeText: @Composable () -> Unit = {
                                 Text(
-                                    com.drbadr.myclinic.core.BookingStatus.label(st),
-                                    Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                    style = TextStyle(fontSize = TS.pill, color = p.text)
+                                    Fmt.time(b.at),
+                                    style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark)
                                 )
+                            }
+                            val warnNow = com.drbadr.myclinic.core.BookingStatus.waiting(st)
+                            val statusPill: @Composable () -> Unit = {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (warnNow) p.warnWeak else p.surface2,
+                                    border = BorderStroke(1.dp, if (warnNow) p.warn else p.line)
+                                ) {
+                                    Text(
+                                        com.drbadr.myclinic.core.BookingStatus.label(st),
+                                        Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                        style = TextStyle(fontSize = TS.pill, color = p.text)
+                                    )
+                                }
                             }
                             val next = when (st) {
                                 com.drbadr.myclinic.core.BookingStatus.BOOKED -> "وصل" to com.drbadr.myclinic.core.BookingStatus.ARRIVED
@@ -521,32 +533,77 @@ fun HomeScreen(state: AppState) {
                             // الحالة اللي جنبه (الشريط الدهبي) **علامة مش زرار**: مالهاش
                             // دوسة، وكانت أكتر حاجة بتشبه الزرار في السطر. اللي بيتداس هو
                             // الزرار الملوّن ده — وصل ← دخل ← خلص.
-                            if (next != null && state.identity.can("checkin")) ActionChip(
-                                text = next.first,
-                                ink = p.onFill,
-                                fill = p.primaryDark,
-                                line = p.primaryDark,
-                                onClick = { moveBooking(b, next.second) }
-                            )
+                            val advance: @Composable () -> Unit = {
+                                if (next != null && state.identity.can("checkin")) ActionChip(
+                                    text = next.first,
+                                    ink = p.onFill,
+                                    fill = p.primaryDark,
+                                    line = p.primaryDark,
+                                    onClick = { moveBooking(b, next.second) }
+                                )
+                            }
                             // واتساب على رقم المريض، برسالة الصفحة نفسها (queueItem، app.js:1978)،
                             // على واتساب بزنس زي كل رسايل المرضى.
                             val phone = state.repo.patient(b.patientId)?.phone ?: ""
                             // أيقونتين زي الصفحة (queueItem، app.js:1978-1979): واتساب ومسح.
                             // أيقونة مش كلمة، عشان عمود الاسم ياخد المساحة والاسم مايتكسرش.
-                            if (com.drbadr.myclinic.core.Wa.number(phone).isNotEmpty()) Box(
-                                Modifier.clickable {
-                                    com.drbadr.myclinic.core.Wa.intent(
-                                        phone,
-                                        "أهلاً " + b.patientName + "، عيادة " + (state.repo.clinicName() ?: "") + " 👋"
-                                    )?.let { i ->
-                                        runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                    }
-                                }.padding(4.dp)
-                            ) { LineIcon(R.drawable.ic_chat, 18, p.primaryDark, "واتساب") }
-                            if (state.identity.can("delete")) Box(
-                                Modifier.clickable { bookingToDelete = b }.padding(4.dp)
-                            ) { LineIcon(R.drawable.ic_trash, 16, p.danger, "مسح") }
-                            }   // Row: الوقت والحالة والأزرار
+                            val chatIcon: @Composable () -> Unit = {
+                                if (com.drbadr.myclinic.core.Wa.number(phone).isNotEmpty()) Box(
+                                    Modifier.clickable {
+                                        com.drbadr.myclinic.core.Wa.intent(
+                                            phone,
+                                            "أهلاً " + b.patientName + "، عيادة " + (state.repo.clinicName() ?: "") + " 👋"
+                                        )?.let { i ->
+                                            runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                        }
+                                    }.padding(4.dp)
+                                ) { LineIcon(R.drawable.ic_chat, 18, p.primaryDark, "واتساب") }
+                            }
+                            val trashIcon: @Composable () -> Unit = {
+                                if (state.identity.can("delete")) Box(
+                                    Modifier.clickable { bookingToDelete = b }.padding(4.dp)
+                                ) { LineIcon(R.drawable.ic_trash, 16, p.danger, "مسح") }
+                            }
+                            if (wideFont) {
+                                // السطر لوحده بعرض الشريط، وبلا سقف سطور: النص اللي بيتقصّ
+                                // بالنقط هو نفس العيب بشكل تاني.
+                                if (sub.isNotBlank()) Text(
+                                    sub,
+                                    Modifier.fillMaxWidth(),
+                                    style = TextStyle(fontSize = TS.meta, color = p.muted),
+                                    maxLines = Int.MAX_VALUE,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                FlowRow(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    timeText()
+                                    statusPill()
+                                    advance()
+                                    chatIcon()
+                                    trashIcon()
+                                }
+                            } else {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    timeText()
+                                    if (sub.isNotBlank()) Text(
+                                        sub, Modifier.weight(1f),
+                                        style = TextStyle(fontSize = TS.meta, color = p.muted),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    ) else Spacer(Modifier.weight(1f))
+                                    statusPill()
+                                    advance()
+                                    chatIcon()
+                                    trashIcon()
+                                }
+                            }
                         }       // Column: الاسم فوقهم
                     }
             }
@@ -623,7 +680,12 @@ fun HomeScreen(state: AppState) {
                                     DueBadge(f.due, today)
                                 }
                             }
+                            val canMiss = com.drbadr.myclinic.core.followupMissAllowed(f.due, today)
                             val bits = buildList {
+                                // الميعاد نفسه مكتوب بالنص: شارة «النهاردة» مابتقولش التاريخ،
+                                // واللي تحت الكارت كان «متحوّل من 18/12 · اتأجل 4 مرات» —
+                                // فالدكتور مايعرفش الميعاد إمتى (طلبه 28/12 23:19).
+                                add("الميعاد " + Fmt.date(f.due))
                                 if (f.note.isNotBlank()) add(f.note)
                                 val bal = Money(state.repo).balance(f.patientId)
                                 if (canSeeMoney && bal > 0L) add("عليه " + Money(state.repo).text(bal))
@@ -639,6 +701,12 @@ fun HomeScreen(state: AppState) {
                             }
                             if (bits.isNotEmpty()) Text(
                                 bits.joinToString(" · "),
+                                style = TextStyle(fontSize = TS.meta, color = p.muted)
+                            )
+                            // السبب على الكارت، مش Toast تحت: «لم يحضر» قبل يوم الميعاد
+                            // ممنوع (نفس قاعدة الصفحة)، والزرار بيبان مقفول فوق.
+                            if (!canMiss) Text(
+                                "الغياب بيتسجل يوم الميعاد · " + Fmt.date(f.due),
                                 style = TextStyle(fontSize = TS.meta, color = p.muted)
                             )
                             FlowRow(
@@ -702,6 +770,7 @@ fun HomeScreen(state: AppState) {
                                     text = "لم يحضر",
                                     ink = p.danger, fill = p.dangerWeak, line = p.danger,
                                     modifier = Modifier.padding(vertical = 3.dp),
+                                    enabled = canMiss,
                                     onClick = {
                                     // «لم يحضر»: الغياب بيتسجل والميعاد **مابيتنقلش** (قراره
                                     // 28/12) — المتابعة تفضل في القايمة «متأخرة» لحد ما هو يحدد
@@ -735,6 +804,30 @@ fun HomeScreen(state: AppState) {
                                 )
                                 // الإلغاء بيسأل الأول زي الصفحة: دوسة غلط على كلمة جنب
                                 // «حضر» كانت بتشيل متابعة المريض من غير رجعة.
+                                // «رجّعه النهاردة»: نفس شرط الصفحة (`fuUndoable`) — غياب
+                                // اتسجل النهاردة والميعاد اتنقل لبكره. بترجّع التاريخ
+                                // للنهاردة وتنقّص عدّاد الغياب.
+                                val undoable = !f.done && !f.cancelled &&
+                                    f.lastAction == com.drbadr.myclinic.core.FollowUp.MISSED &&
+                                    f.missedOn == today && f.due.isAfter(today)
+                                if (undoable) ActionChip(
+                                    text = "رجّعه النهاردة",
+                                    ink = p.primaryDark, fill = p.primaryWeak, line = p.line,
+                                    modifier = Modifier.padding(vertical = 3.dp),
+                                    onClick = {
+                                        state.repo.addFollowUp(
+                                            f.copy(
+                                                due = today,
+                                                missedCount = maxOf(0, f.missedCount - 1),
+                                                lastAction = com.drbadr.myclinic.core.FollowUp.RESTORED,
+                                                lastActionAt = Instant.now(),
+                                                missedOn = null,
+                                                prevDate = null
+                                            )
+                                        )
+                                        state.bumpRevision()
+                                    }
+                                )
                                 ActionChip(
                                     text = "إلغاء المتابعة",
                                     ink = p.text, fill = p.surface2, line = p.line,
@@ -746,6 +839,14 @@ fun HomeScreen(state: AppState) {
                                     ink = p.primaryDark, fill = p.primaryWeak, line = p.line,
                                     modifier = Modifier.padding(vertical = 3.dp),
                                     onClick = { state.open(Route.PatientFile(f.patientId)) }
+                                )
+                                // «تعديل الميعاد»: الزرار اللي الصفحة بتديه للغياب اللي لسه
+                                // جاي — من غيره الميعاد مابيتغيّرش غير من الصفحة.
+                                ActionChip(
+                                    text = "تعديل الميعاد",
+                                    ink = p.text, fill = p.surface2, line = p.line,
+                                    modifier = Modifier.padding(vertical = 3.dp),
+                                    onClick = { editFollowUp = f }
                                 )
                             }
                         }
@@ -809,7 +910,7 @@ fun HomeScreen(state: AppState) {
     // ---- تأكيد إلغاء المتابعة: نفس سؤال الصفحة بالحرف (`app.js:5264`).
     val doomedFollowUp = cancelFollowUp
     if (doomedFollowUp != null) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { cancelFollowUp = null },
             title = { Text("إلغاء المتابعة") },
             text = {
@@ -827,6 +928,58 @@ fun HomeScreen(state: AppState) {
             },
             dismissButton = {
                 TextButton(onClick = { cancelFollowUp = null }) { Text("رجوع") }
+            }
+        )
+    }
+
+    // ---- «تعديل الميعاد»: نفس مودال الصفحة (`followupModal`): تاريخ بإيده + ملاحظات.
+    // ده الزرار اللي بيحل حالة «ميعاد لسه جاي» من غير ما نلمس قاعدة الغياب.
+    val editingFu = editFollowUp
+    if (editingFu != null) {
+        var fuDate by remember(editingFu.id) { mutableStateOf(Fmt.date(editingFu.due)) }
+        var fuNote by remember(editingFu.id) { mutableStateOf(editingFu.note) }
+        var fuError by remember(editingFu.id) { mutableStateOf<String?>(null) }
+        GlassAlertDialog(
+            onDismissRequest = { editFollowUp = null },
+            title = { Text("تعديل الميعاد — " + editingFu.patientName) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = fuDate,
+                        onValueChange = { fuDate = it; fuError = null },
+                        singleLine = true,
+                        label = { Text("الميعاد الجاي (بتحدده بإيدك)") },
+                        placeholder = { Text("يوم/شهر/سنة مثال 16/12/2026", style = TextStyle(fontSize = TS.secondary)) },
+                        modifier = Modifier.fillMaxWidth().testTag("fu_date")
+                    )
+                    OutlinedTextField(
+                        value = fuNote,
+                        onValueChange = { fuNote = it },
+                        singleLine = true,
+                        label = { Text("ملاحظات") },
+                        modifier = Modifier.fillMaxWidth().testTag("fu_note")
+                    )
+                    Text(
+                        "الميعاد ده هو الميعاد الجاي بس — مفيش تكرار تلقائي.",
+                        style = TextStyle(fontSize = TS.meta, color = p.muted)
+                    )
+                    fuError?.let { Text(it, style = TextStyle(fontSize = TS.meta, color = p.danger)) }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val d = Fmt.day(fuDate)
+                    if (d == null) {
+                        fuError = "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
+                    } else {
+                        state.repo.addFollowUp(editingFu.copy(due = d, note = fuNote.trim()))
+                        editFollowUp = null
+                        state.bumpRevision()
+                    }
+                }) { Text("حفظ") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editFollowUp = null }) { Text("إلغاء") }
             }
         )
     }
@@ -866,7 +1019,7 @@ fun HomeScreen(state: AppState) {
         val fromFollowUp = pointing.firstOrNull()
         val visitsFromIt = state.repo.visitsOf(doomed.patientId).filter { it.bookingId == doomed.id }
         val paysOnThem = state.repo.paymentsOf(doomed.patientId).count { pay -> visitsFromIt.any { it.id == pay.visitId } }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { bookingToDelete = null },
             title = { Text("حذف الحجز") },
             text = {
@@ -1150,7 +1303,7 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
         "" to amount,
         "" to note,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text("مصروف جديد") },
         text = {

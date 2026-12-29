@@ -98,6 +98,7 @@ object EventFeed {
      */
     private const val EDITED = "patients"
 
+
     private val registrations = mutableListOf<ListenerRegistration>()
 
     @Volatile
@@ -132,9 +133,19 @@ object EventFeed {
             }
             if (running) return@launch
             running = true
+            // المدفوعات والخصومات مابيتعلّقوش لحساب مش من حقه يقراهم. المستمع بيسحب
+            // المستندات نفسها — مش بيعرض رقم — فإخفاء الرقم في الشاشة ماكانش بيمنع
+            // إن الدفعات تبقى على تليفون المساعد. `visits` كمان: فيها السعر جوه المستند.
+            val canMoney = MembershipGate.canSeeMoney(uid)
             for (name in WATCHED) {
-                attach(app, uid, name, EVENT_FIELD, notify = true)
-                attach(app, uid, name, CHANGE_FIELD, notify = false)
+                if (!canMoney && (name == "visits" || name == "payments" || name == "discounts")) continue
+                // **ومستند الحجز نفسه مابيتسحبش على تليفونه.** فيه `price` و`items[].price`،
+                // والمستمع بيسحب المستند كامل. الحساب اللي من غير «الحسابات» بيسمع على
+                // `bookingBrief` — نفس الحجز بلا فلوس — والاسم والميعاد اللي الإشعار
+                // محتاجهم موجودين فيه.
+                val read = if (!canMoney && name == "bookings") "bookingBrief" else name
+                attach(app, uid, read, EVENT_FIELD, notify = true)
+                attach(app, uid, read, CHANGE_FIELD, notify = false)
             }
             // تعديلات ملفات المرضى + سجل الأحداث (مسح ملف، انتقال بين الشاشات):
             // للمدير بس. جهاز المساعد مالوش لازمة يقرا حاجة عشان يبلّغ عنها المدير —

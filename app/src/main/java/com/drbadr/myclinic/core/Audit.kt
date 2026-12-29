@@ -42,6 +42,15 @@ object Audit {
     const val KIND_BOOKING_DELETE = "booking_delete"
     const val KIND_PAYMENT_DELETE = "payment_delete"
 
+    /**
+     * خطأ في التطبيق — الحدث اللي كان بيتكتب على التليفون بس.
+     *
+     * التنبيه «خطأ في التطبيق» بيتولّد جوه الجهاز ([Diag]) ومابيوصلش السحابة،
+     * فسكريبت تلجرام ماكانش بيشوفه. الحدث ده بيكتبه في نفس المجموعة بنفس الحقول،
+     * فبيوصل زي باقي التنبيهات.
+     */
+    const val KIND_ERROR = "app_error"
+
     private val seq = AtomicInteger(0)
 
     /**
@@ -81,39 +90,131 @@ object Audit {
         if (!Cloud.isReady()) return null
         val n = nextSeq()
         val id = who.uid + "_" + session + "_" + n
-        val fields: Map<String, Any> = mapOf(
-            "kind" to kind,
-            "at" to System.currentTimeMillis(),
-            "byUid" to who.uid,
-            "by" to who.name.ifBlank { who.email },
-            "session" to session,
-            "seq" to n,
-            "screen" to screen,
-            "targetId" to targetId,
-            "targetName" to targetName,
-            "note" to note
+        val doc = fields(
+            kind = kind,
+            uid = who.uid,
+            by = who.name.ifBlank { who.email },
+            session = session,
+            seq = n,
+            at = System.currentTimeMillis(),
+            targetId = targetId,
+            targetName = targetName,
+            screen = screen,
+            note = note
         )
+        return put(id, doc, alertOnFailure = true)
+    }
+
+    /**
+     * خطأ في التطبيق — نفس مستند السجل ونفس الحقول بالحرف، عشان سكريبت السحابة اللي
+     * بيقرا المجموعة دي يبعته على تلجرام زي باقي التنبيهات.
+     *
+     * **زيادة، مش بديل:** السجل المحلي ([Diag]) والإشعار بيفضلوا زي ما هما، والكتابة
+     * دي بتحصل بعدهم. فشلها مابيرجعش استثناء ومابيمنعش أي حاجة.
+     *
+     * اللي بيتكتب: كود البوابة (`SYNC`, `AUDIT`, `LOCK`...) في `targetId`، واسمها
+     * بالعربي في `targetName`. **مفيش سبب ومفيش تفاصيل** — نص الخطأ ممكن يكون فيه اسم
+     * مريض أو رقم، والمسموح في الإشعار اسم البوابة وبس (SPEC 12.3).
+     *
+     * [by] فاضي مسموح: الاسم من الهوية المحفوظة على الجهاز، ولو مش موجودة بنكتب الحدث
+     * من غير اسم بدل ما نبلعه. غياب الاسم مش سبب لضياع الخطأ.
+     */
+    fun writeError(uid: String, by: String, guard: String, label: String): String? {
+        if (uid.isBlank()) return null
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return null
+        if (!Cloud.isReady()) return null
+        val n = nextSeq()
+        val id = uid + "_" + session + "_" + n
+        return put(
+            id,
+            errorFields(
+                uid = uid,
+                by = by,
+                session = session,
+                seq = n,
+                at = System.currentTimeMillis(),
+                guard = guard,
+                label = label
+            ),
+            // **مابينبّهش لو فشل:** الخطأ نفسه هو اللي بيكتب الحدث ده، والتنبيه على فشل
+            // الكتابة كان بيرجع لنفس الدالة من [Diag.record] تاني — لفّة مالهاش آخر.
+            alertOnFailure = false
+        )
+    }
+
+    /**
+     * الحقول المشتركة لكل حدث في السجل — **مصدر واحد للشكل**.
+     *
+     * كل حدث (انتقال، مسح، خطأ) بياخد نفس المستند بالحرف: نفس الأسماء ونفس الأنواع.
+     * القارئ في السحابة بيتعامل مع مجموعة واحدة، فحدث ناقص حقل أو زايد حقل كان هيبان
+     * عنده بشكل مختلف.
+     */
+    internal fun fields(
+        kind: String,
+        uid: String,
+        by: String,
+        session: String,
+        seq: Int,
+        at: Long,
+        targetId: String = "",
+        targetName: String = "",
+        screen: String = "",
+        note: String = ""
+    ): Map<String, Any> = mapOf(
+        "kind" to kind,
+        "at" to at,
+        "byUid" to uid,
+        "by" to by,
+        "session" to session,
+        "seq" to seq,
+        "screen" to screen,
+        "targetId" to targetId,
+        "targetName" to targetName,
+        "note" to note
+    )
+
+    /** حدث الخطأ: نفس [fields] بالحرف، والفروق في القيم بس. */
+    internal fun errorFields(
+        uid: String,
+        by: String,
+        session: String,
+        seq: Int,
+        at: Long,
+        guard: String,
+        label: String
+    ): Map<String, Any> = fields(
+        kind = KIND_ERROR,
+        uid = uid,
+        by = by,
+        session = session,
+        seq = seq,
+        at = at,
+        // كود البوابة واسمها العربي في نفس مكان اللي اتمسح في حدث المسح. الانتقال
+        // مابيتكتبش، ومفيش سطر تفصيلي.
+        targetId = guard,
+        targetName = label
+    )
+
+    /** الكتابة نفسها — واحدة للاتنين، فالفرق بينهم في الحقول بس. */
+    private fun put(id: String, doc: Map<String, Any>, alertOnFailure: Boolean): String? {
         return try {
             Cloud.db().document(Cloud.CLINIC_PATH).collection(Audit.COLLECTION).document(id)
-                .set(fields, SetOptions.merge())
-                .addOnFailureListener { e ->
-                    Diag.record(
-                        "AUDIT",
-                        "سجل التنبيهات مااتكتبش",
-                        e.message ?: e.javaClass.simpleName,
-                        alert = true
-                    )
-                }
+                .set(doc, SetOptions.merge())
+                .addOnFailureListener { e -> noteFailure(e, alertOnFailure) }
             id
         } catch (e: Exception) {
-            Diag.record(
-                "AUDIT",
-                "سجل التنبيهات مااتكتبش",
-                e.message ?: e.javaClass.simpleName,
-                alert = true
-            )
+            noteFailure(e, alertOnFailure)
             null
         }
+    }
+
+    private fun noteFailure(e: Exception, alert: Boolean) {
+        Diag.record(
+            "AUDIT",
+            "سجل التنبيهات مااتكتبش",
+            e.message ?: e.javaClass.simpleName,
+            alert = alert
+        )
     }
 }
 
@@ -218,16 +319,18 @@ object AuditFeed {
                 )
             }
             Audit.KIND_DELETE, Audit.KIND_BOOKING_DELETE, Audit.KIND_PAYMENT_DELETE -> {
-                // النص كله في [AuditText] عشان يتفحص من غير جهاز: الاسم والمبلغ في
-                // سطر السجل المحلي، ونص الإشعار نفسه مافيهوش لا اسم ولا رقم.
+                // النص كله في [AuditText] عشان يتفحص من غير جهاز: العنوان فيه إيه
+                // اللي اتمسح واسمه، والسطر فيه مين مسحه. المبلغ (مسح دفعة) بيفضل في
+                // سطر السجل المحلي — رقم فلوس مش لازم يعدّي في نص إشعار.
                 val name = doc.getString("targetName").orEmpty()
                 val note = doc.getString("note").orEmpty()
+                val detail = AuditText.detail(kind, name, by, note)
                 NotificationCenter.reminder(
                     ctx, key,
-                    AuditText.title(kind),
+                    AuditText.title(kind, name),
                     AuditText.body(by),
                     "notifications",
-                    listOf(AuditText.detail(kind, name, by, note))
+                    listOf(detail)
                 )
             }
         }
@@ -237,22 +340,24 @@ object AuditFeed {
 /**
  * نص إشعار المسح — دالة واحدة بره أي كود أندرويد، عشان يتفحص باختبار وحدة.
  *
- * نفس قاعدة [NotifyText]: اللي بيروح للشاشة المقفولة هو «اتمسح + مين» بس. اسم
- * المريض (والمبلغ، في مسح الدفعة) بيتسجلوا في سجل التنبيهات المحلي على جهاز
- * المدير — وده للمدير بس، فالمبلغ فيه مسموح.
+ * **«مسح ملف — منى» / «مسحه سارة»** (طلبه 28/12 23:34: الإشعار يقول إيه اللي حصل
+ * ومين عمله). كان «ملف مريض اتمسح» والاسم في السجل بس. والمبلغ في مسح الدفعة بيفضل
+ * في سطر السجل المحلي — رقم فلوس مش لازم يعدّي في نص إشعار.
  */
 object AuditText {
 
-    fun title(kind: String): String = when (kind) {
-        Audit.KIND_DELETE -> "ملف مريض اتمسح"
-        Audit.KIND_BOOKING_DELETE -> "حجز اتمسح"
-        Audit.KIND_PAYMENT_DELETE -> "دفعة اتمسحت"
-        else -> "حدث في العيادة"
+    fun title(kind: String, name: String): String {
+        val what = when (kind) {
+            Audit.KIND_DELETE -> "مسح ملف"
+            Audit.KIND_BOOKING_DELETE -> "مسح حجز"
+            Audit.KIND_PAYMENT_DELETE -> "مسح دفعة"
+            else -> "مسح"
+        }
+        return what + " — " + name.ifBlank { "من غير اسم" }
     }
 
-    /** جسم الإشعار اللي بيبان على الشاشة: مين مسح، وبس. */
-    fun body(by: String): String =
-        if (by.isBlank()) "افتح التنبيهات للتفاصيل" else "مسحه: " + by + " — افتح التنبيهات للتفاصيل"
+    /** جسم الإشعار اللي بيبان على الشاشة: مين مسح. مفيش اسم = السطر بيتشال. */
+    fun body(by: String): String = if (by.isBlank()) "" else "مسحه " + by
 
     /** سطر السجل المحلي: إيه اللي اتمسح، ومين، والمبلغ لو كان دفعة. */
     fun detail(kind: String, targetName: String, by: String, note: String): Pair<String, String> {

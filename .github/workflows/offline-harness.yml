@@ -63,6 +63,11 @@ jobs:
           done
           git --no-pager diff --stat -- offline-harness/real || true
 
+      # الملف اللي في core ومش في real بيتنده من real = كومبايل بيسقط برسالة
+      # مش بتقول السبب. حصلت تلات مرات في ليلة ٢٩/١٢.
+      - name: The mirror is complete
+        run: python3 gate/harness_mirror.py .
+
       - name: Fetch the compiler and the two jars
         run: |
           set -euo pipefail
