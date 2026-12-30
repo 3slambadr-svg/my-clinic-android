@@ -80,24 +80,26 @@ object AppUpdateCheck {
      * ينزّل الملف ويتحقق من الـmd5 **قبل** أي تثبيت. البايتات الغلط بتتمسح، ومفيش
      * ملف ناقص بيوصل للمستخدم.
      */
-    fun download(url: String, expectMd5: String, dest: File, timeoutMs: Int = 60000): Boolean = try {
-        dest.parentFile?.mkdirs()
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = timeoutMs
-            readTimeout = timeoutMs
-            instanceFollowRedirects = true
-        }
+    fun download(url: String, expectMd5: String, dest: File, timeoutMs: Int = 60000): Boolean {
         try {
-            if (conn.responseCode !in 200..299) return false
-            conn.inputStream.use { input -> dest.outputStream().use { out -> input.copyTo(out) } }
-        } finally {
-            conn.disconnect()
+            dest.parentFile?.mkdirs()
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = timeoutMs
+                readTimeout = timeoutMs
+                instanceFollowRedirects = true
+            }
+            try {
+                if (conn.responseCode !in 200..299) return false
+                conn.inputStream.use { input -> dest.outputStream().use { out -> input.copyTo(out) } }
+            } finally {
+                conn.disconnect()
+            }
+        } catch (t: Throwable) {
+            runCatching { dest.delete() }
+            return false
         }
         val ok = md5Of(dest.readBytes()) == expectMd5.lowercase()
         if (!ok) dest.delete()
-        ok
-    } catch (t: Throwable) {
-        runCatching { dest.delete() }
-        false
+        return ok
     }
 }
