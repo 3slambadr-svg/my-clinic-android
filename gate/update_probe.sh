@@ -18,6 +18,9 @@ mkdir -p "$OUT"
 FAILED=0
 
 say() { printf '%s\n' "$*"; }
+# **علامة خطوة مقروءة للمقارنة بين الأجهزة** (طلب الدكتور ٢٢:٠١: روبوتين مع بعض عشان
+# نعرف الغلط فين). كل خطوة بتطبع سطر واحد بنفس الشكل على أي إصدار أندرويد.
+step() { printf 'STEP|%s|%s\n' "$1" "$2"; }
 fail() { printf 'FAIL %s\n' "$*"; FAILED=1; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null || true; }
 dump() { adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr -d '\r' > "$OUT/ui-$1.xml"; }
@@ -49,7 +52,8 @@ wait_for_text() { # <part> <seconds>
 }
 
 say "== install the older build"
-adb install -r "$OLD" || { fail "the old build did not install"; exit 1; }
+adb install -r "$OLD" || { fail "the old build did not install"; step install_old FAIL; exit 1; }
+step install_old OK
 adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES allow || true
 # السطر فيه `versionCode=499 minSdk=26 targetSdk=35` — `tr -dc 0-9` بيجمعهم كلهم
 # («4992635» في رن 52822487457). بناخد رقم versionCode بالظبط.
@@ -62,30 +66,36 @@ sleep 8
 shot "01-opened"
 if wait_for_text "فيه نسخة جديدة" 25; then
   say "   the dialog is on screen"
+  step dialog_shown OK
   shot "02-dialog"
 else
   fail "no update dialog appeared on a clean install"
+  step dialog_shown FAIL
   shot "02-no-dialog"
   exit 1
 fi
 
 say "== tap download"
 C=$(center_of ui-poll.xml "تحميل")
-[ -n "${C:-}" ] || { fail "the download button was not found"; exit 1; }
+[ -n "${C:-}" ] || { fail "the download button was not found"; step tap_download FAIL; exit 1; }
+step tap_download OK
 adb shell input tap $C
 sleep 2
 shot "03-downloading"
 
 if wait_for_text "تثبيت" 150; then
   say "   the button became install (download finished and the md5 matched)"
+  step download_and_md5 OK
   shot "04-ready-to-install"
 else
   fail "the button never became install — the download or the md5 check failed"
+  step download_and_md5 FAIL
   shot "04-download-failed"
   exit 1
 fi
 
 say "== tap install"
+step tap_install OK
 C=$(center_of ui-poll.xml "تثبيت")
 adb shell input tap $C
 sleep 6
@@ -108,6 +118,9 @@ say "   versionCode after install = $NEW_CODE (expected ${EXPECT:-?})"
 
 if [ -n "${EXPECT:-}" ] && [ "$NEW_CODE" != "$EXPECT" ]; then
   fail "the installed version did not change: $OLD_CODE -> $NEW_CODE, expected $EXPECT"
+  step version_changed FAIL
+else
+  step version_changed OK
 fi
 say "== open it again: the dialog must not come back"
 adb shell am force-stop "$PKG"
@@ -117,10 +130,13 @@ sleep 10
 shot "07-opened-again"
 if wait_for_text "فيه نسخة جديدة" 8; then
   fail "the dialog came back after the update — the number in the APK or in the file is wrong"
+  step dialog_gone FAIL
   shot "08-dialog-again"
 else
   say "   no dialog: the installed build is now the published one"
+  step dialog_gone OK
 fi
 
+printf 'RESULT|old=%s|new=%s|expect=%s|failed=%s\n' "$OLD_CODE" "$NEW_CODE" "${EXPECT:-?}" "$FAILED"
 [ "$FAILED" = "0" ] && say "== OK: the app updated itself, $OLD_CODE -> $NEW_CODE"
 exit "$FAILED"

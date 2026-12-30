@@ -10,9 +10,20 @@ on:
 
 jobs:
   cycle:
-    name: old 499 → new 500 on api30
+    # **تلات أجهزة في نفس الوقت** (طلب الدكتور ٢٢:٠١: «شغّله على روبوتين مع بعض، لو واحد
+    # غلط التاني يبقى عارفين الغلط فين»). نفس الكوميت، نفس المسار التجريبي، نفس السكربت.
+    # ٢ أخضر و١ أحمر = العيب في بيئة/سكربت الإصدار اللي فشل. التلاتة أحمر في نفس الخطوة =
+    # عيب في التطبيق. `fail-fast: false` عشان فشل واحد مايقفلش الباقي.
+    name: old 499 → new 500 on api${{ matrix.api }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 30, 33]
+    concurrency:
+      group: cycle-${{ github.ref }}-${{ matrix.api }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,7 +87,7 @@ jobs:
       - name: Boot api30 and walk the whole cycle
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_4
@@ -97,7 +108,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cycle-shots-${{ github.sha }}
+          name: cycle-shots-api${{ matrix.api }}-${{ github.sha }}
           path: /tmp/cycle
           if-no-files-found: warn
           retention-days: 14
