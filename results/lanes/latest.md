@@ -4,7 +4,7 @@
 
 | lane | group | Android | screen | locale | font | checks | pass | fail | not tested | verdict | seconds |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| api34-small-bigfont | C28 | 34 (14) | 768x1280 320 | en-US | 1.3 | 6 | 6 | 0 | 0 | PASS | 105.0 |
+| api30-pixel4 | money | 30 (11) | 1080x2280 440 | en-US | 1.0 | 14 | 14 | 0 | 0 | PASS | 1262.1 |
 
 
-Screenshots and the full summary.md for each lane are in its artifact: `lane-api34-small-bigfont-C28-51958398484/…`.
+Screenshots and the full summary.md for each lane are in its artifact: `lane-api30-pixel4-money-52667070228/…`.
