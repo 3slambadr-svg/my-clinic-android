@@ -1779,7 +1779,7 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
             var sumY = 0f
             var lastY = 0f
             val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
-            androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+            detectHorizontalDragGestures(
                 onDragStart = { at ->
                     sumX = 0f; sumY = 0f; lastY = at.y; swiping = true; tracker.resetTracking()
                 },
