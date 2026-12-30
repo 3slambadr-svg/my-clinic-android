@@ -23,9 +23,12 @@ on:
   workflow_dispatch:
     inputs:
       lanes:
-        description: 'auto (policy: one lane on a branch, three on the head), all, or a comma list of lane names'
+        # **«auto» مش قيمة صالحة.** `gate/lanes_plan.py` بيقرا `all` أو أسماء لينز بس،
+        # فأول dispatch من الواجهة (٧:٤٣) وقع بـ«unknown lane(s): auto». الافتراضي بقى
+        # `all`: كل اللينز اللي في الكتالوج، وهو اللي «auto» كانت بتقصده.
+        description: 'all, or a comma list of lane names'
         required: false
-        default: 'auto'
+        default: 'all'
       checks:
         description: 'all | split | home | prescription | money | lock (comma list)'
         required: false
