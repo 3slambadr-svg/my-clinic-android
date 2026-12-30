@@ -104,6 +104,19 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         // التطبيق مفتوح: الشاشة بتقرأ بنفسها، ومفيش قراءة تانية من غير داعي.
         if (Foreground.active) return Result.success()
 
+        // **والمستمعين شغالين في الخلفية كمان** (خدمة المقدمة `ClinicLiveService`
+        // بتخلّي التطبيق عايش): المستمع بيسحب نفس اللي الجولة بتسحبه، فالجولة كانت
+        // قراية مكررة كل ١٥ دقيقة — لحد ٦ استعلامات × ٥٠ مستند.
+        //
+        // العلامة بتتقدم لوقت الجولة، لأن المستمع كان شايف من العلامة القديمة لحد
+        // دلوقتي (وأول لقطة بعد أي انقطاع بترجّع النافذة كلها). يعني لما التطبيق
+        // يقفل، الجولة اللي بعدها مابتبعتش موجة أحداث قديمة اتبعتت خلاص.
+        if (EventFeed.isLive()) {
+            val now = Instant.now().toString()
+            for (name in COLLECTIONS) setLastSync(applicationContext, signedIn.uid, name, now)
+            return Result.success()
+        }
+
         // العضوية المفعّلة شرط: جلسة Firebase على الجهاز مش دليل إن الحساب لسه في العيادة.
         // حساب اتوقف أو اتمسح مابيسحبش مرضى ولا دفعات، ومفيش إشعارات باسمه.
         if (!MembershipGate.active(signedIn.uid)) return Result.success()
