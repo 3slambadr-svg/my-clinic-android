@@ -272,7 +272,6 @@ fun FrostedPanel(
     val motion = LocalMotionOn.current
     val plan = GlassSpec.plan(dark = dark, instant = !motion)
     val base = tint ?: p.glassVeil
-    val veil = if (plan.frost) GlassSpec.veil(dark, strength) else 1f
     val frost = LocalFrost.current
     val view = LocalView.current
     // **مرة واحدة لكل فتحة.** `remember` مش `LaunchedEffect`: اللقطة لازم تاخد
@@ -281,6 +280,13 @@ fun FrostedPanel(
     val shot = remember(frost, plan.frost) {
         if (plan.frost) frost?.capture() else null
     }
+    // **اللوح اللي مالوش لقطة بيبقى مصمت، مش نص شفاف.** الكومنت فوق بيقول «اللقطة اللي
+    // بتفشل بترجّع null واللوح بيقع على المصمت» — والكود ماكانش بيعمل كده: كان بيحسب
+    // التلوين من `plan.frost` (نية الضباب) مش من `shot` (اللقطة اللي في الإيد). والنافذة
+    // اللي جوه حوار مابتقدرش تلقط اللي وراها، فكل حوار كان بيطلع بلا ضباب وبتلوين
+    // ٠٫٧٨ — يعني ٢٢٪ من النص الحاد اللي وراه بيبان جوه الكلام (شاشة التعارض وحوار
+    // «محتاج صلاحية الحسابات»، صور ٣٠/١٢ ٠٢:٣٢). دلوقتي: مفيش لقطة = مصمت.
+    val veil = if (shot == null) 1f else (if (plan.frost) GlassSpec.veil(dark, strength) else 1f)
     // مكان اللوح بالنسبة للنافذة اللي اتلقطت، عشان اللقطة تتحاذى مع اللي وراه.
     var at by remember { mutableStateOf(Offset.Zero) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
