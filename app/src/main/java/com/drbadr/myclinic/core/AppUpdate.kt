@@ -35,7 +35,10 @@ data class AppUpdate(
 object AppUpdateCheck {
 
     /** نفس أصل الصفحة اللي `/dl` بيقرا منها — ملف جنب الـAPK، مش `version.json` بتاع الصفحة. */
-    const val MANIFEST_URL = "https://3slambadr-svg.github.io/clinic-app/download/app-version.json"
+    // المسار بييجي من البيلد: الافتراضي هو ملف `/dl` نفسه، ونسخة الاختبار بس بتغيّره
+    // (`-PupdateManifest=...`). قبل كده كان ثابت في الكود، فالسايكل التجريبي كان بيقرا
+    // ملف الدكتور الحقيقي وينزّل نسخته — رن 52827985817: «النسخة الجديدة 5c1736c8».
+    val MANIFEST_URL: String = com.drbadr.myclinic.BuildConfig.UPDATE_MANIFEST
 
     /** الأصل الوحيد اللي بنقبل منه تحديث. أي هوست تاني = رفض، مهما كان الملف شكله. */
     val ALLOWED_PREFIXES = listOf(
