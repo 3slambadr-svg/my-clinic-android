@@ -66,8 +66,11 @@ jobs:
       - name: Work out the matrix from gate/lanes.json
         id: plan
         env:
-          LANES: ${{ inputs.lanes }}
-          CHECKS: ${{ inputs.checks }}
+          # **فرع قياس.** الدفع مابياخدش inputs. مجموعة واحدة (c19warm) على جهازين:
+          # مسارات الرئيسية الأول وبعدين C19 — لأن C19 لوحده الدرج مافتحش (18 دوسة على
+          # «المزيد» بلا تغيير، ران 52722659192).
+          LANES: 'api30-pixel4,api29-pixel2'
+          CHECKS: 'c19warm'
         run: python3 gate/lanes_plan.py >> "$GITHUB_OUTPUT"
       - name: Say what is about to run
         run: |
