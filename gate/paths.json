@@ -201,6 +201,28 @@
    },
    "separateActivity": false,
    "timeoutMs": 20000
+  },
+  {
+   "id": "C24q",
+   "name": "qr_card_in_settings",
+   "kind": "tap",
+   "pre": [
+    "tab:المزيد"
+   ],
+   "tap": "الإعدادات",
+   "expect": {
+    "all": [
+     "افتح صفحة التحميل"
+    ],
+    "forbid": [
+     "مش مسموح",
+     "مفيش صلاحية",
+     "حصل خطأ في الشاشة"
+    ]
+   },
+   "separateActivity": false,
+   "timeoutMs": 25000,
+   "scrollToExpect": 10
   }
  ],
  "lock": {
