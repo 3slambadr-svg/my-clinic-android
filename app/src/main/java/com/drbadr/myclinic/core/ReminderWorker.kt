@@ -87,25 +87,51 @@ object ReminderSchedule {
      * خيط خلفي** (الشاشة بتنده من `Dispatchers.IO`)، لأن النداء المتزامن على الخيط
      * الرئيسي بيوقف الواجهة.
      */
-    fun status(ctx: Context): List<Slot> {
+    suspend fun status(ctx: Context): List<Slot> {
         val now = ZonedDateTime.now()
         fun next(hour: Int, minute: Int = 0): String {
             var t = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
             if (!t.isAfter(now)) t = t.plusDays(1)
-            // «٣١/١٢ 12:00 ص» — نفس تنسيق `Fmt` المستخدم في كل الشاشات.
             return Fmt.date(t.toInstant()) + " · " + Fmt.time(t.toInstant())
         }
-        fun registered(name: String): Boolean = runCatching {
-            val infos = WorkManager.getInstance(ctx).getWorkInfosForUniqueWork(name).get()
-            infos.any { it.state != WorkInfo.State.CANCELLED && it.state != WorkInfo.State.FAILED }
-        }.getOrDefault(false)
         return listOf(
-            Slot("تقرير اليوم", next(Reminders.REPORT_HOUR), registered(NIGHT)),
-            Slot("متابعات اليوم", next(Reminders.FOLLOWUP_HOUR, Reminders.FOLLOWUP_MINUTE), registered(FOLLOWUPS)),
-            Slot("تذكير الصبح", next(Reminders.MORNING_HOUR), registered(MORNING)),
-            Slot("التذكير المسائي", next(Reminders.EVENING_HOUR), registered(EVENING))
+            Slot("تقرير اليوم", next(Reminders.REPORT_HOUR), registered(ctx, NIGHT)),
+            Slot("متابعات اليوم", next(Reminders.FOLLOWUP_HOUR, Reminders.FOLLOWUP_MINUTE), registered(ctx, FOLLOWUPS)),
+            Slot("تذكير الصبح", next(Reminders.MORNING_HOUR), registered(ctx, MORNING)),
+            Slot("التذكير المسائي", next(Reminders.EVENING_HOUR), registered(ctx, EVENING))
         )
     }
+
+    /**
+     * هل WorkManager شايل الشغل ده فعلًا؟
+     *
+     * `getWorkInfosForUniqueWork` بترجع `ListenableFuture` (Guava) — مش على الـclasspath
+     * هنا، والبناء وقف عليها (`Unresolved reference 'get'`). فبنقرا من الـLiveData،
+     * و`observeForever` لازم يتنادى من الخيط الرئيسي.
+     */
+    private suspend fun registered(ctx: Context, name: String): Boolean =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+            kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+                val live = runCatching {
+                    WorkManager.getInstance(ctx).getWorkInfosForUniqueWorkLiveData(name)
+                }.getOrNull()
+                if (live == null) {
+                    if (cont.isActive) cont.resume(false)
+                } else {
+                    val obs = object : androidx.lifecycle.Observer<List<WorkInfo>> {
+                        override fun onChanged(v: List<WorkInfo>?) {
+                            if (v == null) return
+                            live.removeObserver(this)
+                            if (cont.isActive) cont.resume(
+                                v.any { it.state != WorkInfo.State.CANCELLED && it.state != WorkInfo.State.FAILED }
+                            )
+                        }
+                    }
+                    live.observeForever(obs)
+                    cont.invokeOnCancellation { runCatching { live.removeObserver(obs) } }
+                }
+            }
+        }
 
     fun cancel(ctx: Context) {
         // نفس الحارس اللي في SyncSchedule.cancel: في الديمو/القراءة-فقط مفيش
