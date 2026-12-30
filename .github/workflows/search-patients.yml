@@ -44,7 +44,26 @@ jobs:
       - name: تستات البحث — مرضى بس، وبالهجاء اللي الدكتور بيكتب بيه
         run: |
           set -o pipefail
-          gradle :app:testDemoUnitTest --tests 'com.drbadr.myclinic.SearchPatientsTest' --no-daemon --stacktrace
+          # كل تستات الوحدة، من غير فلتر: `robolectricClassesRan` بيرفض أي فئة
+          # Robolectric مالهاش ملف نتيجة، فالفلتر بيحمّر المهمة على كلام مش عيب.
+          # والـretry للجلب بس (MavenArtifactFetcher)، مش لتست فشل.
+          attempt=1
+          while :; do
+            if gradle :app:testDemoUnitTest --no-daemon --stacktrace; then exit 0; fi
+            files=$(find app/build/test-results -name '*.xml' 2>/dev/null | wc -l)
+            if [ "$files" -eq 0 ]; then
+              echo "::error::the unit-test task failed and wrote no result files at all - not a fetch flake"
+              exit 1
+            fi
+            if ! grep -rqs MavenArtifactFetcher app/build/test-results/; then exit 1; fi
+            if [ "$attempt" -ge 3 ]; then
+              echo "::error::Maven fetch failure after $attempt attempts, not test failures"
+              exit 1
+            fi
+            attempt=$((attempt+1))
+            echo "::warning::Maven fetch failure (MavenArtifactFetcher); attempt $attempt of 3"
+            sleep 20
+          done
 
       - name: نتيجة التستات
         if: always()
