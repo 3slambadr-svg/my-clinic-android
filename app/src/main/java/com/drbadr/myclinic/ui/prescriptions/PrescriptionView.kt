@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.ui
 
+import com.drbadr.myclinic.ui.overBarInset
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -203,7 +204,12 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(14.dp),
+            // **فوق الشريط العايم وحافة الجستشر.** التطبيق `enableEdgeToEdge()`، والشريط
+            // العايم 104dp فوق المحتوى، والصف ده آخر حاجة في الشاشة — كان واقف تحتهم
+            // فبيتقرا من بره الشاشة (`not in the tree` / `BEHIND the nav bar` في C19).
+            // `overBarInset()` = حافة النظام + 104 + 8، والحشو الرأسي اتقلّل لـ8 عشان
+            // الورقة ماتخسرش مساحة زيادة.
+            Modifier.fillMaxWidth().overBarInset().padding(horizontal = 14.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val hasNumber = Wa.number(patient?.phone ?: "").isNotEmpty()
