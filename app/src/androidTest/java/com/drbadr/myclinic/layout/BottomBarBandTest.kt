@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -119,8 +120,25 @@ class BottomBarBandTest : LayoutTestBase() {
         // على ٣٢٠dpi، وهو نفسه ارتفاع شريط الحالة).
         val top = row.minOf { it.boundsInWindow.top }.toInt()
         val bottom = row.maxOf { it.boundsInWindow.bottom }.toInt()
-        val left = row.minOf { it.boundsInWindow.left }.toInt()
-        val right = row.maxOf { it.boundsInWindow.right }.toInt()
+        // **بره الحباية أفقيًا** (قرار إسلام ٣٠/١٢، وكلامه ٢٢:١٥: «الكبسولة اللي فيها
+        // الأيقونات تفضل زي ما هي من غير تعديل»). الحرف اللي كان بيتقاس هنا هو حرف
+        // الحباية نفسه (١٫٢dp عند ٠٫٢٨) — تصميم مقبول، مش شريط. القياس جوه عرض الحباية
+        // كان بيحسبه «شريط فاتح» بعد ما اللي تحته بقى خلفية التطبيق بدل شريط النظام
+        // الفاتح. الشريط الحقيقي (لو رجع) بيعدّي بعرض الشاشة، فقياسه بره الحباية بيمسكه
+        // وبيسيب حرف الحباية في حاله.
+        val pill = rule.onNodeWithTag("bottom-bar-pill").fetchSemanticsNode().boundsInWindow
+        val pillL = pill.left.toInt()
+        val pillR = pill.right.toInt()
+        val leftStrip = 2 to (pillL - 8)
+        val rightStrip = (pillR + 8) to (bmp.width - 3)
+        val left: Int
+        val right: Int
+        if ((leftStrip.second - leftStrip.first) >= (rightStrip.second - rightStrip.first)) {
+            left = leftStrip.first; right = leftStrip.second
+        } else {
+            left = rightStrip.first; right = rightStrip.second
+        }
+        log("BAND note: measuring outside the pill, x=$left..$right (pill x=$pillL..$pillR)")
         // الشريط هو أسطع امتداد أفقي جوه البار. بنلاقيه بدل ما نفترض صفّه، وبنسجّل
         // صفّه وسُمكه بالبكسل وفرقه عن الصف اللي فوقه واللي تحته — عشان يتفرّق
         // شريط ٢٣ بكسل بحواف حادة من خط حد ٤ بكسل من غير ما حد يفتح الصورة.
