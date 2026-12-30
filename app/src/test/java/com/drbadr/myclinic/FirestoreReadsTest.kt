@@ -18,20 +18,26 @@ class FirestoreReadsTest {
 
     @Test
     fun a_listened_collection_with_cache_rows_skips_the_server_read() {
-        assertTrue(skipServerRead("patients", listened, mapOf("patients" to 120)))
+        assertTrue(skipServerRead("patients", listened, mapOf("patients" to 120), liveWired = true))
+    }
+
+    @Test
+    fun with_no_listeners_wired_the_server_read_stays() {
+        // الهارنس وسيناريوهات من غير مستمعين: القراية الكاملة هي اللي بتجيب الجديد.
+        assertFalse(skipServerRead("patients", listened, mapOf("patients" to 120), liveWired = false))
     }
 
     @Test
     fun a_fresh_device_still_reads_the_whole_collection() {
         // كاش صفر = الجهاز ماشافش تاريخ العيادة؛ المستمع بيسحب نافذته بس، فمن غير
         // القراية دي المريض القديم ماكانش هيظهر خالص.
-        assertFalse(skipServerRead("patients", listened, mapOf("patients" to 0)))
-        assertFalse(skipServerRead("patients", listened, emptyMap()))
+        assertFalse(skipServerRead("patients", listened, mapOf("patients" to 0), liveWired = true))
+        assertFalse(skipServerRead("patients", listened, emptyMap(), liveWired = true))
     }
 
     @Test
     fun a_collection_without_a_listener_is_always_read() {
-        assertFalse(skipServerRead("expenses", setOf("patients"), mapOf("expenses" to 400)))
+        assertFalse(skipServerRead("expenses", setOf("patients"), mapOf("expenses" to 400), liveWired = true))
     }
 
     @Test

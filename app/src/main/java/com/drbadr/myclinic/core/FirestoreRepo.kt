@@ -493,7 +493,9 @@ class FirestoreRepo(
         // العيادة. الكاش اللي فيه صفوف معناه إن التاريخ موجود على الجهاز خلاص، والنافذة
         // هي اللي بتتحدّث — وهي اللي الشاشات بتشتغل عليها.
         val listened = liveWindows().map { it.name }.toSet()
-        val skip = collections.filter { skipServerRead(it, listened, cacheRowsByName) }.toSet()
+        val skip = collections.filter {
+            skipServerRead(it, listened, cacheRowsByName, onLiveChange != null)
+        }.toSet()
         var remaining = collections.size
         var failed: String? = null
         var anyFromServer = false
@@ -2577,14 +2579,17 @@ internal fun bookingFields(
 /**
  * المجموعة دي تتخطى قراية السيرفر في المرحلة ٢؟
  *
- * دالة نقية (مش محتاجة أندرويد ولا فايرستور) عشان الفحص يقيس القرار نفسه:
- *  - ليها مستمع؟ لو لأ → القراية بتفضل (مفيش حاجة تانية بتجيبها).
- *  - والكاش فيها صفوف؟ لو صفر → القراية بتفضل (جهاز جديد لازم يشوف التاريخ كله،
- *    والمستمع بيسحب نافذته بس).
- *  - غير كده → المستمع هو القراية.
+ * دالة نقية (مش محتاجة أندرويد ولا فايرستور) عشان الفحص يقيس القرار نفسه. التخطي
+ * بيحصل بس لو التلاتة كلهم صح:
+ *  - **ليها مستمع** (`listened`): لو لأ، مفيش حاجة تانية بتجيب المجموعة.
+ *  - **والكاش فيها صفوف**: صفر معناها جهاز جديد ماشافش تاريخ العيادة، والمستمع
+ *    بيسحب نافذته بس (مرضى ١٤ يوم) — فمن غير القراية دي المريض القديم ماكانش يظهر.
+ *  - **والمستمع فعلًا هيتفتح** (`liveWired`): شاشة/فحص من غير مستمعين (زيه زي
+ *    الهارنس) لازم تفضل تقرا من السيرفر، وإلا البيانات مابتتحدّثش خالص.
  */
 internal fun skipServerRead(
     name: String,
     listened: Set<String>,
-    cacheRows: Map<String, Int>
-): Boolean = name in listened && (cacheRows[name] ?: 0) > 0
+    cacheRows: Map<String, Int>,
+    liveWired: Boolean
+): Boolean = liveWired && name in listened && (cacheRows[name] ?: 0) > 0
