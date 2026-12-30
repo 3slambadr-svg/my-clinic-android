@@ -61,7 +61,10 @@ android {
         // الرقم = عدد الكوميتات على الفرع (تراكمي، ومش بيتكرر). `ship-apk.sh` بيرفض
         // تسليم رقمه أقل من المنشور، فالحارس على الريباس في التسليم مش هنا.
         versionCode = gitCommitCount()
-        versionName = "1.0.0"
+        // **رقم النسخة بيقول أي بيلد بالظبط** — `DeviceRegistry` بيكتب `appVersion` في
+        // السحابة، ولما كل النسخ تقول «1.0.0» محدش يعرف محمود على أنهي واحدة. الرقم
+        // اللي في القوس هو نفسه `versionCode`، فاللي في السحابة يتطابق مع اللي في الـAPK.
+        versionName = "1.0.0 (" + gitCommitCount() + ")"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // اختبارات الجهاز بتتبني على demo، مش على debug. debug بيحمل مفاتيح
         // السحابة الحقيقية، واختبار بيكتب على مشروع الدكتور مش اختبار — ده حادث.

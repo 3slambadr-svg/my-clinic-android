@@ -31,7 +31,10 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.AppUpdate
 import com.drbadr.myclinic.core.AppUpdateCheck
+import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -55,6 +58,7 @@ fun AppUpdateHost(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var downloaded by remember { mutableStateOf<File?>(null) }
+    var job by remember { mutableStateOf<Job?>(null) }
 
     suspend fun check() {
         if (later || overrideInfo != null) return
@@ -75,8 +79,9 @@ fun AppUpdateHost(
     LaunchedEffect(resumeTick) { check() }
 
     val info = available ?: return
-    // **خطوتين وزرار واحد** (فويسه ١٩:٥٢: «اضغط للتحميل، وبعدها اضغط للتثبيت»):
-    // «تحميل» → بينزّل ويتحقق من الـmd5 → نفس الزرار بيبقى «تثبيت» → شاشة أندرويد.
+    val scope = rememberCoroutineScope()
+    // **خطوتين وزرار واحد** (فويسه ١٩:٥٢): «تحميل» → بينزّل ويتحقق → «تثبيت» → شاشة أندرويد.
+    // و«إلغاء» متاح **أثناء** التنزيل، والفحص اللي في الطريق بيتلغي لو داس «بعدين».
     GlassAlertDialog(
         onDismissRequest = { if (!busy) { later = true; available = null } },
         title = { Text("فيه نسخة جديدة من التطبيق", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold)) },
@@ -102,9 +107,13 @@ fun AppUpdateHost(
             }
         },
         dismissButton = {
-            TextButton(onClick = { if (!busy) { later = true; available = null } }, modifier = Modifier.testTag("update_later")) {
-                Text("بعدين")
-            }
+            TextButton(
+                onClick = {
+                    if (busy) { job?.cancel(); busy = false; error = "التنزيل اتلغى" }
+                    else { later = true; available = null }
+                },
+                modifier = Modifier.testTag("update_later")
+            ) { Text(if (busy) "إلغاء" else "بعدين") }
         },
         confirmButton = {
             val ready = downloaded
@@ -112,16 +121,26 @@ fun AppUpdateHost(
                 onClick = {
                     if (ready != null) {
                         installApk(context, ready)
+                        // الملف مابيفضلش على الجهاز بعد ما المثبّت اتفتح.
+                        runCatching { ready.delete() }
+                        downloaded = null
                     } else {
                         busy = true
                         error = null
-                        Thread {
-                            val dir = File(context.cacheDir, "updates")
+                        job = scope.launch(Dispatchers.IO) {
+                            // `filesDir` مش `cacheDir`: الكاش ممكن يتمسح بين التنزيل والتثبيت.
+                            val dir = File(context.filesDir, "updates")
                             val apk = File(dir, "my-clinic.apk")
-                            val ok = AppUpdateCheck.download(info.url, info.md5, apk)
-                            busy = false
-                            if (ok) downloaded = apk else error = "التحميل مش سليم، جرّب تاني"
-                        }.start()
+                            val why = AppUpdateCheck.download(info.url, info.md5, info.size, apk)
+                            val verify = if (why == null) AppUpdateCheck.verifyApk(context, apk, currentVersionCode) else why
+                            withContext(Dispatchers.Main) {
+                                busy = false
+                                if (verify == null) downloaded = apk else {
+                                    error = verify
+                                    runCatching { apk.delete() }
+                                }
+                            }
+                        }
                     }
                 },
                 modifier = Modifier.testTag(if (ready != null) "update_install" else "update_download"),

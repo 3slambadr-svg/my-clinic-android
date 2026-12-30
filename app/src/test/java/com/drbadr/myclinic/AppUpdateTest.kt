@@ -55,6 +55,20 @@ class AppUpdateTest {
     }
 
     @Test
+    fun aManifestFromAnyOtherHostIsRefused() {
+        // الـurl والـmd5 في نفس الملف: أي وصول للمستودع يقدر يوجّه التطبيق على ملف تاني.
+        val foreign = json.replace(
+            "https://example.test/my-clinic.apk",
+            "https://evil.example/my-clinic.apk"
+        )
+        assertNull("رابط من هوست تاني مرفوض", AppUpdateCheck.parse(foreign))
+        assertTrue(AppUpdateCheck.urlAllowed("https://3slambadr-svg.github.io/clinic-app/download/my-clinic.apk"))
+        assertTrue(AppUpdateCheck.urlAllowed("https://clinic-bot.3slambadr.workers.dev/dl"))
+        assertFalse(AppUpdateCheck.urlAllowed("http://3slambadr-svg.github.io/clinic-app/download/my-clinic.apk"))
+        assertFalse(AppUpdateCheck.urlAllowed("https://3slambadr-svg.github.io.evil.test/x.apk"))
+    }
+
+    @Test
     fun theChecksumIsTheSameOneShipApkWrites() {
         // نفس البايتات اللي في التقرير: md5 بيتحسب بالطريقة اللي السكريبت بيقارن بيها.
         assertEquals("d41d8cd98f00b204e9800998ecf8427e", AppUpdateCheck.md5Of(ByteArray(0)))
