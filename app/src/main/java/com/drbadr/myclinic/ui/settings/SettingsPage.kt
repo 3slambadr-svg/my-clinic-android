@@ -30,7 +30,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -414,9 +413,11 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
             "التليفون مش بيسمح للتطبيقات تستخدمه"
         else -> null
     }
-    SideEffect {
-        if (!faceEnabled && state.bioFace) state.bioFace = false
-    }
+    // ممنوع نقفل مفتاح الوش من هنا. الفحص ده بيقرا إيه اللي النظام **بيسمح** بيه للتطبيقات،
+    // وده مش نفس حاجة «الوش شغال»: تاب مافيهوش صباع كان الفحص فيه بيقفل الوش ويحفظه
+    // مقفول، فالوضع يبقى صباع لوحده والصباع بيطلب STRONG → «مفيش بصمة صباع مسجلة» على
+    // جهاز وشه شغال. الكارت بيقول رأي النظام (تحت) وبس؛ القرار للمستخدم.
+
     LaunchedEffect(probe) {
         probe?.let {
             Diag.record(Guards.LOCK, "فحص إتاحة البصمة", bioProbeText(it)[2])

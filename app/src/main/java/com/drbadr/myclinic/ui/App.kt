@@ -506,16 +506,30 @@ class AppState(
      * بيتطلب weak، وده **مش بيمنع الصباع** على الأجهزة اللي بتسجّل الاتنين في نفس الدرجة —
      * الواجهة بتقول ده، والكود مابيوعدش بيه.
      */
-    val bioMode: BioMode?
-        get() = when {
-            // البصمة مفتوحة للحساب اللي كتب باسوره آخر مرة بس (SPEC 239). من غير
-            // السطر ده حساب تاني كان بيورث فتح بصمة الحساب اللي قبله.
-            !BioArm.armedFor(appContext, session.uid) -> null
-            bioFinger && bioFace -> BioMode.BOTH
-            bioFinger -> BioMode.FINGER_ONLY
-            bioFace -> BioMode.FACE_ONLY
-            else -> null
+    /**
+     * قراءة النظام مرة واحدة: فيه صباع (strong) وفيه بصمة/وش (weak). بتتقرا عند أول
+     * استخدام مش مع كل إعادة رسم، لأن `BiometricManager` كلامه ثابت على الجهاز.
+     */
+    private val bioCaps: Pair<Boolean, Boolean> by lazy {
+        val ctx = appContext
+        if (ctx == null) false to false
+        else {
+            val probe = bioProbe(ctx)
+            (probe.strong == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS) to
+                (probe.weak == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS)
         }
+    }
+
+    val bioMode: BioMode?
+        get() = resolveBioMode(
+            // البصمة مفتوحة للحساب اللي كتب باسوره آخر مرة بس (SPEC 239). من غير
+            // ده حساب تاني كان بيورث فتح بصمة الحساب اللي قبله.
+            armed = BioArm.armedFor(appContext, session.uid),
+            finger = bioFinger,
+            face = bioFace,
+            strongOk = bioCaps.first,
+            weakOk = bioCaps.second
+        )
 
     private var backgroundedAt = 0L
 

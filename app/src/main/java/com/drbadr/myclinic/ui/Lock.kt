@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.ui
 
+import android.content.Context
 import android.content.pm.PackageManager
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -168,12 +169,12 @@ enum class BioMode { FINGER_ONLY, FACE_ONLY, BOTH }
 
 data class BioProbe(val strong: Int, val weak: Int, val faceFeature: Boolean)
 
-fun bioProbe(activity: FragmentActivity): BioProbe {
-    val manager = BiometricManager.from(activity)
+fun bioProbe(context: Context): BioProbe {
+    val manager = BiometricManager.from(context)
     return BioProbe(
         strong = manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG),
         weak = manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK),
-        faceFeature = activity.packageManager.hasSystemFeature(PackageManager.FEATURE_FACE)
+        faceFeature = context.packageManager.hasSystemFeature(PackageManager.FEATURE_FACE)
     )
 }
 
@@ -194,12 +195,77 @@ fun canUseBiometric(activity: FragmentActivity): Boolean {
         BiometricManager.BIOMETRIC_SUCCESS
 }
 
+/**
+ * اللي بنطلبه من النظام، مفصول عن العرض عشان يتختبر على JVM من غير جهاز.
+ *
+ * `negative == null` مش اختيار شكلي: النظام بيرفض `setNegativeButtonText` مع
+ * `DEVICE_CREDENTIAL` ويرمي استثناء، فالطلب اللي فيه رقم الجهاز لازم يبقى من غيره.
+ */
+data class BioPromptSpec(
+    val allowed: Int,
+    val title: String,
+    val subtitle: String,
+    val negative: String?
+)
+
+/**
+ * الصباع لوحده: `STRONG` زي ما هو — **مش بنغيّره** عشان الأجهزة اللي فيها صباع متتكسروش.
+ * الوش والاتنين: `WEAK` (الصباع بيدخل جوّاه لأن strong جزء من weak) + `DEVICE_CREDENTIAL`،
+ * فالجهاز اللي مالوش صباع يفتح بالوش، واللي وشه class 1 (مش weak) يفتح برقم الجهاز.
+ */
+fun bioPromptSpec(mode: BioMode): BioPromptSpec = when (mode) {
+    BioMode.FINGER_ONLY -> BioPromptSpec(
+        allowed = BiometricManager.Authenticators.BIOMETRIC_STRONG,
+        title = "افتح My clinic",
+        subtitle = "بصمة الصباع",
+        negative = "بالباسورد"
+    )
+    BioMode.FACE_ONLY -> BioPromptSpec(
+        allowed = BiometricManager.Authenticators.BIOMETRIC_WEAK or
+            BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+        title = "افتح My clinic",
+        subtitle = "الوش",
+        negative = null
+    )
+    BioMode.BOTH -> BioPromptSpec(
+        allowed = BiometricManager.Authenticators.BIOMETRIC_WEAK or
+            BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+        title = "افتح My clinic",
+        subtitle = "الوش أو الصباع",
+        negative = null
+    )
+}
+
+/**
+ * الوضع النهائي من المفتاحين + قراءة النظام.
+ *
+ * فيها إصلاح لجهاز اتقفل عليه الوش: تاب مافيهوش صباع، فحص الإعدادات فيه قال
+ * «الوش مش متاح» فحفظ `bio_face=false`، وبعدها الوضع بقى صباع لوحده والصباع بيطلب
+ * `STRONG` → «مفيش بصمة صباع مسجلة» على جهاز وشه شغال. لو الصباع مش متاح والوش
+ * (أو رقم الجهاز) متاح، الوضع بيرجع للوش بدل ما يفضل مقفول.
+ */
+fun resolveBioMode(
+    armed: Boolean,
+    finger: Boolean,
+    face: Boolean,
+    strongOk: Boolean,
+    weakOk: Boolean
+): BioMode? {
+    if (!armed) return null
+    val fingerOk = finger && strongOk
+    val faceOk = face || (!strongOk && weakOk)
+    return when {
+        fingerOk && faceOk -> BioMode.BOTH
+        fingerOk -> BioMode.FINGER_ONLY
+        faceOk -> BioMode.FACE_ONLY
+        else -> null
+    }
+}
+
 /** هل الجهاز بيدعم الوضع المطلوب تحديداً (الصباع لوحده محتاج strong). */
-fun canUseBiometric(activity: FragmentActivity, mode: BioMode): Boolean {
-    val mgr = BiometricManager.from(activity)
-    val kind = if (mode == BioMode.FINGER_ONLY) BiometricManager.Authenticators.BIOMETRIC_STRONG
-    else BiometricManager.Authenticators.BIOMETRIC_WEAK
-    return mgr.canAuthenticate(kind) == BiometricManager.BIOMETRIC_SUCCESS
+fun canUseBiometric(context: Context, mode: BioMode): Boolean {
+    val mgr = BiometricManager.from(context)
+    return mgr.canAuthenticate(bioPromptSpec(mode).allowed) == BiometricManager.BIOMETRIC_SUCCESS
 }
 
 fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (String) -> Unit) =
@@ -235,14 +301,13 @@ fun promptBiometric(
             }
         }
     )
-    val info = BiometricPrompt.PromptInfo.Builder()
-        .setTitle("افتح My clinic")
-        .setSubtitle("بصمة أو وش")
-        .setNegativeButtonText("بالباسورد")
-        .setAllowedAuthenticators(
-            if (mode == BioMode.FINGER_ONLY) BiometricManager.Authenticators.BIOMETRIC_STRONG
-            else BiometricManager.Authenticators.BIOMETRIC_WEAK
-        )
-        .build()
+    val spec = bioPromptSpec(mode)
+    val builder = BiometricPrompt.PromptInfo.Builder()
+        .setTitle(spec.title)
+        .setSubtitle(spec.subtitle)
+        .setAllowedAuthenticators(spec.allowed)
+    // الزرار السلبي ممنوع مع رقم الجهاز — النظام بيرمي استثناء لو اتحطوا مع بعض.
+    spec.negative?.let { builder.setNegativeButtonText(it) }
+    val info = builder.build()
     prompt.authenticate(info)
 }
