@@ -30,18 +30,22 @@ import java.time.Instant
 class TwoPaymentsOneBookingTest {
 
     private val at: Instant = Instant.parse("2026-12-30T10:00:00Z")
-    private val visitId = "vbook1"
+    // معرّفات مش من عالم العرض: `DemoRepo` بيبدأ بمرضى وزيارات جاهزة، فرقم زي "p1"
+    // كان بيخلط بيانات العرض بحساب التست (والرصيد ماكانش بيصفّر).
+    private val pid = "tp-patient"
+    private val bookingId = "tp-book1"
+    private val visitId = visitIdOf(bookingId)
 
     private fun repo(): DemoRepo {
         val repo = DemoRepo(canBrowsePatients = true)
-        repo.addPatient(Patient(id = "p1", name = "منى"))
+        repo.addPatient(Patient(id = pid, name = "منى"))
         repo.addVisit(
             Visit(
                 id = visitId,
-                patientId = "p1",
+                patientId = pid,
                 at = at,
                 services = listOf(VisitLine(serviceId = "s1", name = "كشف", price = 500.0)),
-                bookingId = "book1"
+                bookingId = bookingId
             )
         )
         return repo
@@ -49,7 +53,7 @@ class TwoPaymentsOneBookingTest {
 
     private fun payment(id: String, amount: Double, by: String) = Payment(
         id = id,
-        patientId = "p1",
+        patientId = pid,
         amount = amount,
         method = PayMethod.CASH,
         at = at,
@@ -62,11 +66,11 @@ class TwoPaymentsOneBookingTest {
     fun the_second_payment_lands_on_the_same_visit_as_the_checkout() {
         // المسارين (خلاص الحجز، و«دفعة على الحساب» من نفس الحجز) لازم يحسبوا نفس المعرّف،
         // وإلا الدفعة التانية بتتعلّق بزيارة مش موجودة ومابتظهرش في حساب الحجز.
-        assertEquals("vbook1", visitIdOf("book1"))
+        assertEquals("v" + bookingId, visitIdOf(bookingId))
         val repo = repo()
         repo.addPayment(payment(newId("pay"), 200.0, "سارة"))            // من الخلاص
         repo.addPayment(payment(newId("pay"), 300.0, "د. محمود"))         // من «دفعة على الحساب»
-        val onTheVisit = repo.paymentsOf("p1").filter { it.visitId == visitIdOf("book1") }
+        val onTheVisit = repo.paymentsOf(pid).filter { it.visitId == visitIdOf(bookingId) }
         assertEquals("الاتنين على نفس الزيارة", 2, onTheVisit.size)
         assertEquals(500.0, onTheVisit.sumOf { it.amount }, 0.001)
     }
@@ -85,10 +89,10 @@ class TwoPaymentsOneBookingTest {
         repo.addPayment(payment(newId("pay"), 200.0, "سارة"))
         repo.addPayment(payment(newId("pay"), 300.0, "د. محمود"))
 
-        val lines = repo.paymentsOf("p1").filter { it.visitId == visitId }
+        val lines = repo.paymentsOf(pid).filter { it.visitId == visitId }
         assertEquals("السطور لازم تكون اتنين", 2, lines.size)
         assertEquals("المدفوع = مجموع الدفعتين", 500.0, lines.sumOf { it.amount }, 0.001)
-        assertEquals("الرصيد بيصفّر لما المدفوع يساوي الزيارة", 0.0, repo.balance("p1"), 0.001)
+        assertEquals("الرصيد بيصفّر لما المدفوع يساوي الزيارة", 0.0, repo.balance(pid), 0.001)
         assertTrue("الملغاة مش بتتحسب — مفيش دفعة ملغاة هنا", lines.none { it.voidedAt != null })
     }
 
@@ -100,7 +104,7 @@ class TwoPaymentsOneBookingTest {
         repo.addPayment(payment(id, 200.0, "سارة"))   // الشبكة أعادت نفس الطلب
         repo.addPayment(payment(newId("pay"), 300.0, "د. محمود"))
 
-        val lines = repo.paymentsOf("p1").filter { it.visitId == visitId }
+        val lines = repo.paymentsOf(pid).filter { it.visitId == visitId }
         assertEquals("إعادة نفس المعرّف مش سطر جديد", 2, lines.size)
         assertEquals(500.0, lines.sumOf { it.amount }, 0.001)
     }
