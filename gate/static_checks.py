@@ -269,7 +269,7 @@ def main():
     # **كل ملف بيبني نص إشعار**، مش اللي بيلامس NotificationCompat بس: النص بيتولد
     # في EventDetails/NotifyText/EventPoster/RolloverNotify، وكانوا كلهم بره الفحص.
     TEXT_BUILDERS = ("EventDetails.kt", "NotifyText.kt", "EventPoster.kt",
-                     "RolloverNotify.kt", "Audit.kt")
+                     "RolloverNotify.kt", "Audit.kt", "PushPayload.kt")
     notif = [p for p in src
              if ("FirebaseMessagingService" in read(p)) or ("NotificationCompat" in read(p))
              or os.path.basename(p) in TEXT_BUILDERS]
@@ -281,7 +281,10 @@ def main():
         # `title` و`body` اتضافوا بقراره 28/12 23:34: الـpush من السيرفر بيبعت النص
         # التفصيلي جاهز بدل «افتح التطبيق للتفاصيل». لسه ممنوع: أي مفتاح تاني،
         # وأي رقم موبايل في النص.
-        allowed_keys = {"kind", "by", "title", "body"}
+        # `uid` و`eventId` اتضافوا 29/12: [Notify] بقى يرفض push اتبعت لحساب تاني
+        # وبيرفض الحدث المكرر — والاتنين معرّفات مش بيانات مريض، فالقايمة البيضا
+        # اتسعت ليهم بس. لسه ممنوع: أي مفتاح تاني (اسم، مبلغ، تليفون، خدمة).
+        allowed_keys = {"kind", "by", "title", "body", "uid", "eventId"}
         bad = []
         for p in notif:
             rel = os.path.relpath(p, root)
