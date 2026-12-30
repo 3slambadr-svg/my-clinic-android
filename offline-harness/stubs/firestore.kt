@@ -401,6 +401,12 @@ class Transaction {
     fun set(ref: DocumentReference, fields: Map<String, Any?>) {
         pending.add { FakeServer.set(ref.path, fields) }
     }
+    /** `update` = دمج حقول على المستند القايم، مش استبداله. زي Firestore بالظبط. */
+    fun update(ref: DocumentReference, fields: Map<String, Any?>) {
+        @Suppress("UNCHECKED_CAST")
+        val clean = fields.filterValues { it != null } as Map<String, Any>
+        pending.add { FakeServer.update(ref.path, clean) }
+    }
     internal fun commit() { pending.forEach { it() } }
 }
 
