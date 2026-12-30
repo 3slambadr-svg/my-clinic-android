@@ -3,6 +3,11 @@ package com.drbadr.myclinic.core
 import com.drbadr.myclinic.BuildConfig
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.ListenerRegistration
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -207,6 +212,41 @@ object IdentityReader {
 }
 
 /**
+ * مستمع لحظي على مستند العضوية: الصلاحية اللي بتتغيّر من جهاز الدكتور بتوصل **وهو فاتح**.
+ *
+ * الدكتور ٣٠/١٢ ٠٢:٣٧: «لما بفعل للمساعد صلاحيه مثلا الإعدادات وهو في التطبيق مش بتشتغل
+ * غير لما يقفله ويفتحه. طيب لو شلتها برضو مش بتتشال غير لما يقفل التطبيق».
+ * السبب: [IdentityReader.load] بتقرا مرة واحدة عند الدخول، ومفيش مستمع على المستند.
+ *
+ * كل تغيير بيعيد الحساب من الأول ([load]) بدل ما يقرا الحقول بنفسه — مسار واحد
+ * للهوية، فمفيش نسخة تانية من قواعد القراءة.
+ */
+object MembershipWatch {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var reg: ListenerRegistration? = null
+
+    fun start(uid: String, email: String, onChange: (IdentityState) -> Unit) {
+        stop()
+        if (uid.isBlank()) return
+        reg = runCatching {
+            Cloud.db().document(Cloud.CLINIC_PATH).collection("users").document(uid)
+                .addSnapshotListener { _, err ->
+                    if (err != null) return@addSnapshotListener
+                    scope.launch {
+                        val fresh = IdentityReader.load(uid, email)
+                        onChange(fresh)
+                    }
+                }
+        }.getOrNull()
+    }
+
+    fun stop() {
+        runCatching { reg?.remove() }
+        reg = null
+    }
+}
+
+/**
  * آخر هوية سليمة، محفوظة على الجهاز.
  *
  * القراءة الحقيقية بتحتاج نت: `IdentityReader.load` بتقرا مستند العيادة ومستند العضوية.
@@ -342,6 +382,38 @@ object MembershipGate {
     } catch (e: Exception) {
         false
     }
+}
+
+/**
+ * الصلاحية اللي الشاشة بتحتاجها — **من غير أي كود أندرويد** عشان تتفحص لوحدها.
+ *
+ * الدكتور ٣٠/١٢ ٠٢:٣٧: «لما بفعل للمساعد صلاحيه وهو في التطبيق مش بتشتغل غير لما
+ * يقفله ويفتحه… ولو قفلتها تتلغي وهو فاتح… ممكن يشوف التقارير لو أنا عملتها وعايز
+ * أشيله». الصلاحية كانت بتتقرا **مرة واحدة** عند الدخول، فالتغيير كان بيستنى إعادة
+ * فتح. الدالة دي هي اللي بتقرر: الشاشة اللي هو واقف عليها مسموحة للهوية الجديدة ولا لأ.
+ *
+ * `null` = شاشة مالهاش صلاحية خاصة (الرئيسية، الحجوزات، التنبيهات، سجل الأخطاء).
+ * و`patients` هي صلاحية الأساس: من غيرها مفيش ملف مريض ولا قايمة مرضى.
+ */
+fun permForRoute(routeId: String): String? = when (routeId) {
+    "patients", "patient" -> "patients"
+    "accounts", "accounts-today", "payments" -> "accounts"
+    "expenses" -> "expenses"
+    "reports" -> "reports"
+    "settings" -> "settings"
+    "prescriptions" -> "prescribe"
+    else -> null
+}
+
+/**
+ * الشاشة دي لازم تتقفل في وشه دلوقتي؟
+ *
+ * بيتسأل لما الهوية تتغيّر (مستند العضوية اتعدّل من جهاز الدكتور). الإلغاء بيقفل
+ * الشاشة **ويرجع للرئيسية**، مش يخبي زرار ويسيب البيانات معروضة.
+ */
+fun mustLeave(identity: IdentityState, routeId: String): Boolean {
+    val perm = permForRoute(routeId) ?: return false
+    return !identity.can(perm)
 }
 
 /** الصلاحية: الدكتور دايماً كامل. المساعد باللي اتحدد له بس. */

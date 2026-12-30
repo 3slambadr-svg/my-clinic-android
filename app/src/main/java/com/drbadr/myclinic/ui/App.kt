@@ -882,12 +882,54 @@ class AppState(
                 // بيتغيّر من جهاز تاني، والمستند ماكانش ليه مستمع.
                 r.watchClinic { bumpRevision() }
             }
+            watchMembership()
             scheduleBackgroundWork(id.uid)
             locked = true
             // القفل اتحط، والمسار المحفوظ بيتحوّل لـ`pendingAfterUnlock` — يعني
             // الشاشة بترجع بعد الفتح، مش قبله.
             restoreRoute()
             bumpRevision()
+        }
+    }
+
+    /**
+     * الصلاحيات بتتغيّر وهي فاتحة.
+     *
+     * الدكتور ٣٠/١٢ ٠٢:٣٧: «لما بفعل للمساعد صلاحيه… مش بتشتغل غير لما يقفله ويفتحه…
+     * ولو قفلتها تتلغي وهو فاتح… ممكن يشوف التقارير لو أنا عملتها وعايز أشيله».
+     * [MembershipWatch] بيسمع على مستند العضوية، وهنا بنتصرف في التغيير:
+     *  - الهوية بتتحدّث في الحال (فكل شاشة بتقرا `can(...)` بتتغيّر من غير إعادة فتح)،
+     *  - والشاشة اللي هو واقف عليها لو مابقاش مسموح لها **بتتقفل ويرجع للرئيسية**
+     *    ([mustLeave]) — البيانات اللي كانت معروضة بتتمسح مع الشاشة، مش بس الزرار بيختفي،
+     *  - والحساب لو اتوقف ([IdentityState.Inactive]) بيخرج لشاشة الدخول.
+     */
+    fun watchMembership() {
+        val now = identity
+        if (now !is IdentityState.Ready) return
+        val ctx = appContext ?: return
+        MembershipWatch.start(now.uid, now.email) { fresh ->
+            when (fresh) {
+                is IdentityState.Ready -> {
+                    val same = fresh.role == (identity as? IdentityState.Ready)?.role &&
+                        fresh.perms == (identity as? IdentityState.Ready)?.perms
+                    if (same) return@start
+                    identity = fresh
+                    DeviceRegistry.rememberRole(ctx, fresh.role)
+                    DeviceRegistry.rememberAccounts(ctx, fresh.can("accounts"))
+                    diag.record(Guards.IDENTITY, "الصلاحيات اتغيّرت", "الحساب: " + fresh.role.name)
+                    if (mustLeave(fresh, route.id)) {
+                        diag.record(Guards.IDENTITY, "الصلاحية اتشالت — الشاشة اتقفلت", route.title)
+                        go(Route.Home)
+                    }
+                    bumpRevision()
+                }
+                else -> {
+                    // الحساب اتوقف أو العضوية اتشالت: بره العيادة في الحال.
+                    identity = fresh
+                    MembershipWatch.stop()
+                    bumpRevision()
+                }
+            }
         }
     }
 
