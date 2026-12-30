@@ -1524,6 +1524,11 @@ def run_path(cfg, phase, round_no):
                 check(cid, cfg["name"], "FAIL", "pre-step failed: %s" % why, d)
                 return
 
+    # الدرج ممكن يتفتح جوه خطوة التحضير نفسها (#52766567861، C10 على api29): الشهادة
+    # اللي الفحص بيقراها لازم تكون شاشة، مش درج فوق شاشة. فحوص بتدوس على صف في الدرج
+    # (`tap` من DRAWER_ROWS) الدرج مطلوب ليها، فمابنقفلوش قبلها.
+    if cfg.get("tap") not in DRAWER_ROWS:
+        close_drawer_if_open("measure:%s" % cid)
     xml_before = ui()
     with open(os.path.join(d, "ui_before.xml"), "w", encoding="utf-8") as f:
         f.write(xml_before)
@@ -2991,6 +2996,10 @@ def _prescription_walk():
 # ---------------------------------------------------------------- money
 
 DRAWER_ONLY = ("اقفل الآن", "خروج")
+# صفوف جوه الدرج: فحص بيدوس على واحد منهم محتاج الدرج مفتوح، فمابنقفلوش قبل قياسه.
+DRAWER_ROWS = ("الإعدادات", "المصروفات", "مستدعيات العيادة", "مستلزمات العيادة",
+               "المدفوعات", "حسابات النهاردة", "الروشتات", "التنبيهات", "سجل الأخطاء",
+               "الحسابات")
 
 
 def drawer_open(t=None):
