@@ -65,7 +65,7 @@ jobs:
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
           script: >-
-            adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS; gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.SystemBarBandTest,com.drbadr.myclinic.layout.BottomBarBandTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; mkdir -p /tmp/band; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/band/layout-evidence || true; adb shell 'find /data/user/0/com.drbadr.myclinic.demo/files -name "*.png" | head -30'; find /tmp/band -type f | head -40; exit $RC
+            adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS; gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.SystemBarBandTest,com.drbadr.myclinic.layout.BottomBarBandTest,com.drbadr.myclinic.layout.BottomStripProbeTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; mkdir -p /tmp/band; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/band/layout-evidence || true; adb shell 'find /data/user/0/com.drbadr.myclinic.demo/files -name "*.png" | head -30'; find /tmp/band -type f | head -40; exit $RC
 
       - uses: actions/upload-artifact@v4
         if: always()
