@@ -50,7 +50,12 @@ object UpdateInstaller {
                 params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
             }
             val id = pi.createSession(params)
-            pi.openSession(id).use { session ->
+            // **الجلسة مابتتقفلش هنا.** `openSession(id).use { }` بينادي `close()` بعد
+            // `commit` مباشرة، و`close()` بيُلغي الجلسة قبل ما النظام يعالجها — والنتيجة
+            // `status=-1 msg=` في أقل من ١٠٠ مللي (رن 52856025174). `commit` هو اللي
+            // بيقفل الجلسة لما يخلص، حسب توثيق `PackageInstaller`.
+            val session = pi.openSession(id)
+            run {
                 apk.inputStream().use { input ->
                     session.openWrite("apk", 0L, apk.length()).use { out ->
                         input.copyTo(out, 64 * 1024)
