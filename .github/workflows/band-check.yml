@@ -1,0 +1,71 @@
+name: band-check
+
+# الفحصين بتوع الشريطين على إيمولاتور. البوابة (lanes) مابتشغّلهمش —
+# كتالوج gate/lanes.json مافيهوش C35/C36 — وacceptance مابيشغّلش لين جهاز،
+# فالفحصين كانوا بيعدّوا «مش مقيسين». المسار ده بيشغّلهم لوحدهم على الفرع.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/next-build
+
+jobs:
+  band:
+    name: band · api34-pixel_6
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: band-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the demo APK and the test APK
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon
+
+      - name: Run the two band tests and take the frames
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: >-
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.SystemBarBandTest,com.drbadr.myclinic.layout.BottomBarBandTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; mkdir -p /tmp/band; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/band/layout-evidence || true; adb shell 'find /data/user/0/com.drbadr.myclinic.demo/files -name "*.png" | head -30'; find /tmp/band -type f | head -40; exit $RC
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: band-${{ github.sha }}
+          path: /tmp/band
+          if-no-files-found: warn
+          retention-days: 14
