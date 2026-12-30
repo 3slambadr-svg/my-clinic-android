@@ -1,0 +1,666 @@
+CONFLICTCHECK STORE keepFirst before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK PASS «احتفظ بالأول» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS «احتفظ بالأول» leaves one payment document — paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK PASS «احتفظ بالأول» puts the cloud amount back — paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK PASS the visit total is unchanged by the decision — paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK SHOT conflict-04-keep-first /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-04-keep-first.png 1080x2340
+CONFLICTCHECK PASS keep first — every check in this test passed
+CONFLICTCHECK STORE keepSecondDemo before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «احتفظ بالتاني» closes the question on the shipped demo store — conflict.both still up=false | store: paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «احتفظ بالتاني» voids the first payment on the shipped demo store — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK SHOT conflict-05-keep-second-demo-build /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-05-keep-second-demo-build.png 1080x2340
+CONFLICTCHECK PASS keep second (demo) — every check in this test passed
+CONFLICTCHECK PASS another patient's file shows no question — conflict.both present=false | on screen: ‹ رجوع | تعديل البيانات | ملف المريض | منى سعيد | 01000000002 | واتساب | تعديل الفلوس | مسح الملف بالكامل | صافي الزيارة الحالية | 250 ج.م | 19/12/2026 | متأخر من قبل | مفيش | رصيد له | 300 ج.م | + زيارة / خدمة | + دفعة | + خصم | تعديل الفلوس | + متابعة | + روشتة | 📍 دمنهور | كشف الحساب | له 300 ج.م | البيان | المبلغ | الباقي | 19/12/2026 · السبت | تنظيف جير | 250 |  ج.م | عليه 250 ج.م | 20/12/20
+CONFLICTCHECK SHOT conflict-02-no-question-on-other-patient-p2 /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-02-no-question-on-other-patient-p2.png 1080x2340
+CONFLICTCHECK PASS no question on another patient — every check in this test passed
+CONFLICTCHECK PASS the assistant is told this is the doctor's permission — on screen: ‹ رجوع | تعديل البيانات | ملف المريض | أحمد محمود | 01000000001 | واتساب | + زيارة / خدمة | + دفعة | + خصم | تعديل الفلوس | + متابعة | + روشتة | 📍 ابودره | الزيارات (1) | المدفوعات (—) | الخصومات (—) | المتابعات (1) | الروشتات (1) | 26/12/2026 | حشو | محتاج صلاحية الحسابات | الشاشة دي فيها مبلغين مسجلين على نفس الدفعة. الدكتور يقدر يفعّل الحسابات للمساعد من الإعدادات ← المستخدمين والصلاحيات. | تمام
+CONFLICTCHECK PASS no amount is drawn for the assistant — money-shaped texts on screen: 
+CONFLICTCHECK PASS the amounts of the conflict are not on screen either — the money question itself is drawn for an assistant without «الحسابات»
+CONFLICTCHECK SHOT conflict-08-assistant-without-accounts /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-08-assistant-without-accounts.png 1080x2340
+CONFLICTCHECK PASS assistant guard — every check in this test passed
+CONFLICTCHECK STORE bothAreRight before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «الدفعتين صح» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS «الدفعتين صح» leaves two payment documents — paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «الدفعتين صح» adds up both amounts — paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS the visit total is unchanged by the decision — paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK SHOT conflict-03-both-are-right /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-03-both-are-right.png 1080x2340
+CONFLICTCHECK PASS both are right — every check in this test passed
+CONFLICTCHECK STORE keepSecondVoiding before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «احتفظ بالتاني» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS the first payment is still in the record, marked voided — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS the second amount is a payment of its own — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS only the second amount counts — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS the visit total is unchanged by the decision — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK SHOT conflict-06-keep-second-voiding-store /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-06-keep-second-voiding-store.png 1080x2340
+CONFLICTCHECK PASS keep second (voiding store) — every check in this test passed
+CONFLICTCHECK PASS the question is on the owner's file — tag conflict.both present=true | on screen: ‹ رجوع | تعديل البيانات | ملف المريض | أحمد محمود | 01000000001 | واتساب | تعديل الفلوس | مسح الملف بالكامل | صافي الزيارة الحالية | 400 ج.م | 26/12/2026 | متأخر من قبل | مفيش | رصيد له | 200 ج.م | + زيارة / خدمة | + دفعة | + خصم | تعديل الفلوس | + متابعة | + روشتة | 📍 ابودره | كشف الحساب | له 200 ج.م | البيان | المبلغ | الباقي | 26/12/2026 · السبت | حشو | 400 |  ج.م | عليه 400 ج.م | 27/12/2026 · الأحد | دفعة · كاش | 300 |  ج.م | عليه 100 ج.م | الزيارات (1) | المدفوعات (1) | الخصومات (0) | المت
+CONFLICTCHECK PASS both amounts are readable on the question — texts=400 ج.م | 200 ج.م | له 200 ج.م |  ج.م | عليه 400 ج.م |  ج.م | عليه 100 ج.م | 400 ج.م | 400 ج.م | 200 ج.م | 300 ج.م
+CONFLICTCHECK PASS the three buttons are on screen — both/keepFirst/keepSecond/later = conflict.both=true,conflict.keepFirst=true,conflict.keepSecond=true,conflict.later=true
+CONFLICTCHECK SHOT conflict-01-question-on-owner-p1 /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-01-question-on-owner-p1.png 1080x2340
+CONFLICTCHECK PASS «بعدين» is on screen without any scroll — screen=1080x2138conflict.both box=89,1356..791,1503 inside=true neededScroll=false clickable=true | conflict.keepFirst box=89,1520..429,1770 inside=true neededScroll=false clickable=true | conflict.keepSecond box=451,1520..791,1770 inside=true neededScroll=false clickable=true | conflict.later box=89,1770..305,1917 inside=true neededScroll=false clickable=true
+CONFLICTCHECK PASS every control is on screen before any scroll — screen=1080x2138conflict.both box=89,1356..791,1503 inside=true neededScroll=false clickable=true | conflict.keepFirst box=89,1520..429,1770 inside=true neededScroll=false clickable=true | conflict.keepSecond box=451,1520..791,1770 inside=true neededScroll=false clickable=true | conflict.later box=89,1770..305,1917 inside=true neededScroll=false clickable=true
+CONFLICTCHECK PASS the date is complete, not cut and not broken — both dates are drawn whole on one line
+CONFLICTCHECK PASS the name of whoever recorded it is complete — «منى (مساعد)» and «د. محمود» are drawn without ellipsis
+CONFLICTCHECK NOTE reach after one scroll: conflict.both box=89,1356..791,1503 inside=true neededScroll=false clickable=true | conflict.keepFirst box=89,1520..429,1770 inside=true neededScroll=false clickable=true | conflict.keepSecond box=451,1520..791,1770 inside=true neededScroll=false clickable=true | conflict.later box=89,1770..305,1917 inside=true neededScroll=false clickable=true
+CONFLICTCHECK SHOT conflict-01b-same-question-after-bounds-check /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-01b-same-question-after-bounds-check.png 1080x2340
+CONFLICTCHECK PASS question on the owner — every check in this test passed
+CONFLICTCHECK PASS «بعدين» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS «بعدين» keeps the record — records=1
+CONFLICTCHECK PASS the question does not come back in the same session — after bumpRevision conflict.both up=false
+CONFLICTCHECK SHOT conflict-07-later /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-07-later.png 1080x2340
+CONFLICTCHECK NOTE after leaving the file and coming back: question up=true records=1
+CONFLICTCHECK PASS later — every check in this test passed
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 12 ms
+BARFIT ---- font=1.0 density=440 screen=393x777dp ----
+BARFIT font=1.0 pill=327.6x60.0dp 90,2087..991,2252px window=393x777dp
+BARFIT font=1.0 label=«الرئيسية» budget=65.8dp drawn=34.5dp needsBold=34.5dp needsNormal=32.4dp ellipsized=false overflowW=true spToFitBudget=21.0sp
+BARLABEL bottom bar font=1.0 393x777dp «الرئيسية» at 853,2175..948,2216px pill=90,2087..991,2252
+BARFIT font=1.0 label=«الحجوزات» budget=65.5dp drawn=39.3dp needsBold=41.8dp needsNormal=39.3dp ellipsized=false overflowW=true spToFitBudget=17.2sp
+BARLABEL bottom bar font=1.0 393x777dp «الحجوزات» at 666,2175..774,2216px pill=90,2087..991,2252
+BARFIT font=1.0 label=«المرضى» budget=65.5dp drawn=29.8dp needsBold=30.9dp needsNormal=29.8dp ellipsized=false overflowW=true spToFitBudget=23.3sp
+BARLABEL bottom bar font=1.0 393x777dp «المرضى» at 499,2175..581,2216px pill=90,2087..991,2252
+BARFIT font=1.0 label=«التقارير» budget=65.5dp drawn=28.0dp needsBold=29.8dp needsNormal=28.0dp ellipsized=false overflowW=true spToFitBudget=24.1sp
+BARLABEL bottom bar font=1.0 393x777dp «التقارير» at 322,2175..399,2216px pill=90,2087..991,2252
+BARFIT font=1.0 label=«المزيد» budget=65.5dp drawn=22.2dp needsBold=24.0dp needsNormal=22.2dp ellipsized=false overflowW=true spToFitBudget=30.0sp
+BARLABEL bottom bar font=1.0 393x777dp «المزيد» at 150,2175..211,2216px pill=90,2087..991,2252
+BARFIT font=1.0 cell~65.5dp pill~327.6dp items=5 (measured from the pill, not from a drawer row)
+BARFIT font=1.0 A_selectedOnly: the active word still gets 65.5dp — fits only if needs<=gets above
+BARFIT font=1.0 B_lessPadding: bar padding 6+6dp over 5 items buys 2.4dp per item -> 67.9dp
+BARFIT font=1.0 D_fourTabs: cell 81.9dp (+16.4dp per item), one destination leaves the bar
+SHOTSIDECAR barfit-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/barfit-f1.0-393x777dp.json texts=77 statusBarPx=-203
+SHOT barfit-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/barfit-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS bar fit, font 1.0
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 28 ms
+BARFIT ---- font=2.0 density=440 screen=393x777dp ----
+BARFIT font=2.0 pill=327.6x60.0dp 90,2087..991,2252px window=393x777dp
+BARFIT font=2.0 label=«الرئيسية» budget=68.0dp drawn=55.6dp needsBold=68.0dp needsNormal=65.1dp ellipsized=false overflowW=true spToFitBudget=11.0sp
+BARLABEL bottom bar font=2.0 393x777dp «الرئيسية» at 788,2163..941,2229px pill=90,2087..991,2252
+BARFIT font=2.0 label=«الحجوزات» budget=58.9dp drawn=58.9dp needsBold=81.8dp needsNormal=78.9dp ellipsized=true overflowW=false spToFitBudget=7.9sp
+LAYOUTCHECK FAIL bottom bar at 393x777dp font 2.0: «الحجوزات» at 576,2167..738,2233px ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+BARLABEL bottom bar font=2.0 393x777dp «الحجوزات» at 576,2167..738,2233px pill=90,2087..991,2252
+BARFIT font=2.0 label=«المرضى» budget=58.9dp drawn=48.7dp needsBold=61.1dp needsNormal=59.3dp ellipsized=false overflowW=true spToFitBudget=10.6sp
+BARLABEL bottom bar font=2.0 393x777dp «المرضى» at 428,2167..562,2233px pill=90,2087..991,2252
+BARFIT font=2.0 label=«التقارير» budget=58.9dp drawn=45.5dp needsBold=58.9dp needsNormal=55.6dp ellipsized=false overflowW=true spToFitBudget=11.0sp
+BARLABEL bottom bar font=2.0 393x777dp «التقارير» at 271,2167..396,2233px pill=90,2087..991,2252
+BARFIT font=2.0 label=«المزيد» budget=58.9dp drawn=36.7dp needsBold=46.9dp needsNormal=45.1dp ellipsized=false overflowW=true spToFitBudget=13.8sp
+BARLABEL bottom bar font=2.0 393x777dp «المزيد» at 121,2167..222,2233px pill=90,2087..991,2252
+BARFIT font=2.0 cell~65.5dp pill~327.6dp items=5 (measured from the pill, not from a drawer row)
+BARFIT font=2.0 A_selectedOnly: the active word still gets 65.5dp — fits only if needs<=gets above
+BARFIT font=2.0 B_lessPadding: bar padding 6+6dp over 5 items buys 2.4dp per item -> 67.9dp
+BARFIT font=2.0 D_fourTabs: cell 81.9dp (+16.4dp per item), one destination leaves the bar
+SHOTSIDECAR barfit-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/barfit-f2.0-393x777dp.json texts=77 statusBarPx=-203
+SHOT barfit-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/barfit-f2.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.3 applied=1.3 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 23 ms
+BARFIT ---- font=1.3 density=440 screen=393x777dp ----
+BARFIT font=1.3 pill=327.6x60.0dp 90,2087..991,2252px window=393x777dp
+BARFIT font=1.3 label=«الرئيسية» budget=65.8dp drawn=43.6dp needsBold=43.6dp needsNormal=41.8dp ellipsized=false overflowW=true spToFitBudget=16.6sp
+BARLABEL bottom bar font=1.3 393x777dp «الرئيسية» at 841,2169..961,2222px pill=90,2087..991,2252
+BARFIT font=1.3 label=«الحجوزات» budget=65.5dp drawn=51.3dp needsBold=53.5dp needsNormal=51.3dp ellipsized=false overflowW=true spToFitBudget=13.5sp
+BARLABEL bottom bar font=1.3 393x777dp «الحجوزات» at 650,2169..791,2222px pill=90,2087..991,2252
+BARFIT font=1.3 label=«المرضى» budget=65.5dp drawn=38.5dp needsBold=39.3dp needsNormal=38.5dp ellipsized=false overflowW=true spToFitBudget=18.3sp
+BARLABEL bottom bar font=1.3 393x777dp «المرضى» at 487,2169..593,2222px pill=90,2087..991,2252
+BARFIT font=1.3 label=«التقارير» budget=65.5dp drawn=36.0dp needsBold=37.8dp needsNormal=36.0dp ellipsized=false overflowW=true spToFitBudget=19.0sp
+BARLABEL bottom bar font=1.3 393x777dp «التقارير» at 311,2169..410,2222px pill=90,2087..991,2252
+BARFIT font=1.3 label=«المزيد» budget=65.5dp drawn=28.7dp needsBold=30.2dp needsNormal=28.7dp ellipsized=false overflowW=true spToFitBudget=23.9sp
+BARLABEL bottom bar font=1.3 393x777dp «المزيد» at 141,2169..220,2222px pill=90,2087..991,2252
+BARFIT font=1.3 cell~65.5dp pill~327.6dp items=5 (measured from the pill, not from a drawer row)
+BARFIT font=1.3 A_selectedOnly: the active word still gets 65.5dp — fits only if needs<=gets above
+BARFIT font=1.3 B_lessPadding: bar padding 6+6dp over 5 items buys 2.4dp per item -> 67.9dp
+BARFIT font=1.3 D_fourTabs: cell 81.9dp (+16.4dp per item), one destination leaves the bar
+SHOTSIDECAR barfit-f1.3-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/barfit-f1.3-393x777dp.json texts=77 statusBarPx=-203
+SHOT barfit-f1.3-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/barfit-f1.3-393x777dp.png 1080x2340
+LAYOUTCHECK PASS bar fit, font 1.3
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.3 applied=1.3 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 64 ms
+LAYOUTCHECK PASS bar whole, font 1.3
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 16 ms
+LAYOUTCHECK FAIL at 2.0 exactly one label must be drawn; found 5: [الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 29 ms
+LAYOUTCHECK PASS bar whole, font 1.0
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 12 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 2123.0, 270.0, 2216.0)
+LAYOUTCHECK FAIL payments: the digits of «1,000,000» are not left-to-right (index 8 at x=7.0, after 89.0)
+LAYOUTCHECK FAIL payments: «1,000,000» is drawn without its «ج.م» on the same line, so the currency has no position to judge
+SHOTSIDECAR bidi-money-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bidi-money-f1.0-f1.0-393x777dp.json texts=56 statusBarPx=-203
+SHOT bidi-money-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bidi-money-f1.0-f1.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+FORMAT booking dialog dateLine=«التاريخ: 29/12/2026» timeLine=«الوقت: 4:00 م» expectedDate=29/12/2026
+SHOTSIDECAR format-booking-dialog-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/format-booking-dialog-f1.0-393x777dp.json texts=59 statusBarPx=-203
+SHOT format-booking-dialog-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/format-booking-dialog-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS booking dialog
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 2123.0, 991.0, 2216.0)
+RTL bottom bar الرئيسية x=853.0 | الحجوزات x=666.0 | المرضى x=499.0 | التقارير x=322.0 | المزيد x=150.0
+SHOTSIDECAR rtl-bottom-bar-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/rtl-bottom-bar-f1.0-393x777dp.json texts=77 statusBarPx=-203
+SHOT rtl-bottom-bar-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/rtl-bottom-bar-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS bottom bar
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 11 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 2123.0, 991.0, 2216.0)
+SETTLE bottom bar band after 382 ms
+FRAME bottom bar band steady after 3 captures
+BAND screen theme=day was=day run=2115..2240 height=126px peak=229 above=229 below=229 deltaAbove=0 deltaBelow=0 labels=2175..2216 x=150..948
+SHOTSIDECAR bottom-bar-band-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-band-f1.0-393x777dp.json texts=77 statusBarPx=-203
+SHOT bottom-bar-band-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-band-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS bottom bar band [theme=day, was=day]
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 9 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 2123.0, 991.0, 2216.0)
+SETTLE bottom bar indicator after 675 ms
+INDICATOR screen theme=day was=day y=2149 active=«الرئيسية»:216 neighbour=«الحجوزات»:229 delta=-13
+SHOTSIDECAR bottom-bar-indicator-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-indicator-f1.0-393x777dp.json texts=77 statusBarPx=-203
+SHOT bottom-bar-indicator-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-indicator-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS bottom bar indicator
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 29 ms
+TAP drawer «سجل الأخطاء» #0/1 bounds=Rect.fromLTRB(228.0, 1744.0, 1052.0, 1922.0)
+INSET error log font=2.0 lastRow=«29/12/2026 11:49 م» lastBottom=826.9091dp pillTop=0.0dp window=850.9091dp
+LAYOUTCHECK FAIL error log at font 2.0: the last row «29/12/2026 11:49 م» ends at 826.9091dp and the bottom bar starts at 0.0dp — the row is under the bar and cannot be read or tapped
+SHOTSIDECAR inset-error_log-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/inset-error_log-f2.0-393x777dp.json texts=122 statusBarPx=-203
+SHOT inset-error_log-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/inset-error_log-f2.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 9 ms
+TAP drawer «الإشعارات» #0/1 bounds=Rect.fromLTRB(228.0, 1544.0, 1052.0, 1722.0)
+SHOTSIDECAR inset-notifications-wrong-screen-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/inset-notifications-wrong-screen-f2.0-393x777dp.json texts=76 statusBarPx=-203
+SHOT inset-notifications-wrong-screen-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/inset-notifications-wrong-screen-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK FAIL (prerequisite) notifications — «حالة الإشعارات والإعدادات» مش على الشاشة بعد فتح «notifications» — الصف اللي اتفتح مادخلش الشاشة، ومفيش حاجة عن «notifications» اتقاست
+LAYOUTCHECK DUMP notifications | roots=1 | text(76)=د. محمود | مدير | 17 | الإشعارات (17) | علّم الكل مقروء | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:53 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:53 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:53 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:53 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:52 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:52 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:52 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:52 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:52 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:52 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:51 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:51 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:51 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:51 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:51 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:51 م | تحويل تلقائي | حجوزات: 0 · متابعات: 1 | 29/12/2026 · 11:50 م | حالة الإشعارات والإعدادات ‹ | الرئيسية | الحجوزات | المرضى | التقارير |
+LAYOUTCHECK TREE notifications | Printing with useUnmergedTree = 'true' / Node #21584 at (l=0.0, t=0.0, r=1080.0, b=2340.0)px /  |-Node #21633 at (l=0.0, t=0.0, r=1080.0, b=320.0)px /  | IsTraversalGroup = 'true' /  |  |-Node #21637 at (l=986.0, t=190.0, r=1063.0, b=267.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #21638 at (l=1003.0, t=207.0, r=1047.0, b=251.0)px /  |  |    ContentDescription = '[القائمة]' /  |  |    Role = 'Image' /  |  |-Node #21640 at (l=731.0, t=136.0, r=986.0, b=238.0)px /  |  | Text = '[د. محمود]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #21641 at (l=887.0, t=238.0, r=986.0, b=320.0)px /  |  | Text = '[مدير]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #21643 at (l=406.0, t=170.0, r=522.0, b=286.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #21644 at (l=439.0, t=203.0, r=489.0, b=253.0)px /  |  |    ContentDescription = '[بحث]' /  |  |    Role = 'Image' /  |  |-Node #21647 at (l=271.0, t=168.0, r=392.0, b=289.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #21648 at (l=304.0, t=201.0, r=359.0, b=256.0)px /  |  |    ContentDescription = '[الوضع الليلي]' /  |  |    Role = 'Image' /  |  |-Node #21649 at (l=144.0, t=168.0, r=265.0, b=289.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #21650 at (l=177.0, t=201.0, r=232.0, b=256.0)px /  |  |  | ContentDescription = '[الإشعارات]' /  |  |  | Role = 'Image' /  |  |  |-Node #21652 at (l=155.0, t=171.0, r=211.0, b=229.0)px /  |  |    Text = '[17]' /  |  |    Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #21653 at (l=17.0, t=168.0, r=138.0, b=289.0)px /  |    Focused = 'false' /  |    Actions = [OnClick, RequestFocus] /  |    MergeDescendants = 'true' /  |     |-Node #21654 at (l=50.0, t=201.0, r=105.0, b=256.0)px /  |       ContentDescription = '[الحسابات]' /  |       Role = 'Image' /  |-Node #21892 at (l=0.0, t=322.0, r=1080.0, b=2274.0)px /  | IsTraversalGroup = 'true' /  | VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=5417.0, reverseScrolling=false)' /  | Actions = [ScrollBy, ScrollByOffset] 
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 18 ms
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1555.0, 1052.0, 1690.0)
+INSET settings font=1.0 lastRow=«تغيير كلمة السر» lastBottom=826.9091dp pillTop=772.0dp window=850.9091dp
+LAYOUTCHECK FAIL settings at font 1.0: the last row «تغيير كلمة السر» ends at 826.9091dp and the bottom bar starts at 772.0dp — the row is under the bar and cannot be read or tapped
+SHOTSIDECAR inset-settings-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/inset-settings-f1.0-393x777dp.json texts=124 statusBarPx=-203
+SHOT inset-settings-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/inset-settings-f1.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 19 ms
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1944.0, 1052.0, 2122.0)
+INSET settings font=2.0 lastRow=«🌙» lastBottom=826.9091dp pillTop=0.0dp window=850.9091dp
+LAYOUTCHECK FAIL settings at font 2.0: the last row «🌙» ends at 826.9091dp and the bottom bar starts at 0.0dp — the row is under the bar and cannot be read or tapped
+SHOTSIDECAR inset-settings-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/inset-settings-f2.0-393x777dp.json texts=124 statusBarPx=-203
+SHOT inset-settings-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/inset-settings-f2.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 29 ms
+SETTLE five labels at font 1.0 after 334 ms
+BARWIDTH font=1.0 393x777dp «الرئيسية» w=95 h=41 expected=95
+BARWIDTH font=1.0 393x777dp «الحجوزات» w=108 h=41 expected=108
+BARWIDTH font=1.0 393x777dp «المرضى» w=82 h=41 expected=82
+BARWIDTH font=1.0 393x777dp «التقارير» w=77 h=41 expected=77
+BARWIDTH font=1.0 393x777dp «المزيد» w=61 h=41 expected=61
+BARWIDTH compared 5 of 5 labels against the 393x777dp baseline
+LAYOUTCHECK PASS the five bottom-bar labels at font 1.0
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 7 ms
+SETTLE five labels at font 2.0 after 324 ms
+BARCUT font=2.0 393x777dp drawn=5 [الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+LAYOUTCHECK FAIL bar at 393x777dp font 2.0: exactly one word is drawn at this scale; found 5: [الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+BARLABEL bar font=2.0 393x777dp «الرئيسية» at 788,2163..941,2229px pill=90,2087..991,2252
+LAYOUTCHECK FAIL bar at 393x777dp font 2.0: «الحجوزات» at 576,2167..738,2233px ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+BARLABEL bar font=2.0 393x777dp «الحجوزات» at 576,2167..738,2233px pill=90,2087..991,2252
+BARLABEL bar font=2.0 393x777dp «المرضى» at 428,2167..562,2233px pill=90,2087..991,2252
+BARLABEL bar font=2.0 393x777dp «التقارير» at 271,2167..396,2233px pill=90,2087..991,2252
+BARLABEL bar font=2.0 393x777dp «المزيد» at 121,2167..222,2233px pill=90,2087..991,2252
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+SCREEN requested=384x640dp app area @320dpi display=768x1414px physical=2340px bars=202px applied=384x642dp density=320 font=1.0 window=Measured(w=768, h=1414)
+LAYOUTCHECK FAIL (prerequisite) screen 384x640dp — the size was never applied: the device reports 384x642dp of app area for a 768x1414px display at 320 dpi (202px of system bars measured as physical 2340px minus app area), so nothing on this screen has a verdict
+LAYOUTCHECK DUMP screen 384x640dp | roots=1 | text(77)=د. محمود | مدير | 25 | فعّل الإشعارات على الجهاز ده | من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة. | اسمح بالإشعارات | أهلاً د. محمود | 29/12/2026 | حجز جديد | حجوزات النهاردة | 2 | مفيش حد خلص | مستنيين الدكتور | 0 | مفيش حد مستني | محصّل النهاردة | 0 ج.م | مفيش تحصيل لسه | إجمالي المديونيات | 0 ج.م | إجمالي مديونيات المتابعات | 200 ج.م | اختصارات | حجز جديد | مريض جديد | روشتة | مصروف | طابور النهاردة (2) | كل الحجوزات | كريم عبد الله | 11:54 م | محجوز | وصل | هدى فتحي | 11:54 م | حساسية | محجوز | وصل | متابعات قريبة (2) | متأخرة (1) | أحمد محمود | الأحد 27/12/2026 | الميعاد 27/12/2026 · مراجعة حشو · عليه 400 ج.م · سدد 200 ج.م · فاضل 200 ج.م · متأخرة يومين | حضر | لم يحضر | إلغاء المتابعة | فتح | تعديل الميعاد | الأحد (1) | منى سعيد | الأحد 03/01/2027 | الميعاد 03/01/2027 · تنظيف تاني · عليه 250 ج.م · سدد 250 ج.م | الغياب بيتسجل يوم الميعاد · 03/01/2027 | حضر | لم يحضر | إلغاء المتابعة | فتح | تعديل الميعاد | الرئيسية | الحجوزات | المرضى | التقارير | المزيد | د. محمود | الحسابات | حسابات النهاردة | المدفوعات | المصروفات | مستلزمات العيادة | الروشتات | الإشعارات | سجل الأخطاء | الإعدادات | 🌙 | الوضع الليلي | اقفل الآن | خروج
+LAYOUTCHECK TREE screen 384x640dp | Printing with useUnmergedTree = 'true' / Node #25707 at (l=0.0, t=0.0, r=768.0, b=1414.0)px /  |-Node #25756 at (l=0.0, t=0.0, r=768.0, b=202.0)px /  | IsTraversalGroup = 'true' /  |  |-Node #25760 at (l=700.0, t=114.0, r=756.0, b=170.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #25761 at (l=712.0, t=126.0, r=744.0, b=158.0)px /  |  |    ContentDescription = '[القائمة]' /  |  |    Role = 'Image' /  |  |-Node #25763 at (l=595.0, t=106.0, r=700.0, b=148.0)px /  |  | Text = '[د. محمود]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #25764 at (l=663.0, t=148.0, r=700.0, b=178.0)px /  |  | Text = '[مدير]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #25766 at (l=294.0, t=100.0, r=378.0, b=184.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #25767 at (l=318.0, t=124.0, r=354.0, b=160.0)px /  |  |    ContentDescription = '[بحث]' /  |  |    Role = 'Image' /  |  |-Node #25770 at (l=196.0, t=98.0, r=284.0, b=186.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #25771 at (l=220.0, t=122.0, r=260.0, b=162.0)px /  |  |    ContentDescription = '[الوضع الليلي]' /  |  |    Role = 'Image' /  |  |-Node #25772 at (l=104.0, t=98.0, r=192.0, b=186.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #25773 at (l=128.0, t=122.0, r=168.0, b=162.0)px /  |  |  | ContentDescription = '[الإشعارات]' /  |  |  | Role = 'Image' /  |  |  |-Node #25775 at (l=112.0, t=104.0, r=132.0, b=125.0)px /  |  |    Text = '[25]' /  |  |    Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #25776 at (l=12.0, t=98.0, r=100.0, b=186.0)px /  |    Focused = 'false' /  |    Actions = [OnClick, RequestFocus] /  |    MergeDescendants = 'true' /  |     |-Node #25777 at (l=36.0, t=122.0, r=76.0, b=162.0)px /  |       ContentDescription = '[الحسابات]' /  |       Role = 'Image' /  |-Node #25782 at (l=0.0, t=204.0, r=768.0, b=1366.0)px /  | IsTraversalGroup = 'true' /  | VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=1835.0, reverseScrolling=false)' /  | Actions = [ScrollBy, ScrollByOffset] /  |  |-No
+LAYOUTCHECK FAIL (prerequisite) drawer 384x640dp font 2.0 — the device would not take the configuration
+LAYOUTCHECK DUMP drawer 384x640dp font 2.0 | roots=1 | text(77)=د. محمود | مدير | 25 | فعّل الإشعارات على الجهاز ده | من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة. | اسمح بالإشعارات | أهلاً د. محمود | 29/12/2026 | حجز جديد | حجوزات النهاردة | 2 | مفيش حد خلص | مستنيين الدكتور | 0 | مفيش حد مستني | محصّل النهاردة | 0 ج.م | مفيش تحصيل لسه | إجمالي المديونيات | 0 ج.م | إجمالي مديونيات المتابعات | 200 ج.م | اختصارات | حجز جديد | مريض جديد | روشتة | مصروف | طابور النهاردة (2) | كل الحجوزات | كريم عبد الله | 11:54 م | محجوز | وصل | هدى فتحي | 11:54 م | حساسية | محجوز | وصل | متابعات قريبة (2) | متأخرة (1) | أحمد محمود | الأحد 27/12/2026 | الميعاد 27/12/2026 · مراجعة حشو · عليه 400 ج.م · سدد 200 ج.م · فاضل 200 ج.م · متأخرة يومين | حضر | لم يحضر | إلغاء المتابعة | فتح | تعديل الميعاد | الأحد (1) | منى سعيد | الأحد 03/01/2027 | الميعاد 03/01/2027 · تنظيف تاني · عليه 250 ج.م · سدد 250 ج.م | الغياب بيتسجل يوم الميعاد · 03/01/2027 | حضر | لم يحضر | إلغاء المتابعة | فتح | تعديل الميعاد | الرئيسية | الحجوزات | المرضى | التقارير | المزيد | د. محمود | الحسابات | حسابات النهاردة | المدفوعات | المصروفات | مستلزمات العيادة | الروشتات | الإشعارات | سجل الأخطاء | الإعدادات | 🌙 | الوضع الليلي | اقفل الآن | خروج
+LAYOUTCHECK TREE drawer 384x640dp font 2.0 | Printing with useUnmergedTree = 'true' / Node #25707 at (l=0.0, t=0.0, r=768.0, b=1414.0)px /  |-Node #25756 at (l=0.0, t=0.0, r=768.0, b=202.0)px /  | IsTraversalGroup = 'true' /  |  |-Node #25760 at (l=700.0, t=114.0, r=756.0, b=170.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #25761 at (l=712.0, t=126.0, r=744.0, b=158.0)px /  |  |    ContentDescription = '[القائمة]' /  |  |    Role = 'Image' /  |  |-Node #25763 at (l=595.0, t=106.0, r=700.0, b=148.0)px /  |  | Text = '[د. محمود]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #25764 at (l=663.0, t=148.0, r=700.0, b=178.0)px /  |  | Text = '[مدير]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #25766 at (l=294.0, t=100.0, r=378.0, b=184.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #25767 at (l=318.0, t=124.0, r=354.0, b=160.0)px /  |  |    ContentDescription = '[بحث]' /  |  |    Role = 'Image' /  |  |-Node #25770 at (l=196.0, t=98.0, r=284.0, b=186.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #25771 at (l=220.0, t=122.0, r=260.0, b=162.0)px /  |  |    ContentDescription = '[الوضع الليلي]' /  |  |    Role = 'Image' /  |  |-Node #25772 at (l=104.0, t=98.0, r=192.0, b=186.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #25773 at (l=128.0, t=122.0, r=168.0, b=162.0)px /  |  |  | ContentDescription = '[الإشعارات]' /  |  |  | Role = 'Image' /  |  |  |-Node #25775 at (l=112.0, t=104.0, r=132.0, b=125.0)px /  |  |    Text = '[25]' /  |  |    Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #25776 at (l=12.0, t=98.0, r=100.0, b=186.0)px /  |    Focused = 'false' /  |    Actions = [OnClick, RequestFocus] /  |    MergeDescendants = 'true' /  |     |-Node #25777 at (l=36.0, t=122.0, r=76.0, b=162.0)px /  |       ContentDescription = '[الحسابات]' /  |       Role = 'Image' /  |-Node #25782 at (l=0.0, t=204.0, r=768.0, b=1366.0)px /  | IsTraversalGroup = 'true' /  | VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=1835.0, reverseScrolling=false)' /  | Actions = [ScrollBy, ScrollByOffset] /  |  |-No
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+SCREEN requested=384x640dp app area @320dpi display=768x1414px physical=2340px bars=202px applied=384x642dp density=320 font=1.0 window=Measured(w=768, h=1414)
+LAYOUTCHECK FAIL (prerequisite) screen 384x640dp — the size was never applied: the device reports 384x642dp of app area for a 768x1414px display at 320 dpi (202px of system bars measured as physical 2340px minus app area), so nothing on this screen has a verdict
+LAYOUTCHECK DUMP screen 384x640dp | roots=1 | text(77)=د. محمود | مدير | 27 | فعّل الإشعارات على الجهاز ده | من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة. | اسمح بالإشعارات | أهلاً د. محمود | 29/12/2026 | حجز جديد | حجوزات النهاردة | 2 | مفيش حد خلص | مستنيين الدكتور | 0 | مفيش حد مستني | محصّل النهاردة | 0 ج.م | مفيش تحصيل لسه | إجمالي المديونيات | 0 ج.م | إجمالي مديونيات المتابعات | 200 ج.م | اختصارات | حجز جديد | مريض جديد | روشتة | مصروف | طابور النهاردة (2) | كل الحجوزات | كريم عبد الله | 11:54 م | محجوز | وصل | هدى فتحي | 11:54 م | حساسية | محجوز | وصل | متابعات قريبة (2) | متأخرة (1) | أحمد محمود | الأحد 27/12/2026 | الميعاد 27/12/2026 · مراجعة حشو · عليه 400 ج.م · سدد 200 ج.م · فاضل 200 ج.م · متأخرة يومين | حضر | لم يحضر | إلغاء المتابعة | فتح | تعديل الميعاد | الأحد (1) | منى سعيد | الأحد 03/01/2027 | الميعاد 03/01/2027 · تنظيف تاني · عليه 250 ج.م · سدد 250 ج.م | الغياب بيتسجل يوم الميعاد · 03/01/2027 | حضر | لم يحضر | إلغاء المتابعة | فتح | تعديل الميعاد | الرئيسية | الحجوزات | المرضى | التقارير | المزيد | د. محمود | الحسابات | حسابات النهاردة | المدفوعات | المصروفات | مستلزمات العيادة | الروشتات | الإشعارات | سجل الأخطاء | الإعدادات | 🌙 | الوضع الليلي | اقفل الآن | خروج
+LAYOUTCHECK TREE screen 384x640dp | Printing with useUnmergedTree = 'true' / Node #26655 at (l=0.0, t=0.0, r=768.0, b=1414.0)px /  |-Node #26704 at (l=0.0, t=0.0, r=768.0, b=202.0)px /  | IsTraversalGroup = 'true' /  |  |-Node #26708 at (l=700.0, t=114.0, r=756.0, b=170.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #26709 at (l=712.0, t=126.0, r=744.0, b=158.0)px /  |  |    ContentDescription = '[القائمة]' /  |  |    Role = 'Image' /  |  |-Node #26711 at (l=595.0, t=106.0, r=700.0, b=148.0)px /  |  | Text = '[د. محمود]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #26712 at (l=663.0, t=148.0, r=700.0, b=178.0)px /  |  | Text = '[مدير]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #26714 at (l=294.0, t=100.0, r=378.0, b=184.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #26715 at (l=318.0, t=124.0, r=354.0, b=160.0)px /  |  |    ContentDescription = '[بحث]' /  |  |    Role = 'Image' /  |  |-Node #26718 at (l=196.0, t=98.0, r=284.0, b=186.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #26719 at (l=220.0, t=122.0, r=260.0, b=162.0)px /  |  |    ContentDescription = '[الوضع الليلي]' /  |  |    Role = 'Image' /  |  |-Node #26720 at (l=104.0, t=98.0, r=192.0, b=186.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #26721 at (l=128.0, t=122.0, r=168.0, b=162.0)px /  |  |  | ContentDescription = '[الإشعارات]' /  |  |  | Role = 'Image' /  |  |  |-Node #26723 at (l=112.0, t=104.0, r=132.0, b=125.0)px /  |  |    Text = '[27]' /  |  |    Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #26724 at (l=12.0, t=98.0, r=100.0, b=186.0)px /  |    Focused = 'false' /  |    Actions = [OnClick, RequestFocus] /  |    MergeDescendants = 'true' /  |     |-Node #26725 at (l=36.0, t=122.0, r=76.0, b=162.0)px /  |       ContentDescription = '[الحسابات]' /  |       Role = 'Image' /  |-Node #26730 at (l=0.0, t=204.0, r=768.0, b=1366.0)px /  | IsTraversalGroup = 'true' /  | VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=1835.0, reverseScrolling=false)' /  | Actions = [ScrollBy, ScrollByOffset] /  |  |-No
+LAYOUTCHECK FAIL (prerequisite) drawer 384x640dp font 1.3 — the device would not take the configuration
+LAYOUTCHECK DUMP drawer 384x640dp font 1.3 | roots=1 | text(77)=د. محمود | مدير | 27 | فعّل الإشعارات على الجهاز ده | من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة. | اسمح بالإشعارات | أهلاً د. محمود | 29/12/2026 | حجز جديد | حجوزات النهاردة | 2 | مفيش حد خلص | مستنيين الدكتور | 0 | مفيش حد مستني | محصّل النهاردة | 0 ج.م | مفيش تحصيل لسه | إجمالي المديونيات | 0 ج.م | إجمالي مديونيات المتابعات | 200 ج.م | اختصارات | حجز جديد | مريض جديد | روشتة | مصروف | طابور النهاردة (2) | كل الحجوزات | كريم عبد الله | 11:54 م | محجوز | وصل | هدى فتحي | 11:54 م | حساسية | محجوز | وصل | متابعات قريبة (2) | متأخرة (1) | أحمد محمود | الأحد 27/12/2026 | الميعاد 27/12/2026 · مراجعة حشو · عليه 400 ج.م · سدد 200 ج.م · فاضل 200 ج.م · متأخرة يومين | حضر | لم يحضر | إلغاء المتابعة | فتح | تعديل الميعاد | الأحد (1) | منى سعيد | الأحد 03/01/2027 | الميعاد 03/01/2027 · تنظيف تاني · عليه 250 ج.م · سدد 250 ج.م | الغياب بيتسجل يوم الميعاد · 03/01/2027 | حضر | لم يحضر | إلغاء المتابعة | فتح | تعديل الميعاد | الرئيسية | الحجوزات | المرضى | التقارير | المزيد | د. محمود | الحسابات | حسابات النهاردة | المدفوعات | المصروفات | مستلزمات العيادة | الروشتات | الإشعارات | سجل الأخطاء | الإعدادات | 🌙 | الوضع الليلي | اقفل الآن | خروج
+LAYOUTCHECK TREE drawer 384x640dp font 1.3 | Printing with useUnmergedTree = 'true' / Node #26655 at (l=0.0, t=0.0, r=768.0, b=1414.0)px /  |-Node #26704 at (l=0.0, t=0.0, r=768.0, b=202.0)px /  | IsTraversalGroup = 'true' /  |  |-Node #26708 at (l=700.0, t=114.0, r=756.0, b=170.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #26709 at (l=712.0, t=126.0, r=744.0, b=158.0)px /  |  |    ContentDescription = '[القائمة]' /  |  |    Role = 'Image' /  |  |-Node #26711 at (l=595.0, t=106.0, r=700.0, b=148.0)px /  |  | Text = '[د. محمود]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #26712 at (l=663.0, t=148.0, r=700.0, b=178.0)px /  |  | Text = '[مدير]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #26714 at (l=294.0, t=100.0, r=378.0, b=184.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #26715 at (l=318.0, t=124.0, r=354.0, b=160.0)px /  |  |    ContentDescription = '[بحث]' /  |  |    Role = 'Image' /  |  |-Node #26718 at (l=196.0, t=98.0, r=284.0, b=186.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #26719 at (l=220.0, t=122.0, r=260.0, b=162.0)px /  |  |    ContentDescription = '[الوضع الليلي]' /  |  |    Role = 'Image' /  |  |-Node #26720 at (l=104.0, t=98.0, r=192.0, b=186.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #26721 at (l=128.0, t=122.0, r=168.0, b=162.0)px /  |  |  | ContentDescription = '[الإشعارات]' /  |  |  | Role = 'Image' /  |  |  |-Node #26723 at (l=112.0, t=104.0, r=132.0, b=125.0)px /  |  |    Text = '[27]' /  |  |    Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #26724 at (l=12.0, t=98.0, r=100.0, b=186.0)px /  |    Focused = 'false' /  |    Actions = [OnClick, RequestFocus] /  |    MergeDescendants = 'true' /  |     |-Node #26725 at (l=36.0, t=122.0, r=76.0, b=162.0)px /  |       ContentDescription = '[الحسابات]' /  |       Role = 'Image' /  |-Node #26730 at (l=0.0, t=204.0, r=768.0, b=1366.0)px /  | IsTraversalGroup = 'true' /  | VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=1835.0, reverseScrolling=false)' /  | Actions = [ScrollBy, ScrollByOffset] /  |  |-No
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 35 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+TAP tab «الحجوزات» #1/2 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+DISMISS the message card («تمام») tapped=true
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 2123.0, 991.0, 2216.0)
+REVEAL «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» nodes=1 visible=true
+LABELBOX screen=home queue font=1.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=914x104 box=914x104 wants=914x104 lines=2 node-eq-box
+LABEL ok-checked home queue «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 1.0
+REVEAL «Mariam Ali مريم علي حسن 2026 😀» nodes=1 visible=true
+LABELBOX screen=home queue font=1.0 393x777dp «Mariam Ali مريم علي حسن 2026 😀» node=914x52 box=914x52 wants=914x52 lines=1 node-eq-box
+LABEL ok-checked home queue «Mariam Ali مريم علي حسن 2026 😀» at font 1.0
+SHOTSIDECAR extreme-home-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/extreme-home-f1.0-f1.0-393x777dp.json texts=85 statusBarPx=-203
+SHOT extreme-home-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/extreme-home-f1.0-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS home queue at font 1.0
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 20 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(576.0, 2106.0, 738.0, 2233.0)
+TAP tab «الحجوزات» #1/2 bounds=Rect.fromLTRB(547.0, 2111.0, 838.0, 2229.0)
+DISMISS the message card («تمام») tapped=true
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(838.0, 2106.0, 991.0, 2233.0)
+REVEAL «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» nodes=1 visible=true
+LABELBOX screen=home queue font=2.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=914x291 box=914x291 wants=914x291 lines=3 node-eq-box
+LABEL ok-checked home queue «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 2.0
+REVEAL «Mariam Ali مريم علي حسن 2026 😀» nodes=1 visible=true
+LABELBOX screen=home queue font=2.0 393x777dp «Mariam Ali مريم علي حسن 2026 😀» node=914x180 box=914x180 wants=914x180 lines=2 node-eq-box
+LABEL ok-checked home queue «Mariam Ali مريم علي حسن 2026 😀» at font 2.0
+LAYOUTCHECK FAIL home at font 2.0 at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+TEXTS screen=home at font 2.0 font=2.0 size=393x777dp texts=85 truncated=1 offscreen=0 offCanvas(closed drawer)=60
+OVERLAP screen=home at font 2.0 font=2.0 textNodes=22 overlaps=0
+SHOTSIDECAR sweep-home_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-home_at_font_2.0-f2.0-393x777dp.json texts=85 statusBarPx=-203
+SHOT sweep-home_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-home_at_font_2.0-f2.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 20 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 2123.0, 270.0, 2216.0)
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(450.0, 2123.0, 630.0, 2216.0)
+REVEAL «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» nodes=1 visible=true
+BOUNDS patients row «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 1.0 393x777dp: 360,1673..997,1793px w=637 h=120
+BOUNDS patients row «010123456789012» at font 1.0 393x777dp: 712,1793..997,1832px w=285 h=39
+BOUNDS patients row «عليه 200 ج.م» at font 1.0 393x777dp: 83,797..274,849px w=191 h=52
+BOUNDS patients row «له 1,000,000 ج.م» at font 1.0 393x777dp: 83,1727..338,1779px w=255 h=52
+ROWSPLIT font 1.0: name 360,1673..997,1793px amount 83,1727..338,1779px window Measured(w=1080, h=2340)
+SHOTSIDECAR patients-row-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patients-row-f1.0-393x777dp.json texts=41 statusBarPx=-203
+SHOT patients-row-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patients-row-f1.0-393x777dp.png 1080x2340
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 15 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(576.0, 2106.0, 738.0, 2233.0)
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 2106.0, 241.0, 2233.0)
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(451.0, 2106.0, 631.0, 2233.0)
+REVEAL «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» nodes=1 visible=true
+BOUNDS patients row «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 2.0 393x777dp: 591,1567..997,2197px w=406 h=630
+BOUNDS patients row «010123456789012» at font 2.0 393x777dp: 591,2197..997,2274px w=406 h=77
+BOUNDS patients row «له 1,000,000 ج.م» at font 2.0 393x777dp: 83,1872..569,1969px w=486 h=97
+ROWSPLIT font 2.0: name 591,1567..997,2197px amount 83,1872..569,1969px window Measured(w=1080, h=2340)
+SHOTSIDECAR patients-row-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patients-row-f2.0-393x777dp.json texts=38 statusBarPx=-203
+SHOT patients-row-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patients-row-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS patients row
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 17 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(576.0, 2106.0, 738.0, 2233.0)
+TAP tab «الحجوزات» #1/2 bounds=Rect.fromLTRB(547.0, 2111.0, 838.0, 2229.0)
+DISMISS the message card («تمام») tapped=true
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(394.0, 2106.0, 547.0, 2233.0)
+REVEAL «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» nodes=1 visible=true
+LABELBOX screen=patients list font=2.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=750x420 box=750x420 wants=750x420 lines=4 node-eq-box
+LABEL ok-checked patients list «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 2.0
+REVEAL «Mariam Ali مريم علي حسن 2026 😀» nodes=1 visible=true
+LABELBOX screen=patients list font=2.0 393x777dp «Mariam Ali مريم علي حسن 2026 😀» node=750x210 box=750x210 wants=750x210 lines=2 node-eq-box
+LABEL ok-checked patients list «Mariam Ali مريم علي حسن 2026 😀» at font 2.0
+LAYOUTCHECK FAIL patients at font 2.0 at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=167x66 box=167x66 node=167x66): «الحجوزات»
+TEXTS screen=patients at font 2.0 font=2.0 size=393x777dp texts=42 truncated=1 offscreen=0 offCanvas(closed drawer)=17
+LAYOUTCHECK FAIL patients at font 2.0 at 393x777dp font 2.0: «منى سعيد» overlaps «Mariam Ali مريم علي حسن 2026 😀» by 37x105px
+LAYOUTCHECK FAIL patients at font 2.0 at 393x777dp font 2.0: «01000000002» overlaps «Mariam Ali مريم علي حسن 2026 😀» by 160x34px
+LAYOUTCHECK FAIL patients at font 2.0 at 393x777dp font 2.0: «مسدد» overlaps «Mariam Ali مريم علي حسن 2026 😀» by 142x96px
+LAYOUTCHECK FAIL patients at font 2.0 at 393x777dp font 2.0: «Mariam Ali مريم علي حسن 2026 😀» overlaps «مسدد» by 142x97px
+OVERLAP screen=patients at font 2.0 font=2.0 textNodes=23 overlaps=4
+SHOTSIDECAR sweep-patients_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-patients_at_font_2.0-f2.0-393x777dp.json texts=42 statusBarPx=-203
+SHOT sweep-patients_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-patients_at_font_2.0-f2.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 11 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+TAP tab «الحجوزات» #1/2 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+DISMISS the message card («تمام») tapped=true
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(450.0, 2123.0, 630.0, 2216.0)
+BOUNDS patient file «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 1.0 393x777dp: 45,452..1035,572px w=990 h=120
+LABELBOX screen=patient file font=1.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=990x120 box=990x120 wants=990x120 lines=2 node-eq-box
+LABEL ok-checked patient file «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 1.0
+SHOTSIDECAR patient-file-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patient-file-f1.0-393x777dp.json texts=51 statusBarPx=-203
+SHOT patient-file-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patient-file-f1.0-393x777dp.png 1080x2340
+TEXTS screen=patient file at font 1.0 font=1.0 size=393x777dp texts=51 truncated=0 offscreen=0 offCanvas(closed drawer)=16
+OVERLAP screen=patient file at font 1.0 font=1.0 textNodes=36 overlaps=0
+SHOTSIDECAR sweep-patient_file_at_font_1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-patient_file_at_font_1.0-f1.0-393x777dp.json texts=51 statusBarPx=-203
+SHOT sweep-patient_file_at_font_1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-patient_file_at_font_1.0-f1.0-393x777dp.png 1080x2340
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 10 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(576.0, 2106.0, 738.0, 2233.0)
+TAP tab «الحجوزات» #1/2 bounds=Rect.fromLTRB(547.0, 2111.0, 838.0, 2229.0)
+DISMISS the message card («تمام») tapped=true
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(394.0, 2106.0, 547.0, 2233.0)
+BOUNDS patient file «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 2.0 393x777dp: 45,586..1035,901px w=990 h=315
+LABELBOX screen=patient file font=2.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=990x315 box=990x315 wants=990x315 lines=3 node-eq-box
+LABEL ok-checked patient file «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 2.0
+SHOTSIDECAR patient-file-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patient-file-f2.0-393x777dp.json texts=51 statusBarPx=-203
+SHOT patient-file-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patient-file-f2.0-393x777dp.png 1080x2340
+TEXTS screen=patient file at font 2.0 font=2.0 size=393x777dp texts=51 truncated=0 offscreen=0 offCanvas(closed drawer)=28
+OVERLAP screen=patient file at font 2.0 font=2.0 textNodes=25 overlaps=0
+SHOTSIDECAR sweep-patient_file_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-patient_file_at_font_2.0-f2.0-393x777dp.json texts=51 statusBarPx=-203
+SHOT sweep-patient_file_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-patient_file_at_font_2.0-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS patient file
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 10 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 2123.0, 270.0, 2216.0)
+LAYOUTCHECK SKIP «1000000» on payments — not on the screen
+LAYOUTCHECK FAIL payments: the digits of «1,000,000» are not left-to-right (index 8 at x=7.0, after 89.0)
+LAYOUTCHECK FAIL payments: «1,000,000» is drawn without its «ج.م» on the same line, so the currency has no position to judge
+REVEAL «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» nodes=1 visible=true
+LABELBOX screen=payments font=1.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=674x104 box=674x104 wants=674x104 lines=2 node-eq-box
+LABEL ok-checked payments «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 1.0
+SHOTSIDECAR extreme-payment-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/extreme-payment-f1.0-f1.0-393x777dp.json texts=56 statusBarPx=-203
+SHOT extreme-payment-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/extreme-payment-f1.0-f1.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 10 ms
+LAYOUTCHECK FAIL drawer open at font 2.0 at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+TEXTS screen=drawer open at font 2.0 font=2.0 size=393x777dp texts=78 truncated=1 offscreen=0 offCanvas(closed drawer)=36
+SHOTSIDECAR sweep-drawer_open_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_open_at_font_2.0-f2.0-393x777dp.json texts=78 statusBarPx=0
+SHOT sweep-drawer_open_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_open_at_font_2.0-f2.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 20 ms
+TAP drawer «الحسابات» #0/1 bounds=Rect.fromLTRB(228.0, 344.0, 1052.0, 522.0)
+SETTLE drawer الحسابات after 518 ms
+LAYOUTCHECK FAIL drawer الحسابات at 393x777dp font 2.0: «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=94x97 box=20x94 node=20x94): «أ»
+TEXTS screen=drawer الحسابات font=2.0 size=393x777dp texts=42 truncated=1 offscreen=0 offCanvas(closed drawer)=19
+OVERLAP screen=drawer الحسابات font=2.0 textNodes=25 overlaps=0
+SHOTSIDECAR sweep-drawer_الحسابات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الحسابات-f2.0-393x777dp.json texts=42 statusBarPx=-203
+SHOT sweep-drawer_الحسابات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الحسابات-f2.0-393x777dp.png 1080x2340
+TAP drawer «المصروفات» #0/1 bounds=Rect.fromLTRB(228.0, 944.0, 1052.0, 1122.0)
+SETTLE drawer المصروفات after 451 ms
+TEXTS screen=drawer المصروفات font=2.0 size=393x777dp texts=50 truncated=0 offscreen=0 offCanvas(closed drawer)=25
+OVERLAP screen=drawer المصروفات font=2.0 textNodes=28 overlaps=0
+SHOTSIDECAR sweep-drawer_المصروفات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_المصروفات-f2.0-393x777dp.json texts=50 statusBarPx=-203
+SHOT sweep-drawer_المصروفات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_المصروفات-f2.0-393x777dp.png 1080x2340
+TAP drawer «مستلزمات العيادة» #0/1 bounds=Rect.fromLTRB(228.0, 1144.0, 1052.0, 1322.0)
+SETTLE drawer مستلزمات العيادة after 495 ms
+TEXTS screen=drawer مستلزمات العيادة font=2.0 size=393x777dp texts=81 truncated=0 offscreen=0 offCanvas(closed drawer)=56
+OVERLAP screen=drawer مستلزمات العيادة font=2.0 textNodes=27 overlaps=0
+SHOTSIDECAR sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp.json texts=81 statusBarPx=-203
+SHOT sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp.png 1080x2340
+TAP drawer «الروشتات» #0/1 bounds=Rect.fromLTRB(228.0, 1344.0, 1052.0, 1522.0)
+SETTLE drawer الروشتات after 455 ms
+TEXTS screen=drawer الروشتات font=2.0 size=393x777dp texts=28 truncated=0 offscreen=0 offCanvas(closed drawer)=19
+OVERLAP screen=drawer الروشتات font=2.0 textNodes=15 overlaps=0
+SHOTSIDECAR sweep-drawer_الروشتات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الروشتات-f2.0-393x777dp.json texts=28 statusBarPx=-203
+SHOT sweep-drawer_الروشتات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الروشتات-f2.0-393x777dp.png 1080x2340
+TAP drawer «الإشعارات» #0/1 bounds=Rect.fromLTRB(228.0, 1544.0, 1052.0, 1722.0)
+SETTLE drawer الإشعارات after 476 ms
+TEXTS screen=drawer الإشعارات font=2.0 size=393x777dp texts=142 truncated=0 offscreen=0 offCanvas(closed drawer)=124
+OVERLAP screen=drawer الإشعارات font=2.0 textNodes=22 overlaps=0
+SHOTSIDECAR sweep-drawer_الإشعارات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإشعارات-f2.0-393x777dp.json texts=142 statusBarPx=-203
+SHOT sweep-drawer_الإشعارات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإشعارات-f2.0-393x777dp.png 1080x2340
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1944.0, 1052.0, 2122.0)
+SETTLE drawer الإعدادات after 422 ms
+TEXTS screen=drawer الإعدادات font=2.0 size=393x777dp texts=124 truncated=0 offscreen=0 offCanvas(closed drawer)=109
+OVERLAP screen=drawer الإعدادات font=2.0 textNodes=18 overlaps=0
+SHOTSIDECAR sweep-drawer_الإعدادات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإعدادات-f2.0-393x777dp.json texts=124 statusBarPx=-203
+SHOT sweep-drawer_الإعدادات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإعدادات-f2.0-393x777dp.png 1080x2340
+TAP drawer «سجل الأخطاء» #1/2 bounds=Rect.fromLTRB(228.0, 1744.0, 1052.0, 1922.0)
+SETTLE drawer سجل الأخطاء after 482 ms
+TEXTS screen=drawer سجل الأخطاء font=2.0 size=393x777dp texts=138 truncated=0 offscreen=0 offCanvas(closed drawer)=116
+OVERLAP screen=drawer سجل الأخطاء font=2.0 textNodes=24 overlaps=0
+SHOTSIDECAR sweep-drawer_سجل_الأخطاء-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_سجل_الأخطاء-f2.0-393x777dp.json texts=138 statusBarPx=-203
+SHOT sweep-drawer_سجل_الأخطاء-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_سجل_الأخطاء-f2.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 33 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(738.0, 2111.0, 991.0, 2229.0)
+BARF2.0 393x777dp drawn=5 [الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+LAYOUTCHECK FAIL at 2.0 exactly one tab label is drawn; found 5: [الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+BARLABEL bottom bar font=2.0 393x777dp «الرئيسية» at 788,2163..941,2229px pill=90,2087..991,2252
+LAYOUTCHECK FAIL bottom bar at 393x777dp font 2.0: «الحجوزات» at 576,2167..738,2233px ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+BARLABEL bottom bar font=2.0 393x777dp «الحجوزات» at 576,2167..738,2233px pill=90,2087..991,2252
+BARLABEL bottom bar font=2.0 393x777dp «المرضى» at 428,2167..562,2233px pill=90,2087..991,2252
+BARLABEL bottom bar font=2.0 393x777dp «التقارير» at 271,2167..396,2233px pill=90,2087..991,2252
+BARLABEL bottom bar font=2.0 393x777dp «المزيد» at 121,2167..222,2233px pill=90,2087..991,2252
+SHOTSIDECAR bottom-bar-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f2.0-f2.0-393x777dp.json texts=77 statusBarPx=-203
+SHOT bottom-bar-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f2.0-f2.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 17 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(738.0, 2111.0, 991.0, 2229.0)
+SETTLE tab الرئيسية after 576 ms
+LAYOUTCHECK FAIL tab الرئيسية at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+TEXTS screen=tab الرئيسية font=2.0 size=393x777dp texts=77 truncated=1 offscreen=0 offCanvas(closed drawer)=48
+OVERLAP screen=tab الرئيسية font=2.0 textNodes=26 overlaps=0
+SHOTSIDECAR sweep-tab_الرئيسية-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الرئيسية-f2.0-393x777dp.json texts=77 statusBarPx=-203
+SHOT sweep-tab_الرئيسية-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الرئيسية-f2.0-393x777dp.png 1080x2340
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(576.0, 2106.0, 738.0, 2233.0)
+SETTLE tab الحجوزات after 442 ms
+TEXTS screen=tab الحجوزات font=2.0 size=393x777dp texts=42 truncated=0 offscreen=0 offCanvas(closed drawer)=14
+OVERLAP screen=tab الحجوزات font=2.0 textNodes=24 overlaps=0
+SHOTSIDECAR sweep-tab_الحجوزات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الحجوزات-f2.0-393x777dp.json texts=42 statusBarPx=-203
+SHOT sweep-tab_الحجوزات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الحجوزات-f2.0-393x777dp.png 1080x2340
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(394.0, 2106.0, 547.0, 2233.0)
+SETTLE tab المرضى after 338 ms
+LAYOUTCHECK FAIL tab المرضى at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=167x66 box=167x66 node=167x66): «الحجوزات»
+TEXTS screen=tab المرضى font=2.0 size=393x777dp texts=37 truncated=1 offscreen=0 offCanvas(closed drawer)=14
+OVERLAP screen=tab المرضى font=2.0 textNodes=24 overlaps=0
+SHOTSIDECAR sweep-tab_المرضى-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المرضى-f2.0-393x777dp.json texts=37 statusBarPx=-203
+SHOT sweep-tab_المرضى-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المرضى-f2.0-393x777dp.png 1080x2340
+TAP tab «التقارير» #0/1 bounds=Rect.fromLTRB(256.0, 2106.0, 423.0, 2233.0)
+SETTLE tab التقارير after 349 ms
+LAYOUTCHECK FAIL tab التقارير at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+TEXTS screen=tab التقارير font=2.0 size=393x777dp texts=29 truncated=1 offscreen=0 offCanvas(closed drawer)=14
+OVERLAP screen=tab التقارير font=2.0 textNodes=16 overlaps=0
+SHOTSIDECAR sweep-tab_التقارير-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_التقارير-f2.0-393x777dp.json texts=29 statusBarPx=-203
+SHOT sweep-tab_التقارير-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_التقارير-f2.0-393x777dp.png 1080x2340
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(91.0, 2106.0, 259.0, 2233.0)
+SETTLE tab المزيد after 327 ms
+LAYOUTCHECK FAIL tab المزيد at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+TEXTS screen=tab المزيد font=2.0 size=393x777dp texts=33 truncated=1 offscreen=0 offCanvas(closed drawer)=14
+OVERLAP screen=tab المزيد font=2.0 textNodes=19 overlaps=0
+SHOTSIDECAR sweep-tab_المزيد-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المزيد-f2.0-393x777dp.json texts=33 statusBarPx=-203
+SHOT sweep-tab_المزيد-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المزيد-f2.0-393x777dp.png 1080x2340
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 9 ms
+TAP drawer «المصروفات» #0/1 bounds=Rect.fromLTRB(228.0, 770.0, 1052.0, 905.0)
+SHOTSIDECAR expense-dialog-font1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/expense-dialog-font1.0-f1.0-393x777dp.json texts=68 statusBarPx=-203
+SHOT expense-dialog-font1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/expense-dialog-font1.0-f1.0-393x777dp.png 1080x2340
+حوار المصروف على خط 1.0: 68 نص على الشاشة في 2 نافذة، مفيش تراكب
+حوار المصروف على خط 1.0: «حفظ» جوه الشاشة — (132,1158 → 207,1211)
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+LAYOUTCHECK PASS حوار المصروف على خط 1.0
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 36 ms
+TAP drawer «المصروفات» #0/1 bounds=Rect.fromLTRB(228.0, 944.0, 1052.0, 1122.0)
+SHOTSIDECAR expense-dialog-font2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/expense-dialog-font2.0-f2.0-393x777dp.json texts=68 statusBarPx=-203
+SHOT expense-dialog-font2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/expense-dialog-font2.0-f2.0-393x777dp.png 1080x2340
+حوار المصروف على خط 2.0: 54 نص على الشاشة في 2 نافذة، مفيش تراكب
+حوار المصروف على خط 2.0: «حفظ» جوه الشاشة — (122,1797 → 262,1895)
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+LAYOUTCHECK PASS حوار المصروف على خط 2.0
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 29 ms
+SHOTSIDECAR patient-dialog-font2-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patient-dialog-font2-f2.0-393x777dp.json texts=84 statusBarPx=-203
+SHOT patient-dialog-font2-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patient-dialog-font2-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK FAIL حوار المريض الجديد على خط ٢.٠: نص مرسوم فوق نص — «11:58 م» × «الرئيسية» · «محجوز» × «الحجوزات» · «محجوز» × «المرضى» · «وصل» × «المرضى» · «وصل» × «التقارير»
+حوار المريض الجديد على خط ٢.٠: «حفظ» جوه الشاشة — (122,1218 → 262,1316)
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.3 applied=1.3 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 8 ms
+TAP drawer «المصروفات» #0/1 bounds=Rect.fromLTRB(228.0, 826.0, 1052.0, 974.0)
+SHOTSIDECAR expense-dialog-font1.3-f1.3-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/expense-dialog-font1.3-f1.3-393x777dp.json texts=68 statusBarPx=-203
+SHOT expense-dialog-font1.3-f1.3-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/expense-dialog-font1.3-f1.3-393x777dp.png 1080x2340
+LAYOUTCHECK FAIL حوار المصروف على خط 1.3: نص مرسوم فوق نص — «كهربا» × «الرئيسية» · «24/12/2026» × «الرئيسية» · «24/12/2026» × «الحجوزات» · «600 ج.م» × «المرضى» · «600 ج.م» × «التقارير»
+حوار المصروف على خط 1.3: «حفظ» جوه الشاشة — (122,1370 → 222,1441)
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 19 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 2123.0, 991.0, 2216.0)
+SETTLE pill edge after 533 ms
+STRIP-SHOT pill-edge-after-f1.0-393x777dp strip=none pillBottomY=2252px peakY=2253px peak=237 bgY=2260px bg=236 contrastUp=1 pill=73..1008x2087..2252 themeWas=day size=1080x2340px
+STRIP-SHOT pill-edge-before-f1.0-393x777dp strip=none pillBottomY=2252px peakY=2249px peak=237 bgY=2260px bg=236 contrastUp=1 pill=73..1008x2087..2252 themeWas=day size=1080x2340px
+LAYOUTCHECK FAIL pill edge at font 1.0: the old uniform edge did NOT reproduce the pale line (only 1 units above the background, needed 15) — so the edge is not the cause
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+IDENTITY ready after 6 ms
+TAP tab «التقارير» #0/1 bounds=Rect.fromLTRB(270.0, 2123.0, 450.0, 2216.0)
+SETTLE reports «أسبوع» after 325 ms
+REPORTS money-nodes=12 at 393x777dp font 1.0
+TEXTS screen=reports with movement font=1.0 size=393x777dp texts=81 truncated=0 offscreen=0 offCanvas(closed drawer)=39
+SHOTSIDECAR reports-with-movement-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/reports-with-movement-f1.0-393x777dp.json texts=81 statusBarPx=-203
+SHOT reports-with-movement-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/reports-with-movement-f1.0-393x777dp.png 1080x2340
+SETTLE reports scroll after 311 ms
+SETTLE reports scroll after 309 ms
+SETTLE reports scroll after 310 ms
+REPORTS after scroll: money-nodes=12 at 393x777dp
+SHOTSIDECAR reports-with-movement-rows-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/reports-with-movement-rows-f1.0-393x777dp.json texts=81 statusBarPx=-203
+SHOT reports-with-movement-rows-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/reports-with-movement-rows-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS reports with movement
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 10 ms
+TAP drawer «اقفل الآن» #0/1 bounds=Rect.fromLTRB(228.0, 1881.0, 1052.0, 2016.0)
+SHOTS lock screen texts=My clinic | التطبيق مقفول | هيفتح على: الرئيسية | دخول بالباسورد | د. محمود | الحسابات | حسابات النهاردة | المدفوعات | المصروفات | مستلزمات العيادة | الروشتات | الإشعارات
+SHOTSIDECAR lock-screen-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/lock-screen-f1.0-f1.0-393x777dp.json texts=18 statusBarPx=-203
+SHOT lock-screen-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/lock-screen-f1.0-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS lock screen
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 7 ms
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1555.0, 1052.0, 1690.0)
+SHOTS settings services font=1.0 opened=false texts=124
+SHOTSIDECAR settings-services-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/settings-services-f1.0-f1.0-393x777dp.json texts=124 statusBarPx=-203
+SHOT settings-services-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/settings-services-f1.0-f1.0-393x777dp.png 1080x2340
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 10 ms
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1944.0, 1052.0, 2122.0)
+SHOTS settings services font=2.0 opened=false texts=124
+SHOTSIDECAR settings-services-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/settings-services-f2.0-f2.0-393x777dp.json texts=124 statusBarPx=-203
+SHOT settings-services-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/settings-services-f2.0-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS settings services
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 19 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 2123.0, 991.0, 2216.0)
+SETTLE search: home after 1034 ms
+SHOTSIDECAR search-open-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/search-open-f1.0-f1.0-393x777dp.json texts=76 statusBarPx=-203
+SHOT search-open-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/search-open-f1.0-f1.0-393x777dp.png 1080x2340
+SHOTSIDECAR search-closed-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/search-closed-f1.0-f1.0-393x777dp.json texts=77 statusBarPx=-203
+SHOT search-closed-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/search-closed-f1.0-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS search outside tap
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 7 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+SETTLE service picker: bookings after 463 ms
+SHOTS service picker opened=true texts=د. محمود | مدير | 57 | الحجوزات | + حجز جديد | ‹ اليوم السابق | 30/12/2026 | اليوم التالي › | النهاردة | النهاردة · 30/12/2026 | بحث بالاسم أو رقم الموبايل | 2 محجوز | 0 في الانتظار | 0 خلص | 12:00 ص | محجوز | كريم عبد الله | 0 ج.م | 12:00 ص | محجوز
+SETTLE service picker: dialog after 335 ms
+SHOTSIDECAR service-picker-dialog-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/service-picker-dialog-f1.0-393x777dp.json texts=70 statusBarPx=-203
+SHOT service-picker-dialog-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/service-picker-dialog-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS service picker
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 10 ms
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+SETTLE checkout frame: bookings after 443 ms
+SETTLE checkout frame: dialog after 349 ms
+SHOTS checkout texts=د. محمود | مدير | 59 | الحجوزات | + حجز جديد | ‹ اليوم السابق | 30/12/2026 | اليوم التالي › | النهاردة | النهاردة · 30/12/2026 | بحث بالاسم أو رقم الموبايل | 2 محجوز | 0 في الانتظار | 0 خلص | 12:00 ص | محجوز
+SHOTSIDECAR checkout-discount-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/checkout-discount-f1.0-f1.0-393x777dp.json texts=72 statusBarPx=-203
+SHOT checkout-discount-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/checkout-discount-f1.0-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS checkout frame
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 13 ms
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(450.0, 2123.0, 630.0, 2216.0)
+SETTLE follow-up frame: patients after 489 ms
+SETTLE follow-up frame: dialog after 348 ms
+SHOTS follow-up texts=د. محمود | مدير | 60 | ‹ رجوع | ملف المريض | تعديل البيانات | أحمد محمود | 01000000001 | واتساب | تعديل الفلوس | مسح الملف بالكامل | صافي الزيارة الحالية | 400 ج.م | 27/12/2026 | متأخر من قبل | مفيش
+SHOTSIDECAR followup-dialog-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/followup-dialog-f1.0-f1.0-393x777dp.json texts=78 statusBarPx=-203
+SHOT followup-dialog-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/followup-dialog-f1.0-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS follow-up frame
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 14 ms
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1944.0, 1052.0, 2122.0)
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(738.0, 2111.0, 991.0, 2229.0)
+SETTLE bottom-bar-day-f2.0 after 496 ms
+SHOTSIDECAR bottom-bar-day-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-day-f2.0-f2.0-393x777dp.json texts=77 statusBarPx=-203
+SHOT bottom-bar-day-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-day-f2.0-f2.0-393x777dp.png 1080x2340
+SETTLE bottom-bar-day-scrolled-f2.0 after 314 ms
+SHOTSIDECAR bottom-bar-day-scrolled-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-day-scrolled-f2.0-f2.0-393x777dp.json texts=77 statusBarPx=-203
+SHOT bottom-bar-day-scrolled-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-day-scrolled-f2.0-f2.0-393x777dp.png 1080x2340
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1944.0, 1052.0, 2122.0)
+TAP row «ليلي» failed: tap the row containing «ليلي»: نقطة الدوس (1520,2185) بره كل الروتس (حدود العقدة Rect.fromLTRB(1108.0, 2096.0, 1932.0, 2274.0)) — الدوسة بترجع نجاح وهي مش دايسة حاجة
+LAYOUTCHECK FAIL (prerequisite) bottom-bar-night-f2.0 — the «ليلي» chip did not take the tap
+LAYOUTCHECK DUMP bottom-bar-night-f2.0 | roots=1 | text(124)=د. محمود | مدير | 60 | حسابي | مين داخل | doctor@clinic.demo | الدور | مدير | انت | الحساب ده هو اللي التطبيق بيكتب باسمه. | المزامنة السحابية | 📱 محلي | آخر مزامنة | لسه ما اتزامنتش | تعديلات مستنية | مفيش | زامن دلوقتي | شغالة | موقوفة | بيانات العيادة | اسم العيادة | التليفون | العنوان | المواعيد | حفظ بيانات العيادة | المظهر | ☀️ فاتح | 🌙 ليلي | 📱 حسب النظام | كلمة السر | كلمة السر الحالية | الجديدة | تأكيد الجديدة | تغيير كلمة السر | نسيت كلمة السر | الأمان | الصبع: مش متاح | الوش: التليفون مش بيسمح للتطبيقات تستخدمه | (strong=11 weak=11 face=true) | مين داخل | doctor@clinic.demo | معرّف الحساب | demo-owner | بصمة الصباع | شغال | شغال | مقفول | بصمة الوش | مقفول | الوش مش متاح: التليفون مش بيسمح للتطبيقات تستخدمه | شغال | مقفول | مفيش بصمة — الدخول بالباسورد بس. | القفل التلقائي | بعد 5 دقايق في الخلفية | مفيش | ١ | ٥ | ١٥ | اقفل الآن | تسجيل الخروج | المستخدمين والصلاحيات | + مساعد | القراءة فشلت: السحابة مش مربوطة في النسخة دي | الخدمات والأسعار | + خدمة | كشف | 50 ج.م | حشو | 400 ج.م | تنظيف جير | 250 ج.م | خلع أطفال | 100 ج.م | إعادة معالجة | 1,500 ج.م | قائمة الأدوية | + دوا | Augmentin 1g · قرص كل 12 ساعة لمدة 5 أيام | Brufen 600 · قرص عند اللزوم | Flagyl 500 | النسخ 
+LAYOUTCHECK TREE bottom-bar-night-f2.0 | Printing with useUnmergedTree = 'true' / Node #50394 at (l=0.0, t=0.0, r=1080.0, b=2340.0)px /  |-Node #50443 at (l=0.0, t=0.0, r=1080.0, b=320.0)px /  | IsTraversalGroup = 'true' /  |  |-Node #50447 at (l=986.0, t=190.0, r=1063.0, b=267.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #50448 at (l=1003.0, t=207.0, r=1047.0, b=251.0)px /  |  |    ContentDescription = '[القائمة]' /  |  |    Role = 'Image' /  |  |-Node #50450 at (l=731.0, t=136.0, r=986.0, b=238.0)px /  |  | Text = '[د. محمود]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #50451 at (l=887.0, t=238.0, r=986.0, b=320.0)px /  |  | Text = '[مدير]' /  |  | Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #50453 at (l=406.0, t=170.0, r=522.0, b=286.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #50454 at (l=439.0, t=203.0, r=489.0, b=253.0)px /  |  |    ContentDescription = '[بحث]' /  |  |    Role = 'Image' /  |  |-Node #50457 at (l=271.0, t=168.0, r=392.0, b=289.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #50458 at (l=304.0, t=201.0, r=359.0, b=256.0)px /  |  |    ContentDescription = '[الوضع الليلي]' /  |  |    Role = 'Image' /  |  |-Node #50459 at (l=144.0, t=168.0, r=265.0, b=289.0)px /  |  | Focused = 'false' /  |  | Actions = [OnClick, RequestFocus] /  |  | MergeDescendants = 'true' /  |  |  |-Node #50460 at (l=177.0, t=201.0, r=232.0, b=256.0)px /  |  |  | ContentDescription = '[الإشعارات]' /  |  |  | Role = 'Image' /  |  |  |-Node #50462 at (l=155.0, t=171.0, r=211.0, b=229.0)px /  |  |    Text = '[60]' /  |  |    Actions = [SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult] /  |  |-Node #50463 at (l=17.0, t=168.0, r=138.0, b=289.0)px /  |    Focused = 'false' /  |    Actions = [OnClick, RequestFocus] /  |    MergeDescendants = 'true' /  |     |-Node #50464 at (l=50.0, t=201.0, r=105.0, b=256.0)px /  |       ContentDescription = '[الحسابات]' /  |       Role = 'Image' /  |-Node #51091 at (l=0.0, t=322.0, r=1080.0, b=2274.0)px /  | IsTraversalGroup = 'true' /  | VerticalScrollAxisRange = 'ScrollAxisRange(value=1321.0, maxValue=12433.0, reverseScrolling=false)' /  | Actions = [ScrollBy, ScrollByOffs
+SETTLE bottom-bar-night-scrolled-f2.0 after 313 ms
+SHOTSIDECAR bottom-bar-night-scrolled-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-night-scrolled-f2.0-f2.0-393x777dp.json texts=124 statusBarPx=-136
+SHOT bottom-bar-night-scrolled-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-night-scrolled-f2.0-f2.0-393x777dp.png 1080x2340
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1860.0, 1052.0, 2038.0)
+SHOTS themes day=true dayScrolled=true night=false nightScrolled=true
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 5 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 2123.0, 991.0, 2216.0)
+SETTLE bottom bar at 1.0 after 669 ms
+SHOTSIDECAR bottom-bar-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f1.0-f1.0-393x777dp.json texts=77 statusBarPx=-136
+SHOT bottom-bar-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f1.0-f1.0-393x777dp.png 1080x2340
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 3 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(738.0, 2111.0, 991.0, 2229.0)
+SETTLE bottom bar at 2.0 after 395 ms
+SHOTSIDECAR bottom-bar-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f2.0-f2.0-393x777dp.json texts=77 statusBarPx=-136
+SHOT bottom-bar-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f2.0-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS bottom bar
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 6 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 2123.0, 991.0, 2216.0)
+SETTLE home at 1.0 after 720 ms
+STRIP-SHOT bar-strip-after-f1.0-393x777dp strip=found navBandY=2282px navBandLuma=212.5 navBandRGB=(198,212,206) navRefY=2244px navRefLuma=230.0 navRefRGB=(228,231,227) contrastUp=-17.5 statusBandY=68px statusBandLuma=223.7 statusRefY=166px statusRefLuma=229.1 statusDelta=-5.4 insetStatusPx=136 insetNavPx=66 insetStatusDp=49.5 insetNavDp=24.0 pbgLuma=245.7 navBandMinusPbg=-33.2 statusBandMinusPbg=-22.0 size=1080x2340px
+STRIP-SHOT bar-strip-before-f1.0-393x777dp strip=found navBandY=2282px navBandLuma=245.7 navBandRGB=(244,246,248) navRefY=2244px navRefLuma=230.0 navRefRGB=(228,231,227) contrastUp=15.7 statusBandY=68px statusBandLuma=233.8 statusRefY=166px statusRefLuma=229.1 statusDelta=4.6 insetStatusPx=136 insetNavPx=66 insetStatusDp=49.5 insetNavDp=24.0 pbgLuma=245.7 navBandMinusPbg=-0.0 statusBandMinusPbg=-11.9 size=1080x2340px
+FONT requested=2.0 applied=2.0 screen=393x777dp window=Measured(w=1080, h=2340)
+IDENTITY ready after 7 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(738.0, 2111.0, 991.0, 2229.0)
+SETTLE home at 2.0 after 384 ms
+STRIP-SHOT bar-strip-after-f2.0-393x777dp strip=found navBandY=2282px navBandLuma=212.5 navBandRGB=(198,212,206) navRefY=2244px navRefLuma=230.2 navRefRGB=(228,231,227) contrastUp=-17.7 statusBandY=68px statusBandLuma=222.2 statusRefY=166px statusRefLuma=235.1 statusDelta=-12.9 insetStatusPx=136 insetNavPx=66 insetStatusDp=49.5 insetNavDp=24.0 pbgLuma=245.7 navBandMinusPbg=-33.2 statusBandMinusPbg=-23.5 size=1080x2340px
+STRIP-SHOT bar-strip-before-f2.0-393x777dp strip=found navBandY=2282px navBandLuma=245.7 navBandRGB=(244,246,248) navRefY=2244px navRefLuma=230.2 navRefRGB=(228,231,227) contrastUp=15.5 statusBandY=68px statusBandLuma=232.2 statusRefY=166px statusRefLuma=235.1 statusDelta=-2.9 insetStatusPx=136 insetNavPx=66 insetStatusDp=49.5 insetNavDp=24.0 pbgLuma=245.7 navBandMinusPbg=-0.0 statusBandMinusPbg=-13.6 size=1080x2340px
+LAYOUTCHECK PASS the band under the bar
+RESTORE font=1.0 applied=1.0 size=[Physical size: 1080x2340] density=[Physical density: 440] ok=true
+IDENTITY ready after 15 ms
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 2123.0, 991.0, 2216.0)
+SETTLE home after 1150 ms
+CLOCK home: texts=91 clocks=2
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 2123.0, 810.0, 2216.0)
+SETTLE bookings after 482 ms
+CLOCK bookings: texts=54 clocks=2
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(450.0, 2123.0, 630.0, 2216.0)
+SETTLE patients after 452 ms
+CLOCK patients: texts=47 clocks=0
+TAP tab «التقارير» #0/1 bounds=Rect.fromLTRB(270.0, 2123.0, 450.0, 2216.0)
+SETTLE reports after 348 ms
+CLOCK reports: texts=39 clocks=0
+TAP drawer «الإشعارات» #0/1 bounds=Rect.fromLTRB(228.0, 1157.0, 1052.0, 1292.0)
+SETTLE notifications after 488 ms
+CLOCK notifications: texts=215 clocks=60
+TAP drawer «سجل الأخطاء» #0/1 bounds=Rect.fromLTRB(228.0, 1314.0, 1052.0, 1449.0)
+SETTLE error log after 421 ms
+CLOCK error log: texts=164 clocks=32
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1471.0, 1052.0, 1606.0)
+SETTLE settings after 413 ms
+CLOCK settings: texts=134 clocks=8
+CLOCK total: screens=7 clocks=104
+LAYOUTCHECK PASS no 24-hour clock on 7 screens (104 clocks read)
