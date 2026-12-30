@@ -139,7 +139,63 @@ fun NotificationsPage(state: AppState) {
             }
         }
 
+        if (showStatus) ScheduleCard(state, rev) { rev++ }
         if (showStatus) StatusCard(state, rev) { rev++ }
+    }
+}
+
+/**
+ * **جدولة التذكيرات كما هي عند النظام.** الدكتور ٣١/١٢ ٠٠:٠٦: «التطبيق مبعتش حاجة
+ * خالص» — والفرق بين «متسجل عند النظام» و«مفروض يتسجل» هو اللي محدش كان شايفه.
+ *
+ * كل رقم هنا مقروء من `WorkManager` نفسه (`ReminderSchedule.status`)، مش محسوب من
+ * الكود على الورق. والسطر الأحمر بيقول ليه `ensure()` ماسجّلتش، لو ماسجّلتش.
+ */
+@Composable
+private fun ScheduleCard(state: AppState, rev: Int, onChanged: () -> Unit) {
+    val ctx = LocalContext.current
+    val p = LocalPalette.current
+    var slots by remember(rev) { mutableStateOf<List<com.drbadr.myclinic.core.ReminderSchedule.Slot>?>(null) }
+    var skip by remember(rev) { mutableStateOf(com.drbadr.myclinic.core.ReminderSchedule.lastSkip) }
+
+    androidx.compose.runtime.LaunchedEffect(rev) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val got = runCatching { com.drbadr.myclinic.core.ReminderSchedule.status(ctx) }.getOrDefault(emptyList())
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                slots = got
+                skip = com.drbadr.myclinic.core.ReminderSchedule.lastSkip
+            }
+        }
+    }
+
+    SettingsCard {
+        SectionTitle("مواعيد التذكيرات")
+        skip?.let {
+            Text(
+                it,
+                style = TextStyle(fontSize = TS.body, color = p.danger)
+            )
+            CardHint("طول ما السطر ده موجود، مفيش تذكير هيتسجل — ده سبب إن الإشعار ماوصلش.")
+        }
+        val list = slots
+        if (list == null) {
+            CardHint("بيسأل النظام…")
+        } else {
+            list.forEach { s ->
+                RowDivider()
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(s.label, style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                        CardHint("الجاي: " + s.next)
+                    }
+                    Text(
+                        if (s.registered) "متسجل" else "مش متسجل",
+                        style = TextStyle(fontSize = TS.secondary, color = if (s.registered) p.ok else p.danger)
+                    )
+                }
+            }
+            CardHint("«متسجل» = WorkManager شايل الشغل ده فعلًا. «مش متسجل» = التطبيق ماجدولوش (افتح التطبيق تاني، ولو فضل كده قوللي).")
+        }
     }
 }
 
@@ -294,8 +350,20 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GhostBtn("جرّب إشعار") {
                 val ok = AlertLog.postTest(ctx)
-                note = if (ok) "طلع إشعار تجريبي — شوف شريط الموبايل"
-                else "مش قادر أطلع إشعار: الإذن مقفول من إعدادات الموبايل"
+                if (ok) {
+                    note = "طلع إشعار تجريبي — شوف شريط الموبايل"
+                } else {
+                    // **الإذن مقفول = بنفتح إعدادات التطبيق على طول** بدل ما نقول له
+                    // «افتح الإعدادات ولفّ بنفسك» (طلب الدكتور ٣١/١٢ ٠٠:٠٦).
+                    note = "الإشعارات مقفولة — افتح إعدادات الموبايل واسمح"
+                    runCatching {
+                        ctx.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                }
                 onChanged()
             }
             GhostBtn(if (busy) "بيزامن…" else "زامن دلوقتي", enabled = !busy && Cloud.isReady()) {

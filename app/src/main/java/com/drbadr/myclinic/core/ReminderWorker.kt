@@ -7,6 +7,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.drbadr.myclinic.BuildConfig
@@ -51,7 +52,22 @@ object ReminderSchedule {
      * جدولتين يوميتين ثابتتين، كل واحدة بأول تأخير لحد ميعادها. مفيش سلسلة
      * بتعيد جدولة نفسها: جدولة داخل الشغل بتلغي نفسها في WorkManager.
      */
+    /**
+     * **ليه مفيش جدولة** — بيتعرض على شاشة الإشعارات بدل ما `ensure()` تسكت.
+     * الدكتور ٣١/١٢ ٠٠:٠٦: «التطبيق مبعتش حاجة خالص» — والسكوت هو اللي خلّى ده
+     * يوصل متأخر: `ensure()` كانت بترجع من غير ما تسجّل حاجة ومحدش عارف.
+     */
+    @Volatile
+    var lastSkip: String? = null
+        private set
+
     fun ensure(ctx: Context) {
+        lastSkip = when {
+            BuildConfig.READ_ONLY -> "النسخة دي قراءة فقط — التذكيرات مابتتسجلش فيها"
+            !Cloud.configured -> "إعدادات السحابة مش موجودة في النسخة دي — مفيش قراية ولا تذكير"
+            else -> null
+        }
+        if (lastSkip != null) return
         if (BuildConfig.READ_ONLY) return
         if (!Cloud.configured) return
         daily(ctx, MORNING, Reminders.MORNING_HOUR)
@@ -59,6 +75,36 @@ object ReminderSchedule {
         daily(ctx, FOLLOWUPS, Reminders.FOLLOWUP_HOUR, Reminders.FOLLOWUP_MINUTE)
         // **جدولة رابعة لمنتصف الليل** (قراره ٢٩/١٢): تقرير اليوم مكانه ٠٠:٠٠ مش ٩ بالليل.
         daily(ctx, NIGHT, Reminders.REPORT_HOUR)
+    }
+
+    /** موعد واحد في الشاشة: اسمه، الميعاد الجاي، وهل النظام شايله فعلًا. */
+    data class Slot(val label: String, val next: String, val registered: Boolean)
+
+    /**
+     * حالة الجدولة كما هي عند النظام — مش كما يُفترض أن تكون.
+     *
+     * `getWorkInfosForUniqueWork(...).get()` بيسأل WorkManager نفسه؛ **بيتنادى من
+     * خيط خلفي** (الشاشة بتنده من `Dispatchers.IO`)، لأن النداء المتزامن على الخيط
+     * الرئيسي بيوقف الواجهة.
+     */
+    fun status(ctx: Context): List<Slot> {
+        val now = ZonedDateTime.now()
+        fun next(hour: Int, minute: Int = 0): String {
+            var t = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
+            if (!t.isAfter(now)) t = t.plusDays(1)
+            // «٣١/١٢ 12:00 ص» — نفس تنسيق `Fmt` المستخدم في كل الشاشات.
+            return Fmt.date(t.toInstant()) + " · " + Fmt.time(t.toInstant())
+        }
+        fun registered(name: String): Boolean = runCatching {
+            val infos = WorkManager.getInstance(ctx).getWorkInfosForUniqueWork(name).get()
+            infos.any { it.state != WorkInfo.State.CANCELLED && it.state != WorkInfo.State.FAILED }
+        }.getOrDefault(false)
+        return listOf(
+            Slot("تقرير اليوم", next(Reminders.REPORT_HOUR), registered(NIGHT)),
+            Slot("متابعات اليوم", next(Reminders.FOLLOWUP_HOUR, Reminders.FOLLOWUP_MINUTE), registered(FOLLOWUPS)),
+            Slot("تذكير الصبح", next(Reminders.MORNING_HOUR), registered(MORNING)),
+            Slot("التذكير المسائي", next(Reminders.EVENING_HOUR), registered(EVENING))
+        )
     }
 
     fun cancel(ctx: Context) {
