@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -58,7 +59,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -905,7 +908,14 @@ internal fun CheckoutDialog(
     // بيغطي سعر الحجز بس كان هيبقى خصم على حاجة مش موجودة.
     val totalDue = round2(maxOf(0.0, price + extraTotal - discount))
     // المدفوع بيبدأ بالإجمالي **بعد** الخصم.
-    var paidText by rememberSaveable { mutableStateOf(if (totalDue > 0) totalDue.toLong().toString() else "") }
+    // الخانة بتفتح **متملّية** بالإجمالي (دوسة واحدة تحصّل الكل)، بس الكتابة فوقها كانت
+    // **بتضيف**: الدكتور كتب ٥٠ على ٥٠٣٠ وطلع ٥٠٣٠ في الخانة، فالكارت قال «له ٥٬٠٠٠»
+    // وهو بيطالب بفلوس (٣٠/١٢، من صورة api30). القيمة بتفضل زي ما هي، والتحديد بس هو
+    // اللي بيتغيّر أول ما الخانة تاخد تركيز — فأول رقم بيمسح اللي قبلُه.
+    var paidField by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(if (totalDue > 0) totalDue.toLong().toString() else ""))
+    }
+    val paidText = paidField.text
     // أول ما الدكتور يكتب في خانة المدفوع بإيده، الخانة مابقتش تتحرك لوحدها. قبل كده
     // القاعدة كانت «لو المدفوع مساوي الإجمالي القديم حرّكه» — وده بيقع مع الكتابة حرف
     // حرف: أول رقم في الخصم بيغيّر الإجمالي، فالسطر اللي بعده مش مساوي القديم،
@@ -920,7 +930,7 @@ internal fun CheckoutDialog(
 
     /** المدفوع بيتحرك مع الإجمالي طول ما الدكتور مامسكش خانته بإيده. */
     fun syncPaid(newTotal: Double) {
-        if (!paidTouched) paidText = if (newTotal > 0) newTotal.toLong().toString() else ""
+        if (!paidTouched) paidField = TextFieldValue(if (newTotal > 0) newTotal.toLong().toString() else "")
     }
 
     /**
@@ -1269,11 +1279,19 @@ internal fun CheckoutDialog(
                     }
                     Text("المبلغ المدفوع", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
                     OutlinedTextField(
-                        value = paidText,
-                        onValueChange = { paidText = it; paidTouched = true; error = null },
+                        value = paidField,
+                        onValueChange = { paidField = it; paidTouched = true; error = null },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth().testTag("checkout_paid")
+                        modifier = Modifier.fillMaxWidth()
+                            .onFocusChanged { st ->
+                                // تركيز على خانة متملّية = النص كله متحدد، فالكتابة تستبدل.
+                                // ولو الدكتور مسحها، `paidTouched` خلاها مابترجعش تتملّى.
+                                if (st.isFocused && !paidTouched && paidField.text.isNotEmpty()) {
+                                    paidField = paidField.copy(selection = TextRange(0, paidField.text.length))
+                                }
+                            }
+                            .testTag("checkout_paid")
                     )
                     Spacer(Modifier.height(8.dp))
                     Text("طريقة الدفع", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))

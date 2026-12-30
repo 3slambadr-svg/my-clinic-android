@@ -2,6 +2,7 @@ package com.drbadr.myclinic
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -102,6 +103,36 @@ class CheckoutDiscountTest {
             s.repo.services().first { it.id == "s1" }.price,
             0.01
         )
+    }
+
+    /**
+     * خانة المدفوع بتفتح متملّية، والكتابة فوقها **بتستبدل** مش بتضيف.
+     *
+     * الدكتور ٣٠/١٢: الخانة كانت ٥٠٣٠ بعد ما كتب ٥٠، والكارت قال «له ٥٬٠٠٠» وهو بيطالب.
+     * التملية نفسها مطلوبة (دوسة واحدة تحصّل الكل)، فاللي بيتغيّر هو التحديد وقت التركيز.
+     */
+    @Test
+    fun typingOverTheFilledPaymentReplacesIt() {
+        val s = doctor()
+        openCheckout(s)
+        val due = s.repo.bookings().first { it.id == "b1" }.price.toLong().toString()
+        rule.onNodeWithTag("checkout_paid").assertTextEquals(due)
+        rule.onNodeWithTag("checkout_paid").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("checkout_paid").performTextInput("50")
+        rule.waitForIdle()
+        rule.onNodeWithTag("checkout_paid").assertTextEquals("50")
+    }
+
+    /** ومن غير كتابة: التركيز لوحده مايغيّرش الرقم — الدوسة الواحدة لسه بتحصّل الكل. */
+    @Test
+    fun focusingTheFilledPaymentKeepsTheWholeAmount() {
+        val s = doctor()
+        openCheckout(s)
+        val due = s.repo.bookings().first { it.id == "b1" }.price.toLong().toString()
+        rule.onNodeWithTag("checkout_paid").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("checkout_paid").assertTextEquals(due)
     }
 
     @Test
