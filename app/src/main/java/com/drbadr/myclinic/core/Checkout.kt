@@ -40,3 +40,16 @@ fun checkoutWrite(
     val excess = if (d > gross) d - gross else 0.0
     return CheckoutWrite(gross, visitDiscount, net, excess)
 }
+
+/**
+ * رصيد المريض **بعد** ما الحجز ده يتخلص: اللي عليه قبل + المطلوب − المدفوع.
+ *
+ * الدكتور ٣٠/١٢: «لازم يبقى في حاجة تعرفك هو عليه كم، وادفع كم، والخصم بكم، وكله
+ * بيتحسب». الشاشة كانت بتعرض سعر الحجز والمدفوع بس — والرصيد القديم كان مخفي،
+ * فكان بيفتح ملف المريض عشان يعرف.
+ *
+ * الدالة في `core` عشان تتفحص من غير شاشة: ٥٠٠ عليه + خدمة ٢٠٠ − خصم ١٠٠ − دفع ١٠٠
+ * = ٥٠٠ لسه عليه.
+ */
+fun balanceAfter(before: Long, charge: Double, paid: Double): Long =
+    before + piasters(charge) - piasters(paid)

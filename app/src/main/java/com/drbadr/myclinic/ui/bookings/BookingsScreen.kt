@@ -1212,6 +1212,34 @@ internal fun CheckoutDialog(
                         style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
                     )
                     Spacer(Modifier.height(10.dp))
+                    // **الحساب كله قدامه وهو واقف** (طلبه ٣٠/١٢): السعر · الخصم ·
+                    // المطلوب · المدفوع · اللي عليه من قبل · الإجمالي بعد كده. كلهم من
+                    // نفس الحالة اللي الخانات بتكتب فيها، فبيتحدّثوا مع كل حرف.
+                    if (canMoney) {
+                        val before = money.balance(booking.patientId)
+                        val paidNow = round2(amountOf(paidText))
+                        val rows = listOf(
+                            "السعر" to Fmt.money(grossTotal),
+                            "الخصم" to Fmt.money(discount),
+                            "المطلوب" to Fmt.money(totalDue),
+                            "المدفوع" to Fmt.money(paidNow),
+                            "عليه من قبل" to money.owed(before),
+                            "الإجمالي بعد كده" to money.owed(
+                                com.drbadr.myclinic.core.balanceAfter(before, totalDue, paidNow)
+                            )
+                        )
+                        Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                            rows.forEach { (label, value) ->
+                                Row(
+                                    Modifier.fillMaxWidth().padding(vertical = 1.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(label, style = TextStyle(fontSize = TS.secondary, color = p.muted))
+                                    Text(value, style = TextStyle(fontSize = TS.secondary, color = p.text, fontWeight = FontWeight.Bold))
+                                }
+                            }
+                        }
+                    }
                     Text("المبلغ المدفوع", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
                     OutlinedTextField(
                         value = paidText,
