@@ -1234,7 +1234,7 @@ internal fun CheckoutDialog(
                                 Text(
                                     money.owed(after),
                                     style = TextStyle(
-                                        fontSize = TS.bigMoney + 8.sp,
+                                        fontSize = 28.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = if (after > 0) p.danger else p.ok
                                     ),
@@ -1251,7 +1251,7 @@ internal fun CheckoutDialog(
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 listOf(
-                                    "السعر" to Fmt.money(grossTotal),
+                                    "السعر" to Fmt.money(round2(price + extraTotal)),
                                     "الخصم" to Fmt.money(discount),
                                     "المطلوب" to Fmt.money(totalDue),
                                     "المدفوع" to Fmt.money(paidNow)
