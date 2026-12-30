@@ -191,6 +191,11 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    // صور الشاشة من غير إيمولاتور: تست Robolectric بيرسم الـcomposable ويحفظ PNG.
+    // الفرع ده فرع صور بس — مش فرع شحن.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.compose.ui:ui-test-manifest")
 
     // اختبارات على جهاز حقيقي/إيميوليتور. من غير السطرين دول الـ lane بيمشي
     // ومالوش أي اختبار يشغّله — إيميوليتور بيصوّر بس.

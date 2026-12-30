@@ -12,23 +12,11 @@ on:
 
 jobs:
   shot:
-    name: qr-shot · api34-pixel_5
+    name: qr-shot · robolectric
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
-          df -h /
-
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
-            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
 
       - uses: actions/setup-java@v4
         with:
@@ -37,90 +25,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build the demo APK
-        run: gradle :app:assembleDemo --no-daemon
-
-      - name: Install, walk to the QR, take the frames
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          cores: 4
-          ram-size: 2048M
-          emulator-boot-timeout: 900
-          disable-animations: true
-          emulator-options: >-
-            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
-            -gpu swiftshader_indirect -wipe-data -no-metrics
-            -camera-back none -camera-front none
-          script: |
-            set -u
-            adb wait-for-device
-            for i in 1 2 3 4 5 6 7 8 9 10; do
-              SIZE=$(adb shell wm size 2>/dev/null | tr -d '\r' | awk -F': ' '{print $2}')
-              [ -n "${SIZE:-}" ] && break
-              echo "waiting for wm size (attempt $i)"; sleep 5
-            done
-            echo "device $SIZE"
-            W=${SIZE%x*}; H=${SIZE#*x}
-            adb shell settings put global hide_error_dialogs 1 || true
-            adb install -r app/build/outputs/apk/demo/app-demo.apk
-            mkdir -p /tmp/shots
-            adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity
-            sleep 8
-            adb exec-out screencap -p > /tmp/shots/01-home.png
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
-            echo "--- content-desc on home ---"
-            grep -o 'content-desc="[^"]*"' /tmp/ui.xml 2>/dev/null | sort -u | head -30 || true
-
-            adb shell input tap $((W*947/1000)) $((H*95/1000))
-            sleep 3
-            adb exec-out screencap -p > /tmp/shots/02-drawer.png
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
-            if ! grep -q "خروج" /tmp/ui.xml; then
-              echo "::warning::الدرج ماتفتحش من أول ضغطة، بنجرب تحت شوية"
-              adb shell input tap $((W*947/1000)) $((H*110/1000))
-              sleep 3
-              adb exec-out screencap -p > /tmp/shots/02-drawer.png
-              adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-              adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
-            fi
-            echo "--- drawer texts ---"
-            grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sort -u | head -40 || true
-            XY=$(python3 .github/scripts/find-node.py "رمز التحميل" || true)
-            echo "qr row at: [$XY]"
-            if [ -n "${XY:-}" ]; then
-              adb shell input tap $XY
-              sleep 3
-              adb exec-out screencap -p > /tmp/shots/03-qr-page.png
-            fi
-
-            adb shell am force-stop com.drbadr.myclinic.demo
-            adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity
-            sleep 6
-            adb shell input tap $((W*947/1000)) $((H*95/1000))
-            sleep 3
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
-            XY=$(python3 .github/scripts/find-node.py "الإعدادات" || true)
-            echo "settings row at: [$XY]"
-            if [ -n "${XY:-}" ]; then adb shell input tap $XY; sleep 3; fi
-            for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
-              adb shell input swipe $((W/2)) $((H*82/100)) $((W/2)) $((H*20/100)) 200
-              sleep 1
-            done
-            sleep 2
-            adb exec-out screencap -p > /tmp/shots/04-settings-bottom.png
-            ls -l /tmp/shots
+      - name: Render the QR card to a PNG
+        run: gradle :app:testDemoUnitTest --tests "com.drbadr.myclinic.QrShotTest" --no-daemon
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: qr-shot-${{ github.sha }}
-          path: /tmp/shots
+          path: app/build/reports/qr-shots
           if-no-files-found: warn
           retention-days: 14
