@@ -227,13 +227,24 @@ def rx_phase(args):
         return 1
     ns = nodes(dump(os.path.join(out, "rx_02_list.xml")) or ET.Element("x"))
     opened = False
-    for n in ns:
-        if n["desc"] == "فتح" and n["clickable"]:
-            adb("shell", "input", "tap", str((n["bounds"][0] + n["bounds"][2]) // 2),
-                str((n["bounds"][1] + n["bounds"][3]) // 2))
-            time.sleep(args.settle + 0.8)
-            opened = True
-            break
+    # الصف بوصفه «فتح» في الكود (`PrescriptionRow.kt:109`)، بس **مش في الشجرة** على
+    # api30/api29 — الـ`semantics` بتاع الصف مابيوصلش لـuiautomator. فبندوّر على سطر
+    # الروشتة نفسه («… أدوية · …») وندوس على أقرب أب قابل للضغط.
+    targets = [n for n in ns if n["desc"] == "فتح" and n["clickable"]]
+    if not targets:
+        for n in ns:
+            if "أدوية" in n["text"] or "روشتة" in n["text"]:
+                b = find_tab(ns, n["text"]) if n["text"] else None
+                if b:
+                    targets = [{"bounds": b, "desc": "", "text": n["text"], "clickable": True}]
+                    print("RXPROBE row-by-text «%s» bounds=%s" % (n["text"][:40], b), flush=True)
+                    break
+    for n in targets:
+        adb("shell", "input", "tap", str((n["bounds"][0] + n["bounds"][2]) // 2),
+            str((n["bounds"][1] + n["bounds"][3]) // 2))
+        time.sleep(args.settle + 0.8)
+        opened = True
+        break
     shot(os.path.join(out, "rx_03_view.png"))
     root = dump(os.path.join(out, "rx_03_view.xml"))
     ns = nodes(root) if root is not None else []
