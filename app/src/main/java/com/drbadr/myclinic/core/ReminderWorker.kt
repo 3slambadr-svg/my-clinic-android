@@ -43,7 +43,6 @@ object ReminderSchedule {
 
     const val MORNING = "clinic-reminders-morning"
     const val EVENING = "clinic-reminders-evening"
-    const val NIGHT = "clinic-reminders-night"
 
     /**
      * جدولتين يوميتين ثابتتين، كل واحدة بأول تأخير لحد ميعادها. مفيش سلسلة
@@ -54,10 +53,6 @@ object ReminderSchedule {
         if (!Cloud.configured) return
         daily(ctx, MORNING, Reminders.MORNING_HOUR)
         daily(ctx, EVENING, Reminders.EVENING_HOUR)
-        // **جدولة تالتة لمنتصف الليل** (قراره ٢٩/١٢): تقرير اليوم كان ٩ بالليل مع
-        // المستلزمات والمديونيات. التلاتة بقوا تلات مواعيد، وكل واحد بيقرا نفس البيانات
-        // مرة واحدة في جولته.
-        daily(ctx, NIGHT, Reminders.REPORT_HOUR)
     }
 
     fun cancel(ctx: Context) {
@@ -67,7 +62,6 @@ object ReminderSchedule {
         if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         WorkManager.getInstance(ctx).cancelUniqueWork(MORNING)
         WorkManager.getInstance(ctx).cancelUniqueWork(EVENING)
-        WorkManager.getInstance(ctx).cancelUniqueWork(NIGHT)
     }
 
     private fun daily(ctx: Context, name: String, hour: Int) {
@@ -108,11 +102,13 @@ object ReminderSchedule {
     /** الميعاد الجاي اللي المفروض يتخزن له تذكير. */
     private fun nextSlot(now: ZonedDateTime): ZonedDateTime {
         fun at(hour: Int) = now.withHour(hour).withMinute(0).withSecond(0).withNano(0)
-        // **تلات مواعيد مش اتنين** (٢٩/١٢): منتصف الليل (تقرير اليوم)، ١٢ (المتابعات)،
-        // ٩ بالليل (مستلزمات ومديونيات). أقرب واحد بعد `now`، ولو كله عدّى → بكرة منتصف الليل.
-        val slots = listOf(Reminders.REPORT_HOUR, Reminders.MORNING_HOUR, Reminders.EVENING_HOUR)
-            .map { at(it) }
-        return slots.firstOrNull { it.isAfter(now) } ?: at(Reminders.REPORT_HOUR).plusDays(1)
+        val morning = at(Reminders.MORNING_HOUR)
+        val evening = at(Reminders.EVENING_HOUR)
+        return when {
+            now.isBefore(morning) -> morning
+            now.isBefore(evening) -> evening
+            else -> morning.plusDays(1)
+        }
     }
 
     /** جولة على مستودع جاهز — التطبيق بيستخدمها وهو مفتوح، من غير قراية زيادة. */
@@ -201,21 +197,12 @@ object ReminderSchedule {
             }
         } else emptyList()
 
-        // **التقرير بيحكي عن اليوم اللي خلص، وبيتبعت من منتصف الليل للنص الضهر بس.**
-        // الجولة اللي بتحصل ١٢ أو ٩ بالليل مالهاش تقرير يوم خالص (`day = null`) — من
-        // غير الحارس ده التقرير كان هيتبعت تاني ٩ بالليل، وهو نفس اللي اتشال.
-        // والنافذة ٠–١٢ مش ٠ بس: جولة منتصف الليل بتتأخر في Doze، والتقرير اللي بيوصل
-        // ٢ أو ٣ الفجر لسه بيحكي عن امبارح. المفتاح `day-<التاريخ>` بيمنع التكرار.
-        val nightWindow = now.hour < Reminders.MORNING_HOUR
-        val reportDay = if (nightWindow) today.minusDays(1) else today
-        val day: DayNumbers? = if (!nightWindow) null else {
-            val reportBookings = repo.bookingsOn(reportDay)
-            DayNumbers(
-                collected = Fmt.money(money.collectedOn(reportDay).collected / 100.0),
-                bookings = reportBookings.size,
-                waiting = reportBookings.count { BookingStatus.waiting(it.status) }
-            )
-        }
+        val todayBookings = repo.bookingsOn(today)
+        val day = DayNumbers(
+            collected = Fmt.money(money.collectedOn(today).collected / 100.0),
+            bookings = todayBookings.size,
+            waiting = todayBookings.count { BookingStatus.waiting(it.status) }
+        )
 
         val week = if (now.dayOfWeek == DayOfWeek.SATURDAY) period(money, today.minusDays(6), today) else null
         val month = if (now.dayOfMonth == 1) {
@@ -230,11 +217,19 @@ object ReminderSchedule {
 
         val followUps = repo.followUps()
             .filter { !it.done && !it.cancelled && it.due == today }
-            .map { it.patientName to ("مستحقة " + Fmt.date(it.due) + if (it.note.isBlank()) "" else " · " + it.note) }
+            // **إشعار لكل واحد** (طلبه ٣٠/١٢): المعرّف بيدخل مفتاح الإشعار، والاسم في
+            // العنوان، وسطر واحد في التفاصيل. قبل كده كان قايمة أزواج والتذكير بيجمعهم
+            // في إشعار واحد.
+            .map {
+                DueFollowUp(
+                    id = it.id,
+                    name = it.patientName,
+                    line = "مستحقة " + Fmt.date(it.due) + if (it.note.isBlank()) "" else " · " + it.note
+                )
+            }
 
         return Reminders.morning(now, followUps) +
-            Reminders.evening(now, supplies, overdue, accounts, week, month, year) +
-            Reminders.night(accounts, reportDay, day)
+            Reminders.evening(now, supplies, overdue, accounts, day, week, month, year)
     }
 
     private fun period(money: Money, from: LocalDate, to: LocalDate): PeriodNumbers {

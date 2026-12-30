@@ -22,6 +22,15 @@ data class OverduePatient(
     val lastActivity: LocalDate?
 )
 
+/**
+ * متابعة مستحقة النهاردة: معرّفها (مفتاح الإشعار)، واسم صاحبها، وسطرها.
+ *
+ * **ليه معرّف:** الدكتور طلب **إشعار لكل واحد** (٣٠/١٢)، والإشعار بيتخزن بمفتاح
+ * ثابت عشان الجولة اللي بعدها ما تعيدوش ([ReminderLog]). من غير المعرّف، مفتاح
+ * الإشعار كان هيبقى اليوم بس، فأول متابعة تمنع الباقي.
+ */
+data class DueFollowUp(val id: String, val name: String, val line: String)
+
 /** أرقام النهاردة لتقرير اليوم — نفس اللي الصفحة بتحسبه. */
 data class DayNumbers(val collected: String, val bookings: Int, val waiting: Int)
 
@@ -52,12 +61,6 @@ object Reminders {
 
     const val MORNING_HOUR = 12
     const val EVENING_HOUR = 21
-    /**
-     * منتصف الليل: تقرير اليوم. قراره ٢٩/١٢: «التقرير اليومي بيتبعت الساعة ١٢ مش دلوقتي»
-     * و«نفس الوقت في إشعار التطبيق». العيادة بتقفل ١٢، فالتقرير بيحكي عن اليوم اللي
-     * خلص — مش عن اليوم الجديد اللي لسه مبدأش.
-     */
-    const val REPORT_HOUR = 0
     private const val NAMES_SHOWN = 4
 
     /** علامات تذكير الدين: 7 ثم 15 ثم 30، وبعد كده كل 15 يوم (زي التطبيق القديم). */
@@ -108,22 +111,28 @@ object Reminders {
     fun suppliesDayNow(now: ZonedDateTime = ZonedDateTime.now()): Boolean =
         isSuppliesDay(now.dayOfWeek) && now.hour >= EVENING_HOUR
 
-    /** تذكير الصبح: متابعات النهاردة. مفيش متابعات = مفيش إشعار. */
-    fun morning(now: ZonedDateTime, followUps: List<Pair<String, String>>): List<Reminder> {
+    /**
+     * تذكير الصبح: متابعات النهاردة — **إشعار لكل واحد باسمه** (طلبه ٣٠/١٢:
+     * «المتابعات كل شخص اشعار»).
+     *
+     * قبل كده كان إشعار واحد مجمّع («٣ متابعة: منى، أحمد…») والمفتاح يوم واحد،
+     * فالتفاصيل كانت بتتكدس في سطر واحد. دلوقتي كل متابعة ليها إشعارها ومفتاحها،
+     * والمفتاح فيه معرّف المتابعة فإعادة الجولة ما بتكررش الإشعار. مفيش متابعات =
+     * مفيش إشعار، وعنوان الإشعار فيه اسم صاحبها زي باقي نصوص التطبيق.
+     */
+    fun morning(now: ZonedDateTime, followUps: List<DueFollowUp>): List<Reminder> {
         if (now.hour < MORNING_HOUR || followUps.isEmpty()) return emptyList()
-        return listOf(
+        val today = now.toLocalDate()
+        return followUps.map { f ->
+            val name = f.name.ifBlank { "من غير اسم" }
             Reminder(
-                key = "fu-" + now.toLocalDate(),
-                title = "متابعات مستحقة النهاردة",
-                // **أسماء أصحاب المتابعات في النص** (قراره 28/12 23:34: كل إشعار يعرّف
-                // نفسه). كان «N متابعة مستحقة — افتح الرئيسية» والأسماء في السجل بس.
-                body = followUps.size.toString() + " متابعة: " +
-                    followUps.take(NAMES_SHOWN).joinToString("، ") { it.first } +
-                    (if (followUps.size > NAMES_SHOWN) " وكمان " + (followUps.size - NAMES_SHOWN) else ""),
+                key = "fu-" + today + ":" + f.id,
+                title = "متابعة — " + name,
+                body = f.line.ifBlank { "متابعة مستحقة النهاردة" },
                 route = "home",
-                details = followUps
+                details = listOf(name to f.line)
             )
-        )
+        }
     }
 
     /** تذكيرات 9 بالليل. */
@@ -132,6 +141,7 @@ object Reminders {
         supplies: List<String>,
         overdue: List<OverduePatient>,
         accountsAllowed: Boolean,
+        day: DayNumbers?,
         week: PeriodNumbers?,
         month: PeriodNumbers?,
         year: PeriodNumbers? = null
@@ -146,28 +156,13 @@ object Reminders {
         // «محصّل النهاردة 1,250 ج.م» — رقم مالوش شغل عنده أصلاً.
         if (accountsAllowed) {
             debtsReminder(overdue)?.let { out.add(it) }
-            // **تقرير اليوم مش هنا.** مكانه [night] الساعة ٠٠:٠٠؛ اللي فضل هنا الأسبوع
-            // والشهر والسنة زي ما هم ٩ بالليل.
+            if (day != null) out.add(dayReminder(today, day))
             if (week != null && now.dayOfWeek == DayOfWeek.SATURDAY) out.add(weekReminder(week))
             if (month != null && now.dayOfMonth == 1) out.add(monthReminder(month))
             // التقرير السنوي زي الشهري بالحرف (طلبه 28/12 23:32): أول يوم في السنة.
             if (year != null && now.dayOfMonth == 1 && now.monthValue == 1) out.add(yearReminder(year))
         }
         return out
-    }
-
-    /**
-     * تقرير اليوم — **منتصف الليل**، مش ٩ بالليل.
-     *
-     * [reportDay] هو اليوم اللي خلص: الساعة ٠٠:٠٠ يوم ٣٠، التقرير عن ٢٩. الحساب في
-     * [ReminderWorker] لأن الدالة دي نضيفة من غير ساعة حقيقية.
-     *
-     * والمفتاح `"day-" + reportDay` زي ما هو، فلو WorkManager اتأخر (Doze) وشاف
-     * التقرير مرتين، [ReminderLog] بيمنع التكرار.
-     */
-    fun night(accountsAllowed: Boolean, reportDay: LocalDate, day: DayNumbers?): List<Reminder> {
-        if (!accountsAllowed || day == null) return emptyList()
-        return listOf(dayReminder(reportDay, day))
     }
 
     private fun suppliesReminder(today: LocalDate, supplies: List<String>): Reminder {
@@ -217,10 +212,8 @@ object Reminders {
 
     private fun dayReminder(today: LocalDate, day: DayNumbers): Reminder = Reminder(
         key = "day-" + today,
-        // التاريخ بأرقام في العنوان (طلبه ٢٩/١٢): الساعة ٠٠:٠٠ «النهاردة» غلط — الإشعار
-        // بيوصل بعد ما اليوم اللي بيحكي عنه خلص.
-        title = "تقرير اليوم · " + Fmt.date(today),
-        body = "محصّل " + Fmt.date(today) + " " + day.collected + " · حجوزات " + day.bookings +
+        title = "تقرير اليوم",
+        body = "محصّل النهاردة " + day.collected + " · حجوزات " + day.bookings +
             " · مستنيين الدكتور " + day.waiting,
         route = "reports"
     )
