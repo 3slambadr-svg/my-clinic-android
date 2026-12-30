@@ -87,7 +87,10 @@ class PushPayloadTest {
         // ده الفحص اللي بيمنع مبلغ في الـpayload من إنه يوصل لجهاز مساعد حتى لو
         // اللي بعت حطّه: النص بيتبني على الجهاز من النوع والاسم بس.
         val d = PushPayload.decide(
-            push(kind = "payment", by = "سارة", title = "دفعة جديدة — منى", body = "1,250 ج.م · كاش"),
+            // الجهاز ده بتاع المساعد: لازم الـuid في الرسالة يكون هو نفسه،
+            // وإلا القرار بيرميها كـ«حساب تاني» قبل ما يوصل لفحص النص.
+            push(kind = "payment", by = "سارة", uid = "assistant-uid",
+                 title = "دفعة جديدة — منى", body = "1,250 ج.م · كاش"),
             "assistant-uid", canSeeMoney = false, seen = { false }
         )
         val shown = d as PushDecision.Show
