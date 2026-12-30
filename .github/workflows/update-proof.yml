@@ -1,0 +1,86 @@
+name: update-proof
+
+# إثبات التحديث من جوّه التطبيق على الأجهزة اللي الدكتور وأصحابه عليها:
+# Android 11 (api30) و12 (api31) و13 (api33). مش api35 — ده مش تليفونه.
+#
+# التست بيدّي `currentVersionCode = 1`، فلو الحوار ظهر يبقى التطبيق قرا الملف المنشور
+# وقارن فعلًا، ولو الزرار اتحوّل من «تحميل» لـ«تثبيت» يبقى الـ14 ميجا نزلوا والـmd5 طابق.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ 'ckupd/**' ]
+
+jobs:
+  proof:
+    name: update · api${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 31, 33]
+        include:
+          - api: 30
+            profile: pixel_4
+          - api: 31
+            profile: pixel_4
+          - api: 33
+            profile: pixel_5
+    concurrency:
+      group: update-proof-${{ github.ref }}-${{ matrix.api }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Say what is published right now
+        run: |
+          curl -s https://3slambadr-svg.github.io/clinic-app/download/app-version.json | head -10
+
+      - name: Boot the emulator and prove the update
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.UpdateDialogTest 2>&1 | tail -n 80
+            mkdir -p /tmp/upd-shots
+            adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - update-shots' > /tmp/upd.tar || true
+            tar -xf /tmp/upd.tar -C /tmp/upd-shots 2>/dev/null || echo "no frames on the device"
+            find /tmp/upd-shots -type f | head -10
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-shots-${{ matrix.api }}-${{ github.sha }}
+          path: /tmp/upd-shots
+          if-no-files-found: warn
+          retention-days: 14
