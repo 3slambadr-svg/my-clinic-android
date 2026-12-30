@@ -139,10 +139,12 @@ class BottomBarBandTest : LayoutTestBase() {
         // (94..987)، يعني مش حاجة الشريط بترسمها.
         // فالحكم بقى: الصف اللي تحت الحباية مايبقاش أفتح من الصف اللي تحته هو نفسه
         // (المحتوى) بأكتر من ٦ — أي «شريط» بيبان ليه لون مش موجود في المحتوى اللي تحته.
-        val stripRows = 1.coerceAtMost(rowLuma.size)
-        val contentFrom = (stripRows + 6).coerceAtMost(rowLuma.size)
-        val contentRows = if (contentFrom < rowLuma.size) rowLuma.copyOfRange(contentFrom, rowLuma.size) else rowLuma
-        val contentSorted = contentRows.sorted()
+        // المحتوى اللي **فوق** الحباية هو نفس الكارت اللي بيعدّي تحتها — فده الأساس الصح.
+        // (الصفوف تحت الشريط هي شريط النظام نفسه، فمقارنة الشريط بيها كانت بتقيس حاجة تانية.)
+        val aboveFrom = (pill.top.toInt() - 90).coerceAtLeast(0)
+        val aboveTo = (pill.top.toInt() - 8).coerceAtLeast(aboveFrom)
+        val aboveRows = if (aboveTo > aboveFrom) (aboveFrom..aboveTo).map { medianLine(bmp, it, left, right) } else emptyList()
+        val contentSorted = aboveRows.sorted()
         val bg = if (contentSorted.isEmpty()) -1 else contentSorted[contentSorted.size / 2]
         var maxL = -1
         var maxY = -1
