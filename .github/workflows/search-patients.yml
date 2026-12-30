@@ -1,0 +1,136 @@
+name: search-patients
+
+# تستات بحث المرضى في الشريط العلوي، وصورة رسالة البحث — من غير ما حد يفتح جهاز.
+#
+# الفرع search/patients بياخد:
+#   1. تستات المطابقة العربية (unit، دقيقتين): أحمد/احمد، فاطمة/فاطمه، الحسن/حسن،
+#      وإن البحث مابيرجّعش غير مرضى.
+#   2. تستات رسالة البحث على الشاشة (androidTest على إيموليتور): رسالة «مش قادر اقرا»
+#      ورسالة «مفيش مريض»، مع صورة لكل واحدة.
+# والصور بتترجع على الفرع نفسه في results/search — عشان اللي طالبها يشوفها من غير
+# ما ينزّل أرتيفاكت من صفحة تشغيل.
+on:
+  push:
+    branches:
+      - 'search/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: search-patients-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: المطابقة العربية (unit)
+    # كوميتات الصور بتاعتنا مش بتفتح تشغيل جديد
+    if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: تستات البحث — مرضى بس، وبالهجاء اللي الدكتور بيكتب بيه
+        run: |
+          set -o pipefail
+          gradle :app:testDemoUnitTest --tests 'com.drbadr.myclinic.SearchPatientsTest' --no-daemon --stacktrace
+
+      - name: نتيجة التستات
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-unit-results
+          path: app/build/test-results/testDemoUnitTest
+          if-no-files-found: warn
+
+  screen:
+    name: رسالة البحث على الشاشة + صور
+    if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build the demo APK and the test APK
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon
+
+      # سطر واحد مقصود: الأكشن بينفّذ كل سطر لوحده، فـRC=$? على سطر منفصل بيبقى فاضي
+      # والصور بتضيع قبل السحب.
+      - name: Boot the emulator, run the search tests, pull the frames
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: >-
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.SearchMessageShotTest; RC=$?; adb root; adb wait-for-device; mkdir -p /tmp/shots; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/shots/evidence; find /tmp/shots -name '*.png' | sort; exit $RC
+
+      - name: Keep the frames as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-message-frames
+          path: /tmp/shots
+          if-no-files-found: warn
+
+      - name: Commit the frames onto the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p results/search
+          if [ -d /tmp/shots ]; then
+            find /tmp/shots -name '*.png' -exec cp {} results/search/ \;
+          fi
+          ls -la results/search || true
+          git config user.name "search-ci"
+          git config user.email "search-ci@users.noreply.github.com"
+          git add -f results/search
+          if git diff --cached --quiet; then
+            echo "no frames to commit"
+            exit 0
+          fi
+          git commit -m "ci: search message frames"
+          git push origin HEAD:${{ github.ref_name }}
