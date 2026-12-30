@@ -171,7 +171,15 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         )
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:3"))) {
+    // **المفتاح بالمريض، مش رقم ثابت.** كان `patientscreen:3` لكل المرضى، فملف مريض
+    // جديد بيفتح على إزاحة المريض اللي قبله: الاسم وزرار «مسح الملف بالكامل» فوق بره
+    // الشاشة. مقاس من artifact الران (C09r2): الهيدر كله غايب (رجوع 0، ملف المريض 0،
+    // واتساب 0، تعديل البيانات 0) والشاشة مفتوحة متزحلقة لتحت.
+    Column(
+        Modifier.fillMaxSize().verticalScroll(
+            rememberKeptScroll(com.drbadr.myclinic.ui.ScrollMemory.keyFor("patientscreen:3", patientId))
+        )
+    ) {
         HeadRow(
             p = p,
             canMoney = canMoney,
