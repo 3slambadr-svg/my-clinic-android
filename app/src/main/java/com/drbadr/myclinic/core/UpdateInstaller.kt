@@ -21,6 +21,9 @@ import java.io.File
  */
 object UpdateInstaller {
 
+    /** علامة السجل: `adb logcat -s UpdateInstaller` بيقول رأي النظام بالحرف. */
+    const val TAG = "UpdateInstaller"
+
     /** نتيجة آخر محاولة — للسجل والتشخيص، مش للشاشة. */
     @Volatile
     var lastResult: String = ""
@@ -56,12 +59,14 @@ object UpdateInstaller {
                     context, id, Intent(context, UpdateInstallReceiver::class.java), flags
                 )
                 session.commit(done.intentSender)
+                android.util.Log.i(TAG, "committed session=$id size=${apk.length()}")
             }
             lastResult = "الجلسة اتفتحت ($id)"
             true
         }
     } catch (t: Throwable) {
         lastResult = t.javaClass.simpleName + ": " + (t.message ?: "")
+        android.util.Log.w(TAG, "session failed: " + lastResult)
         false
     }
 }
@@ -72,6 +77,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -999)
         val why = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
         UpdateInstaller.lastResult = "status=$status $why"
+        android.util.Log.i(UpdateInstaller.TAG, "result status=$status msg=$why")
         if (status == PackageInstaller.STATUS_SUCCESS) {
             // التطبيق الجديد بقى هو التطبيق؛ الملف اللي نزّلناه مابقاش له لزمة.
             runCatching { java.io.File(context.filesDir, "updates/my-clinic.apk").delete() }

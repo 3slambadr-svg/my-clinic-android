@@ -121,6 +121,10 @@ done
 sleep 8
 shot "06-after-install"
 
+# **رأي النظام في التثبيت بالحرف** — من غير ده كنا بنشوف «النسخة ماغيّرتش» ومش عارفين ليه.
+adb logcat -d -s UpdateInstaller:* > "$OUT/installer-log.txt" 2>/dev/null || true
+grep -h "UpdateInstaller" "$OUT/installer-log.txt" | tail -5 || true
+
 NEW_CODE=$(adb shell dumpsys package "$PKG" | grep -m1 -o 'versionCode=[0-9]*' | cut -d= -f2)
 say "   versionCode after install = $NEW_CODE (expected ${EXPECT:-?})"
 
