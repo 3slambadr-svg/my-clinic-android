@@ -570,7 +570,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                     // أي شاشة. الزرار بيفضل (بيفتح الحسابات وبقول السبب)،
                                     // والرقم بس هو اللي بيتقفل.
                                     HeadAction.WALLET -> if (state.identity.canSeeMoney() && todayMoney > 0L)
-                                        Money.textOf(todayMoney).substringBefore(" ") else null
+                                        badgeMoney(todayMoney) else null
                                     else -> null
                                 }
                                 if (badge != null) {
@@ -642,6 +642,22 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     }
 }
 
+/**
+ * رقم الشارة، مختصر لما يكبر.
+ *
+ * الشارة في الهيدر عرضها محدود (جنب أيقونة ٢٠dp)، و«1,000,000» عند 7 خانات طلعت
+ * **بره الشاشة** ومقطوعة: قياس تشغيل 52649416937 على إطار bidi-money-f1.0 —
+ * index 8 at x=5.0 بعد 63.0، والنص مقصوص عند حرف الشاشة الشمال.
+ * الرقم الكامل لسه في كارت «تحصيل النهاردة» (1,000,000 ج.م على سطر واحد) وفي
+ * شاشة الحسابات، فالشارة بتقول المقدار: 1M / 1.2M / 999,999.
+ */
+internal fun badgeMoney(pounds: Long): String {
+    if (pounds < 1_000_000L) return Money.textOf(pounds).substringBefore(" ")
+    val tenths = (pounds + 50_000L) / 100_000L
+    val whole = tenths / 10L
+    val frac = tenths % 10L
+    return if (frac == 0L) whole.toString() + "M" else whole.toString() + "." + frac + "M"
+}
 
 /**
  * شارة رقم صغيرة في ركن الأيقونة (الجرس/المحفظة).
