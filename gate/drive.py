@@ -492,27 +492,54 @@ def swipe_down():
     time.sleep(0.8)
 
 
+def _sliver(hit):
+    """العقدة اللي اتلقطت مش ظاهرة فعلًا: أقل من نصها فوق حد البار.
+
+    «موجودة في الشجرة» مش «بتتداس». على api29 (رن 52613349892) درج «الإعدادات» اتقرأ
+    `[462,1626][619,1631]` — ٥px من صف كامل والباقي تحت البار، والدوسة على منتصفها
+    وقعت على تاب «الرئيسية» فالتطبيق راح لقايمة المرضى، وC24 قال «الشاشة الغلط»
+    والتطبيق سليم. نفس الصنف اللي الكود بيعرفه في الكيبورد: عقدة في الشجرة ومش
+    قابلة للدوس.
+
+    العقدة اللي كلها فوق البار بترجع False (ظاهرة)، واللي مقطوعة تحت البار بترجع True
+    عشان `find_scroll` تسحب وتلاقيها ظاهرة قبل ما حد يدوس.
+    """
+    bar_top = _VISIBLE.get("bar_top")
+    if bar_top is None:
+        return False
+    m = re.findall(r"\[(\d+),(\d+)\]", (hit.get("bounds") or ""))
+    if len(m) < 2:
+        return False
+    (x1, y1), (x2, y2) = [(int(a), int(c)) for a, c in m[:2]]
+    total = max(1, y2 - y1)
+    seen = min(y2, bar_top) - y1
+    return seen < max(1, total // 2)
+
+
 def find_scroll(needle, field="any", max_swipes=4):
     """Look for a label, and scroll the container before concluding it is absent.
 
     Compose only composes what is on screen. A control below the fold does not exist as
     far as the accessibility tree is concerned, so "not found" without a scroll is a claim
     the driver has not earned. Returns (hits, swipes_used).
+
+    ولقاها مقطوعة تحت البار = مالقاهاش: بنسحب لحد ما تبقى ظاهرة، مش بندوس على الشرطة
+    اللي فاضلة منها ([_sliver]).
     """
     hits = find(ui(), needle, field=field)
-    if hits:
+    if hits and not _sliver(hits[0]):
         return hits, 0
     for i in range(1, max_swipes + 1):
         swipe_up()
         hits = find(ui(), needle, field=field)
-        if hits:
+        if hits and not _sliver(hits[0]):
             return hits, i
     # a control can also be above where the walk already scrolled to: the prescription header
     # with «طباعة» sits inside the scrolling column and leaves the tree once you scroll down.
     for i in range(1, max_swipes + 1):
         swipe_down()
         hits = find(ui(), needle, field=field)
-        if hits:
+        if hits and not _sliver(hits[0]):
             return hits, i
     return [], max_swipes
 
@@ -3083,6 +3110,31 @@ def foreground_package():
     return m.group(1) if m else ""
 
 
+def app_is_on_screen(fg, tree, cfg):
+    """هل التطبيق على الشاشة؟ بترجّع (bool, الدليل).
+
+    `foreground_package` بتقرا `mCurrentFocus` من مدير النوافذ، والقراية دي بتغلط في
+    لحظة واحدة معروفة: بعد ما شاشة القفل تتفتح. على api34-pixel5 (رن 52613349892)
+    فتح التطبيق فعلًا — الكادر بيوري درج التطبيق فوق «المرضى» — و`dumpsys window`
+    رجّع اللانشر، لأن حوار البصمة («Tap to cancel authentication») لسه بيقفل وبياخد
+    التركيز في اللحظة دي. C28 و C29b الاتنين وقعوا في نفس الفخ في نفس الرن.
+
+    الشجرة أقوى من `mCurrentFocus` هنا: دي نصوص التطبيق اللي هو بيرسمها دلوقتي.
+    تاب البار (٣ على الأقل) أو درج التطبيق على الشاشة = التطبيق على الشاشة.
+    """
+    if fg and PKG in fg:
+        return True, "the window manager"
+    spec = CFG.get("bottomNavSpec") or []
+    bar = [x.strip() for x in tree if x.strip() in spec]
+    if len(bar) >= 3:
+        return True, "the bottom bar on screen (%s)" % ", ".join(bar[:5])
+    marks = [m for m in (cfg.get("drawerMarker"), cfg.get("lockButton")) if m]
+    for m in marks:
+        if any(m in x for x in tree):
+            return True, "the app's own «%s» on screen" % m
+    return False, ""
+
+
 def ime_top():
     """The y where the keyboard panel starts, or None when no panel is up.
 
@@ -3497,12 +3549,17 @@ def run_money():
     # old `before - mid` expected the opposite sign and called a correct 200 -> 150 a red on all
     # nine lanes (51972735253): frames show «المتبقي عليه 200» before and «150» after.
     moved = None if mid is None else round(mid - before, 2)
+    # patient_balance بيرجّع الرقم اللي على المريض موجبًا («إجمالي المبلغ على المريض: 200»
+    # و«عليه 200» الاتنين +200). الدفعة بتخفّضه، فالحركة المتوقّعة -amount. الإشارة مكتوبة
+    # صريحة عشان دفعة حرّكت الرصيد في الاتجاه الغلط (فوق، أو مامشيتش) تفضل حمرا.
+    expected = -amount
     if mid is None:
         check(ids["d"], names["d"], "FAIL", "the balance could not be read after the save", d)
     else:
         check(ids["d"], names["d"],
-              "PASS" if abs(moved - amount) < 0.01 else "FAIL",
-              "balance %s -> %s, moved %s, recorded %s" % (before, mid, moved, amount), d)
+              "PASS" if abs(moved - expected) < 0.01 else "FAIL",
+              "balance %s -> %s, moved %s, expected %s (a payment against a debt lowers it), "
+              "recorded %s" % (before, mid, moved, expected, amount), d)
 
     # The snackbar is transient: it was on screen at the save (shot_after.png on
     # api34-small-bigfont reads «اتحفظ على الجهاز — مستني يتبعت للسحابة») and gone by the time the
@@ -3529,11 +3586,24 @@ def run_money():
     # الفحص بيدوّر على سطر واحد فيه الاسم والطريقة والمبلغ، مش على المبلغ في أي مكان في
     # الشاشة: «50» موجودة جوّه «500» في إجمالي الشهر، والمطابقة الجزئية كانت هتنجح غلط.
     def payment_row(t):
+        """الصف بيتقرا من عقده كلها حوالين الاسم، مش بعقدة واحدة فيها التلاتة.
+
+        الصف في التطبيق: الاسم على اليمين، المبلغ على الشمال كعقدتين («50» و«ج.م»)،
+        والوسيلة في سطر نص طويل — وترتيبهم في الشجرة مش ترتيب القراءة. النافذة ست عقد
+        بترتيب الشجرة كانت بتفوّت المبلغ، فـC20f قال «مفيش صف» والصف مرسوم (الصورة).
+        الرقم بيتطابق بحدود رقمية: «50» مش جوّه «500» في إجمالي الشهر.
+        """
+        amt = str(cfg["amount"]).strip()
+        if amt.endswith(".0"):
+            amt = amt[:-2]
+        amount_re = re.compile(r"(?<![\d.,])" + re.escape(amt) + r"(?![\d.,])")
         for i, x in enumerate(t):
-            if name in x:
-                window = t[i:i + 6]
-                if any(cfg["method"] in y for y in window) and any(y.strip() == cfg["amount"] for y in window):
-                    return True, window
+            if name not in x:
+                continue
+            window = t[max(0, i - 8):i + 9]
+            joined = " | ".join(window)
+            if cfg["method"] in joined and amount_re.search(joined):
+                return True, window
         return False, []
 
     ensure_home()
@@ -3987,6 +4057,26 @@ def run_visit_items():
          "selected_labels": selected_labels(),
          "visit_lines_absent_after_walk": bool(missing),
          "visit_lines_seen": lines[:24]})
+    # الخصم مالوش سطر في تاب الزيارات: التطبيق بيدّيه تابّه «الخصومات (1)» — ده طلب إسلام
+    # نفسه، والملخص بيقوله `الزيارات (2) · المدفوعات (1) · الخصومات (1)`. الفحص كان بيدوّر
+    # على «خصم − 50» في الزيارات، فبيقول ناقص والخصم مرسوم في تابّه. بنفتح تاب الخصومات
+    # وندوّر هناك: الشرط زي ما هو (السطر لازم يبان)، والمكان بقى المكان اللي التطبيق بيحطه فيه.
+    if missing and all(("خصم" in m) for m in missing):
+        hits, _ = find_scroll("الخصومات")
+        if hits:
+            tap(*hits[0]["tap"])
+            time.sleep(1.5)
+            t0 = time.time()
+            while True:
+                lines2, missing2 = _visits_missing()
+                if not missing2 or time.time() - t0 > 8.0:
+                    break
+                time.sleep(0.6)
+            if not missing2:
+                print("C21e found the discount on the «الخصومات» tab: %s"
+                      % " | ".join(lines2[:6]), flush=True)
+                rec({"stage": "discounts_tab", "discount_lines": lines2[:24]})
+                missing, lines = missing2, lines2
     if missing:
         stop_at("e", "the الزيارات tab is missing %s after %d swipe(s) of the file, so they are not "
                  "on the page and not merely below the first screen (the screen says the "
@@ -4747,8 +4837,31 @@ def run_lock_fix():
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump(rec, f, ensure_ascii=False, indent=1)
     if fg and PKG not in fg:
-        return stop("the app was not on screen after unlocking: the foreground was «%s», so the "
-                    "unlock did not bring the app back" % fg)
+        # **القراية دي بتغلط بعد فتح القفل.** على api34-pixel5 (رن 52613349892) الدوسة
+        # فتحت التطبيق فعلًا — الكادر `c28_99_at_fail.png` بيوري درج التطبيق مفتوح فوق
+        # «المرضى» والتاب الدهبي شغال — و`dumpsys window` رجّع اللانشر. سبب معقول: حوار
+        # البصمة («Tap to cancel authentication» في `c28_02_after_lock.xml`) بياخد
+        # التركيز لحظة وهو بيقفل، والقراية بتقع في اللحظة دي.
+        #
+        # فمش بنحكم من قراية واحدة: بنعيد القراية بعد ثانية، ولو لسه بتقول اللانشر
+        # بنسأل الشجرة نفسها — تاب البار أو درج التطبيق على الشاشة دليل أقوى من
+        # `mCurrentFocus`، لأنه نصوص التطبيق اللي هو بيرسمها.
+        time.sleep(1.0)
+        fg2 = foreground_package()
+        rec["foreground_after_unlock_retry"] = fg2
+        if fg2 and PKG in fg2:
+            fg = fg2
+        else:
+            tree = texts(ui())
+            bar = [x.strip() for x in tree if x.strip() in (CFG.get("bottomNavSpec") or [])]
+            mine = any(cfg["drawerMarker"] in x or cfg["lockButton"] in x for x in tree)
+            if len(bar) >= 3 or mine:
+                rec["foreground_read_disagreed_with_the_screen"] = [fg, fg2]
+                rec["screen_after_unlock"] = tree[:25]
+            else:
+                return stop("the app was not on screen after unlocking: the foreground was «%s» "
+                            "(then «%s»), and the screen carries neither the bottom bar nor the "
+                            "app's own drawer: %s" % (fg, fg2, " | ".join(tree[:12])))
     back_to_where_it_was = any(cfg["drawerMarker"] in x or cfg["lockButton"] in x for x in after)
     want_screen = [cfg["expectedScreenText"]] + list(cfg.get("expectedScreenTextAliases") or [])
     on_patients = any(any(w in x for w in want_screen) for x in after)
@@ -4774,7 +4887,11 @@ def run_lock_fix():
              (", with «%s» on screen" % cfg["expectedTitleAfterUnlock"])
              if on_patients else
              " (the drawer open over the screen it locked on, as it was; the bar shows «%s» "
-             "active in it)" % cfg["expectedTitleAfterUnlock"]), d)
+             "active in it)" % cfg["expectedTitleAfterUnlock"])
+          + ("" if not rec.get("foreground_read_disagreed_with_the_screen") else
+             " — the window manager read «%s» first and the screen said otherwise; the screen "
+             "was believed, and it says the app is there"
+             % rec["foreground_read_disagreed_with_the_screen"][0]), d)
 
 
 def run_biometric_lock():
@@ -4968,12 +5085,19 @@ def run_biometric_armed():
     rec["texts_after_sensor"] = now[:24]
     save()
     offered = (control or prompt or ["بصمة"])[0]
-    if fg == PKG and not still_locked:
+    on_screen, how = app_is_on_screen(fg, now, cfg)
+    rec["app_on_screen_after_sensor"] = [on_screen, how]
+    save()
+    if on_screen and not still_locked:
         check(cid, "biometric_offered_once_armed", "PASS",
               "after one password login the lock screen offers «%s» (%s) and touching the sensor "
-              "unlocked the app onto: %s"
+              "unlocked the app onto: %s%s"
               % (offered, "the system prompt was already up" if rec["second_lock"]["prompt"]
-                 else "the app drew its own control", " | ".join(now[:4])), d)
+                 else "the app drew its own control", " | ".join(now[:4]),
+                 "" if how == "the window manager" else
+                 " (the window manager still named «%s»; the screen is what was believed, and it "
+                 "shows the app)" % (fg or "?"))
+              , d)
     else:
         check(cid, "biometric_offered_once_armed", "FAIL",
               "the lock screen offered the print («%s») but touching the sensor did not unlock it: "

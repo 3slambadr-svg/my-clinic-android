@@ -220,7 +220,7 @@ visits = screen(
     line(420, "حشو", "400 ج.م"),
     line(480, "تنظيف جير", "250 ج.م"),
     line(540, "الخدمات 650 ج.م"),
-    line(600, "خصم − 50 ج.م"),
+    line(600, "خصم 50 ج.م"),
 )
 
 PAGES[:] = [top, visits]
@@ -258,7 +258,7 @@ PAGES[:] = [top, screen(
     line(360, "600 ج.م", "22/12/2026"),
     line(420, "حشو", "400 ج.م"),
     line(540, "الخدمات 650 ج.م"),
-    line(600, "خصم − 50 ج.م"),
+    line(600, "خصم 50 ج.م"),
 )]
 STATE.update(page=0, up=0, down=0)
 seen2 = list(drive._rows(drive.ui()))

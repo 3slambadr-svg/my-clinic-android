@@ -183,6 +183,9 @@ object FakeServer {
      */
     var denyReads = false
 
+    /** مسارات بعينها مرفوضة، عشان يتقاس تليفون المساعد وسكريبت المدير في نفس الرحلة. */
+    val denyPaths = mutableSetOf<String>()
+
     fun read(path: String, source: Source = Source.DEFAULT): Task<DocumentSnapshot> {
         val t = Task<DocumentSnapshot>()
         // الكاش محلي: بيرد في أي وضع شبكة، ومابيسألش السيرفر.
@@ -191,7 +194,7 @@ object FakeServer {
             t.succeed(DocumentSnapshot(path.substringAfterLast('/'), cache[path], DocumentReference(path)))
             return t
         }
-        if (denyReads) {
+        if (denyReads || path in denyPaths) {
             log.add("DENIED $path")
             t.fail(FirebaseFirestoreException("PERMISSION_DENIED: no", FirebaseFirestoreException.Code.PERMISSION_DENIED))
             return t

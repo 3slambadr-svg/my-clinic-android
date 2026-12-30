@@ -102,7 +102,7 @@ object Audit {
             screen = screen,
             note = note
         )
-        return put(id, doc, alertOnFailure = true)
+        return put(id, doc, alertOnFailure = true, reason = "audit-" + kind)
     }
 
     /**
@@ -138,7 +138,8 @@ object Audit {
             ),
             // **مابينبّهش لو فشل:** الخطأ نفسه هو اللي بيكتب الحدث ده، والتنبيه على فشل
             // الكتابة كان بيرجع لنفس الدالة من [Diag.record] تاني — لفّة مالهاش آخر.
-            alertOnFailure = false
+            alertOnFailure = false,
+            reason = "audit-error"
         )
     }
 
@@ -195,11 +196,29 @@ object Audit {
         targetName = label
     )
 
-    /** الكتابة نفسها — واحدة للاتنين، فالفرق بينهم في الحقول بس. */
-    private fun put(id: String, doc: Map<String, Any>, alertOnFailure: Boolean): String? {
+    /**
+     * الكتابة نفسها — واحدة للاتنين، فالفرق بينهم في الحقول بس.
+     *
+     * **والنبضة بعد ما الكتابة تنجح** ([InstantPoll]): سكريبت تلجرام بيعدّي على
+     * `clinics/main2` كل دقيقة، فحدث المساعد كان بيوصل متأخر دقيقة كاملة (السجل
+     * بيقول ٢٣:٥٨ والرسالة ٠٠:٠٢:٣١). الصفحة بتنادي السكريبت بعد كل كتابة، والتطبيق
+     * كان بيكتب وماينداش. النداء هنا على `addOnSuccessListener` — يعني بعد ما المستند
+     * يوصل السحابة فعلاً، ومش قبل كده: نداء على كتابة فشلت كان هيخلّي السكريبت يعدّي
+     * على حاجة لسه مش موجودة، ويستنى المؤقت بعدها.
+     *
+     * والنداء مابيستناش ومابيرميش: `ping` بتعمل `launch` وبس، وكل استثناء بيتلقط
+     * جوّاها. الكتابة مش عارفة إن النداء موجود.
+     */
+    private fun put(
+        id: String,
+        doc: Map<String, Any>,
+        alertOnFailure: Boolean,
+        reason: String
+    ): String? {
         return try {
             Cloud.db().document(Cloud.CLINIC_PATH).collection(Audit.COLLECTION).document(id)
                 .set(doc, SetOptions.merge())
+                .addOnSuccessListener { InstantPoll.ping(reason) }
                 .addOnFailureListener { e -> noteFailure(e, alertOnFailure) }
             id
         } catch (e: Exception) {

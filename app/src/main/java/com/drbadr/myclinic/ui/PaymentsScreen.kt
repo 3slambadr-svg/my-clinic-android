@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.window.DialogProperties
@@ -532,6 +535,12 @@ internal fun PaymentDialog(
     // شاشة كاملة بدل كارت قصير: المحتوى بيتسحب، وزرار «احفظ» مثبت تحت فوق الكيبورد.
     // الكارت القديم كان أطول من المساحة فوق الكيبورد، فالكيبورد أو لوحة الحافظة بتغطي
     // «احفظ» — واللي مش شايف الزرار بيدوس عليه مرتين ومفيش حاجة بتحصل.
+    // **حافة شريط التنقل بتتحسب من نافذة الأكتيفيتي، مش من نافذة الحوار.** على
+    // أندرويد ١٥ `navigationBarsPadding()` جوّه الـDialog بترجع صفر، فزرار «احفظ»
+    // نزل تحت شريط التنقل: قياسه على api35-pixel7 كان [321,2387][406,2400] على شاشة
+    // ١٠٨٠×٢٤٠٠ — ١٣ بكسل في الحافة، والباقي برّه (C20b، رن 52613349892).
+    // الحافة هنا بتتحسب بره الحوار (النافذة اللي فيها الأكتيفيتي) وبتتحط حشو صريح.
+    val dialogNavBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Dialog(onDismissRequest = { guard.close(onDismiss) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         // الشاشة الكاملة زجاج زي `EditMoneyDialog`: `Surface` شفاف و`GlassBackdrop` جواه.
         Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Transparent) {
@@ -539,7 +548,7 @@ internal fun PaymentDialog(
             // **حافة الشريط + الكيبورد** (عيب أندرويد ١٥، ٢٩/١٢): على api35-pixel7
             // زرار «احفظ» كان مرسوم تحت شريط التنقل — أندرويد ١٥ بيفرض edge-to-edge
             // والحوار الكامل مابياخدش الحافة، فالزرار بيبقى مش بيتوصل له.
-            Column(Modifier.fillMaxSize().imePadding().screenEdgeInset()) {
+            Column(Modifier.fillMaxSize().imePadding().padding(bottom = dialogNavBottom + 8.dp)) {
                 Column(
                     Modifier
                         .weight(1f)

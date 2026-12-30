@@ -62,7 +62,10 @@ object BackupPayload {
     fun build(repo: ClinicRepo, at: String): String { Probe.payloads++; return "{\"at\":\"$at\"}" }
 }
 
-class BackupFile(val name: String, val size: Int)
+// نفس شكل `core/Drive.kt` بالحرف: الاسم والحجم مش كفاية — `BackupWorker` بيسجّل وقت
+// الملف بـ`Fmt.stamp(r.value.modifiedTime)`، والستَب اللي كان ناقص الحقل ده وقّف
+// الهارنس عن الكومبايل من ٢٩/١٢ (unresolved reference 'modifiedTime').
+class BackupFile(val id: String, val name: String, val modifiedTime: String, val size: Long)
 
 class DriveBackup(private val auth: DriveAuth, private val ctx: Context? = null) {
     sealed interface Result<out T> {
@@ -71,7 +74,7 @@ class DriveBackup(private val auth: DriveAuth, private val ctx: Context? = null)
     }
     fun backupNow(json: String, name: String): Result<BackupFile> {
         Probe.uploads++
-        return Result.Ok(BackupFile(name, json.length))
+        return Result.Ok(BackupFile("file-" + name, name, "", json.length.toLong()))
     }
 }
 
