@@ -69,23 +69,7 @@ jobs:
               adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
               adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
             }
-            # مركز أول عنصر فيه النص المطلوب، بمقاس الجهاز الحقيقي
-            xy_of() {
-              python3 -c "
-import re,sys
-want=sys.argv[1]
-x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
-for tag in re.findall(r'<node[^>]*>',x):
-    t=re.search(r'text=\"([^\"]*)\"',tag); d=re.search(r'content-desc=\"([^\"]*)\"',tag)
-    label=((t.group(1) if t else '')+' '+(d.group(1) if d else '')).strip()
-    if want in label:
-        b=re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',tag)
-        if b:
-            print((int(b.group(1))+int(b.group(3)))//2, (int(b.group(2))+int(b.group(4)))//2)
-            sys.exit(0)
-sys.exit(0)
-" "$1"
-            }
+            xy_of() { dump; python3 .github/scripts/find-node.py "$1"; }
 
             adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity
             sleep 8
@@ -94,7 +78,7 @@ sys.exit(0)
             echo "--- content-desc on home ---"
             grep -o 'content-desc="[^"]*"' /tmp/ui.xml | sort -u | head -30
 
-            # زرار القايمة: نصيبه من عرض الشاشة (التطبيق RTL، ففوق يمين)
+            # زرار القايمة: نسبة من عرض الشاشة (التطبيق RTL، ففوق يمين)
             adb shell input tap $((W*947/1000)) $((H*95/1000))
             sleep 3
             adb exec-out screencap -p > /tmp/shots/02-drawer.png
@@ -116,13 +100,11 @@ sys.exit(0)
               grep -o 'text="[^"]*"' /tmp/ui.xml | sort -u | head -40
             fi
 
-            # الإعدادات لآخر الشاشة
             adb shell am force-stop com.drbadr.myclinic.demo
             adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity
             sleep 6
             adb shell input tap $((W*947/1000)) $((H*95/1000))
             sleep 3
-            dump
             XY=$(xy_of "الإعدادات")
             echo "settings row at: [$XY]"
             if [ -n "$XY" ]; then adb shell input tap $XY; sleep 3; fi
