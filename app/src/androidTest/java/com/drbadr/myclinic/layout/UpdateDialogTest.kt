@@ -41,15 +41,21 @@ class UpdateDialogTest {
         // `uiAutomation.takeScreenshot()` رجّع null على api30 (رن `52807389631`: «no frames
         // on the device»)، والاختبار كان بيعدّي عادي. الصورة بتتاخد من شجرة الكومبوز نفسها.
         // الحوار نافذة لوحده = جذرين (`isRoot` بيرجع ٢)، فبناخد **الجذر اللي فيه الحوار**.
-        val roots = rule.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes()
         val bmp = rule.onAllNodes(androidx.compose.ui.test.isRoot())
             .onLast().captureToImage().asAndroidBitmap()
         val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
         val dir = java.io.File(inst.targetContext.filesDir, "update-shots")
         dir.mkdirs()
-        java.io.FileOutputStream(java.io.File(dir, name + ".png")).use {
+        val out = java.io.File(dir, name + ".png")
+        java.io.FileOutputStream(out).use {
             bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }
+        // صورة مش موجودة = رن فاشل، مش رن أخضر من غير صورة. (رن `52812694014`: التست
+        // عدّى والملف ماكانش على الجهاز، والرن بان أخضر.)
+        org.junit.Assert.assertTrue(
+            "الصورة مااتكتبتش: " + out.absolutePath + " (" + out.length() + " بايت)",
+            out.exists() && out.length() > 1_000
+        )
     }
 
     /** صورة الحوار بقيم ثابتة — من غير شبكة، عشان الدكتور يشوف الشكل بسرعة. */

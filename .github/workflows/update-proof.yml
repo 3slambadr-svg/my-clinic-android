@@ -78,10 +78,14 @@ jobs:
             RC=0
             gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.UpdateDialogTest > /tmp/upd-gradle.log 2>&1 || RC=$?
             tail -n 80 /tmp/upd-gradle.log
+            # `adb ... run-as pkg sh -c 'cd files && tar ...'`: adb بيوصل الأمر للشيل على
+            # الجهاز من غير علامات التنصيص، فـ`&&` بتتنفّذ بره `-c` والـtar بيرجع فاضي —
+            # ده سبب «no frames on the device» في رن 52812694014 والتست كان أخضر.
             mkdir -p /tmp/upd-shots
-            adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - update-shots' > /tmp/upd.tar || true
-            tar -xf /tmp/upd.tar -C /tmp/upd-shots 2>/dev/null || echo "no frames on the device"
-            find /tmp/upd-shots -type f | head -10
+            adb exec-out run-as com.drbadr.myclinic.demo tar -cf - files/update-shots > /tmp/upd.tar || true
+            tar -xf /tmp/upd.tar -C /tmp/upd-shots --strip-components=1 2>/dev/null || echo "no frames on the device"
+            ls -l /tmp/upd-shots || true
+            test -s /tmp/upd-shots/update-dialog.png || echo "THE DIALOG FRAME IS MISSING"
             exit $RC
 
       - uses: actions/upload-artifact@v4
