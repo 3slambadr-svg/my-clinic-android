@@ -32,8 +32,8 @@ class BottomStripProbeTest : LayoutTestBase() {
     @Test
     fun whoPaintsTheStripUnderTheCapsule() {
         if (!waitIdentityReady()) { skippedStep("identity", "not ready"); finish("PROBE"); return }
-        val toDay = rule.onAllNodesWithContentDescription("الوضع النهاري").fetchSemanticsNodes()
-        if (toDay.isNotEmpty()) { toDay[0].performClick(); Thread.sleep(400) }
+        val toDay = rule.onAllNodesWithContentDescription("الوضع النهاري")
+        if (toDay.fetchSemanticsNodes().isNotEmpty()) { toDay[0].performClick(); Thread.sleep(400) }
         rule.waitForIdle()
         Thread.sleep(800)
 
