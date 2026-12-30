@@ -2289,7 +2289,10 @@ internal fun rowOf(
     f: RowFields,
     /** بيتنده لما تاريخ في المستند مايتقراش. المستودع بيعدّهم؛ الاختبار بيسيبها فاضية. */
     onUnreadableDate: () -> Unit = {}
-): Any? = when (collection) {
+): Any? {
+    // جسم بلوك مش تعبير: فرع `payments` بيرجع `null` للمستند الناقص، و`return` ممنوع
+    // في جسم تعبير (الهارنس مسكها: `returns are prohibited for functions with an expression body`).
+    return when (collection) {
     "patients" -> Patient(
         id = id,
         name = f.str("name"),
@@ -2501,6 +2504,7 @@ internal fun rowOf(
         f.str("note"), f.str("expenseId").ifBlank { null }
     )
     else -> null
+}
 }
 
 /**
