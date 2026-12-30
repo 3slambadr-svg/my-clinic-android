@@ -778,6 +778,11 @@ fun HomeScreen(state: AppState) {
                                     }
                                     if (live == null) {
                                         val fuService = repo.services().firstOrNull { it.name == "متابعة" }
+                                        // المساعد مابيشوفش أسعار (`serviceBrief` بترجّع صفر)،
+                                        // فالحجز بيتكتب **من غير سعر معروف** بدل ما يتكتب
+                                        // بصفر مخفي: جهاز الدكتور بيملّي السعر بعدين،
+                                        // والتحصيل بيتوقف لحد ما يتكتب.
+                                        val priceKnown = fuService != null && fuService.price > 0.0
                                         repo.addBooking(
                                             com.drbadr.myclinic.core.Booking(
                                                 id = com.drbadr.myclinic.core.newId("bk"),
@@ -788,7 +793,8 @@ fun HomeScreen(state: AppState) {
                                                 isFollowUp = true,
                                                 note = f.note,
                                                 serviceName = "متابعة",
-                                                price = fuService?.price ?: 0.0,
+                                                price = if (priceKnown) fuService!!.price else 0.0,
+                                                pricePending = !priceKnown,
                                                 status = com.drbadr.myclinic.core.BookingStatus.ARRIVED,
                                                 // الرابط اللي بيخلّي مسح الحجز يرجّع المتابعة،
                                                 // والحساب يسدّد باقيها بدل ما يحاسبها مرتين.

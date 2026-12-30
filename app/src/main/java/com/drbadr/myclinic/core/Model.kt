@@ -122,6 +122,12 @@ data class Booking(
     val serviceId: String = "",
     /** سعر الخدمة وقت الحجز (`price` في المستند)، والخصم لو فيه (`discount`). */
     val price: Double = 0.0,
+    /**
+     * السعر **لسه مش معروف** — الحجز اتكتب من جهاز مساعد، والمساعد مابيشوفش أسعار
+     * (`serviceBrief` بترجّع `price = 0.0`). صفر مخفي ≠ صفر حقيقي: الحجز ده بيتحاسب
+     * بالسعر الحقيقي أول ما جهاز الدكتور يفتح (`SweepWorker`)، والتحصيل بيتوقف عليه.
+     */
+    val pricePending: Boolean = false,
     val discount: Double = 0.0,
     /**
      * سعر الخدمة **قبل** الخصم (`serviceGross`). `price` هو الصافي بعد الخصم، فلما

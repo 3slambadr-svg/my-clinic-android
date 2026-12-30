@@ -1146,6 +1146,8 @@ class FirestoreRepo(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+        // علامة صريحة في الداتا: صفر مخفي (المساعد) مش صفر حقيقي.
+        "pricePending" to b.pricePending,
             "discount" to b.discount,
             "serviceGross" to gross,
             "items" to listOf(
@@ -2323,6 +2325,9 @@ internal fun rowOf(
         serviceName = f.str("serviceName"),
         serviceId = f.str("serviceId"),
         price = f.num("price"),
+        // مستند قديم من غير العلامة = سعره حقيقي (السلوك القديم). العلامة بتتكتب
+        // بس لما الحجز يتولد من جهاز مابيشوفش أسعار.
+        pricePending = f.bool("pricePending", false),
         discount = f.num("discount"),
         serviceGross = f.num("serviceGross"),
         status = f.str("status").ifBlank { BookingStatus.BOOKED },

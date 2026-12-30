@@ -633,7 +633,14 @@ private fun BookingRowCard(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (canMoney) Text(
+            if (canMoney && booking.pricePending) Text(
+                "السعر لسه",
+                Modifier.padding(start = 6.dp),
+                style = TextStyle(fontSize = TS.secondary, fontWeight = FontWeight.Bold, color = p.warn),
+                maxLines = 1,
+                softWrap = false
+            )
+            if (canMoney && !booking.pricePending) Text(
                 Fmt.money(booking.price),
                 Modifier.padding(start = 6.dp),
                 style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text),
@@ -975,6 +982,12 @@ internal fun CheckoutDialog(
             state.repo.visitsOf(booking.patientId).any { it.bookingId == booking.id }
         ) {
             error = "الحجز ده اتخلص قبل كده — الزيارة متسجلة بالفعل"
+            return
+        }
+        // صفر مخفي مش صفر: الحجز اللي اتكتب من جهاز مساعد سعره لسه مش معروف.
+        // التحصيل بيتوقف لحد ما جهاز الدكتور يكتب السعر — أحسن من زيارة بحساب صفر.
+        if (booking.pricePending && !hideMoney) {
+            error = "السعر لسه مش معروف للحجز ده — الدكتور بيفتح التطبيق فيتحدد، وبعدها تحصّل"
             return
         }
         // الميعاد الجاي: بيتقرا ويتأكد قبل ما أي حاجة تتكتب — تاريخ غلط مايسجلش زيارة نصها

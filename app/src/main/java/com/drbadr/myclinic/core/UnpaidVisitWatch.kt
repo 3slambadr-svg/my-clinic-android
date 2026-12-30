@@ -282,6 +282,40 @@ class SweepWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                 )
             }
             ServicePrices.save(app, current)
+
+            // **الحجوزات اللي سعرها لسه مش معروف** (اتكتبت من جهاز مساعد، والمساعد
+            // مابيشوفش أسعار). الجهاز ده بتاع المدير، فبيقرا السعر الحقيقي من
+            // `services/{id}` وبيحطه على الحجز — وبيشيل العلامة. من غير كده الزيارة
+            // بتتحاسب بصفر والفلوس بتضيع في صمت.
+            val pending = clinic.collection("bookings")
+                .whereEqualTo("pricePending", true).limit(50).get().await().documents
+            if (pending.isNotEmpty()) {
+                val priced = clinic.collection("services").limit(200).get().await().documents
+                    .mapNotNull { d ->
+                        val price = (d.get("price") as? Number)?.toDouble() ?: return@mapNotNull null
+                        d.id to price
+                    }.toMap()
+                for (doc in pending) {
+                    val price = priced[doc.getString("serviceId").orEmpty()] ?: continue
+                    val name = doc.getString("serviceName").orEmpty()
+                    runCatching {
+                        doc.reference.set(
+                            mapOf(
+                                "price" to price,
+                                "serviceGross" to price,
+                                "items" to listOf(
+                                    mapOf("serviceId" to doc.getString("serviceId").orEmpty(),
+                                        "name" to name, "price" to price, "qty" to 1)
+                                ),
+                                "pricePending" to false,
+                                "priceFilledAt" to java.time.Instant.now().toString(),
+                                "priceFilledBy" to me()
+                            ),
+                            com.google.firebase.firestore.SetOptions.merge()
+                        ).await()
+                    }.onFailure { Diag.record("SWEEP", "سعر حجز ماتكتبش", it.message ?: "") }
+                }
+            }
             Result.success()
         } catch (e: Exception) {
             Diag.record("SWEEP", "الفحص الدوري فشل", e.message ?: e.javaClass.simpleName)
