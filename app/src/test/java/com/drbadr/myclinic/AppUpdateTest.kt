@@ -20,7 +20,7 @@ class AppUpdateTest {
         {
           "versionCode": 1684,
           "versionName": "1.0.0",
-          "url": "https://example.test/my-clinic.apk",
+          "url": "https://3slambadr-svg.github.io/clinic-app/download/my-clinic.apk",
           "md5": "7e3e518774a679dd5cc40d7282d2194d",
           "size": 14065282
         }
@@ -31,7 +31,7 @@ class AppUpdateTest {
         val u = AppUpdateCheck.parse(json)!!
         assertEquals(1684, u.versionCode)
         assertEquals("1.0.0", u.versionName)
-        assertEquals("https://example.test/my-clinic.apk", u.url)
+        assertEquals("https://3slambadr-svg.github.io/clinic-app/download/my-clinic.apk", u.url)
         assertEquals("7e3e518774a679dd5cc40d7282d2194d", u.md5)
         assertEquals(14065282L, u.size)
     }
@@ -51,14 +51,14 @@ class AppUpdateTest {
     fun aBrokenManifestIsIgnoredNotGuessed() {
         assertNull(AppUpdateCheck.parse("not json at all"))
         assertNull("بدون md5 سليم مفيش تنزيل", AppUpdateCheck.parse(json.replace("7e3e518774a679dd5cc40d7282d2194d", "abc")))
-        assertNull("بدون رابط مفيش تنزيل", AppUpdateCheck.parse(json.replace("https://example.test/my-clinic.apk", "")))
+        assertNull("بدون رابط مفيش تنزيل", AppUpdateCheck.parse(json.replace("https://3slambadr-svg.github.io/clinic-app/download/my-clinic.apk", "")))
     }
 
     @Test
     fun aManifestFromAnyOtherHostIsRefused() {
         // الـurl والـmd5 في نفس الملف: أي وصول للمستودع يقدر يوجّه التطبيق على ملف تاني.
         val foreign = json.replace(
-            "https://example.test/my-clinic.apk",
+            "https://3slambadr-svg.github.io/clinic-app/download/my-clinic.apk",
             "https://evil.example/my-clinic.apk"
         )
         assertNull("رابط من هوست تاني مرفوض", AppUpdateCheck.parse(foreign))
