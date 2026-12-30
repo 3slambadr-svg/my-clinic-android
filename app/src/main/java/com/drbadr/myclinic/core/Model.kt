@@ -1263,3 +1263,24 @@ class DemoRepo(
         discountList.removeAll { it.patientId == id }
     }
 }
+
+/**
+ * اللي بيتكتب على حجز سعره «لسه مش معروف» لما السعر الحقيقي يبقى معروف.
+ *
+ * `null` = لسه مش معروف (مفيش سعر، أو صفر) — والحجز بيفضل موقوف. الدالة في `core`
+ * عشان تتفحص من غير جهاز ولا Firestore.
+ */
+fun pendingPricePatch(serviceId: String, serviceName: String, price: Double?): Map<String, Any?>? {
+    val real = price?.takeIf { it > 0.0 } ?: return null
+    return mapOf(
+        "price" to real,
+        "serviceGross" to real,
+        "items" to listOf(
+            mapOf("serviceId" to serviceId, "name" to serviceName, "price" to real, "qty" to 1)
+        ),
+        "pricePending" to false
+    )
+}
+
+/** التحصيل بيتوقف على السعر: صفر مخفي مش صفر حقيقي. */
+fun bookingPriceKnown(b: Booking): Boolean = !b.pricePending

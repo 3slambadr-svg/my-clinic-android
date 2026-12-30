@@ -296,18 +296,13 @@ class SweepWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                         d.id to price
                     }.toMap()
                 for (doc in pending) {
-                    val price = priced[doc.getString("serviceId").orEmpty()] ?: continue
-                    val name = doc.getString("serviceName").orEmpty()
+                    val serviceId = doc.getString("serviceId").orEmpty()
+                    val patch = pendingPricePatch(
+                        serviceId, doc.getString("serviceName").orEmpty(), priced[serviceId]
+                    ) ?: continue
                     runCatching {
                         doc.reference.set(
-                            mapOf(
-                                "price" to price,
-                                "serviceGross" to price,
-                                "items" to listOf(
-                                    mapOf("serviceId" to doc.getString("serviceId").orEmpty(),
-                                        "name" to name, "price" to price, "qty" to 1)
-                                ),
-                                "pricePending" to false,
+                            patch + mapOf(
                                 "priceFilledAt" to java.time.Instant.now().toString(),
                                 "priceFilledBy" to me()
                             ),
