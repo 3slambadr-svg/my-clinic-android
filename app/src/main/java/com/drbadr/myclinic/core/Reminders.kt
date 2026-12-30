@@ -133,7 +133,7 @@ object Reminders {
         // الميعاد»: لو التطبيق اتفتح الساعة ١٠ الصبح ومتابعات النهاردة ماتبعتتش، الجولة
         // بتبعتهم — الـcatch-up بيمشي على المفتاح (`fu-<التاريخ>:<المعرّف>`) مش على الساعة،
         // فمفيش إشعار بيتكرر.
-        val slot = now.toLocalDate().atTime(FOLLOWUP_HOUR, FOLLOWUP_MINUTE)
+        val slot = now.toLocalDate().atTime(FOLLOWUP_HOUR, FOLLOWUP_MINUTE).atZone(now.zone)
         if (now.isBefore(slot) || followUps.isEmpty()) return emptyList()
         val today = now.toLocalDate()
         return followUps.map { f ->
