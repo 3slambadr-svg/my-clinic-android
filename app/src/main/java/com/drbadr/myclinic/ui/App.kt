@@ -122,6 +122,7 @@ import com.drbadr.myclinic.ui.settings.DiagnosticsPage
 import com.drbadr.myclinic.ui.settings.NotificationsPage
 import com.drbadr.myclinic.ui.settings.QrDownloadPage
 import com.drbadr.myclinic.ui.settings.SettingsPage
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.FirebaseNetworkException
@@ -864,12 +865,15 @@ class AppState(
         withTimeoutOrNull(6_000) {
             if (!Cloud.isReady()) return@withTimeoutOrNull CloudAuth.NotConfigured
             suspendCancellableCoroutine<CloudAuth> { cont ->
-                val reg = Cloud.auth().addAuthStateListener { auth ->
-                    val u = auth.currentUser
-                    if (cont.isActive) {
-                        cont.resume(if (u == null) CloudAuth.SignedOut else CloudAuth.SignedIn(u.uid, u.email ?: ""))
+                val listener = object : FirebaseAuth.AuthStateListener {
+                    override fun onAuthStateChanged(auth: FirebaseAuth) {
+                        val u = auth.currentUser
+                        if (cont.isActive) {
+                            cont.resume(if (u == null) CloudAuth.SignedOut else CloudAuth.SignedIn(u.uid, u.email ?: ""))
+                        }
                     }
                 }
+                val reg = Cloud.auth().addAuthStateListener(listener)
                 cont.invokeOnCancellation { runCatching { Cloud.auth().removeAuthStateListener(reg) } }
             }
         } ?: AuthGate.current()
@@ -878,16 +882,12 @@ class AppState(
     }
 
     /** محاولة تانية واحدة للقراية، وبعدها الحالة النهائية بتوصل للشاشة. */
-    private suspend fun retryIdentity(a: CloudAuth.SignedIn) {
+    private suspend fun retryIdentity(a: CloudAuth.SignedIn): IdentityState {
         delay(3_000)
-        val again = try {
+        return try {
             withTimeout(20_000) { IdentityReader.load(a.uid, a.email) }
         } catch (t: Throwable) {
             IdentityState.Failed("مش قادر أقرا الصلاحيات — جرّب تاني")
-        }
-        identity = again
-        if (again is IdentityState.Ready) {
-            appContext?.let { IdentityCache.save(it, again) }
         }
     }
 
@@ -908,15 +908,15 @@ class AppState(
         } catch (t: Throwable) {
             IdentityState.Failed("مش قادر أقرا الصلاحيات — جرّب تاني")
         }
+        var id = live
         if (live is IdentityState.Failed) {
             // مسار خروج حقيقي: محاولة تانية بعد ٣ ثواني، وبعدها الحالة تتقال للشاشة
             // (`Failed` → شاشة الدخول مع زر «جرّب تاني») — مش سبينر أبدي.
-            retryIdentity(a)
+            id = retryIdentity(a)
         }
-        var id = live
-        if (live is IdentityState.Ready) {
-            appContext?.let { IdentityCache.save(it, live) }
-        } else if (live is IdentityState.Failed && IdentityCache.looksLikeNetwork(live.cause)) {
+        if (id is IdentityState.Ready) {
+            appContext?.let { IdentityCache.save(it, id) }
+        } else if (id is IdentityState.Failed && IdentityCache.looksLikeNetwork(id.cause)) {
             // الشبكة وقعت: بنفتح بآخر هوية معروفة بدل ما نقف بره العيادة. الرفض الحقيقي
             // (حساب مش متفعّل، أو مش عضو) مابيستخدمش الكاش — ده لازم يتقفل.
             val cached = appContext?.let { IdentityCache.load(it, a.uid) }

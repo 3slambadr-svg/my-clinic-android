@@ -7,6 +7,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.util.Locale
 
 /**
  * تحديث التطبيق من جوّه التطبيق (طلب الدكتور ٣٠/١٢ ١٩:٥١).
@@ -58,7 +59,7 @@ object AppUpdateCheck {
                 Regex.escape(name) + "\"\\s*:\\s*([-0-9]+)").find(text) ?: return null
             return m.groupValues[1].ifEmpty { m.groupValues[2] }
         }
-        val code = field("versionCode")?.toIntOrNull() ?: return null
+        val code = Fmt.latinDigits(field("versionCode").orEmpty()).toIntOrNull() ?: return null
         val url = field("url")?.trim().orEmpty()
         val md5 = field("md5")?.trim()?.lowercase().orEmpty()
         if (code <= 0 || url.isBlank() || md5.length != 32) return null
@@ -74,7 +75,7 @@ object AppUpdateCheck {
     }
 
     fun md5Of(bytes: ByteArray): String =
-        MessageDigest.getInstance("MD5").digest(bytes).joinToString("") { "%02x".format(it) }
+        MessageDigest.getInstance("MD5").digest(bytes).joinToString("") { String.format(Locale.ROOT, "%02x", it) }
 
     /** مفيش استثناء بيطلع من هنا: أي فشل = `null` = التطبيق ساكت. */
     fun fetch(url: String = MANIFEST_URL, timeoutMs: Int = 6000): AppUpdate? = try {
@@ -136,7 +137,7 @@ object AppUpdateCheck {
             if (firstTwo.size < 2 || firstTwo[0] != 'P'.code.toByte() || firstTwo[1] != 'K'.code.toByte()) {
                 dest.delete(); return "الملف مش APK"
             }
-            val got = digest.digest().joinToString("") { "%02x".format(it) }
+            val got = digest.digest().joinToString("") { String.format(Locale.ROOT, "%02x", it) }
             if (got != expectMd5.lowercase()) {
                 dest.delete(); return "التحميل مش سليم، جرّب تاني"
             }
@@ -183,6 +184,6 @@ object AppUpdateCheck {
         val bytes = if (sdk >= Build.VERSION_CODES.P) {
             info.signingInfo?.apkContentsSigners?.firstOrNull()?.toByteArray()
         } else @Suppress("DEPRECATION") info.signatures?.firstOrNull()?.toByteArray()
-        return bytes?.let { MessageDigest.getInstance("SHA-256").digest(it).joinToString(":") { b -> "%02X".format(b) } }
+        return bytes?.let { MessageDigest.getInstance("SHA-256").digest(it).joinToString(":") { b -> String.format(Locale.ROOT, "%02X", b) } }
     }
 }
