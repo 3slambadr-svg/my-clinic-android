@@ -201,10 +201,14 @@ fun installApk(context: Context, apk: File): Boolean {
     }
     return runCatching {
         val uri: Uri = FileProvider.getUriForFile(context, context.packageName + ".updates", apk)
-        context.startActivity(
-            Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uri, "application/vnd.android.package-archive")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
+        val intent = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        // **الـClipData مش تجميل.** من غيرها إذن القراءة مش بيوصل للمثبّت في بعض
+        // الإصدارات، فالمثبّت بيفتح ويقرا صفر بايت ويقول «There was a problem parsing
+        // the package» — والملف نفسه سليم (التطبيق قراه بـ`PackageManager` وقارن
+        // الحزمة والتوقيع والرقم). ده اللي حصل في رن 52838698766 على api30 وapi33.
+        intent.clipData = android.content.ClipData.newRawUri("apk", uri)
+        context.startActivity(intent)
     }.isSuccess
 }
