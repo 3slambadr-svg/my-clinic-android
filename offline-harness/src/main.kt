@@ -1213,6 +1213,29 @@ fun main() {
     Thread.sleep(300)
     pcheck("ip.readonly_writes_no_call", mark.size.toString(), "0")
 
+    // ---------------------------------------------------------------- W16
+    hdr("W16", "مستند فاضي في payments: مش دفعة، ومش تحذير، ومش صف ١٩٧٠")
+    // اللي عند الدكتور: `paymyafdcmd51f9a6342ac4` فيه `alerted` و`alertedAt` وبس.
+    // قبل الإصلاح كان بيتقرا دفعة بتاريخ ١٩٧٠ → صف غلط + شريط «سجل تاريخه محتاج تصحيح»،
+    // وكان بيفضل على الجهاز بعد مسحه من السحابة لأن ١٩٧٠ بره نافذة المستمع.
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p1", "name" to "سارة", "phone" to "0100", "address" to "", "notes" to "")
+    seed("payments/paymyafdcmd51f9a6342ac4", "alerted" to true,
+        "alertedAt" to "2026-12-30T18:00:00Z")
+    seed("payments/pay-good", "patientId" to "p1", "amount" to 300.0, "method" to "كاش",
+        "date" to "2026-12-20", "createdAt" to "2026-12-20T09:15:00Z", "by" to "د/ إسلام")
+    net.connected = true
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    val emptyDocRow = repo.payments().firstOrNull { it.id == "paymyafdcmd51f9a6342ac4" }
+    pcheck("payments.empty_doc.not_a_row", (emptyDocRow == null).toString(), "true")
+    pcheck("payments.empty_doc.no_warning", repo.unreadableDates.toString(), "0")
+    pcheck("payments.empty_doc.not_in_totals",
+        repo.payments().size.toString() + "|" +
+            repo.payments().filter { it.id == "pay-good" }.size.toString(), "1|1")
+    pcheck("payments.empty_doc.no_1970_row",
+        repo.payments().count { it.at == unknownTime }.toString(), "0")
+
     // خروج الحساب بينسى التوكن، والشبكة بترجع مقطوعة عشان البلوك اللي بعده يبقى ساكت.
     InstantPoll.forget()
     net.connected = false
