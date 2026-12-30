@@ -642,6 +642,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     }
 }
 
+
 /**
  * شارة رقم صغيرة في ركن الأيقونة (الجرس/المحفظة).
  *
@@ -650,6 +651,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
  * بترجع نقطة 7dp زي الأول. رقم مقصوص بالنقط أو رقم طالع بره الأيقونة أسوأ من نقطة:
  * الأول بيوعد برقم مش مقروء، والتاني بيتداخل مع الأيقونة اللي جنبه.
  */
+
 @Composable
 private fun NumberBadge(
     text: String,
@@ -939,7 +941,19 @@ fun ClinicBottomBar(
                                 // في الوضع المصغّر العمود أوسع من الكلمة بـ2×edge، والنص
                                 // مسقوف على عرض كلمته فبيتوسّط والهامش بيطلع من الناحيتين
                                 // (شرحه عند `edge`).
-                                modifier = if (degraded) Modifier.widthIn(max = activeW) else Modifier,
+                                // **القصّ على عرض العمود نفسه، مش على عرض التاب النشط.**
+                                // كان `widthIn(max = activeW)` للخمسة: التسمية الغير نشطة
+                                // كانت بتتقص على عرض كلمة التاب النشط. عند 2.0 «الحجوزات»
+                                // (بتاخد ٥٩dp) جنب «الرئيسية» النشطة (٥٩dp) بتطلع «الحجو...»
+                                // لما العمود أضيق من كلمتها، والقياس في تشغيل 52649416937:
+                                // paragraph=118x49 box=118x49 node=118x49 ellipsized=true.
+                                // النشط بس هو اللي بيتقصّ على `activeW` (هامش الحرفين ليه)،
+                                // والباقي على عموده `widths[i]` = restW.
+                                modifier = when {
+                                    !degraded -> Modifier
+                                    i == activeIdx -> Modifier.widthIn(max = activeW)
+                                    else -> Modifier.widthIn(max = widths[i])
+                                },
                                 style = TextStyle(
                                     // 11sp بدل 10.2: القراية على 3.7:1 كانت متعبة في
                                     // آخر الشيفت. (TextUnit + TextUnit مالهاش جمع،
