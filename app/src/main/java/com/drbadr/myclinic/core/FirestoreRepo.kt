@@ -266,7 +266,11 @@ class FirestoreRepo(
             "bookings", BOOKING_BRIEF -> bookingList.removeAll { it.id !in ids && it.date >= from }
             "followups" -> followUpList.removeAll { it.id !in ids && it.due >= from }
             "visits" -> visitList.removeAll { it.id !in ids && it.at >= fromInstant }
-            "payments" -> paymentList.removeAll { it.id !in ids && it.at >= fromInstant }
+            // صف تاريخه مش مقروء (١٩٧٠) بره النافذة، فكان مايتشالش أبدًا: المستند
+            // اتمسح من السحابة وفضل على التليفون. التاريخ المجهول بيتشال لو مش في اللقطة.
+            "payments" -> paymentList.removeAll {
+                it.id !in ids && (it.at >= fromInstant || it.at == unknownTime)
+            }
             "discounts" -> discountList.removeAll {
                 it.id !in ids && (localDate(it.date) ?: unknownDay) >= from
             }
@@ -2392,7 +2396,13 @@ internal fun rowOf(
             bookingId = f.str("bookingId")
         )
     }
-    "payments" -> Payment(
+    "payments" -> {
+        // **مستند ناقص مش دفعة.** مستند فيه `alerted` وبس (من غير `date` ومن غير
+        // `amount`) كان بيتقرا دفعة بتاريخ ١٩٧٠: بيرسم صف غلط، وبيطلع شريط أحمر
+        // للدكتور، وبيوقّع صفحة الحسابات على الويب. القارئ بيتجاهله من أصله — مش
+        // بيتصلّح بالتاريخ النهاردة، ومش بيتحسب في أي رقم.
+        if (f.str("date").isBlank() || !f.has("amount")) return null
+        Payment(
         id = id,
         patientId = f.str("patientId"),
         amount = f.num("amount"),
@@ -2404,6 +2414,7 @@ internal fun rowOf(
         voidedAt = instant(f.str("voidedAt")),
         voidedBy = f.str("voidedBy")
     )
+    }
     "followups" -> FollowUp(
         id = id,
         patientId = f.str("patientId"),
