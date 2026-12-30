@@ -4,6 +4,16 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- تحديث من جوّه التطبيق (طلبه ٣٠/١٢ ١٩:٥١): فتح المثبّت على ملف نزّلناه. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- **أندرويد ١١+ مابيشوفش تطبيق تاني غير اللي معلن هنا.** من غير الإعلان ده
+         `startActivity` بتاعة المثبّت بترمي `ActivityNotFoundException`، و`runCatching`
+         بتبلعها — الزرار بيبان كأنه ماداسش. ده بالظبط اللي حصل في رن 52833264908 على
+         api30 وapi33: «التنزيل خلص والملف سليم»، دوس «تثبيت»، ومفيش أي حاجة. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+    </queries>
     <!-- شارة «المزامنة السحابية» بتسأل النظام عن الشبكة دلوقتي ([NetWatch]). من غير
          الإذن ده السؤال بيرجع «مفيش شبكة» دايمًا، والشارة تقول «مش متصل» وهي متصلة. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
