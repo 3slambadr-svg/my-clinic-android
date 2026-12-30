@@ -8,9 +8,6 @@
          `startActivity` بتاعة المثبّت بترمي `ActivityNotFoundException`، و`runCatching`
          بتبلعها — الزرار بيبان كأنه ماداسش. ده بالظبط اللي حصل في رن 52833264908 على
          api30 وapi33: «التنزيل خلص والملف سليم»، دوس «تثبيت»، ومفيش أي حاجة. -->
-    <!-- نتيجة جلسة التثبيت (`PackageInstaller`): النظام بيبعت الحالة هنا. -->
-    <receiver android:name=".core.UpdateInstallReceiver" android:exported="false" />
-
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -79,6 +76,11 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+
+        <!-- نتيجة جلسة التثبيت (`PackageInstaller`): النظام بيبعت الحالة هنا.
+             **جوه `<application>`** — أول محاولة حطّتها في `<manifest>` مباشرة والبناء
+             وقف بـ`unexpected element <receiver>`. -->
+        <receiver android:name=".core.UpdateInstallReceiver" android:exported="false" />
 
         <!-- تقرير الإشعارات: ملف واحد بيتطلع من الكاش لما التنبيهات توقف. -->
         <provider
