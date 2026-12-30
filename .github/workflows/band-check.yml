@@ -1,6 +1,11 @@
 name: band-check
 
-# الفحصين بتوع الشريطين على إيمولاتور. البوابة (lanes) مابتشغّلهمش —
+# الفحصين بتوع الشريطين على إيمولاتور.
+#
+# **`hide_error_dialogs 1` مش رفاهية.** أول تشغيل (run 52658415398) طلع 3 فشل،
+# والإطار اللي اتسحب فيه «Pixel Launcher isn't responding» — حوار النظام بيعتّم
+# الشاشة كلها، فالقياس بالبكسل بيقرا التعتيم مش الشريط. القياس على شاشة معتّمة
+# مش قياس. السطر ده بيمنع حوارات الـANR من الظهور أصلاً. البوابة (lanes) مابتشغّلهمش —
 # كتالوج gate/lanes.json مافيهوش C35/C36 — وacceptance مابيشغّلش لين جهاز،
 # فالفحصين كانوا بيعدّوا «مش مقيسين». المسار ده بيشغّلهم لوحدهم على الفرع.
 on:
@@ -60,7 +65,7 @@ jobs:
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
           script: >-
-            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.SystemBarBandTest,com.drbadr.myclinic.layout.BottomBarBandTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; mkdir -p /tmp/band; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/band/layout-evidence || true; adb shell 'find /data/user/0/com.drbadr.myclinic.demo/files -name "*.png" | head -30'; find /tmp/band -type f | head -40; exit $RC
+            adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS; gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.SystemBarBandTest,com.drbadr.myclinic.layout.BottomBarBandTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; mkdir -p /tmp/band; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/band/layout-evidence || true; adb shell 'find /data/user/0/com.drbadr.myclinic.demo/files -name "*.png" | head -30'; find /tmp/band -type f | head -40; exit $RC
 
       - uses: actions/upload-artifact@v4
         if: always()
