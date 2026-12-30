@@ -77,9 +77,21 @@ class TabSwipeDeviceTest : LayoutTestBase() {
         }
         rule.waitForIdle()
         Thread.sleep(700)
-        val backHome = headerSays("الرئيسية")
-        log("C33 after swipe-right: الرئيسية count=${countText("الرئيسية")} header=$backHome")
-        if (!backHome) problem("C33 swipe right did not move bookings → home")
+        // **الرجوع للرئيسية بيتقاس بغياب عنوان «الحجوزات»، مش بحضور «الرئيسية» مرتين.**
+        // الرئيسية مالهاش عنوان صفحة زيادة فوق (القياس في أول الفحص: الرئيسية count=1
+        // وهي الشاشة المفتوحة)، فشرط «مرتين» كان مستحيل يتحقق وهو شغال. الشرط الصح:
+        // عنوان الحجوزات اللي كان ٢ يرجع ١، والرئيسية تفضل موجودة.
+        val backHome = countText("الحجوزات") == 1 && countText("الرئيسية") >= 1
+        log(
+            "C33 after swipe-right: الرئيسية count=${countText("الرئيسية")} " +
+                "الحجوزات count=${countText("الحجوزات")} backHome=$backHome"
+        )
+        if (!backHome) {
+            problem(
+                "C33 swipe right did not move bookings → home " +
+                    "(الرئيسية=${countText("الرئيسية")}, الحجوزات=${countText("الحجوزات")})"
+            )
+        }
         shot("tab-swipe-back-home")
 
         finish("C33")
