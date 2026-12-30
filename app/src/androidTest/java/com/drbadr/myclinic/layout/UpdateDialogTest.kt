@@ -58,28 +58,41 @@ class UpdateDialogTest {
         )
     }
 
-    /** صورة الحوار بقيم ثابتة — من غير شبكة، عشان الدكتور يشوف الشكل بسرعة. */
-    @Test
-    fun theDialogAsHeWillSeeIt() {
+    /**
+     * صورة الحوار بقيم ثابتة — من غير شبكة، عشان الدكتور يشوف الشكل بسرعة.
+     *
+     * **جوه الثيم** (`MyClinicTheme`) وبالدارك واللايت: الحوار قبل كده كان بيتصوّر بره
+     * الثيم، فالصورة مكانتش بتمثّل اللي بيشوفه. الدكتور شغّال دارك (٢٠:٥٨).
+     */
+    private fun shotTheDialog(dark: Boolean, name: String) {
         rule.setContent {
-            AppUpdateHost(
-                currentVersionCode = 1685,
-                overrideInfo = com.drbadr.myclinic.core.AppUpdate(
-                    versionCode = 1686,
-                    versionName = "1.0.0",
-                    url = "https://example.test/my-clinic.apk",
-                    md5 = "7e3e518774a679dd5cc40d7282d2194d",
-                    size = 14065282L
+            com.drbadr.myclinic.ui.MyClinicTheme(dark = dark) {
+                AppUpdateHost(
+                    currentVersionCode = 1685,
+                    overrideInfo = com.drbadr.myclinic.core.AppUpdate(
+                        versionCode = 1686,
+                        versionName = "1.0.0 (1686)",
+                        url = "https://example.test/my-clinic.apk",
+                        md5 = "7e3e518774a679dd5cc40d7282d2194d",
+                        size = 14065282L
+                    )
                 )
-            )
+            }
         }
         rule.waitUntil(10_000) {
             rule.onAllNodesWithText("فيه نسخة جديدة من التطبيق").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("فيه نسخة جديدة من التطبيق").assertIsDisplayed()
         rule.onNodeWithTag("update_download").assertIsDisplayed()
-        shot("update-dialog")
+        rule.onNodeWithText("بعدين").assertIsDisplayed()
+        shot(name)
     }
+
+    @Test
+    fun theDialogAsHeWillSeeIt() = shotTheDialog(dark = true, name = "update-dialog")
+
+    @Test
+    fun theDialogInLight() = shotTheDialog(dark = false, name = "update-dialog-light")
 
     /**
      * **قبل أي مثبّت**: الملف لازم يكون نفس الحزمة، بنفس التوقيع، وبرقم أعلى.

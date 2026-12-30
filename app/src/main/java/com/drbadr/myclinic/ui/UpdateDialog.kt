@@ -8,7 +8,9 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -84,17 +87,29 @@ fun AppUpdateHost(
     // و«إلغاء» متاح **أثناء** التنزيل، والفحص اللي في الطريق بيتلغي لو داس «بعدين».
     GlassAlertDialog(
         onDismissRequest = { if (!busy) { later = true; available = null } },
-        title = { Text("فيه نسخة جديدة من التطبيق", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold)) },
+        title = {
+            // الدكتور ٣٠/١٢ ٢٠:٥٨: «عمله لما يظهر يكون بشكل زجاجي» — والزجاج هنا هو
+            // `FrostedPanel` نفسه اللي شاشة الدفع بتستخدمه (GlassDialog)، مش حوار أبيض.
+            Text("فيه نسخة جديدة من التطبيق", style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.Bold))
+        },
         text = {
             Column {
+                // **الأرقام كبيرة** — بيتقرا وهو واقف في العيادة، مش بيدوّر على رقم صغير.
                 Text(
-                    "النسخة الجديدة " + info.versionName.ifBlank { info.versionCode.toString() } +
-                        " · اللي عندك " + currentVersionCode,
-                    style = TextStyle(fontSize = TS.body)
+                    "النسخة الجديدة " + info.versionName.ifBlank { info.versionCode.toString() },
+                    style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold)
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "اللي عندك " + currentVersionCode,
+                    style = TextStyle(fontSize = TS.body, color = LocalPalette.current.muted)
                 )
                 if (busy) {
+                    Spacer(Modifier.height(10.dp))
+                    // الشريط جوّه الكارت نفسه، مش نافذة تانية فوقه.
+                    LinearProgressIndicator(Modifier.fillMaxWidth().testTag("update_progress"))
                     Spacer(Modifier.height(6.dp))
-                    Text("بينزّل…", style = TextStyle(fontSize = TS.secondary, color = LocalPalette.current.muted))
+                    Text("بينزّل…", style = TextStyle(fontSize = TS.body, color = LocalPalette.current.muted))
                 }
                 if (downloaded != null) {
                     Spacer(Modifier.height(6.dp))
@@ -112,8 +127,8 @@ fun AppUpdateHost(
                     if (busy) { job?.cancel(); busy = false; error = "التنزيل اتلغى" }
                     else { later = true; available = null }
                 },
-                modifier = Modifier.testTag("update_later")
-            ) { Text(if (busy) "إلغاء" else "بعدين") }
+                modifier = Modifier.height(46.dp).testTag("update_later")
+            ) { Text(if (busy) "إلغاء" else "بعدين", style = TextStyle(fontSize = TS.button)) }
         },
         confirmButton = {
             val ready = downloaded
@@ -143,7 +158,10 @@ fun AppUpdateHost(
                         }
                     }
                 },
-                modifier = Modifier.testTag(if (ready != null) "update_install" else "update_download"),
+                // زرار واضح: ارتفاع ثابت وخط أكبر — الزجاج مايبلعش الزرار.
+                modifier = Modifier
+                    .height(46.dp)
+                    .testTag(if (ready != null) "update_install" else "update_download"),
                 enabled = !busy
             ) {
                 Text(
@@ -151,7 +169,8 @@ fun AppUpdateHost(
                         busy -> "بينزّل…"
                         ready != null -> "تثبيت"
                         else -> "تحميل"
-                    }
+                    },
+                    style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold)
                 )
             }
         }
