@@ -40,10 +40,24 @@ class BottomStripProbeTest : LayoutTestBase() {
         val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
         if (bmp == null) { problem("PROBE: no screenshot"); finish("PROBE"); return }
 
-        // المستطيل الفاتح: أفتح من خلفية التطبيق بأكتر من ١٢ وحدة، تحت نص الشاشة.
+        // **الأساس من الوسيط، مش من بكسل واحد.** أول تشغيل أخد الأساس من (2, height-3)
+        // وطلع 245 — بكسل واحد، والمسبار قال «مفيش مستطيل» وهو مش عارف يسأل.
+        val pillB = runCatching {
+            rule.onNodeWithTag("bottom-bar-pill").fetchSemanticsNode().boundsInWindow
+        }.getOrNull()
+        val pillBottom = pillB?.bottom?.toInt() ?: (bmp.height * 3 / 4)
+        val left = 2
+        val right = ((pillB?.left?.toInt() ?: 120) - 10).coerceIn(3, bmp.width - 3)
+
+        fun rowLum(y: Int): Int {
+            val vals = (left..right step 3).map { x -> lum(bmp.getPixel(x, y.coerceIn(0, bmp.height - 1))) }.sorted()
+            return if (vals.isEmpty()) -1 else vals[vals.size / 2]
+        }
+
+        val baseRows = ((pillBottom + 40)..(bmp.height - 2)).map { rowLum(it) }.sorted()
+        val base = if (baseRows.isEmpty()) -1 else baseRows[baseRows.size / 2]
         var minX = bmp.width; var maxX = -1; var minY = bmp.height; var maxY = -1
-        val base = lum(bmp.getPixel(2, bmp.height - 3))
-        for (y in (bmp.height / 2) until bmp.height) {
+        for (y in pillBottom..(bmp.height - 2)) {
             for (x in 0 until bmp.width step 3) {
                 if (lum(bmp.getPixel(x, y)) > base + 12) {
                     if (x < minX) minX = x
@@ -53,9 +67,11 @@ class BottomStripProbeTest : LayoutTestBase() {
                 }
             }
         }
-        log("PROBE base=$base rect=$minX,$minY..$maxX,$maxY screen=${bmp.width}x${bmp.height}")
+        log(
+            "PROBE base=$base pillBottom=$pillBottom stripX=$left..$right " +
+                "rect=$minX,$minY..$maxX,$maxY screen=${bmp.width}x${bmp.height}"
+        )
         if (maxX < 0) { log("PROBE no lighter rect found"); finish("PROBE"); return }
-
         val px = androidx.compose.ui.geometry.Rect(
             minX.toFloat(), minY.toFloat(), maxX.toFloat(), maxY.toFloat()
         )
@@ -72,8 +88,7 @@ class BottomStripProbeTest : LayoutTestBase() {
                 )
             }
         }
-        val pill = runCatching { rule.onNodeWithTag("bottom-bar-pill").fetchSemanticsNode().boundsInWindow }.getOrNull()
-        log("PROBE pill=$pill")
+        log("PROBE pill=$pillB")
         shot("bottom-strip-probe")
         finish("PROBE")
     }
