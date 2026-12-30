@@ -73,8 +73,10 @@ jobs:
           script: |
             # كود الخروج بيتقرا من جريدل نفسه: `| tail` لوحده كان بيبلع الفشل ويخلي
             # الرن يبان أخضر وهو فاشل (شوف رن 52807189815).
-            gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.UpdateDialogTest > /tmp/upd-gradle.log 2>&1
-            RC=$?
+            # `|| RC=$?` مش `RC=$?` بعد السطر: الـrunner بيشغّل السكربت بـ-e،
+            # فجريدل الفاشل كان بيقتل السكربت قبل ما نطبع اللوج (رن 52809916031).
+            RC=0
+            gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.UpdateDialogTest > /tmp/upd-gradle.log 2>&1 || RC=$?
             tail -n 80 /tmp/upd-gradle.log
             mkdir -p /tmp/upd-shots
             adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - update-shots' > /tmp/upd.tar || true
