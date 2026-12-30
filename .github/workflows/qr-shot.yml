@@ -62,36 +62,71 @@ jobs:
             adb install -r app/build/outputs/apk/demo/app-demo.apk
             mkdir -p /tmp/shots
             SIZE=$(adb shell wm size | tr -d '\r' | awk -F': ' '{print $2}')
-            W=${SIZE%x*}
-            echo "screen $SIZE"
+            W=${SIZE%x*}; H=${SIZE#*x}
+            echo "device $W x $H"
+
+            dump() {
+              adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+              adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+            }
+            # مركز أول عنصر فيه النص المطلوب، بمقاس الجهاز الحقيقي
+            xy_of() {
+              python3 -c "
+import re,sys
+want=sys.argv[1]
+x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+for tag in re.findall(r'<node[^>]*>',x):
+    t=re.search(r'text=\"([^\"]*)\"',tag); d=re.search(r'content-desc=\"([^\"]*)\"',tag)
+    label=((t.group(1) if t else '')+' '+(d.group(1) if d else '')).strip()
+    if want in label:
+        b=re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',tag)
+        if b:
+            print((int(b.group(1))+int(b.group(3)))//2, (int(b.group(2))+int(b.group(4)))//2)
+            sys.exit(0)
+sys.exit(0)
+" "$1"
+            }
+
             adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity
             sleep 8
             adb exec-out screencap -p > /tmp/shots/01-home.png
+            dump
+            echo "--- content-desc on home ---"
+            grep -o 'content-desc="[^"]*"' /tmp/ui.xml | sort -u | head -30
 
-            # الدرج: زرار القايمة فوق يمين (التطبيق RTL) — الإحداثي محسوب من مقاس الشاشة.
-            adb shell input tap $((W-38)) 150
+            # زرار القايمة: نصيبه من عرض الشاشة (التطبيق RTL، ففوق يمين)
+            adb shell input tap $((W*947/1000)) $((H*95/1000))
             sleep 3
             adb exec-out screencap -p > /tmp/shots/02-drawer.png
-
-            # صف «رمز التحميل»: بنلاقي مكانه من شجرة الـUI.
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
-            XY=$(python3 -c "import re,sys;x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read();m=[n for n in re.findall(r'<node[^>]*>',x) if 'رمز التحميل' in n];b=re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',m[0]) if m else None;print(((int(b.group(1))+int(b.group(3)))//2, (int(b.group(2))+int(b.group(4)))//2) if b else '')" | tr -d '()' | tr ',' ' ')
-            echo "qr row at: $XY"
-            if [ -n "$XY" ]; then adb shell input tap $XY; sleep 3; adb exec-out screencap -p > /tmp/shots/03-qr-page.png; fi
+            dump
+            if ! grep -q "خروج" /tmp/ui.xml; then
+              echo "::warning::الدرج ماتفتحش من أول ضغطة، بنجرب تحت شوية"
+              adb shell input tap $((W*947/1000)) $((H*110/1000))
+              sleep 3
+              adb exec-out screencap -p > /tmp/shots/02-drawer.png
+              dump
+            fi
+            XY=$(xy_of "رمز التحميل")
+            echo "qr row at: [$XY]"
+            if [ -n "$XY" ]; then
+              adb shell input tap $XY; sleep 3
+              adb exec-out screencap -p > /tmp/shots/03-qr-page.png
+            else
+              echo "::warning::صف «رمز التحميل» مش موجود في الدرج"
+              grep -o 'text="[^"]*"' /tmp/ui.xml | sort -u | head -40
+            fi
 
             # الإعدادات لآخر الشاشة
             adb shell am force-stop com.drbadr.myclinic.demo
             adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity
             sleep 6
-            adb shell input tap $((W-38)) 150
+            adb shell input tap $((W*947/1000)) $((H*95/1000))
             sleep 3
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
-            XY=$(python3 -c "import re,sys;x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read();m=[n for n in re.findall(r'<node[^>]*>',x) if 'الإعدادات' in n];b=re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',m[0]) if m else None;print(((int(b.group(1))+int(b.group(3)))//2, (int(b.group(2))+int(b.group(4)))//2) if b else '')" | tr -d '()' | tr ',' ' ')
-            echo "settings row at: $XY"
+            dump
+            XY=$(xy_of "الإعدادات")
+            echo "settings row at: [$XY]"
             if [ -n "$XY" ]; then adb shell input tap $XY; sleep 3; fi
-            for i in $(seq 1 14); do adb shell input swipe $((W/2)) 1300 $((W/2)) 300 200; sleep 1; done
+            for i in $(seq 1 16); do adb shell input swipe $((W/2)) $((H*82/100)) $((W/2)) $((H*20/100)) 200; sleep 1; done
             sleep 2
             adb exec-out screencap -p > /tmp/shots/04-settings-bottom.png
             ls -l /tmp/shots
