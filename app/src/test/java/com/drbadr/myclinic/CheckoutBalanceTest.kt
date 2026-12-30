@@ -37,6 +37,21 @@ class CheckoutBalanceTest {
     }
 
     @Test
+    fun a_follow_up_with_no_price_puts_the_discount_on_the_account() {
+        // حجز متابعة ماسعّرهاش حد: خانة السعر فاضية (٠)، الدكتور كتب خصم ١٠٠.
+        // قبل الإصلاح: gross = p + d = ١٠٠، فالخصم كله جوّه زيارة قيمتها صفر → ضاع.
+        // بعده: مفيش خدمة تتسعّر، فالخصم ١٠٠ على **حساب المريض**.
+        val w = checkoutWrite(price = 0.0, discount = 100.0, serviceGross = 0.0)
+        assertEquals("مفيش خصم زيارة على زيارة صفر", 0.0, w.visitDiscount, 0.001)
+        assertEquals("صافي الزيارة صفر", 0.0, w.net, 0.001)
+        assertEquals("الخصم كله على الحساب", 100.0, w.accountDiscount, 0.001)
+
+        // وعليه ٥٠٠ من قبل، دفع ١٠٠، خصم ١٠٠ → لسه عليه ٣٠٠ (مش ٤٠٠).
+        val after = balanceAfter(before = 500_00L, charge = w.net, paid = 100.0) - 100_00L
+        assertEquals("الخصم بينزل الرصيد", 300_00L, after)
+    }
+
+    @Test
     fun paying_more_than_due_leaves_a_credit() {
         // دفع ٣٠٠ على مطلوب ١٠٠ وعليه ٥٠ → يبقى له ١٥٠ (سالب = له، مش صفر)
         assertEquals(-150_00L, balanceAfter(before = 50_00L, charge = 100.0, paid = 300.0))
