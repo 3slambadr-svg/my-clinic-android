@@ -115,7 +115,7 @@ object WorkerPost {
                 ch == '\n' -> sb.append("\\n")
                 ch == '\r' -> sb.append("\\r")
                 ch == '\t' -> sb.append("\\t")
-                ch.code < 0x20 -> sb.append(String.format("\\u%04x", ch.code))
+                ch.code < 0x20 -> sb.append(String.format(java.util.Locale.US, "\\u%04x", ch.code))
                 else -> sb.append(ch)
             }
         }

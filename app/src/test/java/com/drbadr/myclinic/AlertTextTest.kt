@@ -83,5 +83,7 @@ class AlertTextTest {
         assertEquals("12:00 م", AlertText.time12("12:00"))
         assertEquals("9:30 ص", AlertText.time12("09:30"))
         assertEquals("", AlertText.time12(""))
+        // موبايل عربي بيكتب أرقام عربية في حقل الوقت — لازم تتقرا صح مش تطلع صفر.
+        assertEquals("7:40 م", AlertText.time12("١٩:٤٠"))
     }
 }

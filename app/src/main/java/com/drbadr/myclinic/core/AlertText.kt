@@ -39,8 +39,9 @@ object AlertText {
     /** «19:40» → «7:40 م». الساعة ٠ → ١٢، والضهر «12:00 م». */
     fun time12(hhmm: String): String {
         val parts = hhmm.trim().split(":")
-        val h = parts.getOrNull(0)?.toIntOrNull() ?: return ""
-        val m = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        // أرقام لاتينية الأول: على موبايل عربي «٠٧:٤٠» كان بيطلع صفر.
+        val h = Fmt.latinDigits(parts.getOrNull(0).orEmpty()).toIntOrNull() ?: return ""
+        val m = Fmt.latinDigits(parts.getOrNull(1).orEmpty()).toIntOrNull() ?: 0
         val suffix = if (h < 12) "ص" else "م"
         val h12 = when {
             h == 0 -> 12
