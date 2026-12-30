@@ -2033,7 +2033,7 @@ class FirestoreRepo(
         val queuedRev = Outbox.revOf(collection, id)
         val ref = clinic.collection(collection).document(id)
         // `clinic` هنا مستند العيادة (`DocumentReference`)، فالمعاملة بتتطلب من قاعدة البيانات نفسها.
-        Cloud.db().runTransaction { tx -> followUpTransaction(tx, ref, clean, baseValues) }
+        db.runTransaction { tx -> followUpTransaction(tx, ref, clean, baseValues) }
             .addOnSuccessListener { res ->
                 pendingWrites.remove(key)
                 when (res.first) {
