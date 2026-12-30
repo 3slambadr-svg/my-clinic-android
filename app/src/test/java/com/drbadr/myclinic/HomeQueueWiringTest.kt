@@ -188,9 +188,13 @@ class HomeQueueWiringTest {
             "الحقلين لازم يتقروا من المستند",
             repo.contains("missedOn = f.str(\"missedOn\")") && repo.contains("prevDate = f.str(\"prevDate\")")
         )
+        // **الحقول اتكتبت مكان تاني، مش اتشالت** (٣٠/١٢): كتابة المتابعة بقت في
+        // `FollowUpWrite.fields()` — الحقول اللي بتتكتب كلها في الإنشاء، واللي اتغيّرت
+        // بس في التعديل. الشرط نفسه زي ما هو: الحقلين لازم يكونوا في الكتابة.
+        val write = source("src/main/java/com/drbadr/myclinic/core/FollowUpWrite.kt")
         assertTrue(
             "ولازم يتكتبوا مع أي حفظ متابعة",
-            repo.contains("\"missedOn\" to") && repo.contains("\"prevDate\" to")
+            write.contains("\"missedOn\" to") && write.contains("\"prevDate\" to")
         )
         // «لم يحضر» بقى بينادي `followUpAfterMiss` (قرار ٢٩/١٢: الميعاد يرجع لليوم اللي
         // بعده)، والقاعدة نفسها بتكتب `missedOn` و`prevDate` و`rolledAt` مع بعض —
