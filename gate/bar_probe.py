@@ -232,8 +232,12 @@ def rx_phase(args):
     # الروشتة نفسه («… أدوية · …») وندوس على أقرب أب قابل للضغط.
     targets = [n for n in ns if n["desc"] == "فتح" and n["clickable"]]
     if not targets:
-        for n in ns:
-            if "أدوية" in n["text"] or "روشتة" in n["text"]:
+        # **«أدوية» الأول.** أول محاولة طلبت «أدوية» أو «روشتة» فطابت على زرار «+ روشتة»
+        # وفتحت حوار اختيار المريض بدل الروشتة — والسطر الحقيقي هو اللي فيه «· N أدوية ·».
+        ordered = [n for n in ns if "أدوية" in n["text"]] or \
+                  [n for n in ns if "روشتة" in n["text"] and not n["text"].startswith("+")]
+        for n in ordered:
+            if True:
                 b = find_tab(ns, n["text"]) if n["text"] else None
                 if b:
                     targets = [{"bounds": b, "desc": "", "text": n["text"], "clickable": True}]
@@ -252,6 +256,10 @@ def rx_phase(args):
         print("RXPROBE FAIL مفيش صف بوصفه «فتح» — مش عارفين نفتح روشتة", flush=True)
         return 1
 
+    seen_texts = {n["text"] for n in ns}
+    if not ({"حفظ PDF", "إغلاق", "انسخ الروشتة"} & seen_texts):
+        print("RXPROBE FAIL مش على شاشة الروشتة — اللي على الشاشة: %s"
+              % sorted(seen_texts)[:12], flush=True)
     bar_top = min((n["bounds"][1] for n in ns if n["text"] in TABS), default=None)
     wanted = ["واتساب", "انسخ الروشتة", "إغلاق", "حفظ PDF", "طباعة", "المريض ملوش رقم مسجّل", "ضيف رقم"]
     for w in wanted:
