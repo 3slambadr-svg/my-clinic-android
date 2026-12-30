@@ -358,12 +358,12 @@ def center(b):
                    and (y2 - y1) <= bar_px // 2)
     if (bar_top is not None and y1 >= bar_top - _tol and (y2 >= vy2 - _edge or inside_band)):
         bx = (x1 + x2) // 2
-        # الشجرة بتقصّ عنصر التاب عند حد النافذة على api 29/30: «المرضى» اتقرأ
-        # [2038..2072] ومركزه 2055، والمحتوى الحقيقي في الصورة 2070..2140 — الدوسة كانت
-        # تقع في الفراغ فوق الأيقونة والفحص يقول «silent click». الطول الحقيقي 48dp،
-        # فالمركز من [y1 .. y1+48dp] مش من المستطيل المقطوع.
-        _item = int(round(48 * _density_dpi() / 160.0))
-        by = min((y1 + max(y2, y1 + _item)) // 2, vy2 - 1)
+        # مركز العقدة نفسه، مش مركز مزوّد بإزاحة: على api 30 الحساب القديم زوّد 48dp من
+        # فوق فحط الدوسة على 2104 لعقدة مركزها 2055 (#money API 30: التاب مافتحش،
+        # C20a وقف والسلسلة كلها NOT-TESTED). الأصل اللي الإزاحة كانت بتعالجه — شجرة
+        # بتقصّ العنصر — بيتحل بالتجربة: لو المركز مافتحش التاب، open_nav بتجرّب حوله
+        # وبتقول إنها جرّبت.
+        by = min((y1 + y2) // 2, vy2 - 1)
         RUN_STATE.setdefault("bar_taps", []).append(
             {"node": b, "tapped": [bx, by], "band": [bar_top, vy2]})
         print("TAP-IN-BAR node=%s at=(%d,%d) band=%d..%d" % (b, bx, by, bar_top, vy2), flush=True)
@@ -2993,8 +2993,16 @@ def open_nav(path, d, tag):
             time.sleep(0.6)
         for attempt in range(1, 2 + len(offsets)):
             dy = offsets[(attempt - 1) % len(offsets)]
+            # العنوان قبل وبعد في اللوج: «الشاشة اتغيرت» تبقى مقروءة، مش مستنتجة من hash.
+            title_before = " | ".join(texts(ui())[:12])
             tap(h["tap"][0], h["tap"][1] + dy)
             time.sleep(2.0)
+            title_after = " | ".join(texts(ui())[:12])
+            print("NAV-TAP label=«%s» attempt=%d at=(%d,%d) dy=%d changed=%s "
+                  "before_texts=%s after_texts=%s"
+                  % (label, attempt, h["tap"][0], h["tap"][1] + dy, dy,
+                     "yes" if screen_key() != before else "no",
+                     title_before[:160], title_after[:160]), flush=True)
             if screen_key() != before:
                 tapped = True
                 break
