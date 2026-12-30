@@ -338,6 +338,22 @@ object IdentityCache {
     private fun prefs(ctx: android.content.Context) =
         ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
 
+    /**
+     * الاسم محفوظ **على الجهاز** كمان.
+     *
+     * `firestore.rules` بتمنع غير الأدمن من تعديل مستنده، فالمساعد بياخد
+     * PERMISSION_DENIED على `setUserName`، والاسم ما بيتحفظش في السحابة — فحوار «اسمك إيه؟»
+     * بيرجع كل فتحة (شكوى الدكتور ٢٠:٠١: «كل ما يدخل يطلب يدخل اسمه»). الاسم بيتحفظ هنا
+     * كمان، والقراءة بتستخدمه لما السحابة ترجع اسم فاضي.
+     */
+    fun saveName(ctx: android.content.Context, uid: String, name: String) {
+        if (uid.isBlank() || name.isBlank()) return
+        prefs(ctx).edit().putString("name:" + uid, name.trim()).apply()
+    }
+
+    fun nameOf(ctx: android.content.Context, uid: String): String? =
+        prefs(ctx).getString("name:" + uid, null)?.takeIf { it.isNotBlank() }
+
     fun save(ctx: android.content.Context, id: IdentityState.Ready) {
         val perms = org.json.JSONObject()
         id.perms.forEach { (k, v) -> perms.put(k, v) }

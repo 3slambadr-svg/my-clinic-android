@@ -48,6 +48,11 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -854,11 +859,60 @@ class AppState(
         }
     }
 
+    /** أول إشارة من فايربيز عن حالة الدخول، وبعد ٦ ثواني بنمشي باللي عندنا. */
+    private suspend fun awaitSignedIn(): CloudAuth = try {
+        withTimeoutOrNull(6_000) {
+            if (!Cloud.isReady()) return@withTimeoutOrNull CloudAuth.NotConfigured
+            suspendCancellableCoroutine<CloudAuth> { cont ->
+                val reg = Cloud.auth().addAuthStateListener { auth ->
+                    val u = auth.currentUser
+                    if (cont.isActive) {
+                        cont.resume(if (u == null) CloudAuth.SignedOut else CloudAuth.SignedIn(u.uid, u.email ?: ""))
+                    }
+                }
+                cont.invokeOnCancellation { runCatching { Cloud.auth().removeAuthStateListener(reg) } }
+            }
+        } ?: AuthGate.current()
+    } catch (t: Throwable) {
+        AuthGate.current()
+    }
+
+    /** محاولة تانية واحدة للقراية، وبعدها الحالة النهائية بتوصل للشاشة. */
+    private suspend fun retryIdentity(a: CloudAuth.SignedIn) {
+        delay(3_000)
+        val again = try {
+            withTimeout(20_000) { IdentityReader.load(a.uid, a.email) }
+        } catch (t: Throwable) {
+            IdentityState.Failed("مش قادر أقرا الصلاحيات — جرّب تاني")
+        }
+        identity = again
+        if (again is IdentityState.Ready) {
+            appContext?.let { IdentityCache.save(it, again) }
+        }
+    }
+
     /** جلسة محفوظة من مرة فاتت: التوكن بيشتغل من غير ما يكتب باسورد تاني. */
     suspend fun restoreSession() {
-        val a = AuthGate.current()
-        if (a !is CloudAuth.SignedIn) return
-        val live = IdentityReader.load(a.uid, a.email)
+        // **`authStateChanges` مش `currentUser`:** فايربيز بيسترجع الجلسة المحفوظة بعد
+        // الإقلاع بلحظة، و`currentUser` وقتها بيرجع null → التطبيق يقول `SignedOut` غلط
+        // ويطلب من اللي داخل يعيد الدخول. بنستنى أول إشارة (بمهلة) وبعدها نقرا.
+        val a = awaitSignedIn()
+        if (a !is CloudAuth.SignedIn) {
+            identity = IdentityState.SignedOut
+            return
+        }
+        // **مهلة على القراية:** من غيرها شبكة ميتة = `Unknown` للأبد = «بندخل…» أبدية،
+        // وده أسوأ من العيب الأصلي.
+        val live = try {
+            kotlinx.coroutines.withTimeout(20_000) { IdentityReader.load(a.uid, a.email) }
+        } catch (t: Throwable) {
+            IdentityState.Failed("مش قادر أقرا الصلاحيات — جرّب تاني")
+        }
+        if (live is IdentityState.Failed) {
+            // مسار خروج حقيقي: محاولة تانية بعد ٣ ثواني، وبعدها الحالة تتقال للشاشة
+            // (`Failed` → شاشة الدخول مع زر «جرّب تاني») — مش سبينر أبدي.
+            retryIdentity(a)
+        }
         var id = live
         if (live is IdentityState.Ready) {
             appContext?.let { IdentityCache.save(it, live) }
@@ -872,7 +926,14 @@ class AppState(
             }
         }
         identity = id
-        if (shouldStartSession(id)) {
+        // الاسم اللي اتكتب على الجهاز قبل كده: السحابة بترجع فاضي للمساعد لأن القاعدة
+        // بتمنع كتابته، فبدون السطر ده الحوار بيرجع كل فتحة.
+        if (id is IdentityState.Ready && id.name.isBlank()) {
+            appContext?.let { c -> IdentityCache.nameOf(c, id.uid) }?.let { local ->
+                identity = id.copy(name = local)
+            }
+        }
+        if (shouldStartSession(identity)) {
             val ready = id as IdentityState.Ready
             // دور الجهاز من الهوية: الإشعارات اللي للمدير بس ([NotifyGate]) بتسأل عليه،
             // ومن غير قراية زيادة ولا انتظار لتسجيل الإشعارات.
@@ -1981,6 +2042,7 @@ private fun AutoUnlock(state: AppState) {
 @Composable
 private fun NamePrompt(state: AppState, ready: IdentityState.Ready) {
     val p = LocalPalette.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var text by remember(ready.uid) { mutableStateOf("") }
     var saving by remember(ready.uid) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -2011,6 +2073,9 @@ private fun NamePrompt(state: AppState, ready: IdentityState.Ready) {
                     if (name.isBlank()) return@TextButton
                     saving = true
                     scope.launch {
+                        // على الجهاز الأول: قاعدة السحابة بتمنع غير الأدمن، فالاسم لازم
+                        // يبقى محفوظ محليًا وإلا الحوار بيرجع كل فتحة.
+                        IdentityCache.saveName(ctx, ready.uid, name)
                         SettingsStore.setUserName(ready.uid, name)
                         // الهوية في الذاكرة: الهيدر والتنبيهات بيقروا منها على طول.
                         state.identity = ready.copy(name = name)
