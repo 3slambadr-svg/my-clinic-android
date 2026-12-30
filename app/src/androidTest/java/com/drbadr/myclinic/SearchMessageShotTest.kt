@@ -100,16 +100,29 @@ class SearchMessageShotTest {
         rule.waitForIdle()
     }
 
-    /** لقطة من الشاشة، في نفس مكان لقطات باقي الاختبارات عشان اللينة/الشغل يسحبها. */
+    /**
+     * لقطة من الشاشة، في نفس مكان لقطات باقي الاختبارات.
+     *
+     * **المجلد بيتعمل قبل التصوير، والفشل بيتكتب في ملف.** أول تشغيلين ماكانش فيه
+     * مجلد لقطات خالص على الجهاز، ومحدش يعرف السبب: `runCatching` كان بيبلع
+     * الاستثناء، و`takeScreenshot` اللي بترجع null كانت بتعمل return قبل `mkdirs`.
+     * دلوقتي لو الإطار مش جاي، فيه ملف نصي جنبه بيقول ليه.
+     */
     private fun shot(name: String) {
-        runCatching {
-            val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
-            val bmp: android.graphics.Bitmap = inst.uiAutomation.takeScreenshot() ?: return
-            val dir = java.io.File(inst.targetContext.filesDir, "layout-evidence/layout-shots")
-            dir.mkdirs()
+        val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        val dir = java.io.File(inst.targetContext.filesDir, "layout-evidence/layout-shots")
+        dir.mkdirs()
+        try {
+            val bmp: android.graphics.Bitmap? = inst.uiAutomation.takeScreenshot()
+            if (bmp == null) {
+                java.io.File(dir, "$name.NO-FRAME.txt").writeText("takeScreenshot returned null")
+                return
+            }
             java.io.FileOutputStream(java.io.File(dir, "$name.png")).use {
                 bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
             }
+        } catch (t: Throwable) {
+            java.io.File(dir, "$name.ERROR.txt").writeText(t.toString())
         }
     }
 
