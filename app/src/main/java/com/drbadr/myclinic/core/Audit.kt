@@ -340,11 +340,12 @@ object AuditFeed {
      * «مساعد» زي الأول.
      */
     internal fun who(by: String): String {
+        // **الاسم زي ما هو في حساب المستخدم** (الدكتور ٣٠/١٢ ٠٥:٤٧: «الاشعار بيجي…
+        // المفروض ده المساعد اللي اسمه انا… دلوقتي بتيجي صاحب العيادة. فظبط دي»).
+        // التحويل لـ«صاحب العيادة» اللي كان هنا هو اللي رجّع العيب: الإشعار بقى بيقول
+        // الدور بدل الاسم. مفيش أي تحويل تاني — الفاضي بس هو اللي بيبقى «مساعد».
         val t = by.trim()
-        if (t.isBlank()) return "مساعد"
-        val self = t == "انا" || t == "أنا" || t.equals("i", true) || t.equals("me", true) ||
-            t == "أنا شخصياً" || t == "انا شخصيا"
-        return if (self) "صاحب العيادة" else t
+        return if (t.isBlank()) "مساعد" else t
     }
 
     private fun post(ctx: Context, uid: String, doc: DocumentSnapshot, baseline: Boolean) {

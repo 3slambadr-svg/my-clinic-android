@@ -69,10 +69,12 @@ class AuditWhoTest {
 
     @Test
     fun aSelfLabelIsNotAName() {
-        assertEquals("صاحب العيادة", AuditFeed.who("انا"))
-        assertEquals("صاحب العيادة", AuditFeed.who("أنا"))
-        assertEquals("صاحب العيادة", AuditFeed.who(" I "))
-        assertEquals("صاحب العيادة", AuditFeed.who("me"))
+        // **الاسم زي ما هو** (قرار الدكتور ٣٠/١٢ ٠٥:٤٧). التحويل لـ«صاحب العيادة»
+        // كان بيرجّع الدور بدل الاسم، وده اللي شكا منه.
+        assertEquals("انا", AuditFeed.who("انا"))
+        assertEquals("أنا", AuditFeed.who("أنا"))
+        assertEquals("I", AuditFeed.who(" I "))
+        assertEquals("me", AuditFeed.who("me"))
     }
 
     @Test
