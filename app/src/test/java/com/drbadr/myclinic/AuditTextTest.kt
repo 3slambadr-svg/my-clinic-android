@@ -1,6 +1,7 @@
 package com.drbadr.myclinic
 
 import com.drbadr.myclinic.core.Audit
+import com.drbadr.myclinic.core.AuditFeed
 import com.drbadr.myclinic.core.AuditText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,5 +55,36 @@ class AuditTextTest {
             "ونص الإشعار اللي بيبان على الشاشة مافيهوش المبلغ",
             AuditText.body("سارة").contains("1,250")
         )
+    }
+}
+
+/**
+ * «انا» مش اسم مساعد — دي لافتة الصفحة للمستخدم الحالي.
+ *
+ * الدكتور ٣٠/١٢ ٠٢:٣٢: إشعارات فيها «المساعد في التطبيق» والسطر «انا · التقارير».
+ * الصفحة هي اللي بتكتب `by: "انا"`، والتطبيق ما بيكتبهاش في أي مكان. الحدث ده
+ * بيوصل تليفونه، والسطر لازم يقول مين، مش «انا».
+ */
+class AuditWhoTest {
+
+    @Test
+    fun aSelfLabelIsNotAName() {
+        assertEquals("صاحب العيادة", AuditFeed.who("انا"))
+        assertEquals("صاحب العيادة", AuditFeed.who("أنا"))
+        assertEquals("صاحب العيادة", AuditFeed.who(" I "))
+        assertEquals("صاحب العيادة", AuditFeed.who("me"))
+    }
+
+    @Test
+    fun aRealNameGoesThroughUntouched() {
+        assertEquals("منى", AuditFeed.who("منى"))
+        assertEquals("د. محمود", AuditFeed.who(" د. محمود "))
+        assertEquals("محمود", AuditFeed.who("محمود"))
+    }
+
+    @Test
+    fun anEmptyNameStillSaysAssistant() {
+        assertEquals("مساعد", AuditFeed.who(""))
+        assertEquals("مساعد", AuditFeed.who("   "))
     }
 }
