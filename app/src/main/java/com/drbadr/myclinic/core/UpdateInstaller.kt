@@ -90,6 +90,20 @@ class UpdateInstallReceiver : BroadcastReceiver() {
         val why = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
         UpdateInstaller.lastResult = "status=$status $why"
         android.util.Log.i(UpdateInstaller.TAG, "result status=$status msg=$why")
+        // **`-1` مش فشل — ده `STATUS_PENDING_USER_ACTION`.** النظام بيقول «عندي شاشة
+        // تأكيد جاهزة، اعرضها». كنا بنعدّه فشل ونسيبه، فالتثبيت ماكانش بيكمل أبدًا
+        // (أربع رنّات: status=-1 msg= في أقل من ١٥٠ مللي، ونفس الملف بيتسطّب بـadb).
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            val ui = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                intent.getParcelableExtra(PackageInstaller.EXTRA_INTENT, Intent::class.java)
+            else @Suppress("DEPRECATION") intent.getParcelableExtra(PackageInstaller.EXTRA_INTENT)
+            if (ui != null) {
+                runCatching {
+                    context.startActivity(ui.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }
+            return
+        }
         if (status == PackageInstaller.STATUS_SUCCESS) {
             // التطبيق الجديد بقى هو التطبيق؛ الملف اللي نزّلناه مابقاش له لزمة.
             runCatching { java.io.File(context.filesDir, "updates/my-clinic.apk").delete() }
