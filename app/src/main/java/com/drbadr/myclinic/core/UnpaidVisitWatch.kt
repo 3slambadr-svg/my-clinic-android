@@ -236,7 +236,7 @@ class SweepWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                 )
             }
             for (v in UnpaidVisit.due(rows, paidVisitIds, followUpPatients, Instant.now())) {
-                val name = patientName(clinic, v.patientId)
+                val name = patientName(clinic.collection("patients"), v.patientId)
                 // مفتاح الزيارة: إشعار واحد لكل زيارة، مهما دار الفحص.
                 NotifyGate.once(
                     app,
