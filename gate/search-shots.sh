@@ -12,13 +12,12 @@ gradle :app:connectedDemoAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.SearchMessageShotTest \
   --no-daemon || RC=$?
 
+# grep -r مش حلقة على نتيجة find: اسم ملف النتيجة فيه مسافة
+# («TEST-emulator-5554 - 14.xml»)، والحلقة بتقسم عليه وبتقول «مفيش ملف» وهو موجود.
 echo "=== نتايج التستات (من ملفات XML) ==="
-for f in $(find app/build/outputs/androidTest-results -name '*.xml' 2>/dev/null); do
-  echo "--- $f"
-  grep -o 'testcase name="[^"]*"' "$f" | head -10
-  grep -o 'failure message="[^"]*"' "$f" | head -5
-  grep -o 'AssertionError[^<]*' "$f" | head -5
-done
+grep -rh -o 'testcase name="[^"]*"' app/build/outputs/androidTest-results 2>/dev/null | head -20
+echo "--- الفشل:"
+grep -rh -o 'failure message="[^"]*"' app/build/outputs/androidTest-results 2>/dev/null | head -10
 
 echo "=== صور على الجهاز ==="
 adb root >/dev/null 2>&1 || true
