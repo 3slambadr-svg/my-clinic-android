@@ -44,16 +44,20 @@ import java.io.File
  * - التنزيل بيتحقق من الـmd5 قبل ما يفتح المثبّت؛ لو غلط الملف بيتمسح ويقول «مش سليم».
  */
 @Composable
-fun AppUpdateHost(currentVersionCode: Int = BuildConfig.VERSION_CODE) {
+fun AppUpdateHost(
+    currentVersionCode: Int = BuildConfig.VERSION_CODE,
+    /** للصور والتستات بس: حوار بقيم ثابتة من غير أي شبكة. الإنتاج بيعدّي `null`. */
+    overrideInfo: AppUpdate? = null
+) {
     val context = LocalContext.current
-    var available by remember { mutableStateOf<AppUpdate?>(null) }
+    var available by remember { mutableStateOf<AppUpdate?>(overrideInfo) }
     var later by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var downloaded by remember { mutableStateOf<File?>(null) }
 
     suspend fun check() {
-        if (later) return
+        if (later || overrideInfo != null) return
         val info = withContext(Dispatchers.IO) { AppUpdateCheck.fetch() } ?: return
         if (AppUpdateCheck.isNewer(currentVersionCode, info.versionCode)) available = info
     }
