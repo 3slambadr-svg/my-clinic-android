@@ -134,6 +134,28 @@ if [ -n "${EXPECT:-}" ] && [ "$NEW_CODE" != "$EXPECT" ]; then
 else
   step version_changed OK
 fi
+# ---------------------------------------------------------------------------------
+# تشخيص عند الفشل: هل الملف المنشور بيتسطّب على الجهاز ده أصلًا؟
+#
+# الفرق بين «الملف مش قابل للتسطيب على الجهاز ده» و«مسار التطبيق مابيوصلوش» هو كل
+# اللي محتاجينه لما `version_changed` يفشل. `adb install` بيدخل من بره التطبيق.
+if [ "$NEW_CODE" != "$EXPECT" ]; then
+  say "== diagnostic: install the published file from outside the app"
+  MANIFEST=https://3slambadr-svg.github.io/clinic-app/download/test/app-version.json
+  curl -s "$MANIFEST" -o /tmp/pub.json || true
+  PUB_URL=$(python3 -c "import json;print(json.load(open('/tmp/pub.json'))['url'])" 2>/dev/null || true)
+  if [ -n "${PUB_URL:-}" ]; then
+    curl -sL "$PUB_URL" -o /tmp/pub.apk || true
+    say "   downloaded $(stat -c%s /tmp/pub.apk 2>/dev/null || echo 0) bytes"
+    adb install -r /tmp/pub.apk > /tmp/adb-install.txt 2>&1 && say "   adb install: OK" || say "   adb install: FAILED"
+    tail -3 /tmp/adb-install.txt || true
+    DIAG_CODE=$(adb shell dumpsys package "$PKG" | grep -m1 -o 'versionCode=[0-9]*' | cut -d= -f2)
+    say "   versionCode after adb install = $DIAG_CODE"
+  else
+    say "   could not read the published url"
+  fi
+fi
+
 say "== open it again: the dialog must not come back"
 adb shell am force-stop "$PKG"
 sleep 1
