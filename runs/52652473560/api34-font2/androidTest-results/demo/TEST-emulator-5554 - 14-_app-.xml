@@ -1,0 +1,495 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.AssistantBookCheckinTest" tests="232" failures="37" errors="0" skipped="5" time="1659.495" timestamp="2026-12-30T02:03:25" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="the_doctor_still_sees_everything" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="5.208" />
+  <testcase name="without_the_money_key_a_discount_is_refused" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="5.505" />
+  <testcase name="ana_can_still_work_the_queue" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="4.085" />
+  <testcase name="ana_sees_no_amounts_in_the_discounts_tab" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.71" />
+  <testcase name="ana_cannot_restore_or_export_a_backup" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.988" />
+  <testcase name="ana_can_still_pick_a_patient_to_book" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="6.748" />
+  <testcase name="ana_cannot_edit_the_medicine_list" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.136" />
+  <testcase name="ana_cannot_open_accounts" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.738" />
+  <testcase name="ana_cannot_open_expenses" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.039" />
+  <testcase name="ana_cannot_open_todays_collections" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.313" />
+  <testcase name="without_the_money_key_a_payment_from_the_file_is_refused" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="5.09" />
+  <testcase name="ana_cannot_open_supplies" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.247" />
+  <testcase name="ana_home_shows_no_money_but_still_shows_the_queue" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.733" />
+  <testcase name="the_doctor_still_gets_the_backup_card" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.781" />
+  <testcase name="settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.815" />
+  <testcase name="without_the_money_key_editing_money_is_refused" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="4.062" />
+  <testcase name="a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.893" />
+  <testcase name="ana_settings_opens_but_the_admin_sections_are_closed" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.119" />
+  <testcase name="ana_cannot_open_the_payments_screen" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.025" />
+  <testcase name="ana_cannot_open_reports" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.047" />
+  <testcase name="ana_sees_no_amounts_in_the_payments_tab" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.512" />
+  <testcase name="ana_cannot_open_a_patient_file_without_the_patients_key" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.897" />
+  <testcase name="theServicePriceIsEditedForThisVisitOnly" classname="com.drbadr.myclinic.CheckoutDiscountTest" time="8.422" />
+  <testcase name="theDiscountComesOffTheTotalAndLandsOnTheVisit" classname="com.drbadr.myclinic.CheckoutDiscountTest" time="7.981" />
+  <testcase name="theServiceIsPickedFromThePriceListAndTheTotalMoves" classname="com.drbadr.myclinic.CheckoutServiceListTest" time="7.606" />
+  <testcase name="twoServicesFromTheListAddTwoLines" classname="com.drbadr.myclinic.CheckoutServiceListTest" time="7.768" />
+  <testcase name="keepFirstRestoresTheCloudAmount" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.663" />
+  <testcase name="keepSecondOnTheDemoBuild" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.494" />
+  <testcase name="theQuestionDoesNotAppearOnAnotherPatient" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="2.743" />
+  <testcase name="assistantWithoutAccountsSeesNoAmount" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.618" />
+  <testcase name="bothAreRightKeepsBothPayments" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.273" />
+  <testcase name="keepSecondWithAVoidingStore" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.399" />
+  <testcase name="theQuestionAppearsOnThePatientWhoOwnsIt" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="4.102" />
+  <testcase name="laterKeepsTheRecordAndStaysQuiet" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.859" />
+  <testcase name="doubleTapOnPatientFileFollowUpSavesOneFollowUp" classname="com.drbadr.myclinic.CreationTapTest" time="3.543" />
+  <testcase name="missingAFutureFollowUpDoesNotMoveItEarlier" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.469" />
+  <testcase name="aFollowUpCreatedOnTheWebPageShowsThePatientsName" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.695" />
+  <testcase name="attendingAFollowUpPutsThePatientInTodaysQueue" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.676" />
+  <testcase name="homeShowsTodaysBooking" classname="com.drbadr.myclinic.CrossFrontEndTest" time="1.909" />
+  <testcase name="aCancelledBookingLeavesTodaysQueue" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.238" />
+  <testcase name="totalDebtTreatsALateOpenFollowUpAsStillInFollowUp" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.183" />
+  <testcase name="aNewDiscountIsSavedWithTheRestOfTheScreen" classname="com.drbadr.myclinic.EditMoneyDialogTest" time="3.689">
+    <failure>java.lang.AssertionError: الخصم الجديد ماتحفظش expected:&lt;1&gt; but was:&lt;0&gt;
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.EditMoneyDialogTest.aNewDiscountIsSavedWithTheRestOfTheScreen(EditMoneyDialogTest.kt:95)
+</failure>
+  </testcase>
+  <testcase name="theScreenShowsTheAccountWithEveryVisitAndItsAmount" classname="com.drbadr.myclinic.EditMoneyDialogTest" time="2.919">
+    <failure>java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'المدفوعات (0)' (ignoreCase: false))
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+at com.drbadr.myclinic.EditMoneyDialogTest.theScreenShowsTheAccountWithEveryVisitAndItsAmount(EditMoneyDialogTest.kt:61)
+</failure>
+  </testcase>
+  <testcase name="changingAVisitAmountAndSavingWritesIt" classname="com.drbadr.myclinic.EditMoneyDialogTest" time="3.236">
+    <failure>java.lang.AssertionError: الحفظ مارجعش إيصال: «»
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.EditMoneyDialogTest.changingAVisitAmountAndSavingWritesIt(EditMoneyDialogTest.kt:78)
+</failure>
+  </testcase>
+  <testcase name="theFieldOpensOnToday" classname="com.drbadr.myclinic.FollowUpDateFieldTest" time="3.77" />
+  <testcase name="everyDurationWritesItsOwnDateIntoTheField" classname="com.drbadr.myclinic.FollowUpDateFieldTest" time="5.977" />
+  <testcase name="thePickedDurationIsWhatGetsSaved" classname="com.drbadr.myclinic.FollowUpDateFieldTest" time="3.786" />
+  <testcase name="aTypedDateStaysUntilADurationIsPickedAgain" classname="com.drbadr.myclinic.FollowUpDateFieldTest" time="4.853" />
+  <testcase name="theSearchFieldOpensInTheWholeApp" classname="com.drbadr.myclinic.FullAppSearchTest" time="4.755" />
+  <testcase name="theThreeSitTogetherAtTheLeftOfTheBar" classname="com.drbadr.myclinic.HeaderBarTest" time="2.49" />
+  <testcase name="thereIsNoRefreshButton" classname="com.drbadr.myclinic.HeaderBarTest" time="2.731" />
+  <testcase name="theSignedInNameIsShown" classname="com.drbadr.myclinic.HeaderBarTest" time="1.813" />
+  <testcase name="theThreeActionsAreInTheHeader" classname="com.drbadr.myclinic.HeaderBarTest" time="2.436" />
+  <testcase name="openingTheSearchGivesTheFieldMostOfTheBar" classname="com.drbadr.myclinic.HeaderBarTest" time="2.808" />
+  <testcase name="anAssistantWithoutThePatientsKeyGetsNoSuggestions" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.811" />
+  <testcase name="withoutTheArticleFindsTheNameStoredWithIt" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.035" />
+  <testcase name="alefWithoutHamzaFindsHamzaBelow" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.868" />
+  <testcase name="alefWithoutHamzaFindsPlainAlef" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.352" />
+  <testcase name="aStartsWithMatchIsNotPushedOutBySubstringHits" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.186" />
+  <testcase name="shaddaInTheQueryIsIgnored" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.784" />
+  <testcase name="withTheArticleFindsTheNameStoredWithoutIt" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.884" />
+  <testcase name="anEmptyResultAfterAGoodReadSaysThereIsNoSuchPatient" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.176" />
+  <testcase name="aPhoneWithDashesFindsThePatient" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.368" />
+  <testcase name="theResultRowHasAreaOnScreen" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.895" />
+  <testcase name="aTrailingSpaceDoesNotKillTheMatch" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.192" />
+  <testcase name="aPhoneWithoutTheLeadingZeroFindsThePatient" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.693" />
+  <testcase name="aFailedReadSaysSoInsteadOfShowingAnEmptyList" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.0" />
+  <testcase name="tatweelInTheQueryIsIgnored" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.215" />
+  <testcase name="yehFindsAlefMaqsura" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.985" />
+  <testcase name="arabicIndicDigitsFindThePhone" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.023" />
+  <testcase name="alefWithoutHamzaFindsHamzaOnAlef" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.002" />
+  <testcase name="aMedicineOrServiceNameBringsNoPatient" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.951" />
+  <testcase name="aQueryBeforeIdentityIsReadySaysItCannotReadPatients" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.974" />
+  <testcase name="hehFindsTehMarbuta" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.273" />
+  <testcase name="aFailedReadSaysItCannotReadPatients" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.942" />
+  <testcase name="tappingTheSuggestionOpensThePatientFile" classname="com.drbadr.myclinic.HeaderSearchTest" time="3.237" />
+  <testcase name="theFollowUpActionsAreFullSizeTargets" classname="com.drbadr.myclinic.HomeQueueTapTest" time="2.704" />
+  <testcase name="newPatientRegistersAFileAndNoBooking" classname="com.drbadr.myclinic.HomeQueueTapTest" time="4.514" />
+  <testcase name="theQueueRowShowsTheMoveAfterOneTap" classname="com.drbadr.myclinic.HomeQueueTapTest" time="3.345" />
+  <testcase name="thePatientsScreenButtonRegistersAFileAndNoBooking" classname="com.drbadr.myclinic.HomeQueueTapTest" time="4.347" />
+  <testcase name="aBookingDeletedOnAnotherClientStopsBeingOfferedHere" classname="com.drbadr.myclinic.LiveRefreshTest" time="3.95">
+    <failure>java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: ((Text + EditableText contains 'حجوزات النهاردة' (ignoreCase: false)) &amp;&amp; (Text + EditableText contains '1' (ignoreCase: false)))
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+at com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere(LiveRefreshTest.kt:283)
+</failure>
+  </testcase>
+  <testcase name="aTapOnABookingDeletedOnAnotherClientDoesNotPutItBack" classname="com.drbadr.myclinic.LiveRefreshTest" time="3.102" />
+  <testcase name="aPaymentTakenOnAnotherClientReachesTheOpenScreen" classname="com.drbadr.myclinic.LiveRefreshTest" time="2.574" />
+  <testcase name="expenses_without_accounts_show_no_amounts" classname="com.drbadr.myclinic.MoneyLeakScreenTest" time="2.672" />
+  <testcase name="paymentsScreenDoubleTapSavesOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="4.33" />
+  <testcase name="paymentsScreenSecondTapAfterAGapSavesOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="5.357" />
+  <testcase name="checkoutDoubleTapSavesOneVisitAndOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="5.293" />
+  <testcase name="checkoutSecondTapAfterAGapSavesOneVisitAndOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="6.151" />
+  <testcase name="doubleTapOnSaveWhileOfflineQueuesOnePayment" classname="com.drbadr.myclinic.OfflineDoubleTapTest" time="2.129">
+    <failure>java.lang.AssertionError: الشبكة مقفولة، فالتحميل لازم يفشل
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at org.junit.Assert.assertFalse(Assert.java:65)
+at com.drbadr.myclinic.OfflineDoubleTapTest.doubleTapOnSaveWhileOfflineQueuesOnePayment(OfflineDoubleTapTest.kt:118)
+</failure>
+  </testcase>
+  <testcase name="doubleTapOnPatientFileVisitSavesOneVisit" classname="com.drbadr.myclinic.PatientFileTapTest" time="4.301" />
+  <testcase name="doubleTapOnPatientFilePaymentSavesOnePayment" classname="com.drbadr.myclinic.PatientFileTapTest" time="4.009" />
+  <testcase name="doubleTapOnPatientFileDiscountSavesOneDiscount" classname="com.drbadr.myclinic.PatientFileTapTest" time="3.956" />
+  <testcase name="assistant_without_patients_cannot_browse_the_patient_list" classname="com.drbadr.myclinic.PatientListPermissionTest" time="2.199" />
+  <testcase name="assistant_with_patients_but_no_accounts_sees_no_balances_in_the_list" classname="com.drbadr.myclinic.PatientListPermissionTest" time="2.025" />
+  <testcase name="theAmountKeepsItsWidthWhenTheNameGrows" classname="com.drbadr.myclinic.PaymentsRowAmountTest" time="2.576" />
+  <testcase name="assistant_with_prescribe_opens_the_prescriptions" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.645" />
+  <testcase name="assistant_cannot_record_a_payment_from_the_patient_file" classname="com.drbadr.myclinic.PermissionMatrixTest" time="3.176" />
+  <testcase name="assistant_payments_tab_shows_no_amounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.205" />
+  <testcase name="doctor_can_record_a_payment" classname="com.drbadr.myclinic.PermissionMatrixTest" time="4.016" />
+  <testcase name="assistant_home_with_the_prices_toggle_shows_balances" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.07" />
+  <testcase name="assistantWithTheGrantSeesExpenses" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.472" />
+  <testcase name="assistant_cannot_add_a_discount" classname="com.drbadr.myclinic.PermissionMatrixTest" time="3.331" />
+  <testcase name="assistant_visits_tab_shows_no_prices" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.709" />
+  <testcase name="assistantWithoutTheGrantCannotOpenExpenses" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.06" />
+  <testcase name="doctor_home_shows_the_money_tiles" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.417" />
+  <testcase name="assistant_home_shows_no_money_at_all" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.378" />
+  <testcase name="doctor_payments_tab_shows_amounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.227" />
+  <testcase name="assistant_cannot_edit_money" classname="com.drbadr.myclinic.PermissionMatrixTest" time="3.323" />
+  <testcase name="assistant_patient_file_shows_no_money" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.067" />
+  <testcase name="doctor_opens_reports_with_numbers" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.463" />
+  <testcase name="assistant_cannot_open_accounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.377" />
+  <testcase name="assistant_can_start_a_booking" classname="com.drbadr.myclinic.PermissionMatrixTest" time="4.154" />
+  <testcase name="assistant_cannot_open_reports" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.087" />
+  <testcase name="assistant_cannot_add_a_priced_visit" classname="com.drbadr.myclinic.PermissionMatrixTest" time="3.584" />
+  <testcase name="assistant_without_prescribe_is_refused" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.918" />
+  <testcase name="assistant_patient_file_shows_the_patient" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.42" />
+  <testcase name="assistant_home_still_shows_the_non_money_tiles" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.707" />
+  <testcase name="theAdvanceChipNeedsTheCheckinKey" classname="com.drbadr.myclinic.QueueAdvanceTest" time="2.085" />
+  <testcase name="theThirdStepOpensTheCheckoutAndWritesNothing" classname="com.drbadr.myclinic.QueueAdvanceTest" time="4.208" />
+  <testcase name="aStaleRowDoesNotMoveAFinishedBookingBack" classname="com.drbadr.myclinic.QueueAdvanceTest" time="3.388" />
+  <testcase name="aFinishedBookingIsNotOfferedAStep" classname="com.drbadr.myclinic.QueueAdvanceTest" time="2.318" />
+  <testcase name="twoFastTapsNeverJumpPastTheChair" classname="com.drbadr.myclinic.QueueAdvanceTest" time="2.762" />
+  <testcase name="theRowMovesWhileTheWriteIsStillQueued" classname="com.drbadr.myclinic.QueueAdvanceTest" time="2.657" />
+  <testcase name="theSecondStepWritesAndTheRowShowsIt" classname="com.drbadr.myclinic.QueueAdvanceTest" time="3.27" />
+  <testcase name="aTapOnADeletedBookingLeavesItDeleted" classname="com.drbadr.myclinic.QueueAdvanceTest" time="3.513" />
+  <testcase name="a_seedPhasePutsAPaymentInTheQueue" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="1.63">
+    <skipped />
+  </testcase>
+  <testcase name="b_readPhaseShowsTheRowAfterARealRestart" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="2.151">
+    <skipped />
+  </testcase>
+  <testcase name="c_readPhaseWithoutTheQueueShowsNothingQueued" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="2.206">
+    <skipped />
+  </testcase>
+  <testcase name="backClosesTheSearchAndLeavesTheText" classname="com.drbadr.myclinic.SearchCloseTest" time="2.879" />
+  <testcase name="changingTheScreenClosesTheSearch" classname="com.drbadr.myclinic.SearchCloseTest" time="2.543" />
+  <testcase name="theAppOpensAndShowsTheFirstTab" classname="com.drbadr.myclinic.SmokeTest" time="2.245" />
+  <testcase name="withoutTheAccountsPermissionTheDialogCannotTakeMoney" classname="com.drbadr.myclinic.StorePayDialogTest" time="2.481" />
+  <testcase name="theNumbersAreRightAfterClosingAndReopeningTheDialog" classname="com.drbadr.myclinic.StorePayDialogTest" time="4.667" />
+  <testcase name="aSecondPaymentInTheSameOpenDialogIsRecordedToo" classname="com.drbadr.myclinic.StorePayDialogTest" time="4.607" />
+  <testcase name="deletingAPaymentWhileTheDialogIsOpenMovesTheNumbers" classname="com.drbadr.myclinic.StorePayDialogTest" time="5.643" />
+  <testcase name="theSettingsScreenOffersFollowingThePhone" classname="com.drbadr.myclinic.ThemeFollowTest" time="2.798" />
+  <testcase name="followingThePhoneChangesTheScreenWhileTheAppIsOpen" classname="com.drbadr.myclinic.ThemeFollowTest" time="2.388" />
+  <testcase name="anExplicitChoiceDoesNotMoveWhenThePhoneMoves" classname="com.drbadr.myclinic.ThemeFollowTest" time="2.167" />
+  <testcase name="theThreeBackupButtonsAreWholeAtFontScale1" classname="com.drbadr.myclinic.layout.BackupActionsWrapTest" time="2.343" />
+  <testcase name="theThreeBackupButtonsAreWholeAtFontScale2" classname="com.drbadr.myclinic.layout.BackupActionsWrapTest" time="1.822" />
+  <testcase name="theFiveLabelsAtOne" classname="com.drbadr.myclinic.layout.BarFitTest" time="7.165" />
+  <testcase name="theFiveLabelsAtTwo" classname="com.drbadr.myclinic.layout.BarFitTest" time="7.105">
+    <failure>java.lang.AssertionError: bar fit, font 2.0
+bottom bar at 393x777dp font 2.0: «الحجوزات» at 576,2167..738,2233px ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BarFitTest.theFiveLabelsAtTwo(BarFitTest.kt:149)
+</failure>
+  </testcase>
+  <testcase name="theFiveLabelsAtOnePointThree" classname="com.drbadr.myclinic.layout.BarFitTest" time="6.817" />
+  <testcase name="theBarIsWholeAtOnePointThree" classname="com.drbadr.myclinic.layout.BarFitTest" time="6.334" />
+  <testcase name="onlyTheActiveTabCarriesItsWordAtTwo" classname="com.drbadr.myclinic.layout.BarFitTest" time="6.297">
+    <failure>java.lang.AssertionError: active label only, font 2.0
+at 2.0 exactly one label must be drawn; found 5: [الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BarFitTest.onlyTheActiveTabCarriesItsWordAtTwo(BarFitTest.kt:219)
+</failure>
+  </testcase>
+  <testcase name="theBarIsWholeAtOne" classname="com.drbadr.myclinic.layout.BarFitTest" time="5.998" />
+  <testcase name="sevenDigitMoneyKeepsItsCurrencyOnTheLeft" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="16.717">
+    <failure>java.lang.AssertionError: payments
+payments: the digits of «1,000,000» are not left-to-right (index 8 at x=7.0, after 89.0)
+payments: «1,000,000» is drawn without its «ج.م» on the same line, so the currency has no position to judge
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BidiAndFormatTest.sevenDigitMoneyKeepsItsCurrencyOnTheLeft(BidiAndFormatTest.kt:45)
+</failure>
+  </testcase>
+  <testcase name="theBookingDialogShowsTheDateAsNumbersAndTheTimeAsTwelveHour" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="5.703" />
+  <testcase name="theFiveTabsStartAtTheRightEdge" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="3.498" />
+  <testcase name="theLabelRowIsNotALighterBandThanThePill" classname="com.drbadr.myclinic.layout.BottomBarBandTest" time="8.431" />
+  <testcase name="theOpenTabHasAnIndicatorOfItsOwn" classname="com.drbadr.myclinic.layout.BottomBarBandTest" time="6.985">
+    <failure>java.lang.AssertionError: bottom bar indicator
+bottom bar indicator: the active cell and the cell next to it are the same luminance at the pill's row (86 vs 91) — the indicator is not drawn, so what reads as «the glass» is the label row's own band and not a pill
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarBandTest.theOpenTabHasAnIndicatorOfItsOwn(BottomBarBandTest.kt:219)
+</failure>
+  </testcase>
+  <testcase name="errorLogLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="9.162">
+    <failure>java.lang.AssertionError: error log, font 2.0
+error log at font 2.0: the last row «30/12/2026 1:42 ص» ends at 826.9091dp and the bottom bar starts at 0.0dp — the row is under the bar and cannot be read or tapped
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.errorLogLastRowIsNotUnderTheBarAtFont2(BottomBarInsetTest.kt:252)
+</failure>
+  </testcase>
+  <testcase name="notificationsLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="8.013">
+    <failure>java.lang.AssertionError: notifications, font 2.0
+prerequisite not met: notifications — «حالة الإشعارات والإعدادات» مش على الشاشة بعد فتح «notifications» — الصف اللي اتفتح مادخلش الشاشة، ومفيش حاجة عن «notifications» اتقاست
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.notificationsLastRowIsNotUnderTheBarAtFont2(BottomBarInsetTest.kt:245)
+</failure>
+  </testcase>
+  <testcase name="settingsLastRowIsNotUnderTheBarAtFont1" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="8.269">
+    <failure>java.lang.AssertionError: settings, font 1.0
+settings at font 1.0: the last row «تغيير كلمة السر» ends at 826.9091dp and the bottom bar starts at 772.0dp — the row is under the bar and cannot be read or tapped
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.settingsLastRowIsNotUnderTheBarAtFont1(BottomBarInsetTest.kt:231)
+</failure>
+  </testcase>
+  <testcase name="settingsLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="8.579">
+    <failure>java.lang.AssertionError: settings, font 2.0
+settings at font 2.0: the last row «🌙» ends at 826.9091dp and the bottom bar starts at 0.0dp — the row is under the bar and cannot be read or tapped
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.settingsLastRowIsNotUnderTheBarAtFont2(BottomBarInsetTest.kt:238)
+</failure>
+  </testcase>
+  <testcase name="theFiveLabelsAtFontOneAreTheOnesWeMeasured" classname="com.drbadr.myclinic.layout.BottomBarLabelsTest" time="5.724" />
+  <testcase name="theFiveLabelsAtFontTwoAreNotCut" classname="com.drbadr.myclinic.layout.BottomBarLabelsTest" time="6.213">
+    <failure>java.lang.AssertionError: the bar at font 2.0: one whole word, five reachable icons
+bar at 393x777dp font 2.0: exactly one word is drawn at this scale; found 5: [الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+bar at 393x777dp font 2.0: «الحجوزات» at 576,2167..738,2233px ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut(BottomBarLabelsTest.kt:119)
+</failure>
+  </testcase>
+  <testcase name="everyDialogHidesWhatIsBehindIt" classname="com.drbadr.myclinic.layout.DialogGlassAuditTest" time="333.865" />
+  <testcase name="drawerAt640dpAndFontScale2" classname="com.drbadr.myclinic.layout.DrawerReachTest" time="10.978">
+    <failure>java.lang.AssertionError: drawer 384x640dp font 2.0
+prerequisite not met: screen 384x640dp — the size was never applied: the device reports 384x642dp of app area for a 768x1414px display at 320 dpi (202px of system bars measured as physical 2340px minus app area), so nothing on this screen has a verdict
+prerequisite not met: drawer 384x640dp font 2.0 — the device would not take the configuration
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.DrawerReachTest.drawerAt640dpAndFontScale2(DrawerReachTest.kt:53)
+</failure>
+  </testcase>
+  <testcase name="drawerAt640dpAndFontScale13" classname="com.drbadr.myclinic.layout.DrawerReachTest" time="10.725">
+    <failure>java.lang.AssertionError: drawer 384x640dp font 1.3
+prerequisite not met: screen 384x640dp — the size was never applied: the device reports 384x642dp of app area for a 768x1414px display at 320 dpi (202px of system bars measured as physical 2340px minus app area), so nothing on this screen has a verdict
+prerequisite not met: drawer 384x640dp font 1.3 — the device would not take the configuration
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.DrawerReachTest.drawerAt640dpAndFontScale13(DrawerReachTest.kt:33)
+</failure>
+  </testcase>
+  <testcase name="queueRowHoldsTheLongNameAtNormalSize" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="14.906" />
+  <testcase name="queueRowHoldsTheLongNameAtFontScale2" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="15.268">
+    <failure>java.lang.AssertionError: home queue at font 2.0
+home at font 2.0 at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.queueRowHoldsTheLongNameAtFontScale2(ExtremeDataLayoutTest.kt:84)
+</failure>
+  </testcase>
+  <testcase name="patientsRowKeepsTheNameAndTheAmountApartAtBothScales" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="26.369" />
+  <testcase name="patientsListHoldsBothExtremeNamesAtFontScale2" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="15.657">
+    <failure>java.lang.AssertionError: patients list at font 2.0
+patients at font 2.0 at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=167x66 box=167x66 node=167x66): «الحجوزات»
+patients at font 2.0 at 393x777dp font 2.0: «منى سعيد» overlaps «Mariam Ali مريم علي حسن 2026 😀» by 37x105px
+patients at font 2.0 at 393x777dp font 2.0: «01000000002» overlaps «Mariam Ali مريم علي حسن 2026 😀» by 160x34px
+patients at font 2.0 at 393x777dp font 2.0: «مسدد» overlaps «Mariam Ali مريم علي حسن 2026 😀» by 142x96px
+patients at font 2.0 at 393x777dp font 2.0: «Mariam Ali مريم علي حسن 2026 😀» overlaps «مسدد» by 142x97px
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsListHoldsBothExtremeNamesAtFontScale2(ExtremeDataLayoutTest.kt:100)
+</failure>
+  </testcase>
+  <testcase name="patientFileShowsTheLongNameWholeAtBothScales" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="28.283" />
+  <testcase name="sevenDigitAmountKeepsItsCurrencyOnTheLeft" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="14.428">
+    <failure>java.lang.AssertionError: payments
+payments: the digits of «1,000,000» are not left-to-right (index 8 at x=7.0, after 89.0)
+payments: «1,000,000» is drawn without its «ج.م» on the same line, so the currency has no position to judge
+skipped: «1000000» on payments — not on the screen
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.sevenDigitAmountKeepsItsCurrencyOnTheLeft(ExtremeDataLayoutTest.kt:296)
+</failure>
+  </testcase>
+  <testcase name="theDrawerItselfAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="7.957">
+    <failure>java.lang.AssertionError: the drawer at font 2.0
+drawer open at font 2.0 at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.theDrawerItselfAtFontScale2(FontScaleSweepTest.kt:57)
+</failure>
+  </testcase>
+  <testcase name="everyDrawerScreenAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="21.805">
+    <failure>java.lang.AssertionError: every drawer screen at font 2.0
+drawer الحسابات at 393x777dp font 2.0: «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=94x97 box=20x94 node=20x94): «أ»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.everyDrawerScreenAtFontScale2(FontScaleSweepTest.kt:45)
+</failure>
+  </testcase>
+  <testcase name="bottomBarLabelsAreWholeAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="7.62">
+    <failure>java.lang.AssertionError: the bar at font 2.0: one whole label and five reachable icons
+at 2.0 exactly one tab label is drawn; found 5: [الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+bottom bar at 393x777dp font 2.0: «الحجوزات» at 576,2167..738,2233px ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.bottomBarLabelsAreWholeAtFontScale2(FontScaleSweepTest.kt:92)
+</failure>
+  </testcase>
+  <testcase name="everyTabAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="13.273">
+    <failure>java.lang.AssertionError: every bottom tab at font 2.0
+tab الرئيسية at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+tab المرضى at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=167x66 box=167x66 node=167x66): «الحجوزات»
+tab التقارير at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+tab المزيد at 393x777dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=162x66 box=162x66 node=162x66): «الحجوزات»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.everyTabAtFontScale2(FontScaleSweepTest.kt:31)
+</failure>
+  </testcase>
+  <testcase name="theExpenseDialogAtFont1" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="10.708" />
+  <testcase name="theExpenseDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="11.546" />
+  <testcase name="theNewPatientDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="10.191">
+    <failure>java.lang.AssertionError: حوار المريض الجديد على خط ٢.٠
+حوار المريض الجديد على خط ٢.٠: نص مرسوم فوق نص — «أحمد محمود» × «الرئيسية» · «الثلاثاء 29/12/2026» × «الرئيسية» · «الثلاثاء 29/12/2026» × «الحجوزات» · «الثلاثاء 29/12/2026» × «المرضى»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theNewPatientDialogAtFont2(GlassDialogsAtFont2Test.kt:167)
+</failure>
+  </testcase>
+  <testcase name="theExpenseDialogAtFont13" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="11.111">
+    <failure>java.lang.AssertionError: حوار المصروف على خط 1.3
+حوار المصروف على خط 1.3: نص مرسوم فوق نص — «كهربا» × «الرئيسية» · «25/12/2026» × «الرئيسية» · «25/12/2026» × «الحجوزات» · «600 ج.م» × «المرضى» · «600 ج.م» × «التقارير»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.expenseDialog(GlassDialogsAtFont2Test.kt:135)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theExpenseDialogAtFont13(GlassDialogsAtFont2Test.kt:145)
+</failure>
+  </testcase>
+  <testcase name="reportsWithMovementShowTheRows" classname="com.drbadr.myclinic.layout.ReportsDividersTest" time="5.6" />
+  <testcase name="theArabicDoseReadsRightToLeftInsideThePaperRow" classname="com.drbadr.myclinic.layout.RxDoseDirectionTest" time="2.173" />
+  <testcase name="theScrollPositionComesBackAfterAFullRestart" classname="com.drbadr.myclinic.layout.ScrollMemoryTest" time="2.605" />
+  <testcase name="aShorterScreenStopsAtItsEndInsteadOfCrashing" classname="com.drbadr.myclinic.layout.ScrollMemoryTest" time="2.395">
+    <failure>java.lang.AssertionError: Assert failed: The component is displayed!
+at androidx.compose.ui.test.AssertionsKt.assertIsNotDisplayed(Assertions.kt:46)
+at com.drbadr.myclinic.layout.ScrollMemoryTest.aShorterScreenStopsAtItsEndInsteadOfCrashing(ScrollMemoryTest.kt:209)
+</failure>
+  </testcase>
+  <testcase name="theScrollPositionComesBackAfterTheLock" classname="com.drbadr.myclinic.layout.ScrollMemoryTest" time="2.221" />
+  <testcase name="theScrollPositionSurvivesAProcessDeath" classname="com.drbadr.myclinic.layout.ScrollMemoryTest" time="2.537" />
+  <testcase name="lockScreenFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="6.98" />
+  <testcase name="settingsServicesFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="11.322" />
+  <testcase name="searchOutsideTapFrames" classname="com.drbadr.myclinic.layout.ShotsTest" time="8.535" />
+  <testcase name="servicePickerDialogFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="11.175" />
+  <testcase name="checkoutDiscountFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="11.101" />
+  <testcase name="followUpDialogFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="10.316" />
+  <testcase name="bottomBarDayNightFrames" classname="com.drbadr.myclinic.layout.ShotsTest" time="16.939">
+    <failure>java.lang.AssertionError: bottom bar day/night
+prerequisite not met: bottom-bar-night-f2.0 — the «ليلي» chip did not take the tap
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ShotsTest.bottomBarDayNightFrames(ShotsTest.kt:205)
+</failure>
+  </testcase>
+  <testcase name="bottomBarFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="10.642" />
+  <testcase name="theThreeMoneyCellsAreWholeAtFontScale2" classname="com.drbadr.myclinic.layout.StoreMoneyWrapTest" time="2.306" />
+  <testcase name="noTwentyFourHourClockOnTheDoctorScreens" classname="com.drbadr.myclinic.layout.TwelveHourOnScreenTest" time="11.624" />
+  <testcase name="biometricsAreArmedForOneAccountOnly" classname="com.drbadr.myclinic.lock.BiometricStateTest" time="0.014" />
+  <testcase name="anEmptyAccountNeverArmsAnything" classname="com.drbadr.myclinic.lock.BiometricStateTest" time="0.004" />
+  <testcase name="whatTheDeviceCanAuthenticate" classname="com.drbadr.myclinic.lock.BiometricStateTest" time="0.014" />
+  <testcase name="moneyAndDateTextKeepTheClinicShape" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.0" />
+  <testcase name="owedTextNeverShowsAMinus" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.0" />
+  <testcase name="aPaymentJustAfterMidnightBelongsToItsOwnLocalDay" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.0" />
+  <testcase name="smallPaymentsAddUpToTheExactPiasterOnDevice" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.026" />
+  <testcase name="theOverdueCounterUsesLocalDates" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.012" />
+  <testcase name="aBookingFromAnotherClientReachesTheAppWhileItIsInTheBackground" classname="com.drbadr.myclinic.notify.LiveDeliveryProofTest" time="0.007">
+    <skipped />
+  </testcase>
+  <testcase name="thePermanentNotificationSaysOnlyThatTheClinicIsRunning" classname="com.drbadr.myclinic.notify.LiveServiceProofTest" time="0.007">
+    <skipped />
+  </testcase>
+  <testcase name="aDrugThatArrivesWhileTheCardIsOpenShowsUp" classname="com.drbadr.myclinic.settings.MedicinesRefreshTest" time="2.113" />
+  <testcase name="theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk" classname="com.drbadr.myclinic.states.AirplaneTest" time="66.908">
+    <failure>java.lang.AssertionError: بعد رجوع الشبكة مفيش دفعة للمريض على السيرفر (العدد: 0). يعني الدفعة اللي اتاخدت والإشارة مقطوعة ماضاعتش من الشاشة وضاعت من السيرفر.
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:254)
+</failure>
+  </testcase>
+  <testcase name="everyScreenStillOpensWithAnimatorsDisabled" classname="com.drbadr.myclinic.states.AnimationsOffTest" time="15.262">
+    <failure>java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية بعد 3 دوسات. التركيز: قبل: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} · بعد #1: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} · بعد #2: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} · بعد #3: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, 53, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 28/12/2026, أحمد محمود, 200,  ج.م, 28/12/2026 1:58 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 21/12/2026, منى سعيد, 250,  ج.م, 21/12/2026 1:58 ص · إنستاباي · سجّلها: منى (مساعد)]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:103)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:85)
+at com.drbadr.myclinic.states.AnimationsOffTest.everyScreenStillOpensWithAnimatorsDisabled(AnimationsOffTest.kt:76)
+</failure>
+  </testcase>
+  <testcase name="backFromEveryTabReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="13.509">
+    <failure>java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية بعد 3 دوسات. التركيز: قبل: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} · بعد #1: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} · بعد #2: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} · بعد #3: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, 54, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 30/12/2026, اليوم التالي ›, النهاردة, النهاردة · 30/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 1:58 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 1:58 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:103)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:85)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTabReturnsHome(BackFromEveryScreenTest.kt:24)
+</failure>
+  </testcase>
+  <testcase name="backFromEveryDrawerScreenReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="14.296">
+    <failure>java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية بعد 3 دوسات. التركيز: قبل: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} · بعد #1: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} · بعد #2: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} · بعد #3: mInputShown=false · mCurrentFocus=Window{ea185ab u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, 55, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 28/12/2026, أحمد محمود, 200,  ج.م, 28/12/2026 1:58 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 21/12/2026, منى سعيد, 250,  ج.م, 21/12/2026 1:58 ص · إنستاباي · سجّلها: منى (مساعد)]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:103)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:85)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome(BackFromEveryScreenTest.kt:37)
+</failure>
+  </testcase>
+  <testcase name="theCheckoutShowsThePriceList" classname="com.drbadr.myclinic.states.CheckoutServiceListTest" time="6.634" />
+  <testcase name="nightTurningOnWithTheBookingFormOpenKeepsItAndItsText" classname="com.drbadr.myclinic.states.DarkMidScreenTest" time="9.463" />
+  <testcase name="nightTurningOnWithThePaymentDialogOpenKeepsItAndItsAmount" classname="com.drbadr.myclinic.states.DarkMidScreenTest" time="9.394" />
+  <testcase name="theDrawerHasTheWholeMenuAndTheTwoRows" classname="com.drbadr.myclinic.states.DoctorSixShotsTest" time="4.484" />
+  <testcase name="theStatusBarIsTheAppColour" classname="com.drbadr.myclinic.states.DoctorSixShotsTest" time="2.967" />
+  <testcase name="theDiscountCounterCountsTheVisitDiscount" classname="com.drbadr.myclinic.states.DoctorSixShotsTest" time="4.654">
+    <failure>java.lang.AssertionError: عداد الخصومات لسه صفر والخصم على السطر: «الخصومات (0)» — اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, 60, الإشعارات, الحسابات, ‹ رجوع, ملف المريض, تعديل البيانات, أحمد محمود, 01000000001, واتساب, تعديل الفلوس, مسح الملف بالكامل, صافي الزيارة الحالية, 400 ج.م, 27/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 200 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, 📍 ابودره, كشف الحساب, عليه 200 ج.م, البيان, المبلغ, الباقي, 27/12/2026 · الأحد, حشو, 400,  ج.م, عليه 400 ج.م]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.DoctorSixShotsTest.theDiscountCounterCountsTheVisitDiscount(DoctorSixShotsTest.kt:76)
+</failure>
+  </testcase>
+  <testcase name="savingANewDiscountActuallyRecordsIt" classname="com.drbadr.myclinic.states.EditMoneySaveTest" time="11.391" />
+  <testcase name="savingShowsAReceiptThatIsNotEmpty" classname="com.drbadr.myclinic.states.EditMoneySaveTest" time="7.795" />
+  <testcase name="savingANewVisitPriceActuallyChangesIt" classname="com.drbadr.myclinic.states.EditMoneySaveTest" time="10.925" />
+  <testcase name="theMoneyEditorOpensWithThePatientsNumbers" classname="com.drbadr.myclinic.states.EditMoneyTest" time="7.354" />
+  <testcase name="rotationKeepsTheNewPatientDialogAndItsName" classname="com.drbadr.myclinic.states.RotationInDialogsTest" time="17.71">
+    <failure>java.lang.AssertionError: حوار «مريض جديد» مافتحش — مفيش حاجة تتقاس. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, 60, الإشعارات, الحسابات, فعّل الإشعارات على الجهاز ده, من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة., اسمح بالإشعارات, أهلاً د. محمود, 30/12/2026, حجز جديد, حجوزات النهاردة, 2, مفيش حد خلص, مستنيين الدكتور, 0, مفيش حد مستني, محصّل النهاردة, 0 ج.م, مفيش تحصيل لسه, إجمالي المديونيات, 0 ج.م]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheNewPatientDialogAndItsName(RotationInDialogsTest.kt:38)
+</failure>
+  </testcase>
+  <testcase name="rotationKeepsTheExpenseDialogAndItsAmount" classname="com.drbadr.myclinic.states.RotationInDialogsTest" time="10.396" />
+  <testcase name="aFailedDiskWriteReachesThePaymentRow" classname="com.drbadr.myclinic.states.StorageFailureTest" time="2.52" />
+  <testcase name="theSamePaymentTakenOnBothDevicesIsChargedOnce" classname="com.drbadr.myclinic.states.TwoDevicesTest" time="2.456">
+    <failure>java.lang.IllegalStateException: المستمعين مافتحوش — الرقم مالوش معنى
+at com.drbadr.myclinic.states.TwoDevicesTest.measureWindowMs(TwoDevicesTest.kt:149)
+at com.drbadr.myclinic.states.TwoDevicesTest.theSamePaymentTakenOnBothDevicesIsChargedOnce(TwoDevicesTest.kt:280)
+</failure>
+  </testcase>
+  <testcase name="cancelOnHalfFilledPaymentAsksAndKeepsTheAmount" classname="com.drbadr.myclinic.stress.InterruptionTest" time="9.172" />
+  <testcase name="cancelOnHalfFilledFormAsksAndContinueKeepsTheText" classname="com.drbadr.myclinic.stress.InterruptionTest" time="9.773" />
+  <testcase name="rotationMidPaymentDialogKeepsTheAmount" classname="com.drbadr.myclinic.stress.InterruptionTest" time="8.744" />
+  <testcase name="backgroundedWithUnsavedInputKeepsIt" classname="com.drbadr.myclinic.stress.InterruptionTest" time="11.521" />
+  <testcase name="rotationMidFormKeepsTheFormAndItsText" classname="com.drbadr.myclinic.stress.InterruptionTest" time="8.698" />
+  <testcase name="backOnHalfFilledFormAsksAndContinueKeepsTheText" classname="com.drbadr.myclinic.stress.InterruptionTest" time="22.371">
+    <failure>java.lang.AssertionError: الرجوع على فورم فيه اسم ورقم ماسألش: مفيش «فيه بيانات مش محفوظة» بعد ٣ دوسات رجوع، والفورم لسه مفتوح (اتقفل من غير سؤال برضه؟)
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.InterruptionTest.backOnHalfFilledFormAsksAndContinueKeepsTheText(InterruptionTest.kt:102)
+</failure>
+  </testcase>
+  <testcase name="backOnEmptyFormClosesItAtOnce" classname="com.drbadr.myclinic.stress.InterruptionTest" time="27.32">
+    <failure>java.lang.AssertionError: مفتاح الرجوع على فورم فاضي ماقفلهوش، أو سأل سؤال مالوش لازمة. الفورم لسه على الشاشة بعد دوسات الرجوع.
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.InterruptionTest.backOnEmptyFormClosesItAtOnce(InterruptionTest.kt:74)
+</failure>
+  </testcase>
+  <testcase name="tripleTapOnSaveMakesOneBooking" classname="com.drbadr.myclinic.stress.RapidInputTest" time="5.834" />
+  <testcase name="doubleTapOnNewBookingOpensOneForm" classname="com.drbadr.myclinic.stress.RapidInputTest" time="15.377">
+    <failure>java.lang.AssertionError: رجوع واحد من الفورم مارجعش لليستة: الفورم لسه على الشاشة، يعني فيه شاشة تانية متكدسة تحته.
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnNewBookingOpensOneForm(RapidInputTest.kt:233)
+</failure>
+  </testcase>
+  <testcase name="doubleTapOnCheckoutMakesOneVisitAndOnePayment" classname="com.drbadr.myclinic.stress.RapidInputTest" time="12.111" />
+  <testcase name="doubleTapOnSaveMakesOneBooking" classname="com.drbadr.myclinic.stress.RapidInputTest" time="6.368" />
+  <testcase name="doubleTapOnSavePaymentMakesOnePayment" classname="com.drbadr.myclinic.stress.RapidInputTest" time="8.379" />
+  <testcase name="samePatientFileFromTwoPathsIsOneScreen" classname="com.drbadr.myclinic.stress.RapidInputTest" time="9.976" />
+</testsuite>
