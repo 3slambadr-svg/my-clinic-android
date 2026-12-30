@@ -1565,31 +1565,33 @@ class FirestoreRepo(
         val stamped = if ((repeated.done || repeated.cancelled) && repeated.closedAt.isBlank()) repeated.copy(closedAt = Instant.now().toString()) else repeated
         // موجود قبل كده = تعديل على مستند قايم (تمرير متابعة، قفل) → `update()`.
         // جديد = إنشاء. الفرق مهم: التعديل على مستند اتمسح من الصفحة مايعملوش سجل جديد.
-        val existed = followUpList.any { it.id == stamped.id }
+        // **نسخة الجهاز قبل التعديل** — هي أساس المقارنة، ومنها بنعرف الحقول اللي اتغيّرت
+        // فعلاً. قبل كده كان المستند بيتكتب بكل حقوله من نسخة الجهاز، فجهاز قديم بيرجّع
+        // تاريخ قديم و`done = false` فوق اللي على السحابة (شكوى الدكتور ٣٠/١٢).
+        val base = followUpList.firstOrNull { it.id == stamped.id }
         followUpList.removeAll { it.id == stamped.id }
         followUpList.add(stamped)
         val f = stamped
-        val fuFields = mapOf(
-            "patientId" to f.patientId, "patientName" to f.patientName,
-            "date" to f.due.toString(), "note" to f.note,
-            "everyDays" to f.everyDays, "done" to f.done, "cancelled" to f.cancelled,
-            "missedCount" to f.missedCount, "rollCount" to f.rollCount,
-            "origDate" to (f.origDate?.toString() ?: ""),
-            "rollFrom" to (f.rollFrom?.toString() ?: ""),
-            "rolledAt" to (f.rolledAt?.toString() ?: ""),
-            "bookingId" to f.bookingId, "closedAt" to f.closedAt,
-            // نفس الحقلين اللي الصفحة بتكتبهم مع «حضر» و«لم يحضر» (`app.js:5213`، 5242).
-            // من غيرهم المتابعة اللي حضرت من التطبيق مش بتتعدّ في تقرير الصفحة أصلًا.
-            "lastAction" to f.lastAction,
-            "lastActionAt" to (f.lastActionAt?.toString() ?: ""),
-            // نفس الحقلين اللي الصفحة بتكتبهم مع الغياب (`app.js:5245`). من غير
-            // `missedOn` الصفحة مابتقدرش تعرض «رجّعه النهاردة» لغياب اتسجل من التطبيق.
-            "missedOn" to (f.missedOn?.toString() ?: ""),
-            "prevDate" to (f.prevDate?.toString() ?: ""),
-            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        val now = Instant.now().toString()
+        if (base == null) {
+            // إنشاء: مفيش نسخة قبلها، فكل الحقول بتتكتب.
+            return write("followups", f.id, FollowUpWrite.fields(f, uid, now))
+        }
+        val intended = FollowUpWrite.changed(base, f, uid, now)
+        if (!FollowUpWrite.hasRealChange(intended)) {
+            // مفيش تغيير حقيقي غير وقت التعديل: مفيش كتابة ولا نداء شبكة.
+            return WriteReceipt("followups", f.id, WriteState.ACKED)
+        }
+        return patchExistingGuarded(
+            "followups", f.id, intended, FollowUpWrite.baseOf(base, intended.keys),
+            onConflict = {
+                // حد تاني عدّل نفس الحقل على السحابة بعد ما الجهاز ده قرا: بنرجّع النسخة
+                // القديمة محليًا ونقول السبب. مش بنكتب فوق شغل جهاز تاني.
+                followUpList.removeAll { it.id == f.id }
+                followUpList.add(base)
+            },
+            onMissing = { followUpList.removeAll { it.id == f.id } }
         )
-        return if (existed) patchExisting("followups", f.id, fuFields) { followUpList.removeAll { it.id == f.id } }
-        else write("followups", f.id, fuFields)
     }
 
     /**
@@ -2007,6 +2009,56 @@ class FirestoreRepo(
                     Outbox.schedule()
                     lastError = "تعديل $collection/$id فشل — اتحفظ في الطابور: ${e.message}"
                 }
+            }
+        return WriteReceipt(collection, id, writeState(collection, id))
+    }
+
+    /**
+     * زي [patchExisting] بالظبط، بس بحارس: بيكتب جوه معاملة، ولو حقل من الحقول اللي
+     * بنكتبها اتغيّر على السحابة بعد آخر قراية للجهاز، **بيرفض** ونقول السبب.
+     *
+     * أوفلاين: المعاملة مابتنفعش، فبندخل الطابور زي الأول (`patch = true`). الحارس
+     * بيتنفّذ لما الطابور يمشي والجهاز رجع أونلاين.
+     */
+    private fun patchExistingGuarded(
+        collection: String, id: String,
+        intended: Map<String, Any?>, baseValues: Map<String, Any?>,
+        onConflict: () -> Unit, onMissing: () -> Unit
+    ): WriteReceipt {
+        refuseWrite("تعديل $collection/$id")
+        val key = "$collection/$id"
+        val clean = intended.entries.filter { it.value != null }.associate { it.key to it.value!! }
+        pendingWrites.add(key)
+        writeStates[key] = WriteState.QUEUED
+        val queuedRev = Outbox.revOf(collection, id)
+        val ref = clinic.collection(collection).document(id)
+        clinic.runTransaction { tx -> followUpTransaction(tx, ref, clean, baseValues) }
+            .addOnSuccessListener { res ->
+                pendingWrites.remove(key)
+                when (res.first) {
+                    FollowUpOutcome.WROTE -> {
+                        writeStates[key] = WriteState.ACKED
+                        if (queuedRev >= 0) Outbox.removeIfUnchanged(collection, id, queuedRev)
+                    }
+                    FollowUpOutcome.CONFLICT -> {
+                        writeStates[key] = WriteState.FAILED
+                        lastError = "$collection/$id اتغيّر من جهاز تاني (${res.second}) — مفيش كتابة"
+                        onConflict()
+                    }
+                    else -> {
+                        writeStates[key] = WriteState.FAILED
+                        lastError = "$collection/$id مش موجود في السحابة — اتشال من الشاشة"
+                        onMissing()
+                    }
+                }
+            }
+            .addOnFailureListener { e ->
+                pendingWrites.remove(key)
+                if (refusedForGood(key, e)) return@addOnFailureListener
+                writeStates[key] = WriteState.QUEUED
+                Outbox.enqueue(collection, id, clean, uid, patch = true)
+                Outbox.schedule()
+                lastError = "تعديل $collection/$id فشل — اتحفظ في الطابور: ${e.message}"
             }
         return WriteReceipt(collection, id, writeState(collection, id))
     }
