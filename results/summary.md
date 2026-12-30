@@ -1,6 +1,6 @@
-# gate — 308ac1c39b3b87978eb841d73434b24834bec529
+# gate — b07ab06cfe96fa8e45dfeb82e21224d32ef0fffd
 
-RUN 52660483981  commit 308ac1c39b3b  written 2026-12-30T02:21:01Z
+RUN 52661609195  commit b07ab06cfe96  written 2026-12-30T02:36:21Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
@@ -11,4 +11,4 @@ If those numbers are not the run and the commit you are reading about, this file
 
 ## red
 
-- S10 no_swallowed_failures — swallowed: .github/workflows/band-check.yml:68
+- S10 no_swallowed_failures — swallowed: .github/workflows/swipe-check.yml:68
