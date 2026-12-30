@@ -1340,6 +1340,15 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
 
         val signedIn = shouldStartSession(state.identity)
         if (!signedIn) {
+            // **`Unknown` مش «مش داخل»** (صورة المساعد ٢٠:٠١: «كل ما يدخل يطلب يدخل اسمه»).
+            // عند الإقلاع بجلسة محفوظة الحالة بتبقى `Unknown` لحد ما `restoreSession`
+            // تخلص قراية مستندين، والشاشة كانت بتتحوّل لشاشة الإيميل والباسورد في الوقت
+            // ده — فالمساعد بيلاقي نفسه بيكتب بياناته كل فتحة، وهو داخل أصلًا.
+            // شاشة الدخول تفضل للحالة اللي ربنا قال عليها `SignedOut` بس.
+            if (state.identity is IdentityState.Unknown) {
+                ResumingSession()
+                return@MyClinicTheme
+            }
             SignInScreen(state)
             return@MyClinicTheme
         }
@@ -2012,4 +2021,25 @@ private fun NamePrompt(state: AppState, ready: IdentityState.Ready) {
             ) { Text(if (saving) "بيتحفظ…" else "حفظ") }
         }
     )
+}
+
+/**
+ * «بندخل…» — الشاشة اللي بتقف مكان شاشة الدخول **بس** لما الجلسة المحفوظة لسه بتتحل.
+ *
+ * مفيش فيها ولا خانة: اللي داخل مش محتاج يكتب حاجة، واللي مش داخل هيتحوّل لشاشة الدخول
+ * في أول ما القراية تقول `SignedOut`. مفيش بيانات ولا أرقام — الشكل بس.
+ */
+@Composable
+fun ResumingSession() {
+    val p = LocalPalette.current
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxSize().background(p.bg).testTag("resuming_session"),
+        contentAlignment = androidx.compose.ui.Alignment.Center
+    ) {
+        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+            androidx.compose.material3.CircularProgressIndicator(color = p.primary)
+            Spacer(Modifier.height(12.dp))
+            Text("بندخل…", style = TextStyle(fontSize = TS.body, color = p.muted))
+        }
+    }
 }
