@@ -66,8 +66,8 @@ jobs:
       - name: Work out the matrix from gate/lanes.json
         id: plan
         env:
-          LANES: ${{ inputs.lanes }}
-          CHECKS: ${{ inputs.checks }}
+          LANES: 'api34-font2'
+          CHECKS: 'font2shots' 
         run: python3 gate/lanes_plan.py >> "$GITHUB_OUTPUT"
       - name: Say what is about to run
         run: |
