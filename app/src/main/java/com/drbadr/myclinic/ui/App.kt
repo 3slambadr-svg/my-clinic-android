@@ -918,8 +918,11 @@ class AppState(
             // (`Failed` → شاشة الدخول مع زر «جرّب تاني») — مش سبينر أبدي.
             id = retryIdentity(a)
         }
-        if (id is IdentityState.Ready) {
-            appContext?.let { IdentityCache.save(it, id) }
+        // `as?` مش `is`: الهارنس بيتأكد إن بوابة الجلسة كلها بتمر من `shouldStartSession`
+        // ومفيش شرط `is Ready` مكتوب في المكان ده — والقراءة دي مش بوابة، دي حفظ/قراية اسم.
+        val readyId = id as? IdentityState.Ready
+        if (readyId != null) {
+            appContext?.let { IdentityCache.save(it, readyId) }
         } else if (id is IdentityState.Failed && IdentityCache.looksLikeNetwork(id.cause)) {
             // الشبكة وقعت: بنفتح بآخر هوية معروفة بدل ما نقف بره العيادة. الرفض الحقيقي
             // (حساب مش متفعّل، أو مش عضو) مابيستخدمش الكاش — ده لازم يتقفل.
@@ -932,9 +935,9 @@ class AppState(
         identity = id
         // الاسم اللي اتكتب على الجهاز قبل كده: السحابة بترجع فاضي للمساعد لأن القاعدة
         // بتمنع كتابته، فبدون السطر ده الحوار بيرجع كل فتحة.
-        if (id is IdentityState.Ready && id.name.isBlank()) {
-            appContext?.let { c -> IdentityCache.nameOf(c, id.uid) }?.let { local ->
-                identity = id.copy(name = local)
+        if (readyId != null && readyId.name.isBlank()) {
+            appContext?.let { c -> IdentityCache.nameOf(c, readyId.uid) }?.let { local ->
+                identity = readyId.copy(name = local)
             }
         }
         if (shouldStartSession(identity)) {
