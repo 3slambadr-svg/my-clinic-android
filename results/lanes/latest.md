@@ -1,10 +1,13 @@
 ## Lanes
 
-1 lane job(s): **1 green, 0 red, 0 with no verdict**.
+2 lane job(s): **0 green, 0 red, 2 with no verdict**.
 
 | lane | group | Android | screen | locale | font | checks | pass | fail | not tested | verdict | seconds |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| api34-small-bigfont | C28 | 34 (14) | 768x1280 320 | en-US | 1.3 | 6 | 6 | 0 | 0 | PASS | 105.0 |
+| api29-pixel2 | C19 | 29 (10) | 1080x1920 420 | en-US | 1.0 | 8 | 5 | 0 | 3 | NOT-MEASURED | 634.7 |
+| api30-pixel4 | C19 | 30 (11) | 1080x2280 440 | en-US | 1.0 | 8 | 5 | 0 | 3 | NOT-MEASURED | 784.1 |
 
+- api29-pixel2 / C19 not tested (not a pass): C19, C19b, C31
+- api30-pixel4 / C19 not tested (not a pass): C19, C19b, C31
 
-Screenshots and the full summary.md for each lane are in its artifact: `lane-api34-small-bigfont-C28-51958398484/…`.
+Screenshots and the full summary.md for each lane are in its artifact: `lane-api29-pixel2-C19-52722659192/…`.
