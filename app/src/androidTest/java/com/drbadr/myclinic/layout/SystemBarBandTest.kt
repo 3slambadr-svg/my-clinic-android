@@ -67,7 +67,7 @@ class SystemBarBandTest : LayoutTestBase() {
             ins.getInsets(WindowInsets.Type.navigationBars()).bottom
     }
 
-    private fun frameAndNumbers(label: String): Triple<Double, Double, Double>? {
+    private fun frameAndNumbers(label: String): Frame? {
         runCatching { rule.waitForIdle() }
         Thread.sleep(500)
         val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
@@ -96,6 +96,34 @@ class SystemBarBandTest : LayoutTestBase() {
         val statusBand = lumaRow(bmp, statusBandY)
         val statusRef = lumaRow(bmp, statusRefY)
 
+        // ---- **حكم شريط الحالة** (طلبه ٢٩/١٢ ١٤:٣٩: «الخط الأبيض اللي كان بيظهر لي البطارية
+        // والساعة فوق في التطبيق»). أي صف في شريط الحالة أفتح من خلفية التطبيق اللي تحته
+        // بفرق > ٦، أو لونه `p.bg` بالظبط (±٢ لكل قناة) = شريط مصبوغ بيبان.
+        val statusTop = statusPx.coerceAtMost(h)
+        var statusMax = -1.0
+        var statusMaxY = -1
+        for (y in 0 until statusTop) {
+            val m = lumaRow(bmp, y)
+            if (m > statusMax) { statusMax = m; statusMaxY = y }
+        }
+        // مرجع خلفية التطبيق: ٥ صفوف تحت شريط الحالة مباشرة (الهيدر)، والوسيط عشان أي
+        // خط أو حد رفيع مايحرّكش الرقم.
+        val statusBg = ((statusTop + 2)..(statusTop + 6))
+            .map { lumaRow(bmp, it) }
+            .sorted()
+            .let { if (it.isEmpty()) -1.0 else it[it.size / 2] }
+        val sampleX = (w * 0.05).toInt().coerceIn(0, w - 1)
+        val pbgR = (pbg.red * 255).toInt()
+        val pbgG = (pbg.green * 255).toInt()
+        val pbgB = (pbg.blue * 255).toInt()
+        val statusPbgRow = (0 until statusTop).firstOrNull { y ->
+            val px = bmp.getPixel(sampleX, y)
+            val r = (px shr 16) and 0xFF
+            val g = (px shr 8) and 0xFF
+            val b = px and 0xFF
+            Math.abs(r - pbgR) <= 2 && Math.abs(g - pbgG) <= 2 && Math.abs(b - pbgB) <= 2
+        } ?: -1
+
         val name = "bar-strip-$label-f" + config().fontScale + "-" + screenDp()
         val dir = File(
             InstrumentationRegistry.getInstrumentation().targetContext.filesDir,
@@ -123,11 +151,27 @@ class SystemBarBandTest : LayoutTestBase() {
                 " pbgLuma=" + String.format("%.1f", pbgLuma) +
                 " navBandMinusPbg=" + String.format("%.1f", navBand - pbgLuma) +
                 " statusBandMinusPbg=" + String.format("%.1f", statusBand - pbgLuma) +
+                " statusMax=" + String.format("%.1f", statusMax) + " statusMaxY=${statusMaxY}px" +
+                " statusBg=" + String.format("%.1f", statusBg) +
+                " statusMaxMinusBg=" + String.format("%.1f", statusMax - statusBg) +
+                " statusPbgRow=$statusPbgRow" +
                 " size=${w}x${h}px"
         )
-        // الأول: الفرق عن لون اللوحة، والتاني والتالت للتقارير زي ما كانوا.
-        return Triple(navBand - pbgLuma, navRef, statusBand - pbgLuma)
+        return Frame(
+            navMinusPbg = navBand - pbgLuma,
+            statusMaxMinusBg = statusMax - statusBg,
+            statusPbgRow = statusPbgRow,
+            statusBandMinusPbg = statusBand - pbgLuma
+        )
     }
+
+    /** أرقام الفريم الواحد. */
+    private data class Frame(
+        val navMinusPbg: Double,
+        val statusMaxMinusBg: Double,
+        val statusPbgRow: Int,
+        val statusBandMinusPbg: Double
+    )
 
     @Test
     fun theBandUnderTheBarIsTheSystemBarPaint() {
@@ -143,11 +187,25 @@ class SystemBarBandTest : LayoutTestBase() {
             SystemBarTuning.opaque = false
             rule.waitForIdle()
             val after = frameAndNumbers("after")
-            if (after != null && Math.abs(after.first) <= 15.0) {
+            if (after != null && Math.abs(after.navMinusPbg) <= 15.0) {
                 problem(
                     "system bar band at font $scale: the navigation bar is still painted with the palette " +
-                        "colour (navBand is " + String.format("%.1f", after.first) +
+                        "colour (navBand is " + String.format("%.1f", after.navMinusPbg) +
                         " away from p.bg, needed more than 15) — the transparent colour did not take effect"
+                )
+            }
+            // شريط الحالة: نفس الحكم، وهو الشكوى الأصلية بالنص.
+            if (after != null && after.statusMaxMinusBg > 6.0) {
+                problem(
+                    "status bar band at font $scale: a row in the status bar is " +
+                        String.format("%.1f", after.statusMaxMinusBg) +
+                        " units lighter than the app background under it (allowed 6)"
+                )
+            }
+            if (after != null && after.statusPbgRow >= 0) {
+                problem(
+                    "status bar band at font $scale: row y=${after.statusPbgRow} in the status bar is painted " +
+                        "exactly with p.bg — a system bar band is showing through under the clock"
                 )
             }
 
@@ -155,11 +213,18 @@ class SystemBarBandTest : LayoutTestBase() {
             SystemBarTuning.opaque = true
             rule.waitForIdle()
             val before = frameAndNumbers("before")
-            if (before != null && Math.abs(before.first) > 2.0) {
+            if (before != null && Math.abs(before.navMinusPbg) > 2.0) {
                 problem(
                     "system bar band at font $scale: the opaque bar did NOT reproduce the flat palette band " +
-                        "(navBand is " + String.format("%.1f", before.first) +
+                        "(navBand is " + String.format("%.1f", before.navMinusPbg) +
                         " away from p.bg, needed at most 2) — so the opaque colour is not the cause"
+                )
+            }
+            // والإثبات إن أداة شريط الحالة شغالة: على اللون المعتم لازم تلاقي صف بلون p.bg.
+            if (before != null && before.statusPbgRow < 0) {
+                problem(
+                    "status bar band at font $scale: the opaque status bar did NOT reproduce a p.bg row, " +
+                        "so the status check is not seeing the bar it is meant to judge"
                 )
             }
 
