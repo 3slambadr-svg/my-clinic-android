@@ -69,6 +69,12 @@ object Reminders {
     const val FOLLOWUP_HOUR = 0
     const val FOLLOWUP_MINUTE = 2
     const val EVENING_HOUR = 21
+    /**
+     * منتصف الليل: تقرير اليوم. قراره ٢٩/١٢: «التقرير اليومي بيتبعت الساعة ١٢ مش دلوقتي»
+     * و«نفس الوقت في إشعار التطبيق». العيادة بتقفل ١٢، فالتقرير بيحكي عن اليوم اللي
+     * خلص — مش عن اليوم الجديد اللي لسه مبدأش.
+     */
+    const val REPORT_HOUR = 0
     private const val NAMES_SHOWN = 4
 
     /** علامات تذكير الدين: 7 ثم 15 ثم 30، وبعد كده كل 15 يوم (زي التطبيق القديم). */
@@ -154,7 +160,6 @@ object Reminders {
         supplies: List<String>,
         overdue: List<OverduePatient>,
         accountsAllowed: Boolean,
-        day: DayNumbers?,
         week: PeriodNumbers?,
         month: PeriodNumbers?,
         year: PeriodNumbers? = null
@@ -169,13 +174,28 @@ object Reminders {
         // «محصّل النهاردة 1,250 ج.م» — رقم مالوش شغل عنده أصلاً.
         if (accountsAllowed) {
             debtsReminder(overdue)?.let { out.add(it) }
-            if (day != null) out.add(dayReminder(today, day))
+            // **تقرير اليوم مش هنا.** مكانه [night] الساعة ٠٠:٠٠؛ اللي فضل هنا الأسبوع
+            // والشهر والسنة زي ما هم ٩ بالليل.
             if (week != null && now.dayOfWeek == DayOfWeek.SATURDAY) out.add(weekReminder(week))
             if (month != null && now.dayOfMonth == 1) out.add(monthReminder(month))
             // التقرير السنوي زي الشهري بالحرف (طلبه 28/12 23:32): أول يوم في السنة.
             if (year != null && now.dayOfMonth == 1 && now.monthValue == 1) out.add(yearReminder(year))
         }
         return out
+    }
+
+    /**
+     * تقرير اليوم — **منتصف الليل**، مش ٩ بالليل.
+     *
+     * [reportDay] هو اليوم اللي خلص: الساعة ٠٠:٠٠ يوم ٣٠، التقرير عن ٢٩. الحساب في
+     * [ReminderWorker] لأن الدالة دي نضيفة من غير ساعة حقيقية.
+     *
+     * والمفتاح `"day-" + reportDay` زي ما هو، فلو WorkManager اتأخر (Doze) وشاف
+     * التقرير مرتين، [ReminderLog] بيمنع التكرار.
+     */
+    fun night(accountsAllowed: Boolean, reportDay: LocalDate, day: DayNumbers?): List<Reminder> {
+        if (!accountsAllowed || day == null) return emptyList()
+        return listOf(dayReminder(reportDay, day))
     }
 
     private fun suppliesReminder(today: LocalDate, supplies: List<String>): Reminder {

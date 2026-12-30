@@ -45,6 +45,7 @@ object ReminderSchedule {
     /** متابعات اليوم — 00:02، جدول مستقل عن الصبح والمسائي. */
     const val FOLLOWUPS = "clinic-reminders-followups"
     const val EVENING = "clinic-reminders-evening"
+    const val NIGHT = "clinic-reminders-night"
 
     /**
      * جدولتين يوميتين ثابتتين، كل واحدة بأول تأخير لحد ميعادها. مفيش سلسلة
@@ -56,6 +57,8 @@ object ReminderSchedule {
         daily(ctx, MORNING, Reminders.MORNING_HOUR)
         daily(ctx, EVENING, Reminders.EVENING_HOUR)
         daily(ctx, FOLLOWUPS, Reminders.FOLLOWUP_HOUR, Reminders.FOLLOWUP_MINUTE)
+        // **جدولة رابعة لمنتصف الليل** (قراره ٢٩/١٢): تقرير اليوم مكانه ٠٠:٠٠ مش ٩ بالليل.
+        daily(ctx, NIGHT, Reminders.REPORT_HOUR)
     }
 
     fun cancel(ctx: Context) {
@@ -66,6 +69,7 @@ object ReminderSchedule {
         WorkManager.getInstance(ctx).cancelUniqueWork(MORNING)
         WorkManager.getInstance(ctx).cancelUniqueWork(EVENING)
         WorkManager.getInstance(ctx).cancelUniqueWork(FOLLOWUPS)
+        WorkManager.getInstance(ctx).cancelUniqueWork(NIGHT)
     }
 
     private fun daily(ctx: Context, name: String, hour: Int, minute: Int = 0) {
@@ -106,14 +110,16 @@ object ReminderSchedule {
     /** الميعاد الجاي اللي المفروض يتخزن له تذكير. */
     private fun nextSlot(now: ZonedDateTime): ZonedDateTime {
         fun at(hour: Int, minute: Int = 0) = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
+        val night = at(Reminders.REPORT_HOUR)
         val followUps = at(Reminders.FOLLOWUP_HOUR, Reminders.FOLLOWUP_MINUTE)
         val morning = at(Reminders.MORNING_HOUR)
         val evening = at(Reminders.EVENING_HOUR)
         return when {
+            now.isBefore(night) -> night
             now.isBefore(followUps) -> followUps
             now.isBefore(morning) -> morning
             now.isBefore(evening) -> evening
-            else -> followUps.plusDays(1)
+            else -> night.plusDays(1)
         }
     }
 
@@ -203,12 +209,21 @@ object ReminderSchedule {
             }
         } else emptyList()
 
-        val todayBookings = repo.bookingsOn(today)
-        val day = DayNumbers(
-            collected = Fmt.money(money.collectedOn(today).collected / 100.0),
-            bookings = todayBookings.size,
-            waiting = todayBookings.count { BookingStatus.waiting(it.status) }
-        )
+        // **التقرير بيحكي عن اليوم اللي خلص، وبيتبعت من منتصف الليل للنص الضهر بس.**
+        // الجولة اللي بتحصل ١٢ أو ٩ بالليل مالهاش تقرير يوم خالص (`day = null`) — من
+        // غير الحارس ده التقرير كان هيتبعت تاني ٩ بالليل، وهو نفس اللي اتشال.
+        // والنافذة ٠–١٢ مش ٠ بس: جولة منتصف الليل بتتأخر في Doze، والتقرير اللي بيوصل
+        // ٢ أو ٣ الفجر لسه بيحكي عن امبارح. المفتاح `day-<التاريخ>` بيمنع التكرار.
+        val nightWindow = now.hour < Reminders.MORNING_HOUR
+        val reportDay = if (nightWindow) today.minusDays(1) else today
+        val day: DayNumbers? = if (!nightWindow) null else {
+            val reportBookings = repo.bookingsOn(reportDay)
+            DayNumbers(
+                collected = Fmt.money(money.collectedOn(reportDay).collected / 100.0),
+                bookings = reportBookings.size,
+                waiting = reportBookings.count { BookingStatus.waiting(it.status) }
+            )
+        }
 
         val week = if (now.dayOfWeek == DayOfWeek.SATURDAY) period(money, today.minusDays(6), today) else null
         val month = if (now.dayOfMonth == 1) {
@@ -235,7 +250,8 @@ object ReminderSchedule {
             }
 
         return Reminders.morning(now, followUps) +
-            Reminders.evening(now, supplies, overdue, accounts, day, week, month, year)
+            Reminders.evening(now, supplies, overdue, accounts, week, month, year) +
+            Reminders.night(accounts, reportDay, day)
     }
 
     private fun period(money: Money, from: LocalDate, to: LocalDate): PeriodNumbers {
