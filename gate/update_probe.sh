@@ -27,18 +27,26 @@ dump() { adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr -d '\r' > "$OUT
 
 # يرجّع مركز أول عقدة نصها فيه الجزء المطلوب
 center_of() {
-  python3 - "$OUT/$1" "$2" <<'PY'
+  python3 - "$OUT/$1" "$2" <<'PYQ'
 import re,sys
 xml=open(sys.argv[1],encoding='utf-8',errors='replace').read()
 want=sys.argv[2]
+nodes=[]
 for m in re.finditer(r'<node[^>]*>', xml):
     t=m.group(0)
     tx=re.search(r'text="([^"]*)"', t)
     b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', t)
-    if tx and b and want in tx.group(1):
-        x1,y1,x2,y2=map(int,b.groups())
-        print((x1+x2)//2,(y1+y2)//2); break
-PY
+    if tx and b:
+        nodes.append((tx.group(1), b.groups()))
+# مطابقة تامة الاول، والبحث الجزئي تاني: «تثبيت» كان بيلاقي سطر الحالة قبل الزرار
+for exact in (True, False):
+    for text, g in nodes:
+        hit = (text == want) if exact else (want in text)
+        if hit:
+            x1,y1,x2,y2 = g
+            print((int(x1)+int(x2))//2, (int(y1)+int(y2))//2)
+            sys.exit(0)
+PYQ
 }
 
 wait_for_text() { # <part> <seconds>
