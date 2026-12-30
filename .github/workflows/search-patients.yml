@@ -124,8 +124,10 @@ jobs:
             -no-window -no-snapshot -no-audio -no-boot-anim -accel on
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
+          # السكربت في gate/search-shots.sh: سطر واحد جوه الـworkflow بيتكسر على
+          # علامات التنصيص، وفشل التست بيفضل بلا رسالة.
           script: >-
-            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.SearchMessageShotTest; RC=$?; adb root; adb wait-for-device; mkdir -p /tmp/shots; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/shots/evidence; find /tmp/shots -name '*.png' | sort; exit $RC
+            sh gate/search-shots.sh
 
       - name: Keep the frames as an artifact
         if: always()
