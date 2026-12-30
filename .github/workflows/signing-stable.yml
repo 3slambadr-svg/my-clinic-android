@@ -68,7 +68,7 @@ jobs:
             echo "GRADLE_USER_HOME=${GRADLE_USER_HOME:-<unset>}"
           } | tee /tmp/env.txt
           echo "--- keystore قبل البناء ---"
-          find /home/runner -name '*.keystore' 2>/dev/null | tee /tmp/before.txt
+          { find /home/runner -name '*.keystore' 2>/dev/null || true; } | tee /tmp/before.txt
           echo "عدد: $(wc -l < /tmp/before.txt)"
 
       - name: ٢ — استرجاع المفتاح من الكاش
@@ -86,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "--- كل debug.keystore على الجهاز بعد البناء ---"
-          find / -xdev -name 'debug.keystore' 2>/dev/null | tee /tmp/after.txt
+          { find / -xdev -name 'debug.keystore' 2>/dev/null || true; } | tee /tmp/after.txt
           if [ ! -f "$KS" ]; then
             echo "::error::مفيش مفتاح في $KS — المسار اتغيّر، والكاش بيخزّن مكان فاضي"
             exit 1
@@ -101,12 +101,12 @@ jobs:
             APK=$(ls app/build/outputs/apk/$t/*.apk 2>/dev/null | head -1 || true)
             if [ -z "$APK" ]; then echo "::warning::مفيش APK لـ$t"; continue; fi
             echo "--- $t: $(basename "$APK") ---"
-            "$APKSIGNER" verify --print-certs "$APK" \
+            { "$APKSIGNER" verify --print-certs "$APK" \
               | grep -E 'certificate SHA-1 digest|certificate SHA-256 digest' \
-              | sed 's/^ *//' | tee "/tmp/sig1-$t.txt"
+              | sed 's/^ *//' || true; } | tee "/tmp/sig1-$t.txt"
           done
-          SIGNER=$(grep 'SHA-256' /tmp/sig1-demo.txt | awk '{print $NF}')
-          SHA1=$(grep 'SHA-1' /tmp/sig1-demo.txt | awk '{print $NF}')
+          SIGNER=$( { grep 'SHA-256' /tmp/sig1-demo.txt || true; } | awk '{print $NF}' | head -1)
+          SHA1=$( { grep 'SHA-1' /tmp/sig1-demo.txt || true; } | awk '{print $NF}' | head -1)
           echo "signer=$SIGNER" >> "$GITHUB_OUTPUT"
           echo "sha1=$SHA1" >> "$GITHUB_OUTPUT"
           echo "keystore=$KS_SHA" >> "$GITHUB_OUTPUT"
@@ -178,14 +178,14 @@ jobs:
             APK=$(ls app/build/outputs/apk/$t/*.apk 2>/dev/null | head -1 || true)
             if [ -z "$APK" ]; then echo "::warning::مفيش APK لـ$t"; continue; fi
             echo "--- $t: $(basename "$APK") ---"
-            "$APKSIGNER" verify --print-certs "$APK" \
+            { "$APKSIGNER" verify --print-certs "$APK" \
               | grep -E 'certificate SHA-1 digest|certificate SHA-256 digest' \
-              | sed 's/^ *//' | tee "/tmp/sig2-$t.txt"
+              | sed 's/^ *//' || true; } | tee "/tmp/sig2-$t.txt"
           done
-          S2=$(grep 'SHA-256' /tmp/sig2-demo.txt | awk '{print $NF}')
+          S2=$( { grep 'SHA-256' /tmp/sig2-demo.txt || true; } | awk '{print $NF}' | head -1)
           S1="${{ needs.first-build.outputs.signer }}"
           A1="${{ needs.first-build.outputs.sha1 }}"
-          A2=$(grep 'SHA-1' /tmp/sig2-demo.txt | awk '{print $NF}')
+          A2=$( { grep 'SHA-1' /tmp/sig2-demo.txt || true; } | awk '{print $NF}' | head -1)
           echo "بناء ١: $S1"
           echo "بناء ٢: $S2"
           if [ "$S1" = "$S2" ]; then
