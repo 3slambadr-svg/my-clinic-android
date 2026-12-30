@@ -389,6 +389,51 @@ jobs:
             echo "- run: $GITHUB_RUN_ID"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # نسخة الملف اللي اللينك بيخدمها، من نفس الرن — مفيش cron ومفيش Worker.
+      #
+      # اللينك `https://clinic-bot.3slambadr.workers.dev/dl` بيوجّه على
+      # `download/my-clinic.apk` في مستودع الصفحة، والملف ده كان بيتنسخ بالإيد.
+      # الخطوة دي بتنسخه من نفس الـAPK اللي الرن ده بناه وفحصه.
+      #
+      # محتاجة سر `PAGE_REPO_TOKEN` (توكن بكتابة على مستودع الصفحة). لو السر مش
+      # موجود، الخطوة بتقول كده وتعدّي — مابتوقعش الرن ومابتلمسش حاجة.
+      - name: Mirror the APK into the page repo (the QR link's target)
+        if: success()
+        env:
+          PAGE_REPO_TOKEN: ${{ secrets.PAGE_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PAGE_REPO_TOKEN:-}" ]; then
+            echo "::warning::PAGE_REPO_TOKEN is not set — the page copy stays as it is (the QR link will not move)"
+            exit 0
+          fi
+          APK=$(ls app/build/outputs/apk/clinic/*.apk | head -1)
+          SIZE=$(stat -c%s "$APK")
+          MD5=$(md5sum "$APK" | cut -d' ' -f1)
+          rm -rf /tmp/page
+          git clone --depth 1 "https://x-access-token:$PAGE_REPO_TOKEN@github.com/3slambadr-svg/clinic-app.git" /tmp/page
+          if cmp -s "$APK" /tmp/page/download/my-clinic.apk; then
+            echo "the page already serves these exact bytes ($SIZE, $MD5)"
+            exit 0
+          fi
+          OLD=$(stat -c%s /tmp/page/download/my-clinic.apk)
+          cp "$APK" /tmp/page/download/my-clinic.apk
+          cd /tmp/page
+          git config user.name "clinic-build"
+          git config user.email "ci@users.noreply.github.com"
+          git add download/my-clinic.apk
+          git commit -m "تحميل التطبيق: my-clinic.apk → ${GITHUB_SHA:0:8} (${SIZE} بايت، md5 $MD5)"
+          for attempt in 1 2 3; do
+            if git push; then
+              echo "page updated: $OLD → $SIZE bytes, md5 $MD5, sha ${GITHUB_SHA:0:8}"
+              exit 0
+            fi
+            git pull --rebase || true
+            sleep 3
+          done
+          echo "::error::the page repo push failed after 3 attempts"
+          exit 1
+
       - name: Keep the static report as an artifact
         if: always() && github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
