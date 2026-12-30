@@ -364,8 +364,11 @@ jobs:
       #
       # الرجوع لنسخة قديمة: `gh release upload apk-latest <old.apk>#my-clinic.apk --clobber`
       # والسحب في مستودع الصفحة بياخدها في خلال ٥ دقايق.
+      # **بالتشغيل بإيد بس** (٣٠/١٢ ١٥:٠٨): مصدر واحد للحقيقة. الأصل كان بيتغيّر مع
+      # كل رن أخضر، و`apk-sync` أخد واحد منهم ونقل اللينك على نسخة محدش سلّمها.
+      # دلوقتي اللينك والأصل بيتحرّكوا لما نسخة **اتسلّمت** — `/workspace/ship-apk.sh`.
       - name: Publish the clinic APK to the download link
-        if: success()
+        if: success() && github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -398,7 +401,7 @@ jobs:
       # محتاجة سر `PAGE_REPO_TOKEN` (توكن بكتابة على مستودع الصفحة). لو السر مش
       # موجود، الخطوة بتقول كده وتعدّي — مابتوقعش الرن ومابتلمسش حاجة.
       - name: Mirror the APK into the page repo (the QR link's target)
-        if: success()
+        if: success() && github.event_name == 'workflow_dispatch'
         env:
           PAGE_REPO_TOKEN: ${{ secrets.PAGE_REPO_TOKEN }}
         run: |
