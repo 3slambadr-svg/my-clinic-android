@@ -1,6 +1,6 @@
-# gate — ab581e208abe0d7bd11f2c358054a279556bc2b4
+# gate — 17f4bfa20414f9a87845c475cfec8d778f3323b9
 
-RUN 52856007218  commit ab581e208abe  written 2026-12-30T22:54:53Z
+RUN 52857619488  commit 17f4bfa20414  written 2026-12-30T23:05:41Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
