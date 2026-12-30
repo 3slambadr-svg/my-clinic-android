@@ -358,12 +358,12 @@ def center(b):
                    and (y2 - y1) <= bar_px // 2)
     if (bar_top is not None and y1 >= bar_top - _tol and (y2 >= vy2 - _edge or inside_band)):
         bx = (x1 + x2) // 2
-        # الشجرة بتقصّ عنصر التاب عند حد النافذة على api 29/30: «المرضى» اتقرأ
-        # [2038..2072] ومركزه 2055، والمحتوى الحقيقي في الصورة 2070..2140 — الدوسة كانت
-        # تقع في الفراغ فوق الأيقونة والفحص يقول «silent click». الطول الحقيقي 48dp،
-        # فالمركز من [y1 .. y1+48dp] مش من المستطيل المقطوع.
-        _item = int(round(48 * _density_dpi() / 160.0))
-        by = min((y1 + max(y2, y1 + _item)) // 2, vy2 - 1)
+        # مركز العقدة نفسه، مش مركز مزوّد بإزاحة: على api 30 الحساب القديم زوّد 48dp من
+        # فوق فحط الدوسة على 2104 لعقدة مركزها 2055 (#money API 30: التاب مافتحش،
+        # C20a وقف والسلسلة كلها NOT-TESTED). الأصل اللي الإزاحة كانت بتعالجه — شجرة
+        # بتقصّ العنصر — بيتحل بالتجربة: لو المركز مافتحش التاب، open_nav بتجرّب حوله
+        # وبتقول إنها جرّبت.
+        by = min((y1 + y2) // 2, vy2 - 1)
         RUN_STATE.setdefault("bar_taps", []).append(
             {"node": b, "tapped": [bx, by], "band": [bar_top, vy2]})
         print("TAP-IN-BAR node=%s at=(%d,%d) band=%d..%d" % (b, bx, by, bar_top, vy2), flush=True)
@@ -513,6 +513,12 @@ def _sliver(hit):
     if len(m) < 2:
         return False
     (x1, y1), (x2, y2) = [(int(a), int(c)) for a, c in m[:2]]
+    # عقدة بتبدأ جوّه باند البار هي **عنصر في البار**، مش محتوى مقطوع: `seen` ليها سالب
+    # بطبيعتها (min(y2, bar_top) < y1)، فكانت بتتحسب «شرطة» وfind_scroll تسحب وترجع فاضية.
+    # على api30 التاب [450,1978][630,2110] وbar_top=1928 → seen=-50 < 4dp → «شرطة».
+    _tol = int(round(8 * _density_dpi() / 160.0))
+    if y1 >= bar_top - _tol:
+        return False
     seen = min(y2, bar_top) - y1
     floor_px = max(2, int(round(4 * _density_dpi() / 160.0)))
     return seen < floor_px
@@ -529,7 +535,13 @@ def find_scroll(needle, field="any", max_swipes=4):
     اللي فاضلة منها ([_sliver]).
     """
     hits = find(ui(), needle, field=field)
-    if hits and not _sliver(hits[0]):
+    # سطر واحد لكل ليبل: هل هو في الشجرة، وهل اترفض كـ«مقطوع». من غيره «مش موجود» و«موجود
+    # بس الفلتر رماه» بيبانوا نفس الحاجة في اللوج.
+    _sl = bool(hits) and _sliver(hits[0])
+    print("NAV-LOOK label=«%s» hits=%d sliver=%s bounds=%s"
+          % (needle, len(hits or []), "yes" if _sl else "no",
+             (hits[0].get("bounds") if hits else "-")), flush=True)
+    if hits and not _sl:
         return hits, 0
     for i in range(1, max_swipes + 1):
         swipe_up()
@@ -543,6 +555,8 @@ def find_scroll(needle, field="any", max_swipes=4):
         hits = find(ui(), needle, field=field)
         if hits and not _sliver(hits[0]):
             return hits, i
+    print("NAV-LOOK label=«%s» hits=0 after %d swipe(s) up and %d down: not in the tree at all"
+          % (needle, max_swipes, max_swipes), flush=True)
     return [], max_swipes
 
 
@@ -2958,6 +2972,41 @@ def _prescription_walk():
 
 # ---------------------------------------------------------------- money
 
+DRAWER_ONLY = ("اقفل الآن", "خروج")
+
+
+def drawer_open(t=None):
+    """الدرج مفتوح؟ الاتنين دول مالهمش وجود برّه الدرج."""
+    t = texts(ui()) if t is None else t
+    return sum(1 for w in DRAWER_ONLY if any(w in x for x in t)) >= 1
+
+
+def close_drawer_if_open(where=""):
+    """يقفل الدرج قبل أي مسار، ويقول إنه قفله.
+
+    الفحص اللي قبله بيسيب الدرج مفتوح، واللي بعده يدوّر على زر في الرئيسية فيقول
+    «مش على الشاشة» — C10 على api29 (#52738910481). الدرج حالة، مش عيب تطبيق.
+    """
+    if not drawer_open():
+        return False
+    before = " | ".join(texts(ui())[:4])
+    for attempt in (1, 2):
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.8)
+        if not drawer_open():
+            print("DRAWER-CLOSE where=%s attempt=%d closed=yes before=%s"
+                  % (where, attempt, before[:80]), flush=True)
+            return True
+        hits, _ = find_scroll("القائمة", max_swipes=0)
+        if hits:
+            tap(*hits[0]["tap"])
+            time.sleep(1.0)
+    still = drawer_open()
+    print("DRAWER-CLOSE where=%s closed=%s still_open=%s" % (where, "no" if still else "yes", still),
+          flush=True)
+    return not still
+
+
 def open_nav(path, d, tag):
     """Follow a navigation path and prove each step moved the screen.
 
@@ -2966,6 +3015,7 @@ def open_nav(path, d, tag):
     carries رصيد» while its own screenshot showed Home. A step that changes nothing is a
     refusal here, with the screen's own text, not a silent success.
     """
+    close_drawer_if_open("open_nav:%s" % tag)
     for label in path:
         hits, _ = find_scroll(label)
         if not hits:
@@ -2993,8 +3043,16 @@ def open_nav(path, d, tag):
             time.sleep(0.6)
         for attempt in range(1, 2 + len(offsets)):
             dy = offsets[(attempt - 1) % len(offsets)]
+            # العنوان قبل وبعد في اللوج: «الشاشة اتغيرت» تبقى مقروءة، مش مستنتجة من hash.
+            title_before = " | ".join(texts(ui())[:12])
             tap(h["tap"][0], h["tap"][1] + dy)
             time.sleep(2.0)
+            title_after = " | ".join(texts(ui())[:12])
+            print("NAV-TAP label=«%s» attempt=%d at=(%d,%d) dy=%d changed=%s "
+                  "before_texts=%s after_texts=%s"
+                  % (label, attempt, h["tap"][0], h["tap"][1] + dy, dy,
+                     "yes" if screen_key() != before else "no",
+                     title_before[:160], title_after[:160]), flush=True)
             if screen_key() != before:
                 tapped = True
                 break
