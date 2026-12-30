@@ -865,16 +865,20 @@ class AppState(
         withTimeoutOrNull(6_000) {
             if (!Cloud.isReady()) return@withTimeoutOrNull CloudAuth.NotConfigured
             suspendCancellableCoroutine<CloudAuth> { cont ->
+                val fa = Cloud.auth()
+                // `addAuthStateListener` بترجع `Unit` مش المستمع — `val reg = ...` كانت
+                // `Unit`، والكومبايلر رفض تمريرها لـ`removeAuthStateListener`.
                 val listener = object : FirebaseAuth.AuthStateListener {
-                    override fun onAuthStateChanged(auth: FirebaseAuth) {
-                        val u = auth.currentUser
+                    override fun onAuthStateChanged(a: FirebaseAuth) {
+                        val u = a.currentUser
                         if (cont.isActive) {
+                            runCatching { fa.removeAuthStateListener(this) }
                             cont.resume(if (u == null) CloudAuth.SignedOut else CloudAuth.SignedIn(u.uid, u.email ?: ""))
                         }
                     }
                 }
-                val reg = Cloud.auth().addAuthStateListener(listener)
-                cont.invokeOnCancellation { runCatching { Cloud.auth().removeAuthStateListener(reg) } }
+                fa.addAuthStateListener(listener)
+                cont.invokeOnCancellation { runCatching { fa.removeAuthStateListener(listener) } }
             }
         } ?: AuthGate.current()
     } catch (t: Throwable) {
