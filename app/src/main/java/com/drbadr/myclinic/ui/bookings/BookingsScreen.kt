@@ -28,8 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.GlassBackdrop
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -65,6 +63,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.drbadr.myclinic.ui.GlassPanel
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.drbadr.myclinic.R
@@ -1232,9 +1231,13 @@ internal fun CheckoutDialog(
                         val before = money.balance(booking.patientId)
                         val paidNow = round2(amountOf(paidText))
                         val after = com.drbadr.myclinic.core.balanceAfter(before, totalDue, paidNow)
-                        Card(
-                            Modifier.fillMaxWidth().padding(top = 8.dp),
-                            colors = CardDefaults.cardColors(containerColor = p.accentWeak)
+                        // **زجاج زي باقي الحوار، مش بلوك فاقع** (طلبه ٣٠/١٢ ١٩:١٠: «تكون
+                        // زجاجية زي الباقي وشكلها كويس»). نفس `GlassPanel` اللي بيتبني
+                        // عليه كل لوح في التطبيق: تدرّج من لون السطح وحد شعري — صفر لون
+                        // جديد، والأرقام زي ما هي.
+                        GlassPanel(
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            shape = RoundedCornerShape(22.dp)
                         ) {
                             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                                 Text(
