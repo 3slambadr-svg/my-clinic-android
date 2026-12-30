@@ -921,7 +921,7 @@ class AppState(
                     diag.record(Guards.IDENTITY, "الصلاحيات اتغيّرت", "الحساب: " + fresh.role.name)
                     if (mustLeave(fresh, route.id)) {
                         diag.record(Guards.IDENTITY, "الصلاحية اتشالت — الشاشة اتقفلت", route.title)
-                        go(Route.Home)
+                        open(Route.Home)
                     }
                     bumpRevision()
                 }
