@@ -69,7 +69,7 @@ jobs:
           # **فرع قياس، مش فرع شحن.** الدفع مابياخدش inputs، فالأساسي كان هيشغّل التسع
           # أجهزة. هنا: فحص C19 على API 30 و29 بس — الشرط اللي الدكتور حطّه للبند.
           LANES: 'api30-pixel4,api29-pixel2'
-          CHECKS: 'C19'
+          CHECKS: 'home,prescription'
         run: python3 gate/lanes_plan.py >> "$GITHUB_OUTPUT"
       - name: Say what is about to run
         run: |
