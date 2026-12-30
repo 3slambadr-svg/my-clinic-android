@@ -91,7 +91,7 @@ val LightPalette = Palette(
     glassEdge = Color(0xFFFFFFFF),
     // سُمك نهارًا: خط دافي غامق، مش أسود صريح — أسود على لوح لبن بيبان حبر.
     glassFoot = Color(0xFF3A3228),
-    glassShadow = Color(0xFF000000)
+    glassShadow = Color(0xFF000000),
     qrPaper = Color(0xFFFFFFFF),
     qrInk = Color(0xFF000000)
 )
@@ -124,7 +124,7 @@ val DarkPalette = Palette(
     glassEdge = Color(0xFFFFFFFF),
     // وسُمكه ليلًا: خط أبيض خافت — أسود على لوح غامق مابيبانش أصلاً.
     glassFoot = Color(0xFFFFFFFF),
-    glassShadow = Color(0xFF000000)
+    glassShadow = Color(0xFF000000),
     qrPaper = Color(0xFFFFFFFF),
     qrInk = Color(0xFF000000)
 )
