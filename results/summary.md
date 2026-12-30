@@ -1,13 +1,13 @@
-# gate — 94072accc3aa46efb8478402d1bbec4072b65871
+# gate — 451cbb087b9ee725ed756ba0d2a470888bc187f0
 
-RUN 52701792728  commit 94072accc3aa  written 2026-12-30T07:21:58Z
+RUN 52702311071  commit 451cbb087b9e  written 2026-12-30T07:29:05Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: not measured — no result file in this run
+- unit tests: 681 tests, 0 failed, 0 skipped, 117 result files
 - device tests: not measured — no device lane ran in this run
-- static gates: 28 PASS, 0 FAIL, 2 not applicable
+- static gates: 30 PASS, 0 FAIL, 0 not applicable
 
 ## red
 
