@@ -37,6 +37,7 @@ object EventPoster {
                     price = money(doc.get("price"))
                 )
                 NotificationCenter.event(ctx, NotifyText.KIND_BOOKING, by, details, "bookings")
+                alertWorker(NotifyText.KIND_BOOKING, by, details, collection, doc.id)
             }
             "payments" -> {
                 // **اللي سجّل الدفعة مابيتنبّهش على دفعة نفسه.** قبل كده مفيش أي مقارنة
@@ -59,6 +60,7 @@ object EventPoster {
                     by = by
                 )
                 NotificationCenter.event(ctx, NotifyText.KIND_PAYMENT, by, details, "accounts")
+                alertWorker(NotifyText.KIND_PAYMENT, by, details, collection, doc.id)
             }
             // ملف مريض اتعدّل أو اتعمل: **للمدير بس**. اسم اللي في الإشعار هو اسم
             // المساعد اللي عدّل، مش اسم المريض — نص الإشعار ممنوع يشيل اسم مريض
@@ -77,6 +79,23 @@ object EventPoster {
      * أو من المزامنة) مابتكرّرش الإشعار — [EventLog] بيمنعها قبل كده، والمفتاح
      * الثابت بيمنع الشريط إنه يمتلي لو اتعاد.
      */
+    /**
+     * نفس نص الإشعار المحلي (من [NotifyText]، مصدر واحد) بيتحول لتنبيه لحظي على
+     * الـWorker. الفشل مالوش أي أثر على الحفظ: [WorkerPost] بتعمل `launch` وبترجع،
+     * ولو فشلت بتروح للسكريبت زي الأول.
+     */
+    private fun alertWorker(
+        kind: String,
+        by: String,
+        details: Pair<String, String>?,
+        collection: String,
+        id: String
+    ) {
+        val (title, body) = NotifyText.forKind(kind, by, details)
+        if (body.isBlank()) return
+        WorkerPost.post(title + "\n" + body, collection, id)
+    }
+
     private suspend fun discountAdded(ctx: Context, doc: DocumentSnapshot) {
         // الخصم اللي سجّله هو بنفسه مابيتقالوش على نفسه، واللي مالوش `updatedBy`
         // (الصفحة مابتكتبهوش) مابنخمّنش صاحبه — فمفيش إشعار بدل إشعار غلط.

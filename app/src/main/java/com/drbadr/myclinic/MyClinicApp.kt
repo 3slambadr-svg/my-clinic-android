@@ -3,6 +3,7 @@ package com.drbadr.myclinic
 import android.app.Application
 import com.drbadr.myclinic.core.Diag
 import com.drbadr.myclinic.core.InstantPoll
+import com.drbadr.myclinic.core.WorkerPost
 import com.drbadr.myclinic.core.NotificationCenter
 
 /**
@@ -23,5 +24,8 @@ class MyClinicApp : Application() {
         // فيه نت دلوقتي ولا لأ. من غير السطر ده كل نداء بيعدّي في صمت — والتنبيه بيرجع
         // يستنى مؤقت الدقيقة زي ما كان.
         InstantPoll.attach(this)
+        // الوسيط اللحظي (/alert على الـWorker): نفس فكرة النبضة، بس بيرسل نص التنبيه
+        // جاهز بدل ما يستنى السكريبت يعدّي.
+        WorkerPost.attach(this)
     }
 }
