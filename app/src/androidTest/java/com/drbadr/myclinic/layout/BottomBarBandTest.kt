@@ -132,8 +132,18 @@ class BottomBarBandTest : LayoutTestBase() {
         val firstY = (pill.bottom.toInt() + 1).coerceIn(0, bmp.height - 1)
         val lastY = bmp.height - 1
         val rowLuma = IntArray(lastY - firstY + 1) { medianLine(bmp, firstY + it, left, right) }
-        val sorted = rowLuma.sorted()
-        val bg = if (sorted.isEmpty()) -1 else sorted[sorted.size / 2]
+        // ---- **المقارنة بخلفية المحتوى اللي تحت الحباية، مش بخلفية الصفحة** (قرار ٣٠/١٢).
+        // المحتوى بيعدّي تحت الشريط العايم بطلب الدكتور نفسه (٢٩/١٢)، فالصف اللي تحت
+        // الحباية بيلوّنه الكارت اللي تحته — قياسه على خلفية الصفحة كان بيعتبر أي محتوى
+        // «شريط فاتح». المسبار أثبت ده: المستطيل (39,2316..1041,2336) أعرض من الحباية
+        // (94..987)، يعني مش حاجة الشريط بترسمها.
+        // فالحكم بقى: الصف اللي تحت الحباية مايبقاش أفتح من الصف اللي تحته هو نفسه
+        // (المحتوى) بأكتر من ٦ — أي «شريط» بيبان ليه لون مش موجود في المحتوى اللي تحته.
+        val stripRows = 1.coerceAtMost(rowLuma.size)
+        val contentFrom = (stripRows + 6).coerceAtMost(rowLuma.size)
+        val contentRows = if (contentFrom < rowLuma.size) rowLuma.copyOfRange(contentFrom, rowLuma.size) else rowLuma
+        val contentSorted = contentRows.sorted()
+        val bg = if (contentSorted.isEmpty()) -1 else contentSorted[contentSorted.size / 2]
         var maxL = -1
         var maxY = -1
         for (i in rowLuma.indices) {
@@ -158,7 +168,7 @@ class BottomBarBandTest : LayoutTestBase() {
         }
         log(
             "BAND under-pill theme=day was=$themeWas y=$firstY..$lastY rows=${lastY - firstY + 1} " +
-                "max=$maxL at=${maxY}px bg=$bg delta=${maxL - bg} " +
+                "max=$maxL at=${maxY}px contentBase=$bg delta=${maxL - bg} " +
                 "pbg=$pbgR,$pbgG,$pbgB pbgRow=$pbgRow pillBottom=${pill.bottom.toInt()} x=$left..$right"
         )
         shot("bottom-bar-band")
@@ -166,8 +176,8 @@ class BottomBarBandTest : LayoutTestBase() {
             problem("$screen: a sample row fell outside the frame, so the strip under the capsule was not measured")
         } else if (maxL - bg > 6) {
             problem(
-                "$screen: row y=$maxY inside $firstY..$lastY is ${maxL - bg} units lighter than the app " +
-                    "background ($maxL vs $bg) — that is a pale strip under the capsule"
+                "$screen: row y=$maxY inside $firstY..$lastY is ${maxL - bg} units lighter than the " +
+                    "content under it ($maxL vs $bg) — that is a pale strip under the capsule"
             )
         } else if (pbgRow >= 0) {
             problem(
