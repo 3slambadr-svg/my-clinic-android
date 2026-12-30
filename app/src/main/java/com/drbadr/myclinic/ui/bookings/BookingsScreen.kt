@@ -1119,7 +1119,15 @@ internal fun CheckoutDialog(
         return
     }
 
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // **`decorFitsSystemWindows = false` مش تفصيلة**: التطبيق edge-to-edge، فالشباك
+    // مابيصغّرش لوحده لما الكيبورد يفتح. نافذة الحوار كانت لسه «بتحجز حافات النظام»،
+    // فـ`imePadding` جواها بيرجع صفر — و«حفظ» بيقعد **تحت الكيبورد** على api30.
+    // رن `save-reach` (`52799061700`) على api30: `Assert failed: The component is not
+    // displayed!`؛ وعلى api29 عدّى لأن المسار القديم لسه بيصغّر النافذة.
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
         // شاشة كاملة زجاج زي `EditMoneyDialog`: `Surface` شفاف (بوابة S27 محتاجاه)
         // و`GlassBackdrop` جواه، والمحتوى والأزرار المثبتة زي ما هي بالحرف.
         Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
