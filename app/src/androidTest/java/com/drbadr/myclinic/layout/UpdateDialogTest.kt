@@ -5,7 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -40,7 +40,10 @@ class UpdateDialogTest {
         Thread.sleep(350)
         // `uiAutomation.takeScreenshot()` رجّع null على api30 (رن `52807389631`: «no frames
         // on the device»)، والاختبار كان بيعدّي عادي. الصورة بتتاخد من شجرة الكومبوز نفسها.
-        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        // الحوار نافذة لوحده = جذرين (`isRoot` بيرجع ٢)، فبناخد **الجذر اللي فيه الحوار**.
+        val roots = rule.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes()
+        val bmp = rule.onAllNodes(androidx.compose.ui.test.isRoot())
+            .onLast().captureToImage().asAndroidBitmap()
         val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
         val dir = java.io.File(inst.targetContext.filesDir, "update-shots")
         dir.mkdirs()
