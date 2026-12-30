@@ -1,6 +1,7 @@
 package com.drbadr.myclinic
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -103,6 +104,39 @@ class CheckoutDiscountTest {
             s.repo.services().first { it.id == "s1" }.price,
             0.01
         )
+    }
+
+    /**
+     * «حفظ» بيفضل في متناول الإيد بعد ما الكارت كبر، والدوسة عليه بتسجّل الحجز فعلًا.
+     *
+     * الدكتور ٣٠/١٢: تليفونه vivo V19 على أندرويد ١٠/١١ (api29/30)، والكارت زوّد طول
+     * الحوار. الزرار مثبّت **بره** منطقة السكرول (`Column.weight(1f).verticalScroll`
+     * جوه، والأزرار بعدها)، فالتست بيدوسه من غير سكرول — ولو الزرار اتحرك جوه السكرول
+     * أو خرج بره الشاشة، `assertIsDisplayed` هيقع.
+     */
+    @Test
+    fun theSummaryKeepsSaveReachableAndSavingWorks() {
+        val s = doctor()
+        val booking = s.repo.bookings().first { it.id == "b1" }
+        val paymentsBefore = s.repo.paymentsOf(booking.patientId).size
+        openCheckout(s)
+        rule.onNodeWithTag("checkout_pick_s1").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("checkout_discount").performScrollTo().performTextInput("20")
+        rule.waitForIdle()
+        rule.onNodeWithTag("checkout_paid").performScrollTo().performTextClearance()
+        rule.onNodeWithTag("checkout_paid").performTextInput("10")
+        rule.waitForIdle()
+
+        rule.onNodeWithText("حفظ").assertIsDisplayed()
+        rule.onNodeWithText("حفظ").performClick()
+        rule.waitForIdle()
+
+        val visit = s.repo.visitsOf(booking.patientId).first { it.bookingId == "b1" }
+        assertEquals("الخصم اتحفظ على الزيارة", 20.0, visit.discount, 0.01)
+        val payments = s.repo.paymentsOf(booking.patientId)
+        assertEquals("اتسجلت دفعة واحدة", paymentsBefore + 1, payments.size)
+        assertEquals("والمبلغ اللي اتكتب هو اللي اتسجل", 10.0, payments.last().amount, 0.01)
     }
 
     /**
