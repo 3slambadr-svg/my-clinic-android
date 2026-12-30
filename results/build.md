@@ -1,8 +1,8 @@
 # Build
 
-- commit: e84d889942310fac964c35b1e8cd66d985c4de37
-- run: 52649103008
-- at: 2026-12-30T00:55:12Z
+- commit: c02255e9a9250376c5f9038fa5b55d5908889001
+- run: 52650309499
+- at: 2026-12-30T00:58:52Z
 - result: failure
 
 ```
@@ -43,15 +43,32 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
+> Task :app:compileDemoKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:1302:30 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Today.kt:29:17 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
 
-> Task :app:compileDemoKotlin FAILED
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:924:25 Unresolved reference 'go'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798592076733.json
+> Task :app:compileDemoJavaWithJavac
+> Task :app:processDemoJavaRes
+> Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
+
+> Task :app:compileDemoAndroidTestKotlin FAILED
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidTest/java/com/drbadr/myclinic/lock/BioFaceDeviceTest.kt:12:31 Unresolved reference 'deviceIsSecure'.
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidTest/java/com/drbadr/myclinic/lock/BioFaceDeviceTest.kt:63:22 Unresolved reference 'deviceIsSecure'.
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidTest/java/com/drbadr/myclinic/lock/BioFaceDeviceTest.kt:74:29 Argument type mismatch: actual type is 'android.content.Context!', but 'androidx.fragment.app.FragmentActivity' was expected.
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidTest/java/com/drbadr/myclinic/lock/BioFaceDeviceTest.kt:81:17 None of the following candidates is applicable:
+fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (String) -> Unit): Unit
+fun promptBiometric(activity: FragmentActivity, mode: BioMode, onOk: () -> Unit, onFail: (String) -> Unit): Unit
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidTest/java/com/drbadr/myclinic/lock/BioFaceDeviceTest.kt:82:32 Unresolved reference 'it'.
+
+> Task :app:compileDemoUnitTestKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/test/java/com/drbadr/myclinic/BookingDocOracleTest.kt:114:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798592275239.json
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileDemoKotlin'.
+Execution failed for task ':app:compileDemoAndroidTestKotlin'.
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
    > Compilation error. See log for more details
 
@@ -61,7 +78,7 @@ Execution failed for task ':app:compileDemoKotlin'.
 > Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileDemoKotlin'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileDemoAndroidTestKotlin'.
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
@@ -255,6 +272,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 39s
-29 actionable tasks: 11 executed, 18 from cache
+BUILD FAILED in 59s
+35 actionable tasks: 17 executed, 18 from cache
 ```
