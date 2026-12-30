@@ -42,6 +42,13 @@ object UpdateInstaller {
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL
             )
             params.setAppPackageName(context.packageName)
+            // **شاشة تأكيد النظام مطلوبة.** رن 52849275027: الجلسة اتكتبت (14,082,115
+            // بايت) و`commit` رجع في ٤٦ مللي بـ`status=-1 msg=` فاضي — يعني النظام رفض
+            // الجلسة قبل أي شاشة. `USER_ACTION_REQUIRED` بيخلي أندرويد يعرض تأكيده
+            // (وده المسار الطبيعي لتطبيق عادي بيحدّث نفسه)، بدل رفض صامت.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
+            }
             val id = pi.createSession(params)
             pi.openSession(id).use { session ->
                 apk.inputStream().use { input ->
