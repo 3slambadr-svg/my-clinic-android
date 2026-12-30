@@ -30,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,7 +68,6 @@ import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ThemeMode
 import com.drbadr.myclinic.ui.bioProbe
-import com.drbadr.myclinic.ui.faceUsableForApps
 import com.drbadr.myclinic.ui.bioProbeText
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.screenBottomInset
@@ -404,26 +404,19 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
     val p = LocalPalette.current
     val activity = ctx as? androidx.fragment.app.FragmentActivity
     val probe = activity?.let(::bioProbe)
-    // المعيار الوحيد اللي بيفرق فعلاً: هل النظام عنده بصمة أو وش بيقبلها التطبيقات
-    // (weak). `FEATURE_FACE` مش معيار — أجهزة كتير الوش فيها شغال ومابتعلنش عنه،
-    // والاعتماد عليه هو اللي قفل مفتاح الوش على تاب الدكتور. بيفضل معروض في سطر
-    // الفحص تحت للمعلومة بس.
-    // الوش بيتعرض بس لو الجهاز بيديه للتطبيقات فعلاً. الموبايل اللي بيحجز الوش
-    // لنفسه (فيفو) مالوش مفتاح وش معطّل ولا رسالة خطأ — بنقول اللي متاح وبس.
-    val faceUsable = probe?.let { faceUsableForApps(it) } == true
-    val faceEnabled = faceUsable && probe?.weak == BiometricManager.BIOMETRIC_SUCCESS
+    val faceEnabled = probe?.let {
+        it.faceFeature && it.weak == BiometricManager.BIOMETRIC_SUCCESS
+    } == true
     val faceReason = when {
         probe == null -> "مش قادرين نفحص القفل دلوقتي"
-        !faceUsable -> "الموبايل ده مابيدّيش التطبيقات الوش — القفل بيفتح بالصباع"
+        !probe.faceFeature -> "مفيش كاميرا وش"
         probe.weak != BiometricManager.BIOMETRIC_SUCCESS ->
-            "النظام مش لاقي وش متسجل — سجّله من إعدادات الجهاز الأول"
+            "التليفون مش بيسمح للتطبيقات تستخدمه"
         else -> null
     }
-    // ممنوع نقفل مفتاح الوش من هنا. الفحص ده بيقرا إيه اللي النظام **بيسمح** بيه للتطبيقات،
-    // وده مش نفس حاجة «الوش شغال»: تاب مافيهوش صباع كان الفحص فيه بيقفل الوش ويحفظه
-    // مقفول، فالوضع يبقى صباع لوحده والصباع بيطلب STRONG → «مفيش بصمة صباع مسجلة» على
-    // جهاز وشه شغال. الكارت بيقول رأي النظام (تحت) وبس؛ القرار للمستخدم.
-
+    SideEffect {
+        if (!faceEnabled && state.bioFace) state.bioFace = false
+    }
     LaunchedEffect(probe) {
         probe?.let {
             Diag.record(Guards.LOCK, "فحص إتاحة البصمة", bioProbeText(it)[2])
@@ -453,20 +446,15 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
             SegBtn("شغال", state.bioFinger) { state.bioFinger = true }
             SegBtn("مقفول", !state.bioFinger) { state.bioFinger = false }
         }
-        if (faceUsable) {
-            Line("بصمة الوش", if (faceEnabled && state.bioFace) "شغال" else "مقفول")
-            if (!faceEnabled) CardHint(faceReason ?: "الوش مش متاح")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SegBtn("شغال", faceEnabled && state.bioFace, enabled = faceEnabled) {
-                    state.bioFace = true
-                }
-                SegBtn("مقفول", !faceEnabled || !state.bioFace, enabled = faceEnabled) {
-                    state.bioFace = false
-                }
+        Line("بصمة الوش", if (faceEnabled && state.bioFace) "شغال" else "مقفول")
+        if (!faceEnabled) CardHint("الوش مش متاح: $faceReason")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SegBtn("شغال", faceEnabled && state.bioFace, enabled = faceEnabled) {
+                state.bioFace = true
             }
-        } else {
-            // مفيش مفتاح وش معطّل: سطر واحد بيقول الحقيقة وبس.
-            CardHint(faceReason ?: "الوش مش متاح للتطبيقات على الموبايل ده")
+            SegBtn("مقفول", !faceEnabled || !state.bioFace, enabled = faceEnabled) {
+                state.bioFace = false
+            }
         }
         CardHint(
             when (state.bioMode) {

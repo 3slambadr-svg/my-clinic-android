@@ -506,34 +506,16 @@ class AppState(
      * بيتطلب weak، وده **مش بيمنع الصباع** على الأجهزة اللي بتسجّل الاتنين في نفس الدرجة —
      * الواجهة بتقول ده، والكود مابيوعدش بيه.
      */
-    /**
-     * قراءة النظام مرة واحدة: فيه صباع (strong) وفيه بصمة/وش (weak). بتتقرا عند أول
-     * استخدام مش مع كل إعادة رسم، لأن `BiometricManager` كلامه ثابت على الجهاز.
-     */
-    private val bioProbeNow: BioProbe? by lazy { appContext?.let { bioProbe(it) } }
-
-    private val bioCaps: Pair<Boolean, Boolean> by lazy {
-        val probe = bioProbeNow ?: return@lazy(false to false)
-        (probe.strong == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS) to
-            (probe.weak == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS)
-    }
-
-    /** هل الوش متاح للتطبيقات على الجهاز ده — الموبايل اللي بيحجز الوش لنفسه بيرجع false. */
-    val bioFaceUsable: Boolean
-        get() = bioProbeNow?.let { faceUsableForApps(it) } == true
-
     val bioMode: BioMode?
-        get() = resolveBioMode(
+        get() = when {
             // البصمة مفتوحة للحساب اللي كتب باسوره آخر مرة بس (SPEC 239). من غير
-            // ده حساب تاني كان بيورث فتح بصمة الحساب اللي قبله.
-            armed = BioArm.armedFor(appContext, session.uid),
-            finger = bioFinger,
-            // مفتاح الوش بيتحسب بس لو الجهاز بيدي الوش للتطبيقات فعلاً: فيفو بتحجزه
-            // لنفسها، فمفيش زرار وش بيعمل حاجة ومفيش رسالة «مفيش بصمة» كمان.
-            face = bioFace && bioFaceUsable,
-            strongOk = bioCaps.first,
-            weakOk = bioCaps.second
-        )
+            // السطر ده حساب تاني كان بيورث فتح بصمة الحساب اللي قبله.
+            !BioArm.armedFor(appContext, session.uid) -> null
+            bioFinger && bioFace -> BioMode.BOTH
+            bioFinger -> BioMode.FINGER_ONLY
+            bioFace -> BioMode.FACE_ONLY
+            else -> null
+        }
 
     private var backgroundedAt = 0L
 
