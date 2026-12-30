@@ -135,9 +135,13 @@ fun AppUpdateHost(
             Button(
                 onClick = {
                     if (ready != null) {
-                        installApk(context, ready)
-                        // الملف مابيفضلش على الجهاز بعد ما المثبّت اتفتح.
-                        runCatching { ready.delete() }
+                        // لو المثبّت مافتحش، الملف **مايتمسحش** والمستخدم يشوف السبب —
+                        // بدل ما الزرار يبان كأنه ماداسش.
+                        val opened = installApk(context, ready)
+                        if (opened) runCatching { ready.delete() } else {
+                            error = "مش قادر أفتح شاشة التثبيت — جرّب تاني"
+                            return@Button
+                        }
                         downloaded = null
                     } else {
                         busy = true
@@ -177,25 +181,30 @@ fun AppUpdateHost(
     )
 }
 
-/** يفتح المثبّت، أو يوديه على «تثبيت تطبيقات مجهولة» لو الإذن مقفول. */
-fun installApk(context: Context, apk: File) {
+/**
+ * يفتح المثبّت، أو يوديه على «تثبيت تطبيقات مجهولة» لو الإذن مقفول.
+ *
+ * **بترجع `false` لما مايفتحش، مش بتسكت.** `runCatching` من غير تقرير خلّى عيب حقيقي
+ * (مسار الـFileProvider مش مطابق لمكان الملف) يبان كأن الزرار ماداسش: رن 52822487457،
+ * دوس «تثبيت» ومافيش أي حاجة بتحصل ومفيش أي رسالة.
+ */
+fun installApk(context: Context, apk: File): Boolean {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
         !context.packageManager.canRequestPackageInstalls()
     ) {
-        runCatching {
+        return runCatching {
             context.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
-        }
-        return
+        }.isSuccess
     }
-    runCatching {
+    return runCatching {
         val uri: Uri = FileProvider.getUriForFile(context, context.packageName + ".updates", apk)
         context.startActivity(
             Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-    }
+    }.isSuccess
 }

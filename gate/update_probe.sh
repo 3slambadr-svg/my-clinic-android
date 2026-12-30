@@ -8,7 +8,7 @@
 # الاستخدام: gate/update_probe.sh <old.apk> <expected-version-code> <out-dir>
 set -uo pipefail
 OLD="$1"; EXPECT="${2:-}"; OUT="${3:-/tmp/update-cycle}"
-PKG=com.drbadr.myclinic
+PKG="${PKG:-com.drbadr.myclinic}"
 ACT="$PKG/.MainActivity"
 mkdir -p "$OUT"
 FAILED=0
@@ -47,7 +47,9 @@ wait_for_text() { # <part> <seconds>
 say "== install the older build"
 adb install -r "$OLD" || { fail "the old build did not install"; exit 1; }
 adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES allow || true
-OLD_CODE=$(adb shell dumpsys package "$PKG" | grep -m1 versionCode | tr -dc '0-9')
+# السطر فيه `versionCode=499 minSdk=26 targetSdk=35` — `tr -dc 0-9` بيجمعهم كلهم
+# («4992635» في رن 52822487457). بناخد رقم versionCode بالظبط.
+OLD_CODE=$(adb shell dumpsys package "$PKG" | grep -m1 -o 'versionCode=[0-9]*' | cut -d= -f2)
 say "   installed versionCode=$OLD_CODE"
 
 say "== open it"
@@ -97,11 +99,24 @@ done
 sleep 8
 shot "06-after-install"
 
-NEW_CODE=$(adb shell dumpsys package "$PKG" | grep -m1 versionCode | tr -dc '0-9')
+NEW_CODE=$(adb shell dumpsys package "$PKG" | grep -m1 -o 'versionCode=[0-9]*' | cut -d= -f2)
 say "   versionCode after install = $NEW_CODE (expected ${EXPECT:-?})"
 
 if [ -n "${EXPECT:-}" ] && [ "$NEW_CODE" != "$EXPECT" ]; then
   fail "the installed version did not change: $OLD_CODE -> $NEW_CODE, expected $EXPECT"
 fi
+say "== open it again: the dialog must not come back"
+adb shell am force-stop "$PKG"
+sleep 1
+adb shell am start -n "$ACT" >/dev/null
+sleep 10
+shot "07-opened-again"
+if wait_for_text "فيه نسخة جديدة" 8; then
+  fail "the dialog came back after the update — the number in the APK or in the file is wrong"
+  shot "08-dialog-again"
+else
+  say "   no dialog: the installed build is now the published one"
+fi
+
 [ "$FAILED" = "0" ] && say "== OK: the app updated itself, $OLD_CODE -> $NEW_CODE"
 exit "$FAILED"

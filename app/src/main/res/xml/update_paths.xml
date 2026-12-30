@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- المكان اللي التحديث بيتنزّل فيه: مجلد الكاش بتاع التطبيق. مقفول على مجلد واحد
+<!-- المكان اللي التحديث بيتنزّل فيه: `filesDir/updates` (مش الكاش — الكاش بيتمسح
+     بين التنزيل والتثبيت). المسار لازم يطابق `File(context.filesDir, "updates")` في
+     UpdateDialog.kt بالحرف، وإلا المثبّت مايفتحش خالص. مقفول على مجلد واحد
      عشان مايفتحش أي ملف تاني على المستخدم. -->
 <paths>
-    <cache-path name="updates" path="updates/" />
+    <files-path name="updates" path="updates/" />
 </paths>
