@@ -7,7 +7,6 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.drbadr.myclinic.BuildConfig
@@ -52,22 +51,7 @@ object ReminderSchedule {
      * جدولتين يوميتين ثابتتين، كل واحدة بأول تأخير لحد ميعادها. مفيش سلسلة
      * بتعيد جدولة نفسها: جدولة داخل الشغل بتلغي نفسها في WorkManager.
      */
-    /**
-     * **ليه مفيش جدولة** — بيتعرض على شاشة الإشعارات بدل ما `ensure()` تسكت.
-     * الدكتور ٣١/١٢ ٠٠:٠٦: «التطبيق مبعتش حاجة خالص» — والسكوت هو اللي خلّى ده
-     * يوصل متأخر: `ensure()` كانت بترجع من غير ما تسجّل حاجة ومحدش عارف.
-     */
-    @Volatile
-    var lastSkip: String? = null
-        private set
-
     fun ensure(ctx: Context) {
-        lastSkip = when {
-            BuildConfig.READ_ONLY -> "النسخة دي قراءة فقط — التذكيرات مابتتسجلش فيها"
-            !Cloud.configured -> "إعدادات السحابة مش موجودة في النسخة دي — مفيش قراية ولا تذكير"
-            else -> null
-        }
-        if (lastSkip != null) return
         if (BuildConfig.READ_ONLY) return
         if (!Cloud.configured) return
         daily(ctx, MORNING, Reminders.MORNING_HOUR)
@@ -76,62 +60,6 @@ object ReminderSchedule {
         // **جدولة رابعة لمنتصف الليل** (قراره ٢٩/١٢): تقرير اليوم مكانه ٠٠:٠٠ مش ٩ بالليل.
         daily(ctx, NIGHT, Reminders.REPORT_HOUR)
     }
-
-    /** موعد واحد في الشاشة: اسمه، الميعاد الجاي، وهل النظام شايله فعلًا. */
-    data class Slot(val label: String, val next: String, val registered: Boolean)
-
-    /**
-     * حالة الجدولة كما هي عند النظام — مش كما يُفترض أن تكون.
-     *
-     * `getWorkInfosForUniqueWork(...).get()` بيسأل WorkManager نفسه؛ **بيتنادى من
-     * خيط خلفي** (الشاشة بتنده من `Dispatchers.IO`)، لأن النداء المتزامن على الخيط
-     * الرئيسي بيوقف الواجهة.
-     */
-    suspend fun status(ctx: Context): List<Slot> {
-        val now = ZonedDateTime.now()
-        fun next(hour: Int, minute: Int = 0): String {
-            var t = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
-            if (!t.isAfter(now)) t = t.plusDays(1)
-            return Fmt.date(t.toInstant()) + " · " + Fmt.time(t.toInstant())
-        }
-        return listOf(
-            Slot("تقرير اليوم", next(Reminders.REPORT_HOUR), registered(ctx, NIGHT)),
-            Slot("متابعات اليوم", next(Reminders.FOLLOWUP_HOUR, Reminders.FOLLOWUP_MINUTE), registered(ctx, FOLLOWUPS)),
-            Slot("تذكير الصبح", next(Reminders.MORNING_HOUR), registered(ctx, MORNING)),
-            Slot("التذكير المسائي", next(Reminders.EVENING_HOUR), registered(ctx, EVENING))
-        )
-    }
-
-    /**
-     * هل WorkManager شايل الشغل ده فعلًا؟
-     *
-     * `getWorkInfosForUniqueWork` بترجع `ListenableFuture` (Guava) — مش على الـclasspath
-     * هنا، والبناء وقف عليها (`Unresolved reference 'get'`). فبنقرا من الـLiveData،
-     * و`observeForever` لازم يتنادى من الخيط الرئيسي.
-     */
-    private suspend fun registered(ctx: Context, name: String): Boolean =
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-            kotlinx.coroutines.suspendCancellableCoroutine { cont ->
-                val live = runCatching {
-                    WorkManager.getInstance(ctx).getWorkInfosForUniqueWorkLiveData(name)
-                }.getOrNull()
-                if (live == null) {
-                    if (cont.isActive) cont.resume(false)
-                } else {
-                    val obs = object : androidx.lifecycle.Observer<List<WorkInfo>> {
-                        override fun onChanged(v: List<WorkInfo>?) {
-                            if (v == null) return
-                            live.removeObserver(this)
-                            if (cont.isActive) cont.resume(
-                                v.any { it.state != WorkInfo.State.CANCELLED && it.state != WorkInfo.State.FAILED }
-                            )
-                        }
-                    }
-                    live.observeForever(obs)
-                    cont.invokeOnCancellation { runCatching { live.removeObserver(obs) } }
-                }
-            }
-        }
 
     fun cancel(ctx: Context) {
         // نفس الحارس اللي في SyncSchedule.cancel: في الديمو/القراءة-فقط مفيش
