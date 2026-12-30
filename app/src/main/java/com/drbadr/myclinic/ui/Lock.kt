@@ -109,7 +109,7 @@ fun LockScreen(state: AppState) {
                     promptBiometric(activity, bio, onOk = { state.onUnlocked() },
                         onFail = { why -> message = why })
                 }
-            }) { Text("افتح ببصمتك أو وشك") }
+            }) { Text(bioButtonLabel(bio)) }
 
             message?.let {
                 Spacer(Modifier.height(12.dp))
@@ -180,11 +180,12 @@ fun bioProbe(context: Context): BioProbe {
 
 /** نصوص فحص ثابتة، منفصلة عن قراءة النظام عشان تتختبر على JVM. */
 fun bioProbeText(probe: BioProbe): List<String> = listOf(
-    "الصبع: ${if (probe.strong == BiometricManager.BIOMETRIC_SUCCESS) "متاح" else "مش متاح"}",
-    "الوش: ${when {
-        !probe.faceFeature -> "مفيش كاميرا وش"
-        probe.weak == BiometricManager.BIOMETRIC_SUCCESS -> "متاح"
-        else -> "التليفون مش بيسمح للتطبيقات تستخدمه"
+    "الصباع: ${if (probe.strong == BiometricManager.BIOMETRIC_SUCCESS) "متاح" else "مش متاح"}",
+    "الوش للتطبيقات: ${when {
+        probe.faceFeature && probe.weak == BiometricManager.BIOMETRIC_SUCCESS -> "متاح"
+        probe.faceFeature -> "الجهاز بيعلنه والتطبيقات مش مسموحة له"
+        probe.strong != BiometricManager.BIOMETRIC_SUCCESS -> "مش معلن، وهو المتاح (مفيش صباع)"
+        else -> "الجهاز مابيديهوش للتطبيقات"
     }}",
     "(strong=${probe.strong} weak=${probe.weak} face=${probe.faceFeature})"
 )
@@ -209,31 +210,53 @@ data class BioPromptSpec(
 )
 
 /**
- * الصباع لوحده: `STRONG` زي ما هو — **مش بنغيّره** عشان الأجهزة اللي فيها صباع متتكسروش.
- * الوش والاتنين: `WEAK` (الصباع بيدخل جوّاه لأن strong جزء من weak) + `DEVICE_CREDENTIAL`،
- * فالجهاز اللي مالوش صباع يفتح بالوش، واللي وشه class 1 (مش weak) يفتح برقم الجهاز.
+ * هل الوش متاح للتطبيقات على الجهاز ده.
+ *
+ * أندرويد مابيدّيش سؤال «فيه وش متسجل؟» — اللي بيديه: هل الجهاز بيعلن كاميرا وش
+ * (`FEATURE_FACE`)، وهل فيه بصمة weak. فأجهزة زي فيفو بتحجز الوش لنفسها ومابتعلنهوش
+ * للتطبيقات: عندها صباع (strong) ومالهاش weak للوش → بنعتبر الوش مش متاح ونسكت.
+ * والجهاز اللي مالوش صباع خالص (التاب) الوش عنده هو المتاح الوحيد → بنعتبره متاح
+ * حتى لو ماعلنش، لأن مفيش حاجة تانية تفتح.
  */
-fun bioPromptSpec(mode: BioMode): BioPromptSpec = when (mode) {
-    BioMode.FINGER_ONLY -> BioPromptSpec(
+fun faceUsableForApps(probe: BioProbe): Boolean =
+    probe.faceFeature || probe.strong != BiometricManager.BIOMETRIC_SUCCESS
+
+/**
+ * الطلب النهائي من النظام، أو `null` لو مفيش حاجة تتطلب.
+ *
+ * - الصباع لوحده: `STRONG` زي ما هو — الأجهزة اللي فيها صباع مابتتغيرش.
+ * - الوش / الاتنين وفيه weak: `WEAK` بس، فالسامسونج بيعرض اختيار «وش أو صباع» زي
+ *   ما هو، والتاب بيعرض الوش.
+ * - الوش / الاتنين ومفيش weak بس الجهاز متقفل برقم: `DEVICE_CREDENTIAL` — ده آخر
+ *   طريق، وبيتعرض لما الوش class 1 (النظام مش بيسمح للتطبيقات تستخدمه).
+ */
+fun bioPromptSpec(mode: BioMode, weakOk: Boolean, deviceSecure: Boolean): BioPromptSpec? = when {
+    mode == BioMode.FINGER_ONLY -> BioPromptSpec(
         allowed = BiometricManager.Authenticators.BIOMETRIC_STRONG,
         title = "افتح My clinic",
         subtitle = "بصمة الصباع",
         negative = "بالباسورد"
     )
-    BioMode.FACE_ONLY -> BioPromptSpec(
-        allowed = BiometricManager.Authenticators.BIOMETRIC_WEAK or
-            BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+    weakOk -> BioPromptSpec(
+        allowed = BiometricManager.Authenticators.BIOMETRIC_WEAK,
         title = "افتح My clinic",
-        subtitle = "الوش",
+        subtitle = if (mode == BioMode.FACE_ONLY) "الوش" else "الوش أو الصباع",
+        negative = "بالباسورد"
+    )
+    deviceSecure -> BioPromptSpec(
+        allowed = BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+        title = "افتح My clinic",
+        subtitle = "رقم فتح الموبايل",
         negative = null
     )
-    BioMode.BOTH -> BioPromptSpec(
-        allowed = BiometricManager.Authenticators.BIOMETRIC_WEAK or
-            BiometricManager.Authenticators.DEVICE_CREDENTIAL,
-        title = "افتح My clinic",
-        subtitle = "الوش أو الصباع",
-        negative = null
-    )
+    else -> null
+}
+
+/** نص زرار الفتح: بيقول اللي الجهاز بيعمله فعلاً، مش الاتنين على طول. */
+fun bioButtonLabel(mode: BioMode): String = when (mode) {
+    BioMode.FINGER_ONLY -> "افتح ببصمة صباعك"
+    BioMode.FACE_ONLY -> "افتح بوشك"
+    BioMode.BOTH -> "افتح ببصمتك أو وشك"
 }
 
 /**
@@ -264,9 +287,20 @@ fun resolveBioMode(
 
 /** هل الجهاز بيدعم الوضع المطلوب تحديداً (الصباع لوحده محتاج strong). */
 fun canUseBiometric(context: Context, mode: BioMode): Boolean {
-    val mgr = BiometricManager.from(context)
-    return mgr.canAuthenticate(bioPromptSpec(mode).allowed) == BiometricManager.BIOMETRIC_SUCCESS
+    val probe = bioProbe(context)
+    val spec = bioPromptSpec(
+        mode,
+        weakOk = probe.weak == BiometricManager.BIOMETRIC_SUCCESS,
+        deviceSecure = deviceIsSecure(context)
+    ) ?: return false
+    return BiometricManager.from(context).canAuthenticate(spec.allowed) ==
+        BiometricManager.BIOMETRIC_SUCCESS
 }
+
+/** الجهاز متقفل برقم/PIN/نمط؟ ده اللي بيسمح بـ`DEVICE_CREDENTIAL`. */
+fun deviceIsSecure(context: Context): Boolean =
+    (context.getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager)
+        ?.isDeviceSecure == true
 
 fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (String) -> Unit) =
     promptBiometric(activity, BioMode.BOTH, onOk, onFail)
@@ -301,7 +335,20 @@ fun promptBiometric(
             }
         }
     )
-    val spec = bioPromptSpec(mode)
+    val spec = bioPromptSpec(
+        mode,
+        weakOk = bioProbe(activity).weak == BiometricManager.BIOMETRIC_SUCCESS,
+        deviceSecure = deviceIsSecure(activity)
+    ) ?: run {
+        onFail(
+            when (mode) {
+                BioMode.FINGER_ONLY -> "مفيش بصمة صباع متسجلة على الموبايل — سجّلها من إعدادات الجهاز، أو ادخل بالباسورد"
+                BioMode.FACE_ONLY -> "مفيش وش متسجل على الموبايل — سجّله من إعدادات الجهاز، أو ادخل بالباسورد"
+                BioMode.BOTH -> "مفيش بصمة ولا وش متسجل على الموبايل — سجّل واحد منهم، أو ادخل بالباسورد"
+            }
+        )
+        return
+    }
     val builder = BiometricPrompt.PromptInfo.Builder()
         .setTitle(spec.title)
         .setSubtitle(spec.subtitle)

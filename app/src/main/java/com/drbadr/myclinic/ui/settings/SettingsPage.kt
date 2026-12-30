@@ -67,6 +67,7 @@ import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ThemeMode
 import com.drbadr.myclinic.ui.bioProbe
+import com.drbadr.myclinic.ui.faceUsableForApps
 import com.drbadr.myclinic.ui.bioProbeText
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.screenBottomInset
@@ -407,13 +408,15 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
     // (weak). `FEATURE_FACE` مش معيار — أجهزة كتير الوش فيها شغال ومابتعلنش عنه،
     // والاعتماد عليه هو اللي قفل مفتاح الوش على تاب الدكتور. بيفضل معروض في سطر
     // الفحص تحت للمعلومة بس.
-    val faceEnabled = probe?.let {
-        it.weak == BiometricManager.BIOMETRIC_SUCCESS
-    } == true
+    // الوش بيتعرض بس لو الجهاز بيديه للتطبيقات فعلاً. الموبايل اللي بيحجز الوش
+    // لنفسه (فيفو) مالوش مفتاح وش معطّل ولا رسالة خطأ — بنقول اللي متاح وبس.
+    val faceUsable = probe?.let { faceUsableForApps(it) } == true
+    val faceEnabled = faceUsable && probe?.weak == BiometricManager.BIOMETRIC_SUCCESS
     val faceReason = when {
         probe == null -> "مش قادرين نفحص القفل دلوقتي"
+        !faceUsable -> "الموبايل ده مابيدّيش التطبيقات الوش — القفل بيفتح بالصباع"
         probe.weak != BiometricManager.BIOMETRIC_SUCCESS ->
-            "النظام مش لاقي بصمة ولا وش متسجل — سجّل الوش من إعدادات الجهاز الأول"
+            "النظام مش لاقي وش متسجل — سجّله من إعدادات الجهاز الأول"
         else -> null
     }
     // ممنوع نقفل مفتاح الوش من هنا. الفحص ده بيقرا إيه اللي النظام **بيسمح** بيه للتطبيقات،
@@ -450,15 +453,20 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
             SegBtn("شغال", state.bioFinger) { state.bioFinger = true }
             SegBtn("مقفول", !state.bioFinger) { state.bioFinger = false }
         }
-        Line("بصمة الوش", if (faceEnabled && state.bioFace) "شغال" else "مقفول")
-        if (!faceEnabled) CardHint("الوش مش متاح: $faceReason")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SegBtn("شغال", faceEnabled && state.bioFace, enabled = faceEnabled) {
-                state.bioFace = true
+        if (faceUsable) {
+            Line("بصمة الوش", if (faceEnabled && state.bioFace) "شغال" else "مقفول")
+            if (!faceEnabled) CardHint(faceReason ?: "الوش مش متاح")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SegBtn("شغال", faceEnabled && state.bioFace, enabled = faceEnabled) {
+                    state.bioFace = true
+                }
+                SegBtn("مقفول", !faceEnabled || !state.bioFace, enabled = faceEnabled) {
+                    state.bioFace = false
+                }
             }
-            SegBtn("مقفول", !faceEnabled || !state.bioFace, enabled = faceEnabled) {
-                state.bioFace = false
-            }
+        } else {
+            // مفيش مفتاح وش معطّل: سطر واحد بيقول الحقيقة وبس.
+            CardHint(faceReason ?: "الوش مش متاح للتطبيقات على الموبايل ده")
         }
         CardHint(
             when (state.bioMode) {

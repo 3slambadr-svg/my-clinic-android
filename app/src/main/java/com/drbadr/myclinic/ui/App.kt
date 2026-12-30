@@ -510,15 +510,17 @@ class AppState(
      * قراءة النظام مرة واحدة: فيه صباع (strong) وفيه بصمة/وش (weak). بتتقرا عند أول
      * استخدام مش مع كل إعادة رسم، لأن `BiometricManager` كلامه ثابت على الجهاز.
      */
+    private val bioProbeNow: BioProbe? by lazy { appContext?.let { bioProbe(it) } }
+
     private val bioCaps: Pair<Boolean, Boolean> by lazy {
-        val ctx = appContext
-        if (ctx == null) false to false
-        else {
-            val probe = bioProbe(ctx)
-            (probe.strong == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS) to
-                (probe.weak == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS)
-        }
+        val probe = bioProbeNow ?: return@lazy(false to false)
+        (probe.strong == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS) to
+            (probe.weak == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS)
     }
+
+    /** هل الوش متاح للتطبيقات على الجهاز ده — الموبايل اللي بيحجز الوش لنفسه بيرجع false. */
+    val bioFaceUsable: Boolean
+        get() = bioProbeNow?.let { faceUsableForApps(it) } == true
 
     val bioMode: BioMode?
         get() = resolveBioMode(
@@ -526,7 +528,9 @@ class AppState(
             // ده حساب تاني كان بيورث فتح بصمة الحساب اللي قبله.
             armed = BioArm.armedFor(appContext, session.uid),
             finger = bioFinger,
-            face = bioFace,
+            // مفتاح الوش بيتحسب بس لو الجهاز بيدي الوش للتطبيقات فعلاً: فيفو بتحجزه
+            // لنفسها، فمفيش زرار وش بيعمل حاجة ومفيش رسالة «مفيش بصمة» كمان.
+            face = bioFace && bioFaceUsable,
             strongOk = bioCaps.first,
             weakOk = bioCaps.second
         )
