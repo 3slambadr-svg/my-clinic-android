@@ -4,8 +4,10 @@ import android.graphics.Bitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.drbadr.myclinic.ui.LightPalette
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,14 +97,13 @@ class BottomBarBandTest : LayoutTestBase() {
                     "draws the active label only, so the row is measured on the tabs"
             )
         }
-        val row = labels.ifEmpty { tabs }
-        // الثيم بيتغيّر بكسلات مش نصوص: `settleScreen` بتشوف الشجرة ساكنة والشفافية لسه
-        // بتتحرك، وصورة في وسط التلاشي بتقيس لون مش موجود بعد ما التلاشي يخلص. الرقم
-        // بيستنى البكسلات تسكن فعليًا، ولو ماسكنتش بيقول «ماتقاسش» بدل ما يحكم على الشريط
-        // بلون نص الطريق.
+        // ---- **من تحت الحباية لآخر الشاشة، من غير فراغ** (قرار إسلام ٣٠/١٢).
+        // النافذة القديمة كانت بتقف عند أسفل التسميات + ٢٤px (≈١٢١٤)، وفحص الشريطين
+        // بيبدأ عند ١٢٣٢ — يعني ١٢١٥–١٢٣١ ماكانش بيغطيها أي فحص، وهي بالظبط اللي تحت
+        // الحباية. المدى هنا متصل: أول صف تحت الحباية، لآخر صف في الصورة.
         if (!awaitSteadyFrame(screen)) {
             problem(
-                "$screen: the pixels were still changing when the band was measured — a capture " +
+                "$screen: the pixels were still changing when the strip was measured — a capture " +
                     "taken mid-fade is not a colour verdict"
             )
             finish(screen)
@@ -110,47 +111,68 @@ class BottomBarBandTest : LayoutTestBase() {
         }
         val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
         if (bmp == null) {
-            problem("$screen: the screen could not be captured, so nothing about the band was measured")
+            problem("$screen: the screen could not be captured, so nothing under the capsule was measured")
             finish(screen)
             return
         }
-        // الإحداثيات: boundsInWindow هي اللي الصورة بتتكلم بيها. boundsInRoot ناقصة
-        // شريط الحالة، فكل قياس كان بيطلع شريط كامل فوق مكانه (اتقاس: ٤٨ بكسل
-        // على ٣٢٠dpi، وهو نفسه ارتفاع شريط الحالة).
-        val top = row.minOf { it.boundsInWindow.top }.toInt()
-        val bottom = row.maxOf { it.boundsInWindow.bottom }.toInt()
-        val left = row.minOf { it.boundsInWindow.left }.toInt()
-        val right = row.maxOf { it.boundsInWindow.right }.toInt()
-        // الشريط هو أسطع امتداد أفقي جوه البار. بنلاقيه بدل ما نفترض صفّه، وبنسجّل
-        // صفّه وسُمكه بالبكسل وفرقه عن الصف اللي فوقه واللي تحته — عشان يتفرّق
-        // شريط ٢٣ بكسل بحواف حادة من خط حد ٤ بكسل من غير ما حد يفتح الصورة.
-        var bestY = -1
-        var best = -1
-        for (y in (top - 60)..(bottom + 24)) {
-            val m = medianLine(bmp, y, left, right)
-            if (m > best) { best = m; bestY = y }
+        // **بره الحباية أفقيًا**: حرف الحباية (١٫٢dp عند ٠٫٢٨) تصميم مقبول، مش شريط،
+        // فمابيتقاسش. الشريط الحقيقي بيعدّي بعرض الشاشة فبيبان بره الحباية عادي.
+        val pill = rule.onNodeWithTag("bottom-bar-pill").fetchSemanticsNode().boundsInWindow
+        val pillL = pill.left.toInt()
+        val pillR = pill.right.toInt()
+        val leftStrip = 2 to (pillL - 10)
+        val rightStrip = (pillR + 10) to (bmp.width - 3)
+        val left: Int
+        val right: Int
+        if ((leftStrip.second - leftStrip.first) >= (rightStrip.second - rightStrip.first)) {
+            left = leftStrip.first; right = leftStrip.second
+        } else {
+            left = rightStrip.first; right = rightStrip.second
         }
-        var runTop = bestY
-        var runBottom = bestY
-        if (bestY >= 0) {
-            while (runTop - 1 >= top - 60 && medianLine(bmp, runTop - 1, left, right) >= best - 2) runTop--
-            while (runBottom + 1 <= bottom + 24 && medianLine(bmp, runBottom + 1, left, right) >= best - 2) runBottom++
+        val firstY = (pill.bottom.toInt() + 1).coerceIn(0, bmp.height - 1)
+        val lastY = bmp.height - 1
+        val rowLuma = IntArray(lastY - firstY + 1) { medianLine(bmp, firstY + it, left, right) }
+        val sorted = rowLuma.sorted()
+        val bg = if (sorted.isEmpty()) -1 else sorted[sorted.size / 2]
+        var maxL = -1
+        var maxY = -1
+        for (i in rowLuma.indices) {
+            if (rowLuma[i] > maxL) { maxL = rowLuma[i]; maxY = firstY + i }
         }
-        val above = medianLine(bmp, runTop - 3, left, right)
-        val below = medianLine(bmp, runBottom + 3, left, right)
+        // **لون p.bg نفسه**: الشريط اللي الدكتور شافه كان (244,246,248) بالظبط — لون اللوحة.
+        val pbg = LightPalette.bg
+        val pbgR = (pbg.red * 255).toInt()
+        val pbgG = (pbg.green * 255).toInt()
+        val pbgB = (pbg.blue * 255).toInt()
+        val sampleX = ((left + right) / 2).coerceIn(0, bmp.width - 1)
+        var pbgRow = -1
+        for (y in firstY..lastY) {
+            val px = bmp.getPixel(sampleX, y)
+            val r = (px shr 16) and 0xFF
+            val g = (px shr 8) and 0xFF
+            val b = px and 0xFF
+            if (Math.abs(r - pbgR) <= 2 && Math.abs(g - pbgG) <= 2 && Math.abs(b - pbgB) <= 2) {
+                pbgRow = y
+                break
+            }
+        }
         log(
-            "BAND screen theme=day was=$themeWas run=${runTop}..${runBottom} height=${runBottom - runTop + 1}px " +
-                "peak=$best above=$above below=$below deltaAbove=${best - above} deltaBelow=${best - below} " +
-                "labels=${top}..${bottom} x=$left..$right"
+            "BAND under-pill theme=day was=$themeWas y=$firstY..$lastY rows=${lastY - firstY + 1} " +
+                "max=$maxL at=${maxY}px bg=$bg delta=${maxL - bg} " +
+                "pbg=$pbgR,$pbgG,$pbgB pbgRow=$pbgRow pillBottom=${pill.bottom.toInt()} x=$left..$right"
         )
         shot("bottom-bar-band")
-        if (best < 0 || above < 0 || below < 0) {
-            problem("$screen: a sample row fell outside the frame, so the band was not measured")
-        } else if (best - above > 6 && best - below > 6) {
+        if (bg < 0 || maxL < 0) {
+            problem("$screen: a sample row fell outside the frame, so the strip under the capsule was not measured")
+        } else if (maxL - bg > 6) {
             problem(
-                "$screen: a ${runBottom - runTop + 1}px band at y=$runTop..$runBottom is ${best - above} " +
-                    "units lighter than the row above it and ${best - below} lighter than the row below it — " +
-                    "that is the pale band, and it is not the indicator's edge"
+                "$screen: row y=$maxY inside $firstY..$lastY is ${maxL - bg} units lighter than the app " +
+                    "background ($maxL vs $bg) — that is a pale strip under the capsule"
+            )
+        } else if (pbgRow >= 0) {
+            problem(
+                "$screen: row y=$pbgRow inside $firstY..$lastY is painted exactly with p.bg " +
+                    "($pbgR,$pbgG,$pbgB) — a system bar band is showing through under the capsule"
             )
         }
         finish("$screen [theme=day, was=$themeWas]")

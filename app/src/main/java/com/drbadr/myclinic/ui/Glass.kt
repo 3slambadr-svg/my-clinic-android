@@ -339,7 +339,13 @@ fun FrostedPanel(
                 // عمدًا — أسود على صفحة سودا بيبان خرم مش لوح.
                 drawRect(
                     brush = Brush.verticalGradient(
-                        listOf(base.copy(alpha = veil), base.copy(alpha = veil - GlassSpec.VEIL_STEP))
+                        // التدرّج بينزل بـ`VEIL_STEP` عشان يبان «سطح». لما الطلب مصمت
+                        // (`veil = 1f`) النزول ده كان بيخلّي القاع ٠٫٩٤، يعني ٦٪ من النص
+                        // اللي ورا بيبان في آخر اللوح. مصمت يعني مصمت: القاع ١ برضه.
+                        listOf(
+                            base.copy(alpha = veil),
+                            base.copy(alpha = if (veil >= 1f) 1f else (veil - GlassSpec.VEIL_STEP).coerceAtLeast(0f))
+                        )
                     ),
                     size = size
                 )
