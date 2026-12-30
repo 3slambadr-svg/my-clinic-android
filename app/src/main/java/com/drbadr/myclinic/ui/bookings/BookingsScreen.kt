@@ -28,6 +28,8 @@ import androidx.compose.foundation.verticalScroll
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.GlassBackdrop
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -1212,30 +1214,55 @@ internal fun CheckoutDialog(
                         style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
                     )
                     Spacer(Modifier.height(10.dp))
-                    // **الحساب كله قدامه وهو واقف** (طلبه ٣٠/١٢): السعر · الخصم ·
-                    // المطلوب · المدفوع · اللي عليه من قبل · الإجمالي بعد كده. كلهم من
-                    // نفس الحالة اللي الخانات بتكتب فيها، فبيتحدّثوا مع كل حرف.
+                    // **الحساب قدامه وهو واقف، والرقم اللي بيطالب بيه هو البطل** (طلبه
+                    // ٣٠/١٢ ١٧:٥٥: «أقدر أعرف عليه فلوس كام عشان أطالبه وأحاسبه، وتتكتب
+                    // بخط واضح»). الرقم الكبير = الإجمالي بعد كده، وتحته «عليه من قبل»،
+                    // والباقي (سعر/خصم/مطلوب/مدفوع) سطور صغيرة تحته.
                     if (canMoney) {
                         val before = money.balance(booking.patientId)
                         val paidNow = round2(amountOf(paidText))
-                        val rows = listOf(
-                            "السعر" to Fmt.money(grossTotal),
-                            "الخصم" to Fmt.money(discount),
-                            "المطلوب" to Fmt.money(totalDue),
-                            "المدفوع" to Fmt.money(paidNow),
-                            "عليه من قبل" to money.owed(before),
-                            "الإجمالي بعد كده" to money.owed(
-                                com.drbadr.myclinic.core.balanceAfter(before, totalDue, paidNow)
-                            )
-                        )
-                        Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                            rows.forEach { (label, value) ->
-                                Row(
-                                    Modifier.fillMaxWidth().padding(vertical = 1.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(label, style = TextStyle(fontSize = TS.secondary, color = p.muted))
-                                    Text(value, style = TextStyle(fontSize = TS.secondary, color = p.text, fontWeight = FontWeight.Bold))
+                        val after = com.drbadr.myclinic.core.balanceAfter(before, totalDue, paidNow)
+                        Card(
+                            Modifier.fillMaxWidth().padding(top = 8.dp),
+                            colors = CardDefaults.cardColors(containerColor = p.accentWeak)
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                Text(
+                                    "الإجمالي عليه بعد كده",
+                                    style = TextStyle(fontSize = TS.secondary, color = p.muted)
+                                )
+                                Text(
+                                    money.owed(after),
+                                    style = TextStyle(
+                                        fontSize = TS.bigMoney + 8.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (after > 0) p.danger else p.ok
+                                    ),
+                                    modifier = Modifier.testTag("checkout_after")
+                                )
+                                Text(
+                                    "عليه من قبل: " + money.owed(before),
+                                    style = TextStyle(
+                                        fontSize = TS.hero,
+                                        fontWeight = FontWeight.Bold,
+                                        color = p.text
+                                    ),
+                                    modifier = Modifier.testTag("checkout_before")
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                listOf(
+                                    "السعر" to Fmt.money(grossTotal),
+                                    "الخصم" to Fmt.money(discount),
+                                    "المطلوب" to Fmt.money(totalDue),
+                                    "المدفوع" to Fmt.money(paidNow)
+                                ).forEach { (label, value) ->
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(vertical = 1.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(label, style = TextStyle(fontSize = TS.meta, color = p.muted))
+                                        Text(value, style = TextStyle(fontSize = TS.meta, color = p.text))
+                                    }
                                 }
                             }
                         }

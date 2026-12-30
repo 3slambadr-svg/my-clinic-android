@@ -52,6 +52,18 @@ class CheckoutBalanceTest {
     }
 
     @Test
+    fun the_same_rule_holds_on_the_account_payment_path() {
+        // «دفعة على الحساب»: حجز سعره صفر (اتخلص قبل كده)، الدكتور بيدفع مبلغ وبيعمل خصم.
+        // نفس المعادلة، ونفس الشرط: الخصم مايتوهش لما مفيش خدمة تتسعّر.
+        val w = checkoutWrite(price = 0.0, discount = 150.0, serviceGross = 0.0)
+        assertEquals(0.0, w.visitDiscount, 0.001)
+        assertEquals("الخصم على الحساب", 150.0, w.accountDiscount, 0.001)
+        // عليه ٤٠٠، دفع ٥٠، خصم ١٥٠ → لسه عليه ٢٠٠
+        val after = balanceAfter(before = 400_00L, charge = w.net, paid = 50.0) - 150_00L
+        assertEquals(200_00L, after)
+    }
+
+    @Test
     fun paying_more_than_due_leaves_a_credit() {
         // دفع ٣٠٠ على مطلوب ١٠٠ وعليه ٥٠ → يبقى له ١٥٠ (سالب = له، مش صفر)
         assertEquals(-150_00L, balanceAfter(before = 50_00L, charge = 100.0, paid = 300.0))
