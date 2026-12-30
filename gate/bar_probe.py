@@ -100,8 +100,13 @@ def main():
     ap.add_argument("--package", default="com.drbadr.myclinic.demo")
     ap.add_argument("--out", default="/tmp/bar-probe")
     ap.add_argument("--settle", type=float, default=1.6)
+    ap.add_argument("--rx", action="store_true",
+                    help="بدل الشريط: افتح روشتة من «المزيد → الروشتات → فتح» وقيس صف الأزرار")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
+
+    if args.rx:
+        return rx_phase(args)
 
     rows = []
     root = dump(os.path.join(args.out, "ui_start.xml"))
@@ -190,6 +195,71 @@ def main():
             ", ".join(r["new_texts"][:4]) or "—"))
     for k, v in edges.items():
         print("| المرضى (%s) | %s | %s | — |" % (k, v["tap"], "أيوه" if v["navigated"] else "لأ"))
+    return 0
+
+
+
+
+def tap_label(ns, label, settle):
+    """يدوس على نصّ بالمركز بتاع أقرب أب قابل للضغط (النص في Compose مش قابل للضغط)."""
+    b = find_tab(ns, label)
+    if not b:
+        return False
+    adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
+    time.sleep(settle)
+    return True
+
+
+def rx_phase(args):
+    """الشاشة اللي الدكتور شافها: صف «واتساب · انسخ الروشتة · إغلاق» فوق البار ولا مدفون.
+
+    بيتحرك بالمسارات الحقيقية: المزيد → الروشتات → أول صف (وصفه «فتح»)، ويسجّل لكل عنصر
+    حدوده، وحد البار (أعلى تاب في الشريط)، وهل العنصر تحت البار ولا فوقه.
+    """
+    out = args.out
+    os.makedirs(out, exist_ok=True)
+    log = []
+    if not tap_label(nodes(dump(os.path.join(out, "rx_00_home.xml")) or ET.Element("x")), "المزيد", args.settle):
+        print("RXPROBE FAIL «المزيد» مش موجود على الشاشة اللي بدأنا منها", flush=True)
+        return 1
+    if not tap_label(nodes(dump(os.path.join(out, "rx_01_more.xml")) or ET.Element("x")), "الروشتات", args.settle):
+        print("RXPROBE FAIL «الروشتات» مش موجود في «المزيد»", flush=True)
+        return 1
+    ns = nodes(dump(os.path.join(out, "rx_02_list.xml")) or ET.Element("x"))
+    opened = False
+    for n in ns:
+        if n["desc"] == "فتح" and n["clickable"]:
+            adb("shell", "input", "tap", str((n["bounds"][0] + n["bounds"][2]) // 2),
+                str((n["bounds"][1] + n["bounds"][3]) // 2))
+            time.sleep(args.settle + 0.8)
+            opened = True
+            break
+    shot(os.path.join(out, "rx_03_view.png"))
+    root = dump(os.path.join(out, "rx_03_view.xml"))
+    ns = nodes(root) if root is not None else []
+    if not opened:
+        print("RXPROBE FAIL مفيش صف بوصفه «فتح» — مش عارفين نفتح روشتة", flush=True)
+        return 1
+
+    bar_top = min((n["bounds"][1] for n in ns if n["text"] in TABS), default=None)
+    wanted = ["واتساب", "انسخ الروشتة", "إغلاق", "حفظ PDF", "طباعة", "المريض ملوش رقم مسجّل", "ضيف رقم"]
+    for w in wanted:
+        hit = next((n for n in ns if n["text"] == w), None)
+        if hit is None:
+            log.append({"text": w, "present": False})
+            print("RXPROBE %-22s present=NO" % w, flush=True)
+            continue
+        buried = bar_top is not None and hit["bounds"][3] > bar_top
+        log.append({"text": w, "present": True, "bounds": hit["bounds"], "buried": buried})
+        print("RXPROBE %-22s bounds=%s buried_under_bar=%s" % (w, hit["bounds"], buried), flush=True)
+
+    row = {"bar_top": bar_top, "items": log,
+           "all_three_visible": all(any(i.get("text") == w and i.get("present") and not i.get("buried")
+                                        for i in log)
+                                    for w in ("انسخ الروشتة", "إغلاق"))}
+    with open(os.path.join(out, "rx-probe.json"), "w", encoding="utf-8") as f:
+        json.dump(row, f, ensure_ascii=False, indent=1)
+    print("RXPROBE all_three_visible=%s bar_top=%s" % (row["all_three_visible"], bar_top), flush=True)
     return 0
 
 

@@ -10,13 +10,26 @@ name: bar-probe
 on:
   workflow_dispatch:
   push:
-    branches: [ 'bar/**' ]
+    branches: [ 'bar/**', 'rx/**' ]
 
 jobs:
   probe:
-    name: bar-probe · api35-pixel7
+    # فرع `rx/**` بيقيس شاشة الروشتة على api30 وapi29 (اللي الدكتور شافهم)؛
+    # فرع `bar/**` بيقيس الشريط على api35. نفس الملف، وضعين.
+    name: probe · ${{ startsWith(github.ref_name, 'rx/') && 'rx api30+api29' || 'bar api35' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ startsWith(github.ref_name, 'rx/') && fromJSON('[30, 29]') || fromJSON('[35]') }}
+        include:
+          - api: 30
+            profile: pixel_4
+          - api: 29
+            profile: pixel_2
+          - api: 35
+            profile: pixel_7
     concurrency:
       group: bar-probe-${{ github.ref }}
       cancel-in-progress: false
@@ -45,13 +58,13 @@ jobs:
       - name: Build the demo APK
         run: gradle :app:assembleDemo --no-daemon
 
-      - name: Boot the emulator and probe the bar
+      - name: Boot the emulator and probe
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
-          profile: pixel_7
+          profile: ${{ matrix.profile }}
           cores: 4
           ram-size: 2048M
           emulator-boot-timeout: 900
@@ -64,7 +77,7 @@ jobs:
             adb install -r app/build/outputs/apk/demo/app-demo.apk;
             adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity;
             sleep 12;
-            python3 gate/bar_probe.py --package com.drbadr.myclinic.demo --out /tmp/bar-probe;
+            python3 gate/bar_probe.py --package com.drbadr.myclinic.demo --out /tmp/bar-probe ${{ startsWith(github.ref_name, 'rx/') && '--rx' || '' }};
             RC=$?; adb shell 'find /sdcard -name "*.png" -newermt "-20 minutes" 2>/dev/null | head -5'; exit $RC
 
       - name: Show the table
@@ -74,7 +87,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bar-probe-${{ github.sha }}
+          name: probe-${{ matrix.api }}-${{ github.sha }}
           path: /tmp/bar-probe
           if-no-files-found: error
           retention-days: 14
