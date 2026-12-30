@@ -48,7 +48,16 @@ data class Palette(
     val glassSheen: Color,
     val glassEdge: Color,
     val glassFoot: Color,
-    val glassShadow: Color
+    val glassShadow: Color,
+    /**
+     * ورق وحبر رمز التحميل — **أبيض وأسود في الوضعين، مش من ألوان الصفحة**.
+     *
+     * الماسح بيقرا التباين مش الجمال: رمز بألوان الوضع الليلي (سطح غامق وحبر فاتح)
+     * بيترفض أو بيتقراش غلط على كاميرات كتير. فاللونين ثابتين بقرار، ومكانهم هنا
+     * عشان البوابة S21 تقراهم من اللوحة مش أرقام في نص الشاشة.
+     */
+    val qrPaper: Color,
+    val qrInk: Color
 )
 
 val LightPalette = Palette(
@@ -83,6 +92,8 @@ val LightPalette = Palette(
     // سُمك نهارًا: خط دافي غامق، مش أسود صريح — أسود على لوح لبن بيبان حبر.
     glassFoot = Color(0xFF3A3228),
     glassShadow = Color(0xFF000000)
+    qrPaper = Color(0xFFFFFFFF),
+    qrInk = Color(0xFF000000)
 )
 
 val DarkPalette = Palette(
@@ -114,6 +125,8 @@ val DarkPalette = Palette(
     // وسُمكه ليلًا: خط أبيض خافت — أسود على لوح غامق مابيبانش أصلاً.
     glassFoot = Color(0xFFFFFFFF),
     glassShadow = Color(0xFF000000)
+    qrPaper = Color(0xFFFFFFFF),
+    qrInk = Color(0xFF000000)
 )
 
 val LocalPalette = staticCompositionLocalOf { LightPalette }

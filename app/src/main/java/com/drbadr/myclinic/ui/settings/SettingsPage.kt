@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -1014,7 +1013,7 @@ fun QrCard(ctx: Context, say: (String) -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White)
+                .background(p.qrPaper)
                 .padding(12.dp)
                 .clickable { openInBrowser() },
             contentAlignment = Alignment.Center
@@ -1022,11 +1021,11 @@ fun QrCard(ctx: Context, say: (String) -> Unit) {
             Canvas(Modifier.size(220.dp)) {
                 val n = matrix.size
                 val cell = size.minDimension / n
-                drawRect(Color.White, size = size)
+                drawRect(p.qrPaper, size = size)
                 for (r in 0 until n) for (c in 0 until n) {
                     if (matrix[r][c]) {
                         drawRect(
-                            color = Color.Black,
+                            color = p.qrInk,
                             topLeft = Offset(c * cell, r * cell),
                             size = Size(cell + 0.5f, cell + 0.5f)
                         )
