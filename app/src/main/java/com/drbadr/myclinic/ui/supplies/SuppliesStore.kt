@@ -163,8 +163,14 @@ class SuppliesLocal(private val repo: ClinicRepo) {
 
     fun deletePay(id: String): WriteReceipt = repo.deleteStorePay(id)
 
-    /** قراءة الاستورات ودفعاتها مرة واحدة عند فتح الشاشة — مش مع فتح التطبيق. */
-    fun load(onDone: () -> Unit) = repo.loadStores { onDone() }
+    /**
+     * قراءة الاستورات ودفعاتها مرة واحدة عند فتح الشاشة — مش مع فتح التطبيق.
+     *
+     * **بترجّع نجحت ولا لأ**، والشاشة محتاجة الرقم ده: قايمة فاضية من المستودع
+     * معناها حاجتين مختلفتين — «مفيش استورات» و«القراية فشلت». من غير الإشارة دي
+     * الاتنين بيتكتبوا «0 استور» على الشاشة، والدكتور مايعرفش يفرّق.
+     */
+    fun load(onDone: (Boolean) -> Unit) = repo.loadStores(onDone)
 
     /** نص رسالة الطلب: `supplyTemplate` من مستند العيادة، والافتراضي زي الصفحة (SPEC ح11). */
     fun template(): String = repo.supplyTemplate().ifBlank { DEFAULT_SUPPLY_TEMPLATE }

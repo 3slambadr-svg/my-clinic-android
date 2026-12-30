@@ -1,0 +1,84 @@
+name: store-probe
+
+# عيب الدكتور ٣١/١٢ ١:٤٦: «الاستور مش بيظهر غير لما اعمل إضافة ناقص جديد».
+#
+# نصف السايكل هنا واحد بس: نسطّب نسخة الديمو، ونشغّل `SuppliesStoreVisibleTest` على
+# تلات إصدارات أندرويد في نفس الوقت. الاختبار بيحاكي مستودع زي فايربيز: الاستورات
+# فاضية لحد ما القراية ترد بعد أول فريم — وبيتأكد إن الكارت بيرسم **من غير أي لمسة**.
+#
+# الحكم من ملف نتايج الـandroidTest، والصور بتتسحب من الجهاز. صفر اختبار = أحمر.
+on:
+  push:
+    branches: [ 'store/run*' ]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    name: stores on api${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 30, 33]
+    concurrency:
+      group: store-probe-${{ github.ref }}-${{ matrix.api }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the demo APK and the test APK
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon \
+            > /tmp/build.log 2>&1 || { tail -n 60 /tmp/build.log; exit 1; }
+          tail -n 5 /tmp/build.log
+
+      - name: Boot the emulator and run the store test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            OUT=/tmp/store-probe bash gate/store_probe.sh ${{ matrix.api }} /tmp/store-probe
+            RC=$?
+            ls -l /tmp/store-probe || true
+            exit $RC
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: store-probe-api${{ matrix.api }}-${{ github.sha }}
+          path: /tmp/store-probe
+          if-no-files-found: warn
+          retention-days: 14
