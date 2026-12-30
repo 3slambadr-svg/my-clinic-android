@@ -1095,6 +1095,7 @@ def go_tab(label, timeout=12.0):
     Now the screen has to actually change, and a tap that changes nothing is a refusal that says
     what was on screen.
     """
+    close_drawer_if_open("go_tab:%s" % label)
     if not find(ui(), label):
         dismiss_system_dialogs()
     hits = find(ui(), label)
@@ -1171,9 +1172,23 @@ def open_app_from_launcher(label, tries=3):
             xml = ui()
             hits = find(xml, label)
             if hits:
+                b = hits[0]["bounds"]
+                at = list(hits[0]["tap"])
                 tap(*hits[0]["tap"])
-                return (True, "icon tapped (%s, try %d attempt %d)" % (opener, t + 1, attempt + 1),
-                        xml)
+                time.sleep(2.0)
+                top = top_activity()
+                if PKG in top:
+                    print("LAUNCH-TAP opener=%s try=%d attempt=%d node=%s at=%s opened=yes"
+                          % (opener, t + 1, attempt + 1, b, at), flush=True)
+                    return (True, "icon tapped (%s, try %d attempt %d)"
+                            % (opener, t + 1, attempt + 1), xml)
+                # دوسة وقعت على أيقونة تانية: الدرج بيترتّب بين قراءة الشجرة والدوسة.
+                # الدوسة مش نجاح لمجرد إنها اتنفذت — لازم التطبيق بتاعنا هو اللي فتح.
+                print("LAUNCH-TAP opener=%s try=%d attempt=%d node=%s at=%s opened=no top=%s"
+                      " — دوسة على تطبيق تاني، بنرجع ونقرا الدرج من جديد"
+                      % (opener, t + 1, attempt + 1, b, at, top.strip()[:90]), flush=True)
+                sh("input", "keyevent", "KEYCODE_BACK")
+                time.sleep(1.5)
         time.sleep(3)
     return (False, "the icon labelled %s was not on the home screen or in the drawer after %d tries"
             % (label, tries), xml)
@@ -1479,6 +1494,9 @@ def run_path(cfg, phase, round_no):
            "expect": cfg.get("expect"), "_expect": cfg.get("expect") or {}}
 
     if cfg.get("kind") != "launcher_icon":
+        # الدرج المفتوح مش «الرئيسية»: محتوى الرئيسية بيفضل في الشجرة تحت الدرج،
+        # فـ`ensure_home` بيرجع بنجاح والمسار بيدوس على صفوف الدرج (#52759559858، C10 api29).
+        close_drawer_if_open("run_path:%s" % cid)
         ensure_home()
 
     def finish():
