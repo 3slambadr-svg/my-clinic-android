@@ -138,10 +138,16 @@ fun AppUpdateHost(
                         // لو المثبّت مافتحش، الملف **مايتمسحش** والمستخدم يشوف السبب —
                         // بدل ما الزرار يبان كأنه ماداسش.
                         val opened = installApk(context, ready)
-                        if (opened) runCatching { ready.delete() } else {
+                        if (!opened) {
                             error = "مش قادر أفتح شاشة التثبيت — جرّب تاني"
                             return@Button
                         }
+                        // **الملف مايتمسحش هنا.** المثبّت عملية تانية بتقرا الملف بعد ما
+                        // `startActivity` ترجع، فالمسح في اللحظة دي بيخلّيه يقرا ملف
+                        // مش موجود ويقول «There was a problem parsing the package» —
+                        // رن 52840820902 على api30 وapi33، والملف نفسه كان سليم قبل
+                        // المسح (التطبيق قراه وقارن الحزمة والتوقيع والرقم).
+                        // بيتشال في أول تنزيل جديد (بيتكتب فوقه) أو لما التطبيق يتحدّث.
                         downloaded = null
                     } else {
                         busy = true
