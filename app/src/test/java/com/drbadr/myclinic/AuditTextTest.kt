@@ -68,7 +68,7 @@ class AuditTextTest {
 class AuditWhoTest {
 
     @Test
-    fun aSelfLabelIsNotAName() {
+    fun aSelfLabelIsTheNameInTheAccount() {
         // **الاسم زي ما هو** (قرار الدكتور ٣٠/١٢ ٠٥:٤٧). التحويل لـ«صاحب العيادة»
         // كان بيرجّع الدور بدل الاسم، وده اللي شكا منه.
         assertEquals("انا", AuditFeed.who("انا"))
