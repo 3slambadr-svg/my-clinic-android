@@ -9,7 +9,11 @@
 set -uo pipefail
 OLD="$1"; EXPECT="${2:-}"; OUT="${3:-/tmp/update-cycle}"
 PKG="${PKG:-com.drbadr.myclinic}"
-ACT="$PKG/.MainActivity"
+# **الاسم الكامل مش `.MainActivity`:** معرّف التطبيق في نكهة `clinic` هو
+# `com.drbadr.myclinic.clinic`، والكلاس في حزمة `com.drbadr.myclinic`. الاختصار
+# بيتحوّل لـ`com.drbadr.myclinic.clinic.MainActivity` — مش موجود، فـ`am start` بيفشل
+# والتطبيق مايفتحش (رن 52820749914 و52826046413: الصورة طلعت شاشة الهوم).
+ACT="${ACT:-$PKG/com.drbadr.myclinic.MainActivity}"
 mkdir -p "$OUT"
 FAILED=0
 
