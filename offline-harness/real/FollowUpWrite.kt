@@ -73,7 +73,7 @@ internal fun followUpTransaction(
 ): Pair<FollowUpOutcome, String> {
     val snap = tx.get(ref)
     if (!snap.exists()) return FollowUpOutcome.MISSING to ""
-    val server = snap.data.orEmpty()
+    val server = snap.getData().orEmpty()
     val moved = intended.keys.filter { k ->
         k != "updatedBy" && k != "updatedAt" && server[k] != baseValues[k]
     }
