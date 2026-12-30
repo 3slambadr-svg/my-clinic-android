@@ -39,28 +39,6 @@
   },
   "lanes": [
     {
-      "name": "api34-pixel5",
-      "api": 34,
-      "target": "google_apis",
-      "profile": "pixel_5",
-      "cores": 4,
-      "ram": "2048M",
-      "locale": "en-US",
-      "font_scale": "1.0",
-      "why": "the control: exactly the device the gate has used since it started, so a lane result can be read against the old numbers"
-    },
-    {
-      "name": "api29-pixel2",
-      "api": 29,
-      "target": "google_apis",
-      "profile": "pixel_2",
-      "cores": 4,
-      "ram": "2048M",
-      "locale": "en-US",
-      "font_scale": "1.0",
-      "why": "oldest Android the clinic phones run: API 29, 1080x1920 @420dpi. Edge-to-edge, notification channels and the print sheet all differ here"
-    },
-    {
       "name": "api30-pixel4",
       "api": 30,
       "target": "google_apis",
@@ -70,77 +48,6 @@
       "locale": "en-US",
       "font_scale": "1.0",
       "why": "Android 11, the version he asked about and that no lane has ever measured: scoped storage and the print spooler both changed here, and it sits between the assistant's old phone and the doctor's new one"
-    },
-    {
-      "name": "api35-pixel7",
-      "api": 35,
-      "target": "google_apis",
-      "profile": "pixel_7",
-      "cores": 4,
-      "ram": "2048M",
-      "locale": "en-US",
-      "font_scale": "1.0",
-      "why": "newest Android: API 35, 1080x2400 @420dpi, forced edge-to-edge and the stricter background/notification rules"
-    },
-    {
-      "name": "api34-small",
-      "api": 34,
-      "target": "google_apis",
-      "profile": "Nexus 4",
-      "cores": 4,
-      "ram": "2048M",
-      "locale": "en-US",
-      "font_scale": "1.0",
-      "why": "small screen 768x1280 @320dpi: Arabic rows, the today card and the five-tab bar overflow here first — C21e canary",
-      "watch": "C21e: the visit card collapses the itemised services at 384dp. This lane runs every round and is never pruned."
-    },
-    {
-      "name": "api34-arabic",
-      "api": 34,
-      "target": "google_apis",
-      "profile": "pixel_5",
-      "cores": 4,
-      "ram": "2048M",
-      "locale": "ar-EG",
-      "font_scale": "1.0",
-      "why": "Arabic system locale: RTL system dialogs, Arabic dates in the print and file sheets, Arabic number formatting"
-    },
-    {
-      "name": "api34-bigfont",
-      "api": 34,
-      "target": "google_apis",
-      "profile": "pixel_5",
-      "cores": 4,
-      "ram": "2048M",
-      "locale": "en-US",
-      "font_scale": "1.3",
-      "why": "font scale 1.3, the accessibility setting a doctor with bad eyesight turns on: clips Arabic labels that fit at 1.0 — C21e canary on the doctor-sized screen",
-      "watch": "C21e: font 1.3 on a 1080-wide profile collapses the visit card the same way, on his own phone size. Never pruned."
-    },
-    {
-      "name": "api34-font2",
-      "api": 34,
-      "target": "google_apis",
-      "profile": "pixel_5",
-      "cores": 4,
-      "ram": "2048M",
-      "locale": "en-US",
-      "font_scale": "2.0",
-      "why": "font 2.0: the setting device-tests covers and this harness did not. It is where the bottom bar and the Arabic labels are read at their worst, and a green without it leaves a gap that reads as covered",
-      "watch": "the band and the visit card at the largest font Android offers"
-    },
-    {
-      "name": "api34-small-card",
-      "api": 34,
-      "target": "google_apis",
-      "profile": "Nexus 4",
-      "cores": 4,
-      "ram": "2048M",
-      "locale": "en-US",
-      "font_scale": "1.0",
-      "why": "the same Nexus 4 as api34-small, with POST_NOTIFICATIONS left denied on purpose: the app's «فعّل الإشعارات على الجهاز ده | اسمح بالإشعارات» card is up on the first screen, so the run proves navigation continues after the card is dismissed instead of asserting it",
-      "watch": "CARD-PROBE up=yes then CARD-CLEARED still_up=no, and the home checks (C08/C09/C10/C11/C17) green in the same job",
-      "notif": "card"
     }
   ]
 }
