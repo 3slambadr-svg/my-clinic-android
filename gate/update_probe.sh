@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# التجربة اللي بتثبت إن التحديث بيشتغل فعلًا (طلب الدكتور ٣٠/١٢ ١٩:٥٤):
+# نسطّب نسخة أقدم → نفتحها → الحوار يطلع → تحميل → تثبيت → النسخة تتغيّر.
+#
+# مفيش هنا أي حكم من الكود: كل خطوة بتتقرا من شجرة الواجهة على الجهاز، والرقم
+# الأخير بيتقرا من `dumpsys package` — يعني من النظام مش من التطبيق.
+#
+# الاستخدام: gate/update_probe.sh <old.apk> <expected-version-code> <out-dir>
+set -uo pipefail
+OLD="$1"; EXPECT="${2:-}"; OUT="${3:-/tmp/update-cycle}"
+PKG=com.drbadr.myclinic
+ACT="$PKG/.MainActivity"
+mkdir -p "$OUT"
+FAILED=0
+
+say() { printf '%s\n' "$*"; }
+fail() { printf 'FAIL %s\n' "$*"; FAILED=1; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null || true; }
+dump() { adb exec-out uiautomator dump /dev/tty 2>/dev/null | tr -d '\r' > "$OUT/ui-$1.xml"; }
+
+# يرجّع مركز أول عقدة نصها فيه الجزء المطلوب
+center_of() {
+  python3 - "$OUT/$1" "$2" <<'PY'
+import re,sys
+xml=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+want=sys.argv[2]
+for m in re.finditer(r'<node[^>]*>', xml):
+    t=m.group(0)
+    tx=re.search(r'text="([^"]*)"', t)
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', t)
+    if tx and b and want in tx.group(1):
+        x1,y1,x2,y2=map(int,b.groups())
+        print((x1+x2)//2,(y1+y2)//2); break
+PY
+}
+
+wait_for_text() { # <part> <seconds>
+  local part="$1" secs="$2" i
+  for i in $(seq 1 "$secs"); do
+    dump "poll"
+    if grep -q "$part" "$OUT/ui-poll.xml"; then return 0; fi
+    sleep 1
+  done
+  return 1
+}
+
+say "== install the older build"
+adb install -r "$OLD" || { fail "the old build did not install"; exit 1; }
+adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES allow || true
+OLD_CODE=$(adb shell dumpsys package "$PKG" | grep -m1 versionCode | tr -dc '0-9')
+say "   installed versionCode=$OLD_CODE"
+
+say "== open it"
+adb shell am start -n "$ACT" >/dev/null
+sleep 8
+shot "01-opened"
+if wait_for_text "فيه نسخة جديدة" 25; then
+  say "   the dialog is on screen"
+  shot "02-dialog"
+else
+  fail "no update dialog appeared on a clean install"
+  shot "02-no-dialog"
+  exit 1
+fi
+
+say "== tap download"
+C=$(center_of ui-poll.xml "تحميل")
+[ -n "${C:-}" ] || { fail "the download button was not found"; exit 1; }
+adb shell input tap $C
+sleep 2
+shot "03-downloading"
+
+if wait_for_text "تثبيت" 150; then
+  say "   the button became install (download finished and the md5 matched)"
+  shot "04-ready-to-install"
+else
+  fail "the button never became install — the download or the md5 check failed"
+  shot "04-download-failed"
+  exit 1
+fi
+
+say "== tap install"
+C=$(center_of ui-poll.xml "تثبيت")
+adb shell input tap $C
+sleep 6
+shot "05-installer"
+
+# شاشة أندرويد نفسها: دور على زر التثبيت (إنجليزي أو عربي) ودوسه
+for i in $(seq 1 20); do
+  dump "installer"
+  if grep -qiE 'text="(Install|Update|تثبيت|تحديث)"' "$OUT/ui-installer.xml"; then
+    C=$(center_of ui-installer.xml "Install"); [ -n "${C:-}" ] || C=$(center_of ui-installer.xml "تثبيت")
+    [ -n "${C:-}" ] && adb shell input tap $C && break
+  fi
+  sleep 2
+done
+sleep 8
+shot "06-after-install"
+
+NEW_CODE=$(adb shell dumpsys package "$PKG" | grep -m1 versionCode | tr -dc '0-9')
+say "   versionCode after install = $NEW_CODE (expected ${EXPECT:-?})"
+
+if [ -n "${EXPECT:-}" ] && [ "$NEW_CODE" != "$EXPECT" ]; then
+  fail "the installed version did not change: $OLD_CODE -> $NEW_CODE, expected $EXPECT"
+fi
+[ "$FAILED" = "0" ] && say "== OK: the app updated itself, $OLD_CODE -> $NEW_CODE"
+exit "$FAILED"

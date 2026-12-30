@@ -1591,9 +1591,15 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                 // سجلات تاريخها مش مفهوم: السطر بيتعرض بتاريخ ١٩٧٠ ومكتوب عليه إن
                 // تاريخه مش مفهوم، والشريط ده بيقول للدكتور إن فيه سجلات محتاجة تصحيح —
                 // بدل ما تاريخ النهاردة يتحط عليها بهدوء والسجل يبان كأنه جديد.
-                if (state.badDates > 0 && !state.locked) {
+                // **المساعد مابيشوفش تشخيص تقني** (صورة ٢٠:٠١: «١ سجل فيه تاريخ مش مفهوم
+                // — بيتعرضوا بتاريخ ١٧٧٠»). الشريط بقى للدكتور بس — هو اللي يقدر يصلّح —
+                // وبجملة عادية من غير أرقام تاريخ ولا كلمة «مش مفهوم».
+                val canFixDates = state.identity.can("settings") || state.identity is IdentityState.Ready &&
+                    (state.identity as IdentityState.Ready).role == com.drbadr.myclinic.core.Role.ADMIN
+                if (state.badDates > 0 && !state.locked && canFixDates) {
                     Text(
-                        "${state.badDates} سجل فيهم تاريخ مش مفهوم — بيتعرضوا بتاريخ ١٩٧٠ لحد ما يتصلحوا",
+                        if (state.badDates == 1) "سجل واحد تاريخه محتاج تصحيح"
+                        else state.badDates.toString() + " سجلات تواريخها محتاجة تصحيح",
                         Modifier.fillMaxWidth()
                             .background(LocalPalette.current.dangerWeak)
                             .padding(horizontal = 14.dp, vertical = 5.dp),
