@@ -40,7 +40,7 @@ class TwoPaymentsOneBookingTest {
                 id = visitId,
                 patientId = "p1",
                 at = at,
-                services = listOf(VisitLine(id = "s1", name = "كشف", price = 500.0)),
+                services = listOf(VisitLine(serviceId = "s1", name = "كشف", price = 500.0)),
                 bookingId = "book1"
             )
         )
