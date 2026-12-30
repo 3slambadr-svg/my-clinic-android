@@ -1,8 +1,8 @@
 # Build
 
-- commit: c2f340409e7697bc7be025c94a0490fa2369a931
-- run: 52648612336
-- at: 2026-12-30T00:47:27Z
+- commit: e84d889942310fac964c35b1e8cd66d985c4de37
+- run: 52649103008
+- at: 2026-12-30T00:55:12Z
 - result: failure
 
 ```
@@ -45,13 +45,8 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoUnitTestConfig
 
 > Task :app:compileDemoKotlin FAILED
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:910:9 Unresolved reference 'MembershipWatch'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:910:53 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:915:31 Return type mismatch: expected 'ERROR CLASS: Cannot infer type variable TypeVariable(_L)', actual 'kotlin.Unit'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:920:25 Unresolved reference 'mustLeave'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:922:25 Unresolved reference 'go'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:929:21 Unresolved reference 'MembershipWatch'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798591618349.json
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:924:25 Unresolved reference 'go'.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798592076733.json
 
 FAILURE: Build failed with an exception.
 
@@ -260,6 +255,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 33s
+BUILD FAILED in 39s
 29 actionable tasks: 11 executed, 18 from cache
 ```
