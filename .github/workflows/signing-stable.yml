@@ -221,7 +221,7 @@ jobs:
           git config user.email "ci@users.noreply.github.com"
           git fetch origin sign/stable-key
           git checkout -B sign/stable-key origin/sign/stable-key
-          mkdir -p results
+          mkdir -p docs
           {
             echo "# ثبات مفتاح التوقيع (signing-stable)"
             echo ""
@@ -243,7 +243,7 @@ jobs:
             else
               echo "**النتيجة: الموقّع اتغيّر ✗**"
             fi
-          } > results/signing-stable.md
-          git add results/signing-stable.md
+          } > docs/signing-keystore-proof.md
+          git add docs/signing-keystore-proof.md
           git commit -m "ci: signing stability proof" || echo "nothing to commit"
           git push origin HEAD:sign/stable-key
