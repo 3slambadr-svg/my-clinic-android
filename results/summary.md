@@ -1,14 +1,14 @@
-# gate — 0a5c794b3456ca6d898666499a1b1553b8a9c667
+# gate — 23d66098798adb4d19e71c5c245371adeabca615
 
-RUN 52664449575  commit 0a5c794b3456  written 2026-12-30T02:44:53Z
+RUN 52665008499  commit 23d66098798a  written 2026-12-30T02:51:43Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
 - unit tests: 669 tests, 0 failed, 0 skipped, 115 result files
 - device tests: not measured — no device lane ran in this run
-- static gates: 30 PASS, 0 FAIL, 0 not applicable
+- static gates: 29 PASS, 1 FAIL, 0 not applicable
 
 ## red
 
-- none
+- S10 no_swallowed_failures — swallowed: .github/workflows/band-check.yml:68
