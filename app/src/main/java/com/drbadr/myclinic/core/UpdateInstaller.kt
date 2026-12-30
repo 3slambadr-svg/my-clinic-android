@@ -94,9 +94,10 @@ class UpdateInstallReceiver : BroadcastReceiver() {
         // تأكيد جاهزة، اعرضها». كنا بنعدّه فشل ونسيبه، فالتثبيت ماكانش بيكمل أبدًا
         // (أربع رنّات: status=-1 msg= في أقل من ١٥٠ مللي، ونفس الملف بيتسطّب بـadb).
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            val ui = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-            else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
+            // **الشكل القديم مش المطوّر.** النسخة اللي بتاخد `Class` اتولدت في API 33،
+            // وبوابة S15 بترفضها على minSdk 26 (`the typed getParcelableExtra is API 33`).
+            @Suppress("DEPRECATION")
+            val ui = intent.getParcelableExtra(Intent.EXTRA_INTENT) as? Intent
             if (ui != null) {
                 runCatching {
                     context.startActivity(ui.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
