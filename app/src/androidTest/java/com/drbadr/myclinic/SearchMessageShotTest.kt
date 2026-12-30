@@ -1,7 +1,8 @@
 package com.drbadr.myclinic
 
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -46,8 +47,13 @@ import java.time.LocalDate
 @RunWith(AndroidJUnit4::class)
 class SearchMessageShotTest {
 
+    /**
+     * النشاط الحقيقي مش `createComposeRule`: من غير نافذة حقيقية `takeScreenshot`
+     * بترجع null، فاللقطة بتضيع في صمت والاختبار بيعدّي من غير صورة — وده اللي حصل
+     * في أول تشغيل (3 تستات، مفيش مجلد لقطات على الجهاز خالص).
+     */
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val ahmed = Patient("m1", "أحمد محمود", "01000000201")
     private val hasan = Patient("m2", "حسن علي", "01000000202")
