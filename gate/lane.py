@@ -33,9 +33,9 @@ GROUPS = CAT["groups"]
 
 # Stages main() runs outside the paths list. A requested id that starts with one
 # of these switches that stage on (C19b -> C19, C20f -> C20, C12c -> C12).
-STAGES = ("C17", "C19", "C20", "C21", "C12")
+STAGES = ("C17", "C19", "C20", "C21", "C12", "C09c")
 
-GATE_CHECK_COUNT = 28   # every check a full walk reports, for the honesty line
+GATE_CHECK_COUNT = 29   # every check a full walk reports, for the honesty line
 
 
 def resolve(spec):
@@ -358,10 +358,13 @@ def main():
         if any(p["id"] in ids for p in drive.CFG["paths"]):
             groups.append("paths")
         for stage, group in (("C17", "nav"), ("C19", "rx"), ("C20", "money"),
-                             ("C21", "money"), ("C12", "lock")):
+                             ("C21", "money"), ("C12", "lock"),
+                             ("C09c", "patientswitch")):
             if stage_on(stage, ids) and group not in groups:
                 groups.append(group)
         drive.ONLY = groups
+        if not stage_on("C09c", ids):
+            drive.run_patient_switch = lambda: None
         if not stage_on("C17", ids):
             drive.check_nav = lambda: None
         if not stage_on("C19", ids):

@@ -66,8 +66,11 @@ jobs:
       - name: Work out the matrix from gate/lanes.json
         id: plan
         env:
-          LANES: ${{ inputs.lanes }}
-          CHECKS: ${{ inputs.checks }}
+          # **فرع قياس، مش فرع شحن.** على الدفع مفيش inputs، فالأساسي كان هيشغّل التسع
+          # أجهزة بالفحص الكامل. الفرع ده بيقيس فحص واحد (C09c) على جهاز واحد عن قصد،
+          # وبيرجع للأساسي في أي فرع تاني.
+          LANES: 'api30-pixel4'
+          CHECKS: 'C09c'
         run: python3 gate/lanes_plan.py >> "$GITHUB_OUTPUT"
       - name: Say what is about to run
         run: |

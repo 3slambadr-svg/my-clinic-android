@@ -5107,6 +5107,171 @@ def run_biometric_armed():
               % (offered, fg or "?", still_locked, " | ".join(now[:8])), d)
 
 
+def run_patient_switch():
+    """فتح ملف مريض، تمرير لتحت، رجوع، وفتح ملف مريض تاني: الشاشة التانية تبدأ من فوق.
+
+    العيب اللي بيقيسه (مقاس في artifact الران 52690059211، C09r2): شاشة ملف المريض كانت
+    بتحفظ إزاحة تمرير واحدة لكل المرضى (`rememberKeptScroll("patientscreen:3")`)، فملف
+    مريض «ب» كان بيفتح على إزاحة «أ» — اسم «ب» وزرار «مسح الملف بالكامل» فوق بره الشاشة.
+
+    **القياس مش «الزرار باين ولا لأ»**: ملف مريض قصير ممكن مايتزحلقش غير ٤٠٠ بكسل، فالزرار
+    بيفضل باين وهو متزحلق — والحكم ساعتها بيقول «سليم» وهو مش سليم. القياس هنا هو
+    **موضع** الزرار: بنقرا إحداثي y بتاعه في ملف «أ» وهو من فوق، وبعد التمرير، وبعدين في
+    ملف «ب» أول ما يفتح، وبعدين بنرجّع ملف «ب» لأوله وبنقيسه تاني. الحكم: «ب» فتح على
+    أوله ولا فتح متزحلق بفرق الإزاحة اللي كان في «أ» — وده مستقل عن طول أي ملف.
+    """
+    cfg = CFG.get("patientSwitch") or {}
+    cid = cfg.get("id", "C09c")
+    name = "patient_switch_starts_at_top"
+    first = cfg.get("first") or "أحمد محمود"
+    second = cfg.get("second") or "منى سعيد"
+    header = cfg.get("header") or "مسح الملف بالكامل"
+    tolerance = int(cfg.get("tolerancePx") or 8)
+    moved_at_least = int(cfg.get("movedAtLeastPx") or 40)
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+
+    def header_y(xml):
+        """أعلى y لزرار «مسح الملف بالكامل» في الشجرة، أو None لو مش عليها خالص."""
+        best = None
+        for m in re.finditer(r'<node[^>]*text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+            if header in m.group(1):
+                y = int(m.group(3))
+                best = y if best is None else min(best, y)
+        return best
+
+    def verdict(status, detail, **extra):
+        rec = {"check": cid, "name": name, "verdict": status, "detail": detail,
+               "first": first, "second": second, "header": header}
+        rec.update(extra)
+        try:
+            with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+                json.dump(rec, f, ensure_ascii=False, indent=1)
+        except Exception:
+            pass
+        check(cid, name, status, detail, d)
+
+    def on_list():
+        return any(find(ui(), lab) for lab in ("+ مريض جديد", "ابحث عن مريض بالاسم أو الرقم"))
+
+    def open_file(label):
+        hits, swipes = find_scroll(label)
+        hits = tappable(hits)
+        if not hits:
+            return False, "«%s» is not on the patients list after %d swipe(s)" % (label, swipes), swipes
+        tap(*hits[0]["tap"])
+        time.sleep(0.45)
+        return True, "", swipes
+
+    ensure_home()
+    ok, why = go_tab("المرضى")
+    if not ok:
+        verdict("FAIL", "pre-step failed: the «المرضى» tab did not open: %s" % why)
+        return
+    shot(os.path.join(d, "shot_before.png"))
+
+    ok, why, _ = open_file(first)
+    if not ok:
+        verdict("FAIL", "could not open the first patient file: %s" % why)
+        return
+    xml_top = ui()
+    with open(os.path.join(d, "ui_first_top.xml"), "w", encoding="utf-8") as f:
+        f.write(xml_top)
+    shot(os.path.join(d, "shot_450ms.png"))
+    y_top = header_y(xml_top)
+    if y_top is None:
+        verdict("NOT-TESTED",
+                "«%s» is not on the file of «%s» at the top, so there is no button position to "
+                "carry over and nothing was measured" % (header, first))
+        return
+
+    # تمرير لتحت لحد ما الزرار يطلع من الشجرة، أو لحد آخر المحتوى
+    for _ in range(3):
+        swipe_up()
+    xml_scrolled = ui()
+    with open(os.path.join(d, "ui_first_scrolled.xml"), "w", encoding="utf-8") as f:
+        f.write(xml_scrolled)
+    shot(os.path.join(d, "shot_first_scrolled.png"))
+    y_scrolled = header_y(xml_scrolled)
+    shift = None if y_scrolled is None else y_top - y_scrolled
+    if y_scrolled is not None and shift < moved_at_least:
+        verdict("NOT-TESTED",
+                "the file of «%s» barely scrolls on this device: «%s» moved %d px after 3 "
+                "swipe(s) (from y=%d to y=%d), which is not enough to tell a carried-over "
+                "offset from a fresh screen — nothing was measured"
+                % (first, header, shift, y_top, y_scrolled),
+                y_top=y_top, y_scrolled=y_scrolled, shift=shift)
+        return
+
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.0)
+    if not on_list():
+        for lab in ("رجوع", "‹ رجوع"):
+            hits, _ = find_scroll(lab, max_swipes=0)
+            if hits:
+                tap(*hits[0]["tap"])
+                time.sleep(1.0)
+                break
+    if not on_list():
+        ensure_home()
+        go_tab("المرضى")
+        verdict("NOT-TESTED",
+                "back from the scrolled file of «%s» did not return to the patients list, and the "
+                "list had to be reached again by hand — that starts the screen fresh and erases "
+                "the very state this check measures" % first,
+                y_top=y_top, y_scrolled=y_scrolled, shift=shift)
+        return
+
+    ok, why, list_swipes = open_file(second)
+    if not ok:
+        verdict("FAIL", "the file of «%s» was not opened: %s (the file of «%s» had been scrolled "
+                        "%d px)" % (second, why, first, shift),
+                y_top=y_top, y_scrolled=y_scrolled, shift=shift, list_swipes=list_swipes)
+        return
+    xml_open = ui()
+    with open(os.path.join(d, "ui_second_open.xml"), "w", encoding="utf-8") as f:
+        f.write(xml_open)
+    y_open = header_y(xml_open)
+
+    # وبعدين نرجّع ملف «ب» لأوله ونقيس موضعه هو — ده المرجع اللي مالوش علاقة بطول أي ملف
+    y_second_top = y_open
+    for _ in range(3):
+        swipe_down()
+        y = header_y(ui())
+        if y is not None and (y_second_top is None or y < y_second_top):
+            y_second_top = y
+    shot(os.path.join(d, "shot_after.png"))
+
+    if y_open is None:
+        verdict("FAIL",
+                "the file of «%s» opened already scrolled past the top: «%s» is not on the screen "
+                "at all, while the file of «%s» had been scrolled %s px (list needed %d swipe(s)). "
+                "That is the C09r2 symptom on a device"
+                % (second, header, first, shift, list_swipes),
+                y_top=y_top, y_scrolled=y_scrolled, shift=shift, y_open=None,
+                y_second_top=y_second_top, list_swipes=list_swipes)
+        return
+
+    carried = 0 if y_second_top is None else y_open - y_second_top
+    if carried <= tolerance:
+        verdict("PASS",
+                "the file of «%s» was scrolled %s px until «%s» left the top of it; the file of "
+                "«%s» then opened on its own top: «%s» at y=%d, and y=%d after walking it back "
+                "(%d px of carried offset, tolerance %d; the list needed %d swipe(s))"
+                % (first, shift, header, second, header, y_open, y_second_top, carried,
+                   tolerance, list_swipes),
+                y_top=y_top, y_scrolled=y_scrolled, shift=shift, y_open=y_open,
+                y_second_top=y_second_top, carried=carried, list_swipes=list_swipes)
+    else:
+        verdict("FAIL",
+                "the file of «%s» opened %d px down: «%s» sat at y=%d while its own top is y=%d "
+                "(the file of «%s» had been scrolled %s px, so the offset was carried over). "
+                "List needed %d swipe(s)"
+                % (second, carried, header, y_open, y_second_top, first, shift, list_swipes),
+                y_top=y_top, y_scrolled=y_scrolled, shift=shift, y_open=y_open,
+                y_second_top=y_second_top, carried=carried, list_swipes=list_swipes)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     if not APK or not os.path.exists(APK):
@@ -5191,6 +5356,8 @@ def main():
         for cfg in CFG["paths"]:
             guarded(lambda c=cfg: run_path(c, "round1", 1), cfg["id"], cfg["name"])
 
+    if want("patientswitch"):
+        guarded(run_patient_switch, "C09c", "patient_switch_starts_at_top")
     if want("nav"):
         guarded(check_nav, "C17", "bottom_nav_matches_spec")
     if want("rx"):
