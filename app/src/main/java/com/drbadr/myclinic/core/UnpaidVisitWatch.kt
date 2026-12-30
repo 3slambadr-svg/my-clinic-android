@@ -90,10 +90,35 @@ object UnpaidVisit {
  * أول فحص = خط أساس بس (مفيش إشعار): الجهاز الجديد مايعرفش الأسعار القديمة، والتنبيه
  * على كل خدمة موجودة أول مرة بيبقى ضوضاء مش خبر.
  */
+/**
+ * اسم المريض من **الكاش المحلي** الأول.
+ *
+ * قراية مستند لكل زيارة من السيرفر كانت أغلى بند في الجولة دي (٣٥٠+ قراءة كل ٣٠
+ * دقيقة). الاسم عمره ما بيتغيّر في الزيارة الواحدة، والجهاز بيراه أول ما بيفتح
+ * التطبيق. الكاش بيغطي الحالة العادية بـ**صفر قراءات**؛ والسيرفر بيتسأل بس لو
+ * المستند مش على الجهاز (جهاز جديد، أو مريض اتضاف من الصفحة).
+ */
+private suspend fun patientName(
+    clinic: com.google.firebase.firestore.CollectionReference,
+    patientId: String
+): String {
+    if (patientId.isBlank()) return ""
+    val cached = runCatching {
+        clinic.document(patientId).get(com.google.firebase.firestore.Source.CACHE).await()
+    }.getOrNull()
+    val fromCache = cached?.takeIf { it.exists() }?.getString("name").orEmpty()
+    if (fromCache.isNotBlank()) return fromCache
+    return runCatching {
+        clinic.document(patientId).get().await().getString("name").orEmpty()
+    }.getOrDefault("")
+}
+
 object ServicePrices {
 
     private const val PREFS = "clinic_service_prices"
     private const val K_PRICES = "prices"
+    private const val K_CHECKED_AT = "checked_at"
+    private const val DAY_MS = 24L * 60L * 60L * 1000L
 
     /**
      * JSON مش نص مفصول: كل قراءة نص لرقم في التطبيق ده لازم تعدّي على مُطبّع أرقام
@@ -109,6 +134,17 @@ object ServicePrices {
             if (price >= 0.0) out[key] = price
         }
         return out
+    }
+
+    /** فحص الأسعار جاي دلوقتي؟ مرة كل ٢٤ ساعة، ومش قبل أول فحص. */
+    fun dueForCheck(ctx: Context): Boolean =
+        dueForCheck(prefs(ctx).getLong(K_CHECKED_AT, 0L), System.currentTimeMillis())
+
+    /** القرار نفسه بلا سياق — عشان يتقاس لوحده. */
+    fun dueForCheck(lastChecked: Long, now: Long): Boolean = now - lastChecked >= DAY_MS
+
+    fun markChecked(ctx: Context) {
+        prefs(ctx).edit().putLong(K_CHECKED_AT, System.currentTimeMillis()).apply()
     }
 
     fun save(ctx: Context, prices: Map<String, Double>) {
@@ -200,8 +236,7 @@ class SweepWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                 )
             }
             for (v in UnpaidVisit.due(rows, paidVisitIds, followUpPatients, Instant.now())) {
-                val name = clinic.collection("patients").document(v.patientId).get().await()
-                    .getString("name").orEmpty()
+                val name = patientName(clinic, v.patientId)
                 // مفتاح الزيارة: إشعار واحد لكل زيارة، مهما دار الفحص.
                 NotifyGate.once(
                     app,
@@ -214,13 +249,23 @@ class SweepWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                 )
             }
 
-            // أسعار الخدمات: نفس الفحص، نفس الجولة.
-            val services = clinic.collection("services").limit(200).get().await().documents
+            // أسعار الخدمات: نفس الفحص، **بس مرة في اليوم**.
+            //
+            // الدكتور ٣٠/١٢: حصة فايرستور خلصت. الجولة دي كل ٣٠ دقيقة، وكانت بتقرا
+            // لحد ٢٠٠ مستند خدمة كل مرة = ~٩٦٠٠ قراءة في اليوم على حاجة **بتتغيّر
+            // بالسنة**. الأسعار بتتقرا مرة كل ٢٤ ساعة؛ اللي بينهم بيقارن على المحفوظ.
+            val servicesDue = ServicePrices.dueForCheck(app)
+            val services = if (servicesDue) {
+                clinic.collection("services").limit(200).get().await().documents
+            } else {
+                emptyList()
+            }
             val current = services.mapNotNull { d ->
                 val price = (d.get("price") as? Number)?.toDouble() ?: return@mapNotNull null
                 d.id to price
             }.toMap()
             val previous = ServicePrices.load(app)
+            if (servicesDue) ServicePrices.markChecked(app)
             for (id in ServicePrices.changed(previous, current)) {
                 val doc = services.firstOrNull { it.id == id } ?: continue
                 val byUid = doc.getString("updatedBy").orEmpty()

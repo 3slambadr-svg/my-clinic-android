@@ -289,6 +289,15 @@ class FirestoreRepo(
      */
     private val loadedIds = mutableMapOf<String, MutableSet<String>>()
 
+    /**
+     * كام صف جه من الكاش في آخر تحميل، لكل مجموعة.
+     *
+     * **مش إحصائية للعرض** — ده الحارس اللي بيمنع قراية السيرفر للمجموعات اللي ليها
+     * مستمع: صفر معناها «الجهاز ده لسه ماشافش تاريخ العيادة»، وساعتها القراية الكاملة
+     * لازم تحصل. أكبر من صفر معناها إن المستمع يكفي (شوف [loadFromServer]).
+     */
+    private val cacheRowsByName = mutableMapOf<String, Int>()
+
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
 
@@ -424,6 +433,7 @@ class FirestoreRepo(
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
         unreadableDates = 0
         deniedCollections.clear()
+        cacheRowsByName.clear()
         val collections = readableCollections()
         // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتحدّث لحظياً من `watchClinic`.
         clinic.get().addOnSuccessListener { d -> applyClinic(ClinicSettings.from(d.getData())) }
@@ -444,6 +454,7 @@ class FirestoreRepo(
             clinic.collection(name).limit(2000).get(Source.CACHE)
                 .addOnSuccessListener { snap ->
                     cacheRows += snap.documents.size
+                    cacheRowsByName[name] = snap.documents.size
                     fill(name, snap.documents, snap.metadata.isFromCache)
                 }
                 .addOnCompleteListener {
@@ -470,11 +481,28 @@ class FirestoreRepo(
      * والـrevision بيزيد، فالشاشة تتحدّث لوحدها من غير ما ترجع لأصفار ولا تعرض «بيحمّل».
      */
     private fun loadFromServer(collections: List<String>, rowsBefore: Int) {
+        // **المجموعة اللي ليها مستمع مابتتقراش تاني من السيرفر.**
+        //
+        // الدكتور ٣٠/١٢: حصة فايرستور خلصت ٠٩:٠٠. السبب الأكبر إن كل فتحة كانت بتقرا
+        // نفس المستندات **مرتين**: مرة هنا (`get()` على المجموعة)، ومرة في أول لقطة من
+        // المستمع اللي بيتفتح بعد `loaded` — نفس النافذة ونفس المستندات.
+        //
+        // **الحارس:** لو الكاش فاضي للمجموعة دي (جهاز جديد أو أول تشغيل بعد مسح
+        // البيانات) القراية الكاملة بتفضل. المستمع بيسحب **نافذته بس** (مرضى ١٤ يوم،
+        // حجوزات ٧…)، فمن غير القراية دي جهاز جديد كان هيشوف آخر أسبوعين بس من تاريخ
+        // العيادة. الكاش اللي فيه صفوف معناه إن التاريخ موجود على الجهاز خلاص، والنافذة
+        // هي اللي بتتحدّث — وهي اللي الشاشات بتشتغل عليها.
+        val listened = liveWindows().map { it.name }.toSet()
+        val skip = collections.filter { skipServerRead(it, listened, cacheRowsByName) }.toSet()
         var remaining = collections.size
         var failed: String? = null
         var anyFromServer = false
         var rows = rowsBefore
         for (name in collections) {
+            if (name in skip) {
+                remaining--
+                continue
+            }
             clinic.collection(name).limit(2000).get()
                 .addOnSuccessListener { snap ->
                     if (!snap.metadata.isFromCache) anyFromServer = true
@@ -2545,3 +2573,18 @@ internal fun bookingFields(
         "updatedBy" to by, "updatedAt" to now.toString()
     )
 }
+
+/**
+ * المجموعة دي تتخطى قراية السيرفر في المرحلة ٢؟
+ *
+ * دالة نقية (مش محتاجة أندرويد ولا فايرستور) عشان الفحص يقيس القرار نفسه:
+ *  - ليها مستمع؟ لو لأ → القراية بتفضل (مفيش حاجة تانية بتجيبها).
+ *  - والكاش فيها صفوف؟ لو صفر → القراية بتفضل (جهاز جديد لازم يشوف التاريخ كله،
+ *    والمستمع بيسحب نافذته بس).
+ *  - غير كده → المستمع هو القراية.
+ */
+internal fun skipServerRead(
+    name: String,
+    listened: Set<String>,
+    cacheRows: Map<String, Int>
+): Boolean = name in listened && (cacheRows[name] ?: 0) > 0
