@@ -42,6 +42,8 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 object ReminderSchedule {
 
     const val MORNING = "clinic-reminders-morning"
+    /** متابعات اليوم — 00:02، جدول مستقل عن الصبح والمسائي. */
+    const val FOLLOWUPS = "clinic-reminders-followups"
     const val EVENING = "clinic-reminders-evening"
 
     /**
@@ -53,6 +55,7 @@ object ReminderSchedule {
         if (!Cloud.configured) return
         daily(ctx, MORNING, Reminders.MORNING_HOUR)
         daily(ctx, EVENING, Reminders.EVENING_HOUR)
+        daily(ctx, FOLLOWUPS, Reminders.FOLLOWUP_HOUR, Reminders.FOLLOWUP_MINUTE)
     }
 
     fun cancel(ctx: Context) {
@@ -62,11 +65,12 @@ object ReminderSchedule {
         if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         WorkManager.getInstance(ctx).cancelUniqueWork(MORNING)
         WorkManager.getInstance(ctx).cancelUniqueWork(EVENING)
+        WorkManager.getInstance(ctx).cancelUniqueWork(FOLLOWUPS)
     }
 
-    private fun daily(ctx: Context, name: String, hour: Int) {
+    private fun daily(ctx: Context, name: String, hour: Int, minute: Int = 0) {
         val now = ZonedDateTime.now()
-        var next = now.withHour(hour).withMinute(0).withSecond(0).withNano(0)
+        var next = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
         if (!next.isAfter(now)) next = next.plusDays(1)
         val delay = Duration.between(now, next).toMinutes().coerceAtLeast(1L)
         val req = PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
@@ -101,13 +105,15 @@ object ReminderSchedule {
 
     /** الميعاد الجاي اللي المفروض يتخزن له تذكير. */
     private fun nextSlot(now: ZonedDateTime): ZonedDateTime {
-        fun at(hour: Int) = now.withHour(hour).withMinute(0).withSecond(0).withNano(0)
+        fun at(hour: Int, minute: Int = 0) = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
+        val followUps = at(Reminders.FOLLOWUP_HOUR, Reminders.FOLLOWUP_MINUTE)
         val morning = at(Reminders.MORNING_HOUR)
         val evening = at(Reminders.EVENING_HOUR)
         return when {
+            now.isBefore(followUps) -> followUps
             now.isBefore(morning) -> morning
             now.isBefore(evening) -> evening
-            else -> morning.plusDays(1)
+            else -> followUps.plusDays(1)
         }
     }
 

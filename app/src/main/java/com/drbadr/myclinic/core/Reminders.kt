@@ -60,6 +60,14 @@ data class PeriodNumbers(
 object Reminders {
 
     const val MORNING_HOUR = 12
+
+    /**
+     * **المتابعات 00:02، مش 12 الظهر** (قرار الدكتور ٣٠/١٢: «اه ظبطهم» على الرسالة اللي
+     * بتقول إنها مجدولة ١٢ الظهر). الصفحة القديمة كانت بتبعت متابعات اليوم بعد نص الليل،
+     * وهو عايز نفس الشيء. الرقمين دول للمتابعات بس — الصبح (١٢) والمسائي (٢١) زي ما هما.
+     */
+    const val FOLLOWUP_HOUR = 0
+    const val FOLLOWUP_MINUTE = 2
     const val EVENING_HOUR = 21
     private const val NAMES_SHOWN = 4
 
@@ -121,7 +129,12 @@ object Reminders {
      * مفيش إشعار، وعنوان الإشعار فيه اسم صاحبها زي باقي نصوص التطبيق.
      */
     fun morning(now: ZonedDateTime, followUps: List<DueFollowUp>): List<Reminder> {
-        if (now.hour < MORNING_HOUR || followUps.isEmpty()) return emptyList()
+        // **الشرط بقى ميعاد المتابعات (00:02) مش 12 الظهر.** و«بعد الميعاد» مش «عند
+        // الميعاد»: لو التطبيق اتفتح الساعة ١٠ الصبح ومتابعات النهاردة ماتبعتتش، الجولة
+        // بتبعتهم — الـcatch-up بيمشي على المفتاح (`fu-<التاريخ>:<المعرّف>`) مش على الساعة،
+        // فمفيش إشعار بيتكرر.
+        val slot = now.toLocalDate().atTime(FOLLOWUP_HOUR, FOLLOWUP_MINUTE)
+        if (now.isBefore(slot) || followUps.isEmpty()) return emptyList()
         val today = now.toLocalDate()
         return followUps.map { f ->
             val name = f.name.ifBlank { "من غير اسم" }
