@@ -217,6 +217,10 @@ fun SettingsPage(state: AppState) {
 
         // ---------- 13) منطقة خطر (مدير) — آخر كارت، مفيش بعده حاجة ----------
         if (isAdmin) DangerCard(state, ctx, say)
+
+        // ---------- 14) رمز التحميل — آخر الإعدادات، تحت «منطقة خطر» (طلبه ٣٠/١٢) ----------
+        // محتاج صلاحية «إظهار رمز التحميل»: الدكتور دايماً، والمساعد لما الدكتور يفتحها له.
+        if (state.identity.can("qr")) QrCard(ctx, say)
     }
 }
 
@@ -985,7 +989,7 @@ private fun DangerCard(state: AppState, ctx: Context, say: (String) -> Unit) {
  * بيشتغل زي أي لينك في المتصفح.
  */
 @Composable
-private fun QrCard(ctx: Context, say: (String) -> Unit) {
+fun QrCard(ctx: Context, say: (String) -> Unit) {
     val p = LocalPalette.current
     // مرة واحدة لكل شاشة: التوليد حساب مش رسم.
     val matrix = remember { QrCode.encode(DownloadLink.URL) }

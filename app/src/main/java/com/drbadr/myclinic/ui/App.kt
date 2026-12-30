@@ -115,6 +115,7 @@ import com.drbadr.myclinic.ui.expenses.ExpensesTab
 import com.drbadr.myclinic.ui.auth.SignInScreen
 import com.drbadr.myclinic.ui.settings.DiagnosticsPage
 import com.drbadr.myclinic.ui.settings.NotificationsPage
+import com.drbadr.myclinic.ui.settings.QrDownloadPage
 import com.drbadr.myclinic.ui.settings.SettingsPage
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
@@ -187,6 +188,10 @@ sealed interface Route {
     data object Settings : Route {
         override val id = "settings"; override val title = "الإعدادات"
     }
+    /** رمز التحميل — طلبه ٣٠/١٢: أيقونة في الدرج تحت «خروج» + الرمز آخر الإعدادات. */
+    data object QrDownload : Route {
+        override val id = "qr"; override val title = "رمز التحميل"
+    }
     data object Notifications : Route {
         override val id = "notifications"; override val title = "التنبيهات"
     }
@@ -231,6 +236,7 @@ val Route.perm: String?
         Route.Prescriptions, is Route.PrescriptionsFor -> "prescribe"
         Route.Reports -> "reports"
         Route.Settings, Route.DiagnosticsScreen -> "settings"
+        Route.QrDownload -> "qr"
     }
 
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
@@ -643,6 +649,7 @@ class AppState(
         Route.Settings -> "settings"
         Route.Notifications -> "notifications"
         Route.DiagnosticsScreen -> "diagnostics"
+        Route.QrDownload -> "qr"
     }
 
     private fun routeFromKey(key: String): Route? {
@@ -662,6 +669,7 @@ class AppState(
             "settings" -> Route.Settings
             "notifications" -> Route.Notifications
             "diagnostics" -> Route.DiagnosticsScreen
+            "qr" -> Route.QrDownload
             "patient" -> arg.takeIf { it.isNotBlank() }?.let { Route.PatientFile(it) }
             "rx" -> arg.takeIf { it.isNotBlank() }?.let { Route.PrescriptionsFor(it) }
             else -> null
@@ -1817,6 +1825,7 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 is Route.PrescriptionsFor -> PrescriptionsTab(state)
                 Route.Reports -> ReportsScreen(state)
                 Route.Settings -> SettingsPage(state)
+                Route.QrDownload -> QrDownloadPage(state)
                 Route.Notifications -> NotificationsPage(state)
                 Route.DiagnosticsScreen -> DiagnosticsPage(state)
             }

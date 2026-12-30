@@ -401,6 +401,7 @@ fun permForRoute(routeId: String): String? = when (routeId) {
     "expenses" -> "expenses"
     "reports" -> "reports"
     "settings" -> "settings"
+    "qr" -> "qr"
     "prescriptions" -> "prescribe"
     else -> null
 }

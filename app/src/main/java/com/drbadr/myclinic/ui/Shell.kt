@@ -1152,5 +1152,45 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
             LineIcon(R.drawable.ic_logout, 23, p.danger)
             Text("خروج", style = TextStyle(fontSize = TS.drawerItem, color = p.danger))
         }
+        // رمز التحميل — تحت «خروج» مباشرة (طلبه ٣٠/١٢). أيقونة بس، بنفس مقاس أيقونات
+        // القايمة، في مربّع بحواف مدوّرة. محتاجة صلاحية «إظهار رمز التحميل»، فالمساعد
+        // اللي المفتاح مقفول عنده مايشوفهاش خالص.
+        if (allowed("qr")) {
+            Row(
+                Modifier.fillMaxWidth().clickable { onPick(Route.QrDownload) }
+                    .padding(horizontal = 14.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                QrGlyph(23, p.text)
+                Text("رمز التحميل", style = TextStyle(fontSize = TS.drawerItem, color = p.text))
+            }
+        }
+    }
+}
+
+/**
+ * أيقونة رمز التحميل في الدرج: مربّع بحواف مدوّرة جواه مربّعات QR — مرسومة، مش
+ * صورة، فمفيش ملف جديد في الـres ومابتفقدش حدّتها على أي مقاس.
+ */
+@Composable
+private fun QrGlyph(side: Int, tint: androidx.compose.ui.graphics.Color) {
+    val d = side.dp
+    androidx.compose.foundation.Canvas(Modifier.size(d)) {
+        val s = size.minDimension
+        val u = s / 9f
+        drawRoundRect(
+            color = tint,
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(u * 2f, u * 2f),
+            size = size,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = u)
+        )
+        // التلات مربّعات بتاعة التحديد + مربّع صغير: شكل رمز QR من بعيد.
+        fun cell(r: Int, c: Int) = drawRect(
+            color = tint,
+            topLeft = androidx.compose.ui.geometry.Offset(u * (1.6f + c * 1.8f), u * (1.6f + r * 1.8f)),
+            size = androidx.compose.ui.geometry.Size(u * 1.5f, u * 1.5f)
+        )
+        cell(0, 0); cell(0, 2); cell(2, 0); cell(1, 1); cell(2, 2)
     }
 }
