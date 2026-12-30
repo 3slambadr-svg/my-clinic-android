@@ -52,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.runtime.getValue
@@ -1173,6 +1174,10 @@ fun ScreenError(name: String, cause: String, state: AppState) {
     }
 }
 
+/** سحب التابات: ٢٥٪ من عرض الشاشة أو سرعة ١٢٠٠ px/ث. */
+private const val SWIPE_FRACTION = 0.25f
+private const val SWIPE_VELOCITY = 1200f
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
@@ -1744,7 +1749,71 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
     // `AnimatedContent` بيكوّن الشاشة الجديدة في أول فريم وبيحرّكها فوق القديمة،
     // فالحركة مابتأخّرش أي بيانات: اللي بيتحرك هو الطبقة، مش القراية. القرار كله
     // في `Motion.plan` (أرقام SPEC 2.7) والاختبار بيقيسه من غير جهاز.
+    // **السحب بين التابات: الرئيسية ↔ الحجوزات ↔ المرضى — تلاتة بس.**
+    // التقارير والمزيد مش في السحب عن قصد (المواصفة: التابات اللي بيتنقل بينها
+    // بالسحب هي التلاتة الأولى). الحركة ١:١ مع الصبع، والانتقال عند ٢٥٪ من عرض
+    // الشاشة أو لما السرعة تعدّي الحد، والتسوية ٣٢٠ مللي بنفس منحنى `Motion`.
+    // **الإيماءة أفقية بس**: السحب الرأسي بيسيبه للقوايم زي ما هو، ومابيتاخدش
+    // غير لما الحركة الأفقية تبقى أغلب الحركة (٦٠٪) — وإلا صف مريض بيتسحب بالغلط.
+    val swipeTabs = remember { listOf(Route.Home, Route.Bookings, Route.Patients) }
+    val swipeIndex = swipeTabs.indexOfFirst { it.id == r.id }
+    var swipeX by remember { mutableStateOf(0f) }
+    var swiping by remember { mutableStateOf(false) }
+    val swipeOffset by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = swipeX,
+        animationSpec = androidx.compose.animation.core.tween(
+            durationMillis = if (swiping) 0 else 320,
+            easing = androidx.compose.animation.core.CubicBezierEasing(
+                Motion.BEZIER_X1, Motion.BEZIER_Y1, Motion.BEZIER_X2, Motion.BEZIER_Y2
+            )
+        ),
+        label = "tabSwipe"
+    )
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxSize().pointerInput(r.id, swipeIndex) {
+            if (swipeIndex < 0) return@pointerInput
+            val widthPx = size.width.toFloat()
+            if (widthPx <= 0f) return@pointerInput
+            var sumX = 0f
+            var sumY = 0f
+            var lastY = 0f
+            val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
+            androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                onDragStart = { at ->
+                    sumX = 0f; sumY = 0f; lastY = at.y; swiping = true; tracker.resetTracking()
+                },
+                onDragEnd = {
+                    swiping = false
+                    val vx = tracker.calculateVelocity().x
+                    val decided = when {
+                        // أغلب الحركة كانت رأسية: مفيش تنقل، الصف بيتسحب زي ما هو.
+                        kotlin.math.abs(sumX) < kotlin.math.abs(sumY) * 0.6f -> swipeIndex
+                        vx < -SWIPE_VELOCITY || swipeX < -widthPx * SWIPE_FRACTION -> swipeIndex + 1
+                        vx > SWIPE_VELOCITY || swipeX > widthPx * SWIPE_FRACTION -> swipeIndex - 1
+                        else -> swipeIndex
+                    }
+                    swipeX = 0f
+                    if (decided in swipeTabs.indices && decided != swipeIndex) {
+                        state.open(swipeTabs[decided])
+                    }
+                },
+                onDragCancel = { swiping = false; swipeX = 0f },
+                onHorizontalDrag = { change, dragAmount ->
+                    tracker.addPosition(change.uptimeMillis, change.position)
+                    sumX += dragAmount
+                    sumY += kotlin.math.abs(change.position.y - lastY)
+                    lastY = change.position.y
+                    // مقاومة عند الطرف: آخر تاب مابيتسحبش أكتر من ٢٠٪ برّه.
+                    val edge = (swipeIndex == 0 && dragAmount > 0) ||
+                        (swipeIndex == swipeTabs.lastIndex && dragAmount < 0)
+                    swipeX += if (edge) dragAmount * 0.2f else dragAmount
+                    change.consume()
+                }
+            )
+        }
+    ) {
     androidx.compose.animation.AnimatedContent(
+        modifier = Modifier.fillMaxSize().graphicsLayer { translationX = swipeOffset },
         targetState = r,
         contentKey = { it.id },
         transitionSpec = {
@@ -1821,6 +1890,7 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 Route.DiagnosticsScreen -> DiagnosticsPage(state)
             }
         }
+    }
     }
 }
 
