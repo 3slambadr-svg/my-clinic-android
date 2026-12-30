@@ -37,7 +37,18 @@ object EventPoster {
                     price = money(doc.get("price"))
                 )
                 NotificationCenter.event(ctx, NotifyText.KIND_BOOKING, by, details, "bookings")
-                alertWorker(NotifyText.KIND_BOOKING, by, details, collection, doc.id)
+                alertWorker(
+                    AlertText.booking(
+                        name = name,
+                        service = text(doc, "serviceName"),
+                        price = num(doc, "price"),
+                        discount = num(doc, "discount"),
+                        time = text(doc, "time"),
+                        date = text(doc, "date"),
+                        by = by
+                    ),
+                    collection, doc.id
+                )
             }
             "payments" -> {
                 // **اللي سجّل الدفعة مابيتنبّهش على دفعة نفسه.** قبل كده مفيش أي مقارنة
@@ -60,7 +71,16 @@ object EventPoster {
                     by = by
                 )
                 NotificationCenter.event(ctx, NotifyText.KIND_PAYMENT, by, details, "accounts")
-                alertWorker(NotifyText.KIND_PAYMENT, by, details, collection, doc.id)
+                alertWorker(
+                    AlertText.payment(
+                        name = name,
+                        amount = num(doc, "amount"),
+                        method = text(doc, "method"),
+                        date = text(doc, "date"),
+                        by = by
+                    ),
+                    collection, doc.id
+                )
             }
             // ملف مريض اتعدّل أو اتعمل: **للمدير بس**. اسم اللي في الإشعار هو اسم
             // المساعد اللي عدّل، مش اسم المريض — نص الإشعار ممنوع يشيل اسم مريض
@@ -84,16 +104,15 @@ object EventPoster {
      * الـWorker. الفشل مالوش أي أثر على الحفظ: [WorkerPost] بتعمل `launch` وبترجع،
      * ولو فشلت بتروح للسكريبت زي الأول.
      */
-    private fun alertWorker(
-        kind: String,
-        by: String,
-        details: Pair<String, String>?,
-        collection: String,
-        id: String
-    ) {
-        val (title, body) = NotifyText.forKind(kind, by, details)
-        if (body.isBlank()) return
-        WorkerPost.post(title + "\n" + body, collection, id)
+    private fun alertWorker(text: String, collection: String, id: String) {
+        if (text.isBlank()) return
+        WorkerPost.post(text, collection, id)
+    }
+
+    /** رقم من المستند — غير صالح أو مش موجود = `null` (مش صفر). */
+    private fun num(doc: DocumentSnapshot, key: String): Double? {
+        val v = (doc.get(key) as? Number)?.toDouble() ?: return null
+        return if (v.isFinite()) v else null
     }
 
     private suspend fun discountAdded(ctx: Context, doc: DocumentSnapshot) {
@@ -117,6 +136,10 @@ object EventPoster {
             body,
             "accounts",
             listOf(title to amount)
+        )
+        alertWorker(
+            AlertText.discount(name, num(doc, "amount"), text(doc, "date")),
+            "discounts", doc.id
         )
     }
 
@@ -145,6 +168,10 @@ object EventPoster {
             body,
             "patients",
             listOf(line to ("سجّله: " + by).trim())
+        )
+        alertWorker(
+            if (fresh) AlertText.patientNew(name) else AlertText.patientEdit(name),
+            "patients", doc.id
         )
     }
 
