@@ -1,0 +1,123 @@
+# صور رمز التحميل: القايمة الجانبية + الإعدادات، من التطبيق نفسه على إيمولاتور.
+#
+# ليه workflow لوحده: التوكن اللي بيشغّل الشغل مش مسموح له يعمل dispatch، فالفرع ده
+# بيتبنى على push. الفرع **مش للشحن** — الشحن من fix/settings-qr.
+name: qr-shot
+
+on:
+  push:
+    branches:
+      - shots/qr
+  workflow_dispatch:
+
+jobs:
+  shot:
+    name: qr-shot · api34-pixel_5
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the demo APK
+        run: gradle :app:assembleDemo --no-daemon
+
+      - name: Install, walk to the QR, take the frames
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: true
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            set -uo pipefail
+            adb shell settings put global hide_error_dialogs 1
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+            adb install -r app/build/outputs/apk/demo/app-demo.apk
+            adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity
+            sleep 8
+            mkdir -p /tmp/shots
+            adb exec-out screencap -p > /tmp/shots/01-home.png
+
+            dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
+            # يطبع مركز أول عنصر نصّه أو وصفه فيه الكلمة المطلوبة
+            tap_text() {
+              dump
+              python3 - "$1" <<'PY'
+            import re,sys
+            want=sys.argv[1]
+            xml=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+            for m in re.finditer(r'<node[^>]*>', xml):
+                tag=m.group(0)
+                text=re.search(r'text="([^"]*)"',tag)
+                desc=re.search(r'content-desc="([^"]*)"',tag)
+                label=(text.group(1) if text else '')+' '+(desc.group(1) if desc else '')
+                if want in label:
+                    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',tag)
+                    if b:
+                        x=(int(b.group(1))+int(b.group(3)))//2
+                        y=(int(b.group(2))+int(b.group(4)))//2
+                        print(x,y); sys.exit(0)
+            sys.exit(1)
+            PY
+            }
+
+            # 1) الدرج: زرار القايمة فوق. بنجرب بالوصف، ولو مش موجود نضرب الإحداثي.
+            if XY=$(tap_text "Open navigation"); then adb shell input tap $XY; else
+              if XY=$(tap_text "القائمة"); then adb shell input tap $XY; else adb shell input tap 1010 150; fi
+            fi
+            sleep 2
+            adb exec-out screencap -p > /tmp/shots/02-drawer.png
+
+            # 2) صف «رمز التحميل» في الدرج
+            if XY=$(tap_text "رمز التحميل"); then adb shell input tap $XY; sleep 2
+              adb exec-out screencap -p > /tmp/shots/03-qr-page.png
+            else
+              echo "::warning::صف «رمز التحميل» مش موجود في القايمة"
+            fi
+
+            # 3) الإعدادات لآخر الشاشة
+            adb shell am force-stop com.drbadr.myclinic.demo
+            adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity
+            sleep 6
+            if XY=$(tap_text "Open navigation"); then adb shell input tap $XY; else adb shell input tap 1010 150; fi
+            sleep 2
+            if XY=$(tap_text "الإعدادات"); then adb shell input tap $XY; sleep 3; else echo "::warning::«الإعدادات» مش موجودة"; fi
+            for i in 1 2 3 4 5 6 7 8 9 10; do adb shell input swipe 540 1900 540 400 250; sleep 1; done
+            sleep 2
+            adb exec-out screencap -p > /tmp/shots/04-settings-bottom.png
+            ls -l /tmp/shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qr-shot-${{ github.sha }}
+          path: /tmp/shots
+          if-no-files-found: warn
+          retention-days: 14
