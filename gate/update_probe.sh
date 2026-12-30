@@ -123,6 +123,8 @@ shot "06-after-install"
 
 # **رأي النظام في التثبيت بالحرف** — من غير ده كنا بنشوف «النسخة ماغيّرتش» ومش عارفين ليه.
 adb logcat -d -s UpdateInstaller:* > "$OUT/installer-log.txt" 2>/dev/null || true
+# **رأي النظام نفسه** مش رأي التطبيق: سبب الرفض بيتكتب هنا باسم INSTALL_FAILED_*.
+adb logcat -d 2>/dev/null | grep -iE "PackageManager|PackageInstaller|INSTALL_FAILED|installPackage" | tail -40 > "$OUT/system-install-log.txt" || true
 grep -h "UpdateInstaller" "$OUT/installer-log.txt" | tail -5 || true
 
 NEW_CODE=$(adb shell dumpsys package "$PKG" | grep -m1 -o 'versionCode=[0-9]*' | cut -d= -f2)
