@@ -1,0 +1,296 @@
+12-30 02:48:34.886  5134  5209 I TestRunner: started: ana_settings_opens_but_the_admin_sections_are_closed(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-30 02:48:34.898  5134  5209 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@f5f17fb]
+12-30 02:48:34.902   357   357 I netd    : bandwidthSetGlobalAlert(2097152) <0.09ms>
+12-30 02:48:34.907  5134  5209 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-30 02:48:35.001   905   955 D SplashScreenView: Build android.window.SplashScreenView{a6a2718 V.E...... ......ID 0,0-0,0}
+12-30 02:48:35.001   905   955 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-30 02:48:35.001   905   955 D SplashScreenView: Branding: view: android.view.View{bac2571 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-30 02:48:35.009  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@e606bcf in: PRE_ON_CREATE
+12-30 02:48:35.011  5134  5134 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-30 02:48:35.018   905   954 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@53be34
+12-30 02:48:35.019   545   973 W InputManager-JNI: Input channel object '7ae309a Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-30 02:48:35.086   545  2326 W system_server: Long monitor contention with owner binder:545_C (1066) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:13195) waiters=0 in android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String) for 118ms
+12-30 02:48:35.094   545  1903 W system_server: Long monitor contention with owner binder:545_C (1066) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:13195) waiters=3 in void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int) for 118ms
+12-30 02:48:35.103  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@e606bcf in: CREATED
+12-30 02:48:35.104  5134  5134 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@e606bcf
+12-30 02:48:35.108  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@e606bcf in: STARTED
+12-30 02:48:35.109  5134  5134 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@e606bcf
+12-30 02:48:35.116  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@e606bcf in: RESUMED
+12-30 02:48:35.119  5134  5134 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@e606bcf
+12-30 02:48:35.141  5511  5966 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle (5618) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 20.931s
+12-30 02:48:35.142  5511  5966 I SystemUpdate: [Installation,ReceiverIntentOperation] Received intent: Intent { act=com.google.android.gms.update.BASE_MODULE_INIT cat=[targeted_intent_op_prefix:.update.control.ReceiverIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+12-30 02:48:35.143   905   954 W FrameTracker: Missed App frame:UNKNOWN: 24, 43957, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.143   905   954 W FrameTracker: Missed SF frame:UNKNOWN: 24, 43957, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.143   905   954 W FrameTracker: Missing HWUI jank callback for vsyncId: 43957, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.143   905   954 W FrameTracker: Missed App frame:UNKNOWN: 74, 43972, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.143   905   954 W FrameTracker: Missed SF frame:UNKNOWN: 74, 43972, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.143   905   954 W FrameTracker: Missing HWUI jank callback for vsyncId: 43972, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.143   905   954 W FrameTracker: Missed App frame:UNKNOWN: 74, 44001, 157798410, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.143   905   954 W FrameTracker: Missed SF frame:UNKNOWN: 74, 44001, 157798410, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.155   905   950 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-30 02:48:35.180   905   976 D EGL_emulation: app_time_stats: avg=65.48ms min=2.62ms max=419.36ms count=15
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missed SF frame:UNKNOWN: 80, 43934, 100944215, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missed App frame:UNKNOWN: 74, 43964, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missed SF frame:UNKNOWN: 74, 43964, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missing HWUI jank callback for vsyncId: 43964, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missed App frame:UNKNOWN: 74, 43979, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missed SF frame:UNKNOWN: 74, 43979, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missing HWUI jank callback for vsyncId: 43979, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missed App frame:UNKNOWN: 328, 44038, 286221683, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missed App frame:UNKNOWN: 72, 44060, 305033020, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missed App frame:UNKNOWN: 74, 44204, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missed SF frame:UNKNOWN: 74, 44204, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  1173 W FrameTracker: Missing HWUI jank callback for vsyncId: 44204, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-30 02:48:35.198  1173  2783 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-9 - not enough time since last trigger
+12-30 02:48:35.212  5511  5655 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-30 02:48:35.232  5444  6263 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:35.239   357  6268 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-30 02:48:35.239   357  6270 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-30 02:48:35.239   357  6270 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72838f7e1dd0
+12-30 02:48:35.239   357  6270 I resolv  : doQuery: rcode=0, ancount=8, return value=164
+12-30 02:48:35.239   357  6269 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-30 02:48:35.240   357  6269 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72833f7ead10
+12-30 02:48:35.240   357  6269 I resolv  : doQuery: rcode=0, ancount=8, return value=260
+12-30 02:48:35.251  5444  5876 D TrafficStats: tagSocket(210) with statsTag=0x1203, statsUid=10128
+12-30 02:48:35.271  5444  5876 D TrafficStats: tagSocket(210) with statsTag=0x1203, statsUid=10128
+12-30 02:48:35.284   545   564 W ziparchive: Unable to open '/data/app/~~ZCc-JFEKmq36UPojSzpkCQ==/com.drbadr.myclinic.demo-mPJtIRnDZvLuj47SwaB3mA==/base.dm': No such file or directory
+12-30 02:48:35.286  5511  5552 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-30 02:48:35.287   545   564 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +362ms
+12-30 02:48:35.319  5444  5876 D TrafficStats: tagSocket(210) with statsTag=0x1203, statsUid=10128
+12-30 02:48:35.325  5444  5876 D TrafficStats: tagSocket(210) with statsTag=0x1203, statsUid=10128
+12-30 02:48:35.326  5444  5452 I .gms.persistent: Background young concurrent copying GC freed 178425(10MB) AllocSpace objects, 2(40KB) LOS objects, 33% free, 18MB/28MB, paused 24.987ms,22us total 658.720ms
+12-30 02:48:35.329  5444  5876 D TrafficStats: tagSocket(210) with statsTag=0x1203, statsUid=10128
+12-30 02:48:35.334  5444  5876 D TrafficStats: tagSocket(210) with statsTag=0x1203, statsUid=10128
+12-30 02:48:35.343  5320  5320 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@93a7762
+12-30 02:48:35.345  5444  5876 D TrafficStats: tagSocket(210) with statsTag=0x1203, statsUid=10128
+12-30 02:48:35.355  5444  5876 D TrafficStats: tagSocket(210) with statsTag=0x1203, statsUid=10128
+12-30 02:48:35.361   545  2084 I ImeTracker: com.drbadr.myclinic.demo:b6820aa1: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-30 02:48:35.362   545  2084 I ImeTracker: com.drbadr.myclinic.demo:b6820aa1: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 02:48:35.363  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-30 02:48:35.366  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-30 02:48:35.366  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-30 02:48:35.366  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-30 02:48:35.368  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-30 02:48:35.368   545  2382 W InputManager-JNI: Input channel object '4702b43 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-30 02:48:35.389  5511  5511 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 02:48:35.389  5511  5511 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 02:48:35.396  5444  5876 D TrafficStats: tagSocket(210) with statsTag=0x1203, statsUid=10128
+12-30 02:48:35.401  5511  6225 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:35.407  5511  6265 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:35.417  5511  6224 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:35.417  5511  6224 V Backup  : [PhenotypeConfigIO] Phenotype broadcast received for different package
+12-30 02:48:35.451  5444  6263 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:35.498  5511  6211 I SystemUpdate: [Execution,InstallationEventIntentOperation] Handling event of type 1.
+12-30 02:48:35.502  5444  5873 D StrictMode: StrictMode policy violation: android.os.strictmode.NonSdkApiUsedViolation: Ljava/security/spec/ECParameterSpec;->setCurveName(Ljava/lang/String;)V
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at android.os.StrictMode.lambda$static$1(StrictMode.java:430)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at android.os.StrictMode$$ExternalSyntheticLambda2.accept(Unknown Source:2)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at java.lang.Class.getDeclaredMethodInternal(Native Method)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at java.lang.Class.getMethod(Class.java:2932)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at java.lang.Class.getDeclaredMethod(Class.java:2914)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.google.android.gms.org.conscrypt.Platform.setCurveName(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.google.android.gms.org.conscrypt.OpenSSLECGroupContext.getECParameterSpec(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.google.android.gms.org.conscrypt.OpenSSLECPublicKey.getParams(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.android.org.conscrypt.ChainStrengthAnalyzer.checkKeyLength(ChainStrengthAnalyzer.java:87)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.android.org.conscrypt.ChainStrengthAnalyzer.checkCert(ChainStrengthAnalyzer.java:73)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.android.org.conscrypt.ChainStrengthAnalyzer.check(ChainStrengthAnalyzer.java:64)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.verifyChain(TrustManagerImpl.java:702)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.checkTrustedRecursive(TrustManagerImpl.java:549)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.checkTrustedRecursive(TrustManagerImpl.java:570)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.checkTrustedRecursive(TrustManagerImpl.java:615)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.checkTrusted(TrustManagerImpl.java:505)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.checkServerTrusted(TrustManagerImpl.java:334)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at android.security.net.config.NetworkSecurityTrustManager.checkServerTrusted(NetworkSecurityTrustManager.java:113)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at android.security.net.config.RootTrustManager.checkServerTrusted(RootTrustManager.java:134)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at android.net.http.X509TrustManagerExtensions.checkServerTrusted(X509TrustManagerExtensions.java:101)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at hc.h(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):1)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at hc.b(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):19)
+12-30 02:48:35.502  5444  5873 D StrictMode: 	at org.chromium.net.AndroidNetworkLibrary.verifyServerCertificates(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):1)
+12-30 02:48:35.503  5511  5618 I SyncIntentOperation: Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-30 02:48:35.505  5511  5618 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-30 02:48:35.510  5511  6223 I MlBenchmarkInstaller: Intent: com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=340 ]
+12-30 02:48:35.510  5511  6223 I MlBenchmarkInstaller: COMMITTED Extra package name: com.google.android.gms.auth_authzen [CONTEXT service_id=340 ]
+12-30 02:48:35.513  5444  5873 D StrictMode: StrictMode policy violation: android.os.strictmode.NonSdkApiUsedViolation: Ljava/security/spec/ECParameterSpec;->setCurveName(Ljava/lang/String;)V
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at android.os.StrictMode.lambda$static$1(StrictMode.java:430)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at android.os.StrictMode$$ExternalSyntheticLambda2.accept(Unknown Source:2)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at java.lang.Class.getDeclaredMethodInternal(Native Method)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at java.lang.Class.getMethod(Class.java:2932)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at java.lang.Class.getDeclaredMethod(Class.java:2914)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at com.google.android.gms.org.conscrypt.Platform.setCurveName(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at com.google.android.gms.org.conscrypt.OpenSSLECGroupContext.getECParameterSpec(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at com.google.android.gms.org.conscrypt.OpenSSLECPublicKey.getParams(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.util.KeyUtil.getKeySize(KeyUtil.java:82)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.util.DisabledAlgorithmConstraints$KeySizeConstraint.permitsImpl(DisabledAlgorithmConstraints.java:551)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.util.DisabledAlgorithmConstraints$KeySizeConstraint.permits(DisabledAlgorithmConstraints.java:518)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.util.DisabledAlgorithmConstraints$Constraints.permits(DisabledAlgorithmConstraints.java:369)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.util.DisabledAlgorithmConstraints.checkConstraints(DisabledAlgorithmConstraints.java:215)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.util.DisabledAlgorithmConstraints.permits(DisabledAlgorithmConstraints.java:140)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.provider.certpath.AlgorithmChecker.check(AlgorithmChecker.java:261)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.provider.certpath.PKIXMasterCertPathValidator.validate(PKIXMasterCertPathValidator.java:125)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.provider.certpath.PKIXCertPathValidator.validate(PKIXCertPathValidator.java:222)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.provider.certpath.PKIXCertPathValidator.validate(PKIXCertPathValidator.java:140)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at sun.security.provider.certpath.PKIXCertPathValidator.engineValidate(PKIXCertPathValidator.java:79)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at java.security.cert.CertPathValidator.validate(CertPathValidator.java:309)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.verifyChain(TrustManagerImpl.java:715)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.checkTrustedRecursive(TrustManagerImpl.java:549)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.checkTrustedRecursive(TrustManagerImpl.java:570)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.checkTrustedRecursive(TrustManagerImpl.java:615)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.checkTrusted(TrustManagerImpl.java:505)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at com.android.org.conscrypt.TrustManagerImpl.checkServerTrusted(TrustManagerImpl.java:334)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at android.security.net.config.NetworkSecurityTrustManager.checkServerTrusted(NetworkSecurityTrustManager.java:113)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at android.security.net.config.RootTrustManager.checkServerTrusted(RootTrustManager.java:134)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at android.net.http.X509TrustManagerExtensions.checkServerTrusted(X509TrustManagerExtensions.java:101)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at hc.h(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):1)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at hc.b(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):19)
+12-30 02:48:35.513  5444  5873 D StrictMode: 	at org.chromium.net.AndroidNetworkLibrary.verifyServerCertificates(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):1)
+12-30 02:48:35.547  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-30 02:48:35.547  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-30 02:48:35.547  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 1
+12-30 02:48:35.588  1173  2673 D OneSearchSuggestProvider: Shut down the binder channel
+12-30 02:48:35.589  1173  1190 I IPCThreadState: oneway function results for code 2 on binder at 0x77d16d6e8390 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-30 02:48:35.593  1846  3232 I PBSessionCacheImpl: Deleted sessionId[8120592458318745] from persistence.
+12-30 02:48:35.597  1173  1200 I ImeTracker: com.google.android.apps.nexuslauncher:d1c1b08b: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-30 02:48:35.597  1173  1200 I ImeTracker: com.google.android.apps.nexuslauncher:d1c1b08b: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-30 02:48:35.604  5134  5134 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-30 02:48:35.634  5511  6225 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:35.634  5511  6265 I LocationHistory: [IntentOperation] Handling action com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=314 ]
+12-30 02:48:35.638  5511  6225 I GmsSyncPolicyEngine: Periodic sync 1 disabled by policy, cancelled.
+12-30 02:48:35.639  5511  6225 I GmsSyncPolicyEngine: Periodic sync 2 disabled by policy, cancelled.
+12-30 02:48:35.639  5511  6225 I GmsSyncPolicyEngine: Periodic sync 3 disabled by policy, cancelled.
+12-30 02:48:35.646  1846  2461 W SearchServiceCore: Abort, client detached.
+12-30 02:48:35.646  1846  2461 W SearchServiceCore: Abort, client detached.
+12-30 02:48:35.646  1846  2461 W SearchServiceCore: Abort, client detached.
+12-30 02:48:35.646  1846  2461 W SearchServiceCore: Abort, client detached.
+12-30 02:48:35.647  1846  2461 W SearchServiceCore: Abort, client detached.
+12-30 02:48:35.647  1846  2461 W SearchServiceCore: Abort, client detached.
+12-30 02:48:35.647  1846  2461 W SearchServiceCore: Abort, client detached.
+12-30 02:48:35.656  5511  6271 I SystemUpdate: [Execution,InstallationIntentOperation] Received intent: Intent { act=com.google.android.gms.update.INSTALL_UPDATE cat=[targeted_intent_op_prefix:.update.execution.InstallationIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+12-30 02:48:35.656  5511  6271 I SystemUpdate: [Execution,ExecutionManager] Action finished-execution executed for 0.00 seconds.
+12-30 02:48:35.755  5511  5533 W gle.android.gms: Couldn't lock the profile file /data/misc/profiles/cur/0/com.google.android.gms/primary.prof: Failed to lock file '/data/misc/profiles/cur/0/com.google.android.gms/primary.prof': Try again
+12-30 02:48:35.755  5511  5533 W gle.android.gms: Could not forcefully load profile /data/misc/profiles/cur/0/com.google.android.gms/primary.prof
+12-30 02:48:35.775   905   976 D EGL_emulation: app_time_stats: avg=123.92ms min=20.12ms max=450.84ms count=10
+12-30 02:48:35.781   905   954 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b669cc4
+12-30 02:48:35.781   545  1000 W InputManager-JNI: Input channel object '659c124 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-30 02:48:35.814  5444  6063 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:35.832   905   954 W FrameTracker: Missed App frame:UNKNOWN: 10, 44571, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.832   905   954 W FrameTracker: Missed SF frame:UNKNOWN: 10, 44571, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.832   905   954 W FrameTracker: Missing HWUI jank callback for vsyncId: 44571, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.832   905   954 W FrameTracker: Missed App frame:UNKNOWN: 74, 44586, 130541822, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.832   905   954 W FrameTracker: Missed SF frame:UNKNOWN: 74, 44586, 130541822, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.832   905   954 W FrameTracker: Missed App frame:UNKNOWN: 74, 44665, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.832   905   954 W FrameTracker: Missed SF frame:UNKNOWN: 74, 44665, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.832   905   954 W FrameTracker: Missing HWUI jank callback for vsyncId: 44665, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.832   905   954 W FrameTracker: Missing SF jank callback for vsyncId: 44723, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:35.832   905   950 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-30 02:48:35.850  5444  6063 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:35.903  5511  5655 W Icing   : No valid account for uploading user actions
+12-30 02:48:36.020  5511  5655 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-30 02:48:36.026  5511  5655 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-30 02:48:36.099  5511  5655 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-30 02:48:36.105  5511  5655 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-30 02:48:36.113  5444  6063 D StrictMode: StrictMode policy violation: android.os.strictmode.UnsafeIntentLaunchViolation: Launch of unsafe intent: Intent { act=com.google.android.gms.nearby.exposurenotification.service.ACTION_WAKE_UP cmp=com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService (has extras) }
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at android.os.StrictMode.onUnsafeIntentLaunch(StrictMode.java:2366)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at android.content.Intent.prepareToLeaveProcess(Intent.java:12155)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at android.content.Intent.prepareToLeaveProcess(Intent.java:12069)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at android.app.ContextImpl.startServiceCommon(ContextImpl.java:1930)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at android.app.ContextImpl.startService(ContextImpl.java:1900)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at aoea.apply(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at aoeb.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at aoeb.startService(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at bcvr.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:36.113  5444  6063 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-30 02:48:36.135  5511  5655 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-30 02:48:36.148  5511  5655 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-30 02:48:36.160  5511  5655 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-30 02:48:36.166  5511  5655 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-30 02:48:36.168  5444  6063 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.183  5511  5552 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-30 02:48:36.191  5444  6063 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.193  5511  5655 W Icing   : No valid account for uploading user actions
+12-30 02:48:36.199  5511  5520 I gle.android.gms: Background young concurrent copying GC freed 151200(8908KB) AllocSpace objects, 42(1928KB) LOS objects, 36% free, 13MB/21MB, paused 83us,21us total 152.011ms
+12-30 02:48:36.227  5511  5655 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-30 02:48:36.277  5444  5485 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.294  5444  5485 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.297   905   955 D SplashScreenView: Build android.window.SplashScreenView{e57cd24 V.E...... ......ID 0,0-0,0}
+12-30 02:48:36.297   905   955 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-30 02:48:36.297   905   955 D SplashScreenView: Branding: view: android.view.View{9bb808d G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-30 02:48:36.299  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@e606bcf in: PAUSED
+12-30 02:48:36.299  5134  5134 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@e606bcf
+12-30 02:48:36.316   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-30 02:48:36.455  5320  5357 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 02:48:36.461   905   976 D EGL_emulation: app_time_stats: avg=110.10ms min=11.15ms max=706.70ms count=11
+12-30 02:48:36.472  5444  6287 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.479  5444  6287 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.561   357   357 I netd    : tetherGetStats() -> {[]} <0.37ms>
+12-30 02:48:36.577   357   357 I netd    : bandwidthSetGlobalAlert(2097152) <0.13ms>
+12-30 02:48:36.580   357   357 I netd    : bandwidthRemoveInterfaceQuota(eth0) <2.04ms>
+12-30 02:48:36.582  5444  6263 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.585  5444  5452 I .gms.persistent: Background concurrent copying GC freed 297622(14MB) AllocSpace objects, 8(576KB) LOS objects, 49% free, 19MB/39MB, paused 36.663ms,21us total 364.768ms
+12-30 02:48:36.588  5444  6263 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.654   357   357 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.60ms>
+12-30 02:48:36.789   905   976 D EGL_emulation: app_time_stats: avg=45.90ms min=5.90ms max=174.58ms count=19
+12-30 02:48:36.791  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-30 02:48:36.791  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-30 02:48:36.791  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 1
+12-30 02:48:36.812  1744  2151 I AiAiEcho: Predicting[0]:
+12-30 02:48:36.812  1744  2151 I AiAiEcho: EchoTargets:
+12-30 02:48:36.812  1744  2151 I AiAiEcho: Filtered by AiAi flag check:
+12-30 02:48:36.812  1744  2151 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-30 02:48:36.812  1744  2151 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-30 02:48:36.827   545  1763 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-30 02:48:36.828  5444  6263 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.830  5444  6263 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.830  1173  2673 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=73, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@f78f19
+12-30 02:48:36.866  5444  5485 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.889  5444  5485 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.894  1846  1846 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-30 02:48:36.923  1846  2461 I A       : Using proto config with mendel
+12-30 02:48:36.949  5444  6263 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.951  1846  2377 I A       : group apa_head_suggest not present without account in *
+12-30 02:48:36.952  1846  2377 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.013S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M38.826S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M16.631S (ONE_TO_FIVE_MINUTES))
+12-30 02:48:36.954  5444  6263 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:36.967  1846  2377 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-30 02:48:36.968   545   892 I ImeTracker: com.google.android.apps.nexuslauncher:2361a151: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-30 02:48:36.968   545   892 I ImeTracker: com.google.android.apps.nexuslauncher:2361a151: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 02:48:36.969  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-30 02:48:36.978  1846  2461 I A       : Using proto config with mendel
+12-30 02:48:36.982  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-30 02:48:36.982  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-30 02:48:36.982  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-30 02:48:36.991  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-30 02:48:37.026  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@e606bcf in: STOPPED
+12-30 02:48:37.027  5134  5134 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@e606bcf
+12-30 02:48:37.037  5511  5581 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-30 02:48:37.099  5444  5485 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:37.116  5444  5485 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:37.163  1173  1173 D SearchTargetUtil:  query= size=15
+12-30 02:48:37.163  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nick cannon federal tax lien,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=nick cannon federal tax lien searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 411e5059-7d91-4c2b-87c7-ce0f3298d489
+12-30 02:48:37.163  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new southwest airlines routes list,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=new southwest airlines routes list searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a194ea1e-4109-451c-ac2a-d8645a157a8a
+12-30 02:48:37.163  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=google pixel camera coach,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=google pixel camera coach searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4d1408b1-dd17-4f55-a1ee-193b3b695f88
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=edmonton oilers hockey,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=Edmonton Oilers searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 13626c75-0bb6-47fa-b53b-589a9a55c23c
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=georgia governor inauguration tickets,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=georgia governor inauguration tickets searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ecafe833-4651-4fd2-abb8-9dddfd30f324
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cheesecake factory peabody roof storm,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=cheesecake factory peabody roof storm searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: bedc2bb1-0d06-4ee5-9fee-4ad83a627c5f
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=lana del rey ethel cain song,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=lana del rey ethel cain song searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a986ffac-1c17-417a-812a-886327be9192
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=magic card prices post unban,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=magic card prices post unban searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3cf5ef83-a88e-4c45-98fb-aa368e07af71
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=anthropic claude desktop,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=anthropic claude desktop searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 69a00749-c080-4a6f-aeab-176553c99f8e
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=six kings slam novak djokovic,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=six kings slam novak djokovic searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 909240e2-95ff-484d-b729-28902f400ad2
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pattie boyd aimee lou wood,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=pattie boyd aimee lou wood searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 19526c3c-b630-4a8d-8815-2bf04158b826
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=surprising timepieces 2026,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=surprising timepieces 2026 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a4f2d4a6-71ea-4f5d-b361-dcde491064c3
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=joe burrow american flag,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=joe burrow american flag searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 574f204d-d78b-4824-93aa-7ba67d83783a
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=electrical grid,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=electrical grid searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f04474e1-2fd9-4b03-8409-4e64efe1401e
+12-30 02:48:37.164  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=vehicle registration renewal,group_id=web32883,response_id=c93f656c-4c78-4eef-8546-b8df5e7fac0b,support_query_builder=false,} searchAction=vehicle registration renewal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 6c76b551-3bce-453c-9e54-f18713c87578
+12-30 02:48:37.254  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@e606bcf in: DESTROYED
+12-30 02:48:37.255  5134  5134 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-30 02:48:37.255  5134  5134 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@953763
+12-30 02:48:37.257   545  2326 W InputManager-JNI: Input channel object '8353da1 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-30 02:48:37.284  5134  5209 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@f5f17fb]
+12-30 02:48:37.286  5134  5209 I TestRunner: finished: ana_settings_opens_but_the_admin_sections_are_closed(com.drbadr.myclinic.AssistantBookCheckinTest)

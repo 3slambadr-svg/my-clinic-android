@@ -1,0 +1,723 @@
+12-30 02:47:59.399  5134  5209 I TestRunner: started: ana_cannot_restore_or_export_a_backup(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-30 02:47:59.406  5511  5627 I LocationHistory: [IntentOperation] Handling action android.location.PROVIDERS_CHANGED [CONTEXT service_id=314 ]
+12-30 02:47:59.406  5511  5627 I LocationHistory: [IntentOperation] Device settings changed to ENABLED. Scheduling periodic tasks. [CONTEXT service_id=314 ]
+12-30 02:47:59.406  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.storevisits.StoreVisitsProcessingService.StoreVisitsProcessing is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-30 02:47:59.406  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.wifi.WifiPlaceVisitProcessingService.WifiPlaceVisit is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.406  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.uploads.BatchDeidentifiedDataUploadService.BatchDeidentifiedDataUpload is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-30 02:47:59.406  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.geller.GellerCleanupService.GellerCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.411  5444  5475 I NearbySharing: Stopping advertising because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-30 02:47:59.418  5444  5750 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-30 02:47:59.421  5444  5475 I NearbySharing: Failed to scan for fast initiation because we're already scanning with isHighPowerAllowed=false. [CONTEXT service_id=194 ]
+12-30 02:47:59.421  5444  5475 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-30 02:47:59.421  5444  5475 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-30 02:47:59.436  5134  5209 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@6d0f87d]
+12-30 02:47:59.442  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.settings.LocationHistoryActiveProcessingService.LocationHistoryActiveProcessing is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.442  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpInferenceService.PulpInference is scheduled to run EVERY_7_DAYS [CONTEXT service_id=173 ]
+12-30 02:47:59.442  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpMddDownloadScheduleService.PulpMddRefreshDownloadTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.442  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpMddMaintenanceService.PulpMddMaintenanceTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.442  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedScheduleService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.442  5511  5627 W GmsTaskScheduler: com.google.android.gms.semanticlocationhistory.federated.FederatedTaskIdentityDataService is not available. This may cause the task to be lost.
+12-30 02:47:59.442  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedTaskIdentityDataService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.442  5511  5627 W GmsTaskScheduler: com.google.android.gms.semanticlocationhistory.federated.FederatedJobHistoryService is not available. This may cause the task to be lost.
+12-30 02:47:59.442  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedJobHistoryService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.442  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhDatabaseCleanupJob.OdlhDatabaseCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.443  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.edit.EditMergeJob.EditMergeJob is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.443  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.edit.EditUploadJob.EditUploadJob is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.443  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.historicalbusyness.HistoricalBusynessProcessingService.HistoricalBusyness is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.443  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhRemovedAccountsCleanupJob.OdlhRemovedAccountsCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.443  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhUserEditSyncJob.OdlhUserEditSync is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.443  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.regionfetcher.RegionMddMaintenanceService.RegionMddMaintenanceTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.443  5511  5627 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.regionfetcher.RegionMddDownloadScheduleService.RegionMddRefreshDownloadTask is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-30 02:47:59.451  5444  5475 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+12-30 02:47:59.451  5444  5475 I NearbySharing: Not allowed to auto turn on device settings. [CONTEXT service_id=194 ]
+12-30 02:47:59.451  5444  5475 W NearbySharing: Cannot get discovered share targets on DisabledNearbySharingProvider. [CONTEXT service_id=194 ]
+12-30 02:47:59.451  5444  5475 I NearbySharing: A SendSurface(BACKGROUND) has been registered [CONTEXT service_id=194 ]
+12-30 02:47:59.452  5444  5475 I NearbySharing: Stopping scanning because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-30 02:47:59.452  5444  5475 I NearbySharing: Failed to stop scanning because we're not scanning. [CONTEXT service_id=194 ]
+12-30 02:47:59.452  5444  5475 I NearbySharing: Can't stop advertising FastInitiation. Not advertising. [CONTEXT service_id=194 ]
+12-30 02:47:59.452  5444  5475 I NearbySharing: Stopping Fast Init advertisement because we're not scanning in the foreground. [CONTEXT service_id=194 ]
+12-30 02:47:59.452  5444  5475 I NearbySharing: Stopping advertising because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-30 02:47:59.460  5511  5616 I LocationHistory: [IntentOperation] Handling action android.location.PROVIDERS_CHANGED [CONTEXT service_id=314 ]
+12-30 02:47:59.460  5511  5616 I LocationHistory: [IntentOperation] Device settings changed to ENABLED. Scheduling periodic tasks. [CONTEXT service_id=314 ]
+12-30 02:47:59.460  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.storevisits.StoreVisitsProcessingService.StoreVisitsProcessing is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-30 02:47:59.460  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.wifi.WifiPlaceVisitProcessingService.WifiPlaceVisit is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.462  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.uploads.BatchDeidentifiedDataUploadService.BatchDeidentifiedDataUpload is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-30 02:47:59.462  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.geller.GellerCleanupService.GellerCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.462  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.settings.LocationHistoryActiveProcessingService.LocationHistoryActiveProcessing is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.462  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpInferenceService.PulpInference is scheduled to run EVERY_7_DAYS [CONTEXT service_id=173 ]
+12-30 02:47:59.463  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpMddDownloadScheduleService.PulpMddRefreshDownloadTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.463  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpMddMaintenanceService.PulpMddMaintenanceTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.463  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedScheduleService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.463  5511  5616 W GmsTaskScheduler: com.google.android.gms.semanticlocationhistory.federated.FederatedTaskIdentityDataService is not available. This may cause the task to be lost.
+12-30 02:47:59.463  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedTaskIdentityDataService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.463  5511  5616 W GmsTaskScheduler: com.google.android.gms.semanticlocationhistory.federated.FederatedJobHistoryService is not available. This may cause the task to be lost.
+12-30 02:47:59.463  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedJobHistoryService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.463  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhDatabaseCleanupJob.OdlhDatabaseCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.463  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.edit.EditMergeJob.EditMergeJob is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.463  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.edit.EditUploadJob.EditUploadJob is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.463  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.historicalbusyness.HistoricalBusynessProcessingService.HistoricalBusyness is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.464  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhRemovedAccountsCleanupJob.OdlhRemovedAccountsCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.464  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhUserEditSyncJob.OdlhUserEditSync is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.464  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.regionfetcher.RegionMddMaintenanceService.RegionMddMaintenanceTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.464  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.regionfetcher.RegionMddDownloadScheduleService.RegionMddRefreshDownloadTask is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-30 02:47:59.465  5511  5616 I LocationHistory: [IntentOperation] Handling action android.location.PROVIDERS_CHANGED [CONTEXT service_id=314 ]
+12-30 02:47:59.465  5511  5616 I LocationHistory: [IntentOperation] Device settings changed to ENABLED. Scheduling periodic tasks. [CONTEXT service_id=314 ]
+12-30 02:47:59.465  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.storevisits.StoreVisitsProcessingService.StoreVisitsProcessing is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-30 02:47:59.465  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.wifi.WifiPlaceVisitProcessingService.WifiPlaceVisit is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.465  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.uploads.BatchDeidentifiedDataUploadService.BatchDeidentifiedDataUpload is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-30 02:47:59.465  5134  5209 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-30 02:47:59.466  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.geller.GellerCleanupService.GellerCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.466  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.settings.LocationHistoryActiveProcessingService.LocationHistoryActiveProcessing is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.466  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpInferenceService.PulpInference is scheduled to run EVERY_7_DAYS [CONTEXT service_id=173 ]
+12-30 02:47:59.466  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpMddDownloadScheduleService.PulpMddRefreshDownloadTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.466  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpMddMaintenanceService.PulpMddMaintenanceTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.466  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedScheduleService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.467  5511  5616 W GmsTaskScheduler: com.google.android.gms.semanticlocationhistory.federated.FederatedTaskIdentityDataService is not available. This may cause the task to be lost.
+12-30 02:47:59.467  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedTaskIdentityDataService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.467  5511  5616 W GmsTaskScheduler: com.google.android.gms.semanticlocationhistory.federated.FederatedJobHistoryService is not available. This may cause the task to be lost.
+12-30 02:47:59.469  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedJobHistoryService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.469  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhDatabaseCleanupJob.OdlhDatabaseCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.469  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.edit.EditMergeJob.EditMergeJob is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.470  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.edit.EditUploadJob.EditUploadJob is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.470  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.historicalbusyness.HistoricalBusynessProcessingService.HistoricalBusyness is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.470  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhRemovedAccountsCleanupJob.OdlhRemovedAccountsCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.470  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhUserEditSyncJob.OdlhUserEditSync is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.470  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.regionfetcher.RegionMddMaintenanceService.RegionMddMaintenanceTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-30 02:47:59.470  5511  5616 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.regionfetcher.RegionMddDownloadScheduleService.RegionMddRefreshDownloadTask is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-30 02:47:59.490  5511  5582 W Icing   : No valid account for uploading user actions
+12-30 02:47:59.493  5511  5627 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:47:59.493  5511  5628 V Backup  : [PhenotypeConfigIO] Phenotype broadcast received for different package
+12-30 02:47:59.494  5511  5627 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:47:59.494  5511  5628 I SyncIntentOperation: Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-30 02:47:59.494  5511  5622 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:47:59.495  5511  5628 I MlBenchmarkInstaller: Intent: com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=340 ]
+12-30 02:47:59.495  5511  5628 I MlBenchmarkInstaller: COMMITTED Extra package name: com.google.android.gms.notifications [CONTEXT service_id=340 ]
+12-30 02:47:59.495  5511  5622 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-30 02:47:59.496  5511  5619 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:47:59.496  5511  5619 I LocationHistory: [IntentOperation] Handling action com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=314 ]
+12-30 02:47:59.505  5511  5622 I GmsSyncPolicyEngine: Periodic sync 1 disabled by policy, cancelled.
+12-30 02:47:59.505  5511  5622 I GmsSyncPolicyEngine: Periodic sync 2 disabled by policy, cancelled.
+12-30 02:47:59.506  5511  5622 I GmsSyncPolicyEngine: Periodic sync 3 disabled by policy, cancelled.
+12-30 02:47:59.509  5444  5475 I NearbySharing: Failed to scan for fast initiation because we're already scanning with isHighPowerAllowed=false. [CONTEXT service_id=194 ]
+12-30 02:47:59.516   905   955 D SplashScreenView: Build android.window.SplashScreenView{7a5d3ac V.E...... ......ID 0,0-0,0}
+12-30 02:47:59.516   905   955 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-30 02:47:59.516   905   955 D SplashScreenView: Branding: view: android.view.View{b21b875 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-30 02:47:59.532   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-30 02:47:59.551  5444  5495 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360090485 windowMillis: -1 intervalMillis: 0]
+12-30 02:47:59.552  5444  5475 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-30 02:47:59.552  5444  5475 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-30 02:47:59.555  5444  5755 I NearbySharing: A new client has bound to the NearbySharingService ClientBridge for calling package com.google.android.gms [CONTEXT service_id=194 ]
+12-30 02:47:59.558  1173  2349 D EGL_emulation: app_time_stats: avg=202.68ms min=8.21ms max=496.29ms count=7
+12-30 02:47:59.564  5444  5444 I NearbyDiscovery: DiscoveryService created [CONTEXT service_id=265 ]
+12-30 02:47:59.613  5444  5475 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+12-30 02:47:59.664  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f2ac4b1 in: PRE_ON_CREATE
+12-30 02:47:59.665  5134  5134 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-30 02:47:59.678   545   892 D WifiNl80211Manager: Scan result ready event
+12-30 02:47:59.678   545   892 D WifiNative: Scan result ready event
+12-30 02:47:59.682  5444  5444 W ChimeraUtils: Module com.google.android.gms.nearby missing resource null(0)
+12-30 02:47:59.682  5444  5444 W ChimeraUtils: Module com.google.android.gms.nearby missing resource null(0)
+12-30 02:47:59.696  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f2ac4b1 in: CREATED
+12-30 02:47:59.699  5134  5134 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@f2ac4b1
+12-30 02:47:59.702  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f2ac4b1 in: STARTED
+12-30 02:47:59.704  5134  5134 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@f2ac4b1
+12-30 02:47:59.717  5444  5479 I GmsCoreVoilaTileGrpc: grpc compression enabled: gzip
+12-30 02:47:59.762  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f2ac4b1 in: RESUMED
+12-30 02:47:59.762  5134  5134 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@f2ac4b1
+12-30 02:47:59.771   905   976 D EGL_emulation: app_time_stats: avg=375.32ms min=14.74ms max=2467.46ms count=9
+12-30 02:47:59.815  5444  5707 I Nearby  : [MBleClient] Start ble scanning from NearbyDirect:BluetoothAdapterWrapper, context tag = nearby_messages [CONTEXT service_id=49 ]
+12-30 02:47:59.836  5511  5582 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-30 02:47:59.854  5444  5707 I Nearby  : [MBleClient] M hardware scan: 1 clients, scanMode= LOW_LATENCY, filters size = 5 [CONTEXT service_id=49 ]
+12-30 02:47:59.854  5444  5707 D BluetoothAdapter: isLeEnabled(): ON
+12-30 02:47:59.872  5511  5582 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-30 02:47:59.884  1103  1127 D BtGatt.GattService: registerScanner() - UUID=28f2a662-8721-47b3-8dad-a16a4cb868fb
+12-30 02:47:59.884  1103  1127 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+12-30 02:47:59.884  1103  1402 D BtGatt.GattService: onScannerRegistered() - UUID=28f2a662-8721-47b3-8dad-a16a4cb868fb, scannerId=2, status=0
+12-30 02:47:59.884  5444  5645 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=2 mScannerId=0
+12-30 02:47:59.885  1103  1127 D BtGatt.GattService: start scan with filters
+12-30 02:47:59.888  1103  1127 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=224, mManufacturerData=[0, 0, 0], mManufacturerDataMask=[0, 0, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fef3-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000feaa-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fea0-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=76, mManufacturerData=[2, 21], mManufacturerDataMask=[-1, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null]])
+12-30 02:47:59.891  5511  5582 I Icing   : Indexing done com.google.android.gms-apps
+12-30 02:47:59.900  4464  4509 I .apps.messaging: Background concurrent copying GC freed 3603(398KB) AllocSpace objects, 153(7032KB) LOS objects, 43% free, 31MB/55MB, paused 35us,31us total 248.816ms
+12-30 02:47:59.913  1103  1127 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10128]]
+12-30 02:47:59.913  1103  1127 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-30 02:47:59.913  1103  1127 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-30 02:47:59.914  1103  1443 D BtGatt.ScanManager: handling starting scan
+12-30 02:47:59.914  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(268)] ScanFilterEnable in shim layer
+12-30 02:47:59.914  1103  1402 D BtGatt.GattService: onScanFilterEnableDisabled() - clientIf=2, status=0, action=1
+12-30 02:47:59.914  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.914  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-30 02:47:59.914  1103  1402 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-30 02:47:59.914  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.914  1103  1443 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-30 02:47:59.915  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-30 02:47:59.915  1103  1402 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-30 02:47:59.915  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.915  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-30 02:47:59.915  1103  1402 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-30 02:47:59.915  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.915  1103  1443 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-30 02:47:59.915  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-30 02:47:59.915  1103  1402 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-30 02:47:59.915  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.915  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-30 02:47:59.915  1103  1402 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-30 02:47:59.915  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.915  1103  1443 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-30 02:47:59.915  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-30 02:47:59.915  1103  1402 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-30 02:47:59.915  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.915  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-30 02:47:59.915  1103  1402 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-30 02:47:59.919  5444  5444 D BluetoothAdapter: registerBluetoothConnectionCallback()
+12-30 02:47:59.935  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.935  1103  1443 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-30 02:47:59.935  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-30 02:47:59.935  1103  1402 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-30 02:47:59.935  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.935  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-30 02:47:59.935  1103  1402 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-30 02:47:59.935  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.935  1103  1443 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-30 02:47:59.935  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-30 02:47:59.935  1103  1402 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-30 02:47:59.935  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-30 02:47:59.935  1103  1443 D BtGatt.ScanManager: start gattClientScanNative from startRegularScan()
+12-30 02:47:59.935  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer started
+12-30 02:47:59.936  1103  1443 D BtGatt.ScanManager: configureRegularScanParams() - queue=2
+12-30 02:47:59.936  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer stopped
+12-30 02:47:59.936  1103  1443 D BtGatt.ScanManager: Start gattClientScanNative with old scanMode -1 new scanMode 2 ( in MS: 100 / 100, in scan unit: 160 / 160 ) [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10128]]
+12-30 02:47:59.936  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(346)] SetScanParameters in shim layer
+12-30 02:47:59.936  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer started
+12-30 02:47:59.936  1103  1443 D BtGatt.ScanManager: apply scan timeout (600000)to scannerId 2
+12-30 02:47:59.942  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-30 02:47:59.942  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:175 register_client: Scheduled address rotation for first client registered
+12-30 02:47:59.942  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:178 register_client: Client registered
+12-30 02:47:59.942  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:193 unregister_client: Client unregistered
+12-30 02:47:59.942  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:197 unregister_client: Cancelled address rotation alarm
+12-30 02:47:59.942  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-30 02:47:59.942  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:175 register_client: Scheduled address rotation for first client registered
+12-30 02:47:59.942  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:178 register_client: Client registered
+12-30 02:47:59.942  1103  1402 D BtGatt.GattService: onScanParamSetupCompleted : 0
+12-30 02:47:59.951  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-30 02:47:59.951  5444  5444 I NearbyShared: BTConnStateMgr: BluetoothConnectionCallback registered.
+12-30 02:47:59.957  5444  5444 I NearbyFastPair: NearbyAppHelper: Check Mainline Tethering module version code. [CONTEXT service_id=265 ]
+12-30 02:47:59.957  5444  5444 I NearbyFastPair: NearbyAppHelper: Tethering package version code: 340818080 [CONTEXT service_id=265 ]
+12-30 02:47:59.961  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-30 02:47:59.973  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-30 02:47:59.984  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-30 02:48:00.018  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-30 02:48:00.029   905   976 D EGL_emulation: app_time_stats: avg=294.31ms min=11.27ms max=938.31ms count=4
+12-30 02:48:00.068  1173  2673 D OneSearchSuggestProvider: Shut down the binder channel
+12-30 02:48:00.069  1173  2785 I IPCThreadState: oneway function results for code 2 on binder at 0x77d16d6e7d00 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-30 02:48:00.093  5444  5475 I NearbyFastPair: DynamicSupportModule: onSupportStateUpdate start [CONTEXT service_id=265 ]
+12-30 02:48:00.098  1173  1200 I ImeTracker: com.google.android.apps.nexuslauncher:47dcac9b: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-30 02:48:00.098   545  1000 I ImeTracker: com.google.android.apps.nexuslauncher:47dcac9b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 02:48:00.106  5444  5694 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction android.location.PROVIDERS_CHANGED
+12-30 02:48:00.114  5134  5134 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-30 02:48:00.116  5444  5480 W GmsClient: unable to connect to service: com.google.android.gms.home.service.START on com.google.android.gms
+12-30 02:48:00.126  5444  5694 I GCoreUlr: WorldUpdater:android.location.PROVIDERS_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-30 02:48:00.144  5511  5511 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.findmydevice.spot.service.management.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-30 02:48:00.145  5511  5511 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.findmydevice.spot.service.management.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-30 02:48:00.160   545   564 W ziparchive: Unable to open '/data/app/~~ZCc-JFEKmq36UPojSzpkCQ==/com.drbadr.myclinic.demo-mPJtIRnDZvLuj47SwaB3mA==/base.dm': No such file or directory
+12-30 02:48:00.184   545   564 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +626ms
+12-30 02:48:00.204  5511  5511 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.findmydevice.spot.service.locationreport.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-30 02:48:00.204  5511  5511 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.findmydevice.spot.service.locationreport.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-30 02:48:00.223  1846  2461 W SearchServiceCore: Abort, client detached.
+12-30 02:48:00.224  1846  3232 I PBSessionCacheImpl: Deleted sessionId[8120592458318649] from persistence.
+12-30 02:48:00.248  5511  5511 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-30 02:48:00.248  5511  5511 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-30 02:48:00.250  5444  5694 I GCoreUlr: Unbound from all signal providers.
+12-30 02:48:00.251  1744  2151 I AiAiEcho: Predicting[0]:
+12-30 02:48:00.251  1744  2151 I AiAiEcho: EchoTargets:
+12-30 02:48:00.251  1744  2151 I AiAiEcho: Filtered by AiAi flag check:
+12-30 02:48:00.251  1744  2151 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-30 02:48:00.252  1744  2151 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-30 02:48:00.254  5444  5693 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-30 02:48:00.323  5511  5655 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-30 02:48:00.334  5444  5694 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction android.location.PROVIDERS_CHANGED
+12-30 02:48:00.339  5511  5628 I NearbySharing: Runtime state initialization complete. Sharing is enabled. [CONTEXT service_id=194 ]
+12-30 02:48:00.339  5511  5617 I NearbyFastPair: TaskSchedulerUtils cancelTask TAG_FOOTPRINTS_PERIODIC_SCHEDULE success. [CONTEXT service_id=265 ]
+12-30 02:48:00.340  5511  5617 I NearbyFastPair: TSS cancel footprints recon sync [CONTEXT service_id=265 ]
+12-30 02:48:00.343  5511  5617 I NearbyFastPair: TaskSchedulerUtils cancelTask TAG_FOOTPRINTS_RECON_SYNC_SCHEDULE success. [CONTEXT service_id=265 ]
+12-30 02:48:00.348   905   905 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-30 02:48:00.360  5444  5762 I NearbyDiscovery: FastPairScanner: isScreenOn=true, scanWithScreenOff=false, isLocationEnabled=true, disableLocationRequirement=true, isDiscoveryScanningEnabled=true, during24GhzWifiWarmingUpPeriod=false [CONTEXT service_id=265 ]
+12-30 02:48:00.360  5444  5762 D BluetoothAdapter: isLeEnabled(): ON
+12-30 02:48:00.360  5444  5762 I NearbyDiscovery: FastPairScanner: eventType=SERVICE_INITIALIZE, intReq=false, scanning=false, scanAllowed=true, bleEnabled=true, bleScanAvailable=false, lockScanRate=false, startScanningByLowPowerMode=false [CONTEXT service_id=265 ]
+12-30 02:48:00.360  5444  5762 I NearbyDiscovery: FastPairScanner: register location ble observer [CONTEXT service_id=265 ]
+12-30 02:48:00.361  5444  5762 I NearbyDiscovery: FastPairScanner: isScreenOn=true, scanWithScreenOff=false, isLocationEnabled=true, disableLocationRequirement=true, isDiscoveryScanningEnabled=true, during24GhzWifiWarmingUpPeriod=false [CONTEXT service_id=265 ]
+12-30 02:48:00.366  5511  5552 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 10128; state: DISABLED
+12-30 02:48:00.367  5511  5552 I NearbySharing: onBindSlice failed since shareTargets is empty [CONTEXT service_id=194 ]
+12-30 02:48:00.367  5511  5552 I NearbySharing: Granted slice and Uri permissions to android [CONTEXT service_id=194 ]
+12-30 02:48:00.376  5511  5655 I Icing   : Indexing done com.google.android.gms-apps
+12-30 02:48:00.380  5444  5752 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-30 02:48:00.391  5444  5693 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-30 02:48:00.392  5444  5693 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-30 02:48:00.392  5444  5485 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:00.396  5444  5475 I NearbyFastPair: DynamicSupportModule: onSupportStateUpdate end [CONTEXT service_id=265 ]
+12-30 02:48:00.396  5444  5475 I NearbyFastPair: DynamicSupportModule: onSupportStateUpdate start [CONTEXT service_id=265 ]
+12-30 02:48:00.397  5444  5475 I NearbyFastPair: DynamicSupportModule: onSupportStateUpdate end [CONTEXT service_id=265 ]
+12-30 02:48:00.399  5444  5694 I GCoreUlr: WorldUpdater:android.location.PROVIDERS_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-30 02:48:00.411  5444  5762 I NearbyDiscovery: FastPairScanner: isScreenOn=true, scanWithScreenOff=false, isLocationEnabled=true, disableLocationRequirement=true, isDiscoveryScanningEnabled=true, during24GhzWifiWarmingUpPeriod=false [CONTEXT service_id=265 ]
+12-30 02:48:00.411  5444  5762 I NearbyDiscovery: FastPairScanner: Start scanning internally in LOW_LATENCY_SCANNING [CONTEXT service_id=265 ]
+12-30 02:48:00.411  5444  5762 D BluetoothAdapter: isLeEnabled(): ON
+12-30 02:48:00.448  5444  5694 I GCoreUlr: Unbound from all signal providers.
+12-30 02:48:00.464  1103  1815 D BtGatt.GattService: registerScanner() - UUID=2be40146-37bb-4143-b495-fd07a879d537
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: Timeout on service connection
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: java.lang.Throwable
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at aqzs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at abxw.H(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at abxw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at abxw.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at cyeg.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):27)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at czpd.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:00.469  5444  5479 W GoogleHttpServiceClient: 	at java.lang.Thread.run(Thread.java:1012)
+12-30 02:48:00.476   905   954 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@a727e98
+12-30 02:48:00.477   545  2468 W InputManager-JNI: Input channel object '4ae6696 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-30 02:48:00.478  1103  1815 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+12-30 02:48:00.478  1103  1402 D BtGatt.GattService: onScannerRegistered() - UUID=2be40146-37bb-4143-b495-fd07a879d537, scannerId=3, status=0
+12-30 02:48:00.486  5444  5705 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=3 mScannerId=0
+12-30 02:48:00.486  1103  1815 D BtGatt.GattService: start scan with filters
+12-30 02:48:00.487  1103  1815 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=0000fff6-0000-1000-8000-00805f9b34fb, mServiceData=[0], mServiceDataMask=[0], mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=0000fe2c-0000-1000-8000-00805f9b34fb, mServiceData=[0], mServiceDataMask=[0], mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null]])
+12-30 02:48:00.489  1103  1815 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10128]]
+12-30 02:48:00.489  1103  1815 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-30 02:48:00.489  1103  1815 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-30 02:48:00.491  5444  5762 I NearbyDiscovery: FastPairScanner: Starting LOW_LATENCY_SCANNING scan for 6 seconds [CONTEXT service_id=265 ]
+12-30 02:48:00.491  5444  5762 I NearbyDiscovery: OffloadFastPairScanner: Starts to obtain nearby nano app version. [CONTEXT service_id=265 ]
+12-30 02:48:00.492  5444  5762 W SystemServiceRegistry: No service published for: contexthub
+12-30 02:48:00.492  5444  5762 I NearbyFastPair: NearbyAppHelper: Not supports because contextHubManager is null [CONTEXT service_id=265 ]
+12-30 02:48:00.492  5444  5762 I NearbyDiscovery: OffloadFastPairScanner: Nano app version obtained, version = -1, total time = 2. [CONTEXT service_id=265 ]
+12-30 02:48:00.494  1103  1443 D BtGatt.ScanManager: handling starting scan
+12-30 02:48:00.494  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(268)] ScanFilterEnable in shim layer
+12-30 02:48:00.495  1103  1402 D BtGatt.GattService: onScanFilterEnableDisabled() - clientIf=3, status=0, action=1
+12-30 02:48:00.495  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 3 status - 0
+12-30 02:48:00.496  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-30 02:48:00.496  1103  1402 D BtGatt.GattService: onScanFilterConfig() - clientIf=3, action = 0 status = 0, filterType=0, availableSpace=0
+12-30 02:48:00.496  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 3 status - 0
+12-30 02:48:00.496  1103  1443 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-30 02:48:00.496  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-30 02:48:00.496  1103  1402 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=3, status=0, action=0, availableSpace=0
+12-30 02:48:00.496  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 3 status - 0
+12-30 02:48:00.496  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-30 02:48:00.497  1103  1402 D BtGatt.GattService: onScanFilterConfig() - clientIf=3, action = 0 status = 0, filterType=0, availableSpace=0
+12-30 02:48:00.497  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 3 status - 0
+12-30 02:48:00.497  1103  1443 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-30 02:48:00.497  1103  1443 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-30 02:48:00.497  1103  1402 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=3, status=0, action=0, availableSpace=0
+12-30 02:48:00.497  1103  1402 D BtGatt.ScanManager: callback done for scannerId - 3 status - 0
+12-30 02:48:00.497  1103  1443 D BtGatt.ScanManager: configureRegularScanParams() - queue=3
+12-30 02:48:00.497  1103  1443 D BtGatt.ScanManager: apply scan timeout (600000)to scannerId 3
+12-30 02:48:00.513  5444  5762 I NearbyDiscovery: FastPair: HeadsetPieceImage, grant permission files:0 [CONTEXT service_id=265 ]
+12-30 02:48:00.513  5444  5762 I NearbyDiscovery: FastPairController: Set event stream listener [CONTEXT service_id=265 ]
+12-30 02:48:00.513  5444  5762 I NearbyDiscovery: FastPairController: Initialize event stream [CONTEXT service_id=265 ]
+12-30 02:48:00.520   357   395 I netd    : tetherGetStats() -> {[]} <0.30ms>
+12-30 02:48:00.523  5444  5694 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction android.location.PROVIDERS_CHANGED
+12-30 02:48:00.527  5444  5694 I GCoreUlr: WorldUpdater:android.location.PROVIDERS_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-30 02:48:00.527  5444  5694 I GCoreUlr: Unbound from all signal providers.
+12-30 02:48:00.533   905   954 W FrameTracker: Missed App frame:UNKNOWN: 24, 17805, 207825858, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:00.533   905   954 W FrameTracker: Missed SF frame:UNKNOWN: 24, 17805, 207825858, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:00.533   905   954 W FrameTracker: Missed App frame:UNKNOWN: 72, 17828, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:00.533   905   954 W FrameTracker: Missing HWUI jank callback for vsyncId: 17828, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:00.533   905   954 W FrameTracker: Missed App frame:UNKNOWN: 74, 17899, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:00.533   905   954 W FrameTracker: Missed SF frame:UNKNOWN: 74, 17899, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:00.533   905   954 W FrameTracker: Missing HWUI jank callback for vsyncId: 17899, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:00.533   905   954 W FrameTracker: Missing SF jank callback for vsyncId: 17907, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-30 02:48:00.533   905   950 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-30 02:48:00.562   357   395 I netd    : bandwidthSetGlobalAlert(2097152) <0.11ms>
+12-30 02:48:00.564   545   640 I RoleService: Granting default roles...
+12-30 02:48:00.565  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-30 02:48:00.581  5444  5762 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-30 02:48:00.583  1103  1349 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-30 02:48:00.586   910  1096 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-30 02:48:00.591   910  1096 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-30 02:48:00.591   910  1096 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-30 02:48:00.592   910  4720 I PermissionControllerServiceImpl: Updating user sensitive for uid 10128
+12-30 02:48:00.593   910  1096 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-30 02:48:00.599  1131  1131 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+12-30 02:48:00.604   545   651 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-30 02:48:00.606  1131  1131 D CarrierSvcBindHelper: No carrier app for: 0
+12-30 02:48:00.614   905   958 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-30 02:48:00.618  1131  1408 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-30 02:48:00.621   905   958 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-30 02:48:00.622   905   958 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-30 02:48:00.622   905   958 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-30 02:48:00.622   905   958 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-30 02:48:00.623   905   958 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-30 02:48:00.623   905   958 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-30 02:48:00.623   905   958 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-30 02:48:00.623   905   958 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-30 02:48:00.623  1103  1103 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 02:48:00.627  1103  1103 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 02:48:00.631   905   958 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-30 02:48:00.632   905   958 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-30 02:48:00.655  5134  5134 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-30 02:48:00.656  5274  5274 W rules.WifiRx: FenceState currentState is not true
+12-30 02:48:00.669  5444  5722 I NearbyConnections: Runtime state initialization complete. Nearby connections setting is disabled [CONTEXT service_id=54 ]
+12-30 02:48:00.676  5444  5485 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:00.682  5444  5475 I NearbyMediums: BluetoothAdapter's name was not set by Nearby Connections, ignoring call to restore default scan mode. [CONTEXT service_id=54 ]
+12-30 02:48:00.686  5444  5475 I NearbyMediums: BluetoothAdapter's name was not set by Nearby Connections, ignoring call to restore device name [CONTEXT service_id=54 ]
+12-30 02:48:00.689  5511  5617 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:00.689  5511  5617 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:00.690  5511  5617 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:00.690  5511  5617 V Backup  : [PhenotypeConfigIO] Phenotype broadcast received for different package
+12-30 02:48:00.696  5511  5617 I SyncIntentOperation: Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-30 02:48:00.697  5511  5620 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-30 02:48:00.697  5511  5620 I MlBenchmarkInstaller: Intent: com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=340 ]
+12-30 02:48:00.697  5511  5620 I MlBenchmarkInstaller: COMMITTED Extra package name: com.google.android.gms.tapandpay [CONTEXT service_id=340 ]
+12-30 02:48:00.698  5511  5612 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:00.699  5511  5612 I GmsSyncPolicyEngine: Periodic sync 1 disabled by policy, cancelled.
+12-30 02:48:00.699  5511  5612 I GmsSyncPolicyEngine: Periodic sync 2 disabled by policy, cancelled.
+12-30 02:48:00.699  5511  5612 I GmsSyncPolicyEngine: Periodic sync 3 disabled by policy, cancelled.
+12-30 02:48:00.699  5511  5612 I LocationHistory: [IntentOperation] Handling action com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=314 ]
+12-30 02:48:00.707  5274  5274 W rules.WifiRx: FenceState currentState is not true
+12-30 02:48:00.711  5444  5444 I NearbySharing: ReceiveSurfaceService started [CONTEXT service_id=194 ]
+12-30 02:48:00.715   905   905 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 02:48:00.726  5444  5502 W .gms.persistent: Long monitor contention with owner netscheduler-queue-handler (5633) at void bytb.o(int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4) waiters=0 in int bytb.r(byps) for 1.255s
+12-30 02:48:00.737  5444  5694 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-30 02:48:00.744  5444  5761 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction android.location.PROVIDERS_CHANGED
+12-30 02:48:00.747  5444  5761 I GCoreUlr: WorldUpdater:android.location.PROVIDERS_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-30 02:48:00.774  5444  5762 I NearbyDiscovery: DiscoveryController, showNotification, itemSize=0 [CONTEXT service_id=265 ]
+12-30 02:48:00.776  5444  5762 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=265 ]
+12-30 02:48:00.778  5444  5762 I NearbyDiscovery: OffloadFastPairScanner: Skipping start scanning, scanning not allowed now. [CONTEXT service_id=265 ]
+12-30 02:48:00.779  1642  2283 I SP      : <==== Finishing job {m:b:u:l, fg}, 9357 ms. elapsed since start
+12-30 02:48:00.779  1642  2283 I SuperpacksForegroundTaskService: SuperpacksForegroundTaskService.finishJob():54 SuperpacksForegroundTaskService.finishJob()
+12-30 02:48:00.792  5444  5761 I GCoreUlr: Unbound from all signal providers.
+12-30 02:48:00.793  2199  5727 D DownloadManager: [12] Finished with status SUCCESS
+12-30 02:48:00.821  5511  5620 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:00.821  5511  5620 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:00.822  5511  5620 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:00.822  5511  5620 V Backup  : [PhenotypeConfigIO] Phenotype broadcast received for different package
+12-30 02:48:00.822  5511  5620 I SyncIntentOperation: Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-30 02:48:00.823  5511  5607 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-30 02:48:00.824  5511  5607 I MlBenchmarkInstaller: Intent: com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=340 ]
+12-30 02:48:00.824  5511  5607 I MlBenchmarkInstaller: COMMITTED Extra package name: com.google.android.gms.places [CONTEXT service_id=340 ]
+12-30 02:48:00.825  5511  5609 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:00.825  5511  5609 I LocationHistory: [IntentOperation] Handling action com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=314 ]
+12-30 02:48:00.826  5511  5607 I GmsSyncPolicyEngine: Periodic sync 1 disabled by policy, cancelled.
+12-30 02:48:00.828  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-30 02:48:00.828  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-30 02:48:00.828  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-30 02:48:00.829  5511  5607 I GmsSyncPolicyEngine: Periodic sync 2 disabled by policy, cancelled.
+12-30 02:48:00.831  5511  5607 I GmsSyncPolicyEngine: Periodic sync 3 disabled by policy, cancelled.
+12-30 02:48:00.837  1642  2283 I SP      : Download stopped: delight:main_en_840_2022102600_1, succeeded foreground, size: 20290852
+12-30 02:48:00.842   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.842   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.843   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.843   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.844   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.844   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.845   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.845   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.845   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.846   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.846   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.846   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.848   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.849   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.849   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.849   421   435 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 02:48:00.860  5511  5655 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-30 02:48:00.861  1642  2283 I SP      : Scheduling job with delay of 0s for {m:b:u:l, bg}, 3 candidates
+12-30 02:48:00.863  1744  1744 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-30 02:48:00.876  1744  2791 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-30 02:48:00.876  1744  2791 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-30 02:48:00.878  1642  1642 I SpBackgroundTask: SuperpacksBackgroundJobService.onStartJob():23 onStartJob: android.app.job.JobParameters@df5e590
+12-30 02:48:00.878  1642  1642 I SP      : ====> Starting job {m:b:u:l, bg}
+12-30 02:48:00.879  1642  2283 I SP      : Scheduling: download stopped, 0 started, 0 paused, 3 scheduled, 3 pending: content_cache:e9a5a2de48a4f8b9a658b411bcfb375d * {m:b:u:l, bg}, content_cache:8722425f4121ffdea802b1066df73991 * {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 * {m:b:u:l, bg}
+12-30 02:48:00.894  5511  5655 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-30 02:48:00.905  5444  5475 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:00.924  5511  5655 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-30 02:48:00.924  5511  5655 I Icing   : Indexing done com.google.android.gms-apps
+12-30 02:48:00.940   545  2138 I ImeTracker: com.drbadr.myclinic.demo:41eeb08c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-30 02:48:00.940   545  2138 I ImeTracker: com.drbadr.myclinic.demo:41eeb08c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 02:48:00.942  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-30 02:48:00.964  1642  2283 I SP      : Scheduling: job start ({m:b:u:l, bg}), 3 started, 0 paused, 0 scheduled, 3 pending: content_cache:e9a5a2de48a4f8b9a658b411bcfb375d @ * {m:b:u:l, bg}, content_cache:8722425f4121ffdea802b1066df73991 @ * {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 @ * {m:b:u:l, bg}
+12-30 02:48:00.964  1642  2283 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/emoji2expr.pb to e9a5a2de48a4f8b9a658b411bcfb375d.fetched (constraints: m:b:u:l)
+12-30 02:48:00.964  1642  2283 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/text2expr.pb to 8722425f4121ffdea802b1066df73991.fetched (constraints: m:b:u:l)
+12-30 02:48:00.964  1642  2283 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/contextual_ek.pb to fa1da98da1212aad6fb9a8efaff48148.fetched (constraints: m:b:u:l)
+12-30 02:48:00.972  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-30 02:48:00.972  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-30 02:48:00.972  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-30 02:48:00.972  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-30 02:48:00.973  3887  5100 I ConfigUpdater: Update downloaded, starting installation
+12-30 02:48:00.973   357  5782 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-30 02:48:00.975   357  5783 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-30 02:48:00.975   357  5783 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72833f7e76d0
+12-30 02:48:00.975   357  5783 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-30 02:48:00.975   357  5784 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-30 02:48:00.975   357  5784 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72838f7e2770
+12-30 02:48:00.975   357  5784 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-30 02:48:00.976  1642  5781 D TrafficStats: tagSocket(148) with statsTag=0xffffffff, statsUid=-1
+12-30 02:48:00.993  5134  5151 I OpenGLRenderer: Davey! duration=885ms; Flags=0, FrameTimelineVsyncId=17812, IntendedVsync=91054679889, Vsync=91604679867, InputEventId=0, HandleInputStart=91617557159, AnimationStart=91617561055, PerformTraversalsStart=91617564059, DrawStart=91843752046, FrameDeadline=91071346555, FrameInterval=91611608629, FrameStartTime=16666666, SyncQueued=91886461241, SyncStart=91886521881, IssueDrawCommandsStart=91886602931, SwapBuffers=91908402182, FrameCompleted=91940497861, DequeueBufferDuration=2714, QueueBufferDuration=235078, GpuCompleted=91940497861, SwapBuffersCompleted=91925089364, DisplayPresentTime=0, CommandSubmissionCompleted=91908402182,
+12-30 02:48:01.010  5511  5655 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-30 02:48:01.010  5511  5655 I Icing   : Indexing done com.google.android.gms-apps
+12-30 02:48:01.020  4464  4653 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@7818bd7
+12-30 02:48:01.027  5444  5444 W ChimeraUtils: Module com.google.android.gms.location__nonwearable missing resource location_module_display_name(0)
+12-30 02:48:01.042  5511  5655 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-30 02:48:01.042  5511  5655 I Icing   : Indexing done com.google.android.gms-apps
+12-30 02:48:01.046  3887  5100 I ConfigUpdater: doneInstall
+12-30 02:48:01.057  5444  5475 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:01.060  2199  4598 V DownloadManager: Deleting /data/data/com.android.providers.downloads/cache/en.model.metadata via provider delete
+12-30 02:48:01.063   905   976 D EGL_emulation: app_time_stats: avg=30.41ms min=1.77ms max=171.98ms count=26
+12-30 02:48:01.068  5511  5524 I PeopleGalProvider: Gal directories started.
+12-30 02:48:01.069  5511  5524 I PeopleGalProvider: Method 1 completed.
+12-30 02:48:01.069  5511  5524 I PeopleGalProvider: Method 1 finished successfully.
+12-30 02:48:01.086  1735  1753 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/en.model.metadata: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/en.model.metadata
+12-30 02:48:01.086  1735  1753 I MediaProvider: Scanned internal due to REASON_DEMAND, found 0 items in 4ms, 0 inserts 0 updates 0 deletes
+12-30 02:48:01.089  2199  4598 V DownloadManager: Deleting /data/data/com.android.providers.downloads/cache/en.model via provider delete
+12-30 02:48:01.090  1735  1753 W ModernMediaScanner: Failed to visit /data/data/com.android.providers.downloads/cache/en.model: java.nio.file.NoSuchFileException: /data/data/com.android.providers.downloads/cache/en.model
+12-30 02:48:01.090  1735  1753 I MediaProvider: Scanned internal due to REASON_DEMAND, found 0 items in 1ms, 0 inserts 0 updates 0 deletes
+12-30 02:48:01.095  5511  5620 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:01.095  5511  5620 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:01.095  5511  5620 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:01.095  5511  5620 V Backup  : [PhenotypeConfigIO] Phenotype broadcast received for different package
+12-30 02:48:01.095  5511  5620 I SyncIntentOperation: Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-30 02:48:01.096  5511  5628 I MlBenchmarkInstaller: Intent: com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=340 ]
+12-30 02:48:01.096  5511  5607 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-30 02:48:01.096  5511  5628 I MlBenchmarkInstaller: COMMITTED Extra package name: com.google.android.gms.nnapi.drivermanager [CONTEXT service_id=340 ]
+12-30 02:48:01.096  5511  5607 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:01.097  5511  5607 I GmsSyncPolicyEngine: Periodic sync 1 disabled by policy, cancelled.
+12-30 02:48:01.097  5511  5628 I LocationHistory: [IntentOperation] Handling action com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=314 ]
+12-30 02:48:01.097  5511  5607 I GmsSyncPolicyEngine: Periodic sync 2 disabled by policy, cancelled.
+12-30 02:48:01.098  5511  5607 I GmsSyncPolicyEngine: Periodic sync 3 disabled by policy, cancelled.
+12-30 02:48:01.100  5444  5444 I GCoreUlr: Unbound from all signal providers.
+12-30 02:48:01.100  5444  5444 I GCoreUlr: Stopping handler for UlrDispSvcFast
+12-30 02:48:01.115   905   955 D SplashScreenView: Build android.window.SplashScreenView{a7a7d04 V.E...... ......ID 0,0-0,0}
+12-30 02:48:01.115   905   955 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-30 02:48:01.115   905   955 D SplashScreenView: Branding: view: android.view.View{d56a2ed G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-30 02:48:01.123  5511  5620 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:01.123  5511  5620 V Backup  : [PhenotypeConfigIO] Phenotype broadcast received for different package
+12-30 02:48:01.124  5511  5620 I SyncIntentOperation: Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-30 02:48:01.127  5511  5621 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:01.127  5511  5616 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:01.127  5511  5616 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-30 02:48:01.127  5511  5616 I MlBenchmarkInstaller: Intent: com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=340 ]
+12-30 02:48:01.127  5511  5616 I MlBenchmarkInstaller: COMMITTED Extra package name: com.google.android.gms.signin [CONTEXT service_id=340 ]
+12-30 02:48:01.129  5511  5621 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-30 02:48:01.129  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f2ac4b1 in: PAUSED
+12-30 02:48:01.130  5134  5134 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@f2ac4b1
+12-30 02:48:01.130  5511  5616 I LocationHistory: [IntentOperation] Handling action com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=314 ]
+12-30 02:48:01.130  5511  5621 I GmsSyncPolicyEngine: Periodic sync 1 disabled by policy, cancelled.
+12-30 02:48:01.130  5511  5621 I GmsSyncPolicyEngine: Periodic sync 2 disabled by policy, cancelled.
+12-30 02:48:01.160  5511  5621 I GmsSyncPolicyEngine: Periodic sync 3 disabled by policy, cancelled.
+12-30 02:48:01.161  5511  5618 I SystemUpdate: [Installation,ReceiverIntentOperation] Received intent: Intent { act=com.google.android.gms.phenotype.com.google.android.gms.update.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-30 02:48:01.181  1642  1841 I SuperDelight: SuperDelightUnpacker$UnpackCancellableTask.execute():102 UnpackCancellableTask#execute(): fst-decompress /data/user/0/com.google.android.inputmethod.latin/files/superpacks/delight/main_en_840_2022102600_1.staged
+12-30 02:48:01.182   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-30 02:48:01.252  5444  5479 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+12-30 02:48:01.257  5444  5452 I .gms.persistent: Background concurrent copying GC freed 677260(35MB) AllocSpace objects, 68(1896KB) LOS objects, 49% free, 13MB/27MB, paused 312us,24us total 602.360ms
+12-30 02:48:01.258  5444  5485 W .gms.persistent: Long monitor contention with owner lowpool[0] (5479) at java.lang.Object cvep.g()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14) waiters=0 in java.lang.Object cvep.g() for 122ms
+12-30 02:48:01.291  5320  5357 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 02:48:01.312  1642  2283 I SP      : Download stopped: content_cache:e9a5a2de48a4f8b9a658b411bcfb375d, succeeded, size: 11231
+12-30 02:48:01.312  3887  3903 I d.configupdater: Background concurrent copying GC freed 9718(646KB) AllocSpace objects, 26(1352KB) LOS objects, 49% free, 2295KB/4590KB, paused 13us,8us total 149.953ms
+12-30 02:48:01.319  5444  5752 I ProximityAuth: [FeatureLoader] auth_easyunlock module load status: 2, auth_magictether module load status: 2
+12-30 02:48:01.327  1642  2283 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 2 pending: content_cache:8722425f4121ffdea802b1066df73991 @ {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 @ {m:b:u:l, bg}
+12-30 02:48:01.344  5444  5444 I ProximityAuth: [MessageProcessorManager] MessageProcessorManager instantiated for user UserHandle{0}
+12-30 02:48:01.352  5444  5791 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:01.361  5511  5511 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 02:48:01.361  5511  5511 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 02:48:01.377  5444  5791 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:01.379  5444  5444 I ProximityAuth: [PhoneHubService] Handling intent for PhoneHubChimeraService.
+12-30 02:48:01.385  5444  5528 I ProximityAuth: [AccountEligibilityMediator] Cannot check accounts eligibility in cross profile, checking accounts in current profiles
+12-30 02:48:01.385  5444  5528 I ProximityAuth: [PhoneHubService] No enabled account, stopping service
+12-30 02:48:01.391  1642  2283 I SP      : Download stopped: content_cache:8722425f4121ffdea802b1066df73991, succeeded, size: 5017
+12-30 02:48:01.470  5444  5746 I TetheringManager: registerTetheringEventCallback:com.google.android.gms
+12-30 02:48:01.493  5444  5444 D StrictMode: StrictMode policy violation: android.os.strictmode.UnsafeIntentLaunchViolation: Launch of unsafe intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.os.StrictMode.onUnsafeIntentLaunch(StrictMode.java:2366)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.content.Intent.prepareToLeaveProcess(Intent.java:12155)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.content.Intent.prepareToLeaveProcess(Intent.java:12069)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.app.ContextImpl.startServiceCommon(ContextImpl.java:1930)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.app.ContextImpl.startService(ContextImpl.java:1900)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at aoea.apply(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at aoeb.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at aoeb.startService(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at hjv.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at hjv.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at hjv.onReceive(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at zdc.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at hex.onReceive(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at abdt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at abdr.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.os.Looper.loop(Looper.java:294)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-30 02:48:01.493  5444  5444 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-30 02:48:01.519  5444  5444 D StrictMode: StrictMode policy violation: android.os.strictmode.UnsafeIntentLaunchViolation: Launch of unsafe intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.os.StrictMode.onUnsafeIntentLaunch(StrictMode.java:2366)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.content.Intent.prepareToLeaveProcess(Intent.java:12155)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.content.Intent.prepareToLeaveProcess(Intent.java:12069)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.app.ContextImpl.startServiceCommon(ContextImpl.java:1930)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.app.ContextImpl.startService(ContextImpl.java:1900)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at aoea.apply(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at aoeb.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at aoeb.startService(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at hjv.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at hjv.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at hjv.onReceive(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at zdc.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at hex.onReceive(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at abdt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at abdr.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.os.Looper.loop(Looper.java:294)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-30 02:48:01.519  5444  5444 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-30 02:48:01.532   545   564 W ziparchive: Unable to open '/data/app/~~yUcDObxvij9l_qN6grtV2g==/com.drbadr.myclinic.demo.test-BWaEEiCql75HNxgn7lnrow==/base.dm': No such file or directory
+12-30 02:48:01.539  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-30 02:48:01.539  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-30 02:48:01.539  1103  1443 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-30 02:48:01.545  1642  2283 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 1 pending: content_cache:fa1da98da1212aad6fb9a8efaff48148 @ {m:b:u:l, bg}
+12-30 02:48:01.546   545   564 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +415ms
+12-30 02:48:01.547   905   976 D EGL_emulation: app_time_stats: avg=160.83ms min=37.49ms max=998.19ms count=11
+12-30 02:48:01.634  1642  2283 I SP      : <==== Finishing job {m:b:u:l, bg}, 755 ms. elapsed since start
+12-30 02:48:01.636  1642  2283 I SP      : Download stopped: content_cache:fa1da98da1212aad6fb9a8efaff48148, succeeded, size: 1065
+12-30 02:48:01.648   545  1763 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-30 02:48:01.649  5444  5762 I NearbyDiscovery: FastPairHandler: Received action android.net.conn.CONNECTIVITY_CHANGE [CONTEXT service_id=265 ]
+12-30 02:48:01.650  5444  5762 I NearbyDiscovery: FastPairHandler: Received action android.net.wifi.STATE_CHANGE [CONTEXT service_id=265 ]
+12-30 02:48:01.650  5444  5444 I NearbyFastPair: DynamicSupportModule: doReceive update intent [CONTEXT service_id=265 ]
+12-30 02:48:01.650  5444  5444 I ProximityAuth: [PhoneHubService] Destroying PhoneHubChimeraService.
+12-30 02:48:01.650  5444  5444 W ProximityAuth: [PhoneHubNotificationProcessor] shutdown(): context is null.
+12-30 02:48:01.650  5444  5444 I ProximityAuth: [PhoneHubService] All devices have disconnected. Performing cleanup...
+12-30 02:48:01.653  1173  2673 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=21, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@7db7792
+12-30 02:48:01.670  5444  5528 W ctxmgr  : [NetworkStateProducer] No state change for network connection context [CONTEXT service_id=47 ]
+12-30 02:48:01.684  5444  5444 W ChimeraUtils: Module com.google.android.gms.auth_proximity missing resource null(0)
+12-30 02:48:01.690  1744  2151 I AiAiEcho: Predicting[0]:
+12-30 02:48:01.690  1744  2151 I AiAiEcho: EchoTargets:
+12-30 02:48:01.690  1744  2151 I AiAiEcho: Filtered by AiAi flag check:
+12-30 02:48:01.690  1744  2151 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-30 02:48:01.690  1744  2151 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-30 02:48:01.691  5444  5444 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.proximity.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-30 02:48:01.691  5444  5444 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.proximity.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-30 02:48:01.716  5444  5746 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-30 02:48:01.729  5444  5592 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:01.733  5444  5592 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:01.737  5444  5483 I NearbyFastPair: DynamicSupportModule: onSupportStateUpdate start [CONTEXT service_id=265 ]
+12-30 02:48:01.737  5444  5483 I NearbyFastPair: DynamicSupportModule: onSupportStateUpdate end [CONTEXT service_id=265 ]
+12-30 02:48:01.759  5511  5511 D BoundBrokerSvc: onBind: Intent { act=com.google.android.mobstore.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 02:48:01.759  5511  5511 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.mobstore.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 02:48:01.819  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f2ac4b1 in: STOPPED
+12-30 02:48:01.820  5134  5134 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@f2ac4b1
+12-30 02:48:01.821  1846  1846 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-30 02:48:01.821  5444  5592 D StrictMode: StrictMode policy violation: android.os.strictmode.UnsafeIntentLaunchViolation: Launch of unsafe intent: Intent { act=com.google.android.gms.nearby.exposurenotification.service.ACTION_WAKE_UP cmp=com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService (has extras) }
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at android.os.StrictMode.onUnsafeIntentLaunch(StrictMode.java:2366)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at android.content.Intent.prepareToLeaveProcess(Intent.java:12155)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at android.content.Intent.prepareToLeaveProcess(Intent.java:12069)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at android.app.ContextImpl.startServiceCommon(ContextImpl.java:1930)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at android.app.ContextImpl.startService(ContextImpl.java:1900)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at aoea.apply(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at aoeb.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at aoeb.startService(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at bcvr.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:01.821  5444  5592 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-30 02:48:01.825  5511  5511 D BoundBrokerSvc: onBind: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 02:48:01.825  5511  5511 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 02:48:01.839  4470  4470 I ChimeraModuleLdr: Module config changed, forcing restart due to module com.google.android.gms.core_download
+12-30 02:48:01.844  4470  4470 I Process : Sending signal. PID: 4470 SIG: 9
+12-30 02:48:01.849  1846  2377 I A       : group apa_head_suggest not present without account in *
+12-30 02:48:01.849  1846  2373 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.013S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M3.723S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT41.528S (THIRTY_SECONDS_TO_ONE_MINUTE))
+12-30 02:48:01.854  1846  2461 I A       : Using proto config with mendel
+12-30 02:48:01.855  1846  2461 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-30 02:48:01.875  1846  2373 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-30 02:48:01.892  1846  2461 I A       : Using proto config with mendel
+12-30 02:48:01.893  5444  5746 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-30 02:48:01.902  5444  5746 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-30 02:48:01.916  5444  5772 W ProximityAuth: [GetMyPublicKey] Failed to fetch public key.
+12-30 02:48:01.919  5444  5772 E dlpn    : RuntimeException while executing runnable dlqc{qze@626cf25} with executor MoreExecutors.directExecutor()
+12-30 02:48:01.919  5444  5772 E dlpn    : java.lang.NullPointerException: Attempt to get length of null array
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at android.util.Base64.encode(Base64.java:496)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at android.util.Base64.encodeToString(Base64.java:458)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at com.google.android.gms.auth.proximity.RemoteDevice.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at qze.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at dlqc.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at dlpn.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at dlpn.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at acei.done(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:381)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at java.util.concurrent.FutureTask.set(FutureTask.java:232)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at java.util.concurrent.FutureTask.run(FutureTask.java:272)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 02:48:01.919  5444  5772 E dlpn    : 	at java.lang.Thread.run(Thread.java:1012)
+12-30 02:48:01.924   545  1000 I ImeTracker: com.google.android.apps.nexuslauncher:81901103: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-30 02:48:01.924   545  1000 I ImeTracker: com.google.android.apps.nexuslauncher:81901103: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 02:48:01.938  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-30 02:48:01.938  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-30 02:48:01.938  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-30 02:48:01.938  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-30 02:48:01.938  1642  1642 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-30 02:48:01.953  5511  5520 I gle.android.gms: Background concurrent copying GC freed 411731(19MB) AllocSpace objects, 209(7828KB) LOS objects, 49% free, 7779KB/15MB, paused 27us,19us total 140.921ms
+12-30 02:48:01.974  3339  5798 W DG      : [flow devicekey] DroidGuardRunner.newVmProcessForFastSignalCollection(): Fast program not found [CONTEXT service_id=25 ]
+12-30 02:48:02.004   905   919 I ndroid.systemui: NativeAlloc concurrent copying GC freed 274131(15MB) AllocSpace objects, 14(408KB) LOS objects, 49% free, 14MB/28MB, paused 41us,33us total 648.251ms
+12-30 02:48:02.072  5444  5495 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction com.google.android.location.internal.server.ACTION_RESTARTED
+12-30 02:48:02.072  5444  5495 I GCoreUlr: WorldUpdater:com.google.android.location.internal.server.ACTION_RESTARTED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-30 02:48:02.078  5444  5762 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-30 02:48:02.078  5444  5762 I NearbyDiscovery: DiscoveryController, showNotification, itemSize=0 [CONTEXT service_id=265 ]
+12-30 02:48:02.079  5444  5762 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=265 ]
+12-30 02:48:02.086  5444  5721 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-30 02:48:02.089  5444  5750 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-30 02:48:02.090  5444  5791 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:02.102  5444  5791 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-30 02:48:02.126  5444  5744 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-30 02:48:02.132  5444  5744 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-30 02:48:02.149   545  2049 D ConnectivityService: requestNetwork for uid/pid:10139/1863 activeRequest: null callbackRequest: 137 [NetworkRequest [ REQUEST id=138, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10139 RequestorUid: 10139 RequestorPkg: com.google.android.youtube UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-30 02:48:02.158  5444  5746 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-30 02:48:02.158  1173  1173 D SearchTargetUtil:  query= size=15
+12-30 02:48:02.158  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nick cannon federal tax lien,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=nick cannon federal tax lien searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 8d56d616-eb3e-41ad-ba82-2af1aef14bd0
+12-30 02:48:02.158  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new southwest airlines routes list,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=new southwest airlines routes list searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a57a03f1-3f2b-42d7-a3cf-8afa9f3794e1
+12-30 02:48:02.158  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=google pixel camera coach,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=google pixel camera coach searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3814cb55-656a-4433-8286-bf17651f7451
+12-30 02:48:02.158  1173  1173 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAnFBMVEX///8AIFvRRSAAAFEAAE8AAEkAHloAAE0AE1YADVQAG1kAEFUAAEsAFVcAAEYAF1fa2+LLzdZ/hp7Fx9G5vMh1fJWprLuOk6gACFMOJV4XKmBwdpIuOWn4+Pq1tsOdoLLr7O9gZ4dJVHpnbozPNQBYYIHPOwoAAEA8SHL45+XilYjZblnQPxXtwLnvx8HcfmzkoJX029cAADkAADM4BUDUAAAIeUlEQVRogeVaW5equBImnRDudxVaBBHbbntPz8zec/7/fztVSYCgYKPuh1lr6kERYn2p1DUVDOM/Q01S78sKr6oyr5PmtzJP8rYwGTVzw/j8NIzcpMxkbZ78FuZVfTBZEXFC3C38/PEDPrYuITwqmHmoqyfZJ0eTBsAcKYwB7u0NWMahvEMCah6fkaPe+bbiTkiRogDv7yhCWnR3ue3v6kfZvzIXWXiWu4UvF259vr28vIEWDBdwt67lIbzLXh+BiHeCfcRoGjeMEz+Dm398vbx8/QEXmU84a+KUskhA7OJ7+Zchsg/MFvnuXGIf4PtPEABE+BMuDzZxd4jUmgFCmOVd7BPbwdmbBzGxDSPcb1DDL4JQz43PCdsLUY8CwrHv0HZuwtpyv1VyU04KcAGxQEhikfKCcCqfx62P49FNllFLcUZRpn5uKKy30S1Qv0igF7pRQ7IAJabtIvYNsXE66/7GOZICvL/09C5FiM79oDUKbZPme/4xGk/Esv5GA16FGvipA/xELYDvDQwztCeXfWtNsQX8nZ02k5oSF2f69qLRG0rmEqo5QLODZXKtbxBiCySlJ/1W7hAHVuivMcBf/YOBTqA7fhuhwfVhY5M+BmKiP951AAwYIFpwHA0tGa5SY8wTQf7r8b1TROjKMP7+0gG+/jaMFSXRaTx2jQhknn8L9kMvXfIUzAMEFwBGCatkz1prDk+dy78YpU2K/diIpBntC2JfBYgTaJrOeFxign3urm4DH1zqX2Ml/xLKKfZXw3dgreZ01IDQzyc0lEAksowhUPTBAgyOXXPCyMvtKf4lCGdmEw9AcRgTPt96hC/MCRBBCJsYnsFCOBOxNcb76+v7kL48kAwC6OdXF02/gH8FM/XSqfFrnOm1N0DM59HUeBErAmEZP9/fgFDBYHHBKFLoBBWCe6XLGhbCn1ogQ1pXIa3r89evT3FxKuatBdIdYZdZ9NVVs5witAxHz4oxxp0Ji1ME0rmv1wJMrJuipnBFVlQD4tLE30UzNx71eSECaCA4zI0HBBuzom05bVm2jmVjurZn+QsXGWsh8W8JAFSdMcyCGdh2JC6s862aDkXwdR852iT6Jt9tbBapIoxHzN7cHt1GxNYibQX5js2Y0EB161sUyPLbbwutDNzfHGSEyN5VCLcpXm02q3hJwQuViJbuICJPO+XjBO6vxXJQidWpJBZUDVeN/B6eSWqq/lJJ1PTjgBILzKbjn2A4U+wD30IKU6P5By8+sjKEL1MUKB9WT+E663+FImiLcZYfKQjg2cfavOiSa+W7qiz395WP3yxZo9VLG2N9LQ9LmtG+hA8h4+WW/OH6UiDMFl0oAZtSNVrd/8ndLQcQPup2z5RuIZr3lg//U8XGZpjVq7EcAJ86PYCca2zJghOVY8qU1QFw4apbVP0MANcA+AwAJjyz6XQs9ncKwKUBFQAfODxMsNghhVByKHh6BUWzznCjxlnAegBOHXsAgJ2i0jIWUIceABYf8zwsUUOlf0NZ0dU/e6xKSqyVvDWWLZzGOFgBQGF6CHqAQ9CpA4zISXsAthGOAQAYYk05gb56gHoU1ZUwAKhMUbRCESwBcBcHDDqA1On+Bk7XMeieDwDVGACmJQCsYgIgws2QyxQASKbCA4TSDnUxwHaXTkpQb3fbuuelAuqwWMsAGnUNAASymjJ40EFh6DSoVhWfSwHcc3vOOwBenMGKPLCBYhQ+Db10vROAuFFRdgBYTIPhgVAuXJibSYA7l4gQVfNKAK4AVugW+kZzWKI7lUwCj/UA3Nk6qiTPcBtoDbXhoOQ7zTQ4rsuNAuBeJfxQBBKxfRy2X4OZjh3tLitCM637sNnwoAsqhu5o41AxC+D7/+v9IPsIywuA0P8wqh0gWHU/F6XacbCbBXB5ODiaFirqzg8wOMNfroPdOFw/BwALfx2uxwnnOYAh2GHC6Vx7SJmrGwB8KcCqm2ufMoekD+pAJ0J0AHjlBDP4hokdvYMArdw07wsAgCjHPdlqgELXEQ0NsFm18HrSx7JFpk9scNByD0kTAA4e5Kpzswrgl7M/2CQUG234X8rAxJszdk12CRYKEDs8zrd73Cb7cuH1skUrvLCzZGN65dtK9C6tpPQwIBS4Y5J1AHE8kZNFnULzFebRUOxRC2wE+XLSeuGllY67ri6CnKxXFYJCrDgvqgpHAphG1/9U+wIsHYcNR027EiP1ngVQM2Wj6I1hS5bvK/YsABNGdFG+DxuQyufPAXBZOV5sQLQt1Cl4DkDmmKst1LAJ7NboUQC5QofLTaC2jVXl4YMA0lYmtrHDRjwvngGQzgsauNyID60EpebHAKSKJ1sJohkSCBHo4wCyexFMNUO0dk7AHwWQ7ZqZds7QkEIJHwMQazzXkDIgHqqW2tF5DMBB15pvqWlNQTCpBwCk4dxoChpp19ZsfO6eK+tOAJEIbrU1tcZsEoZ7yWAxgBfitG83Zo2qby03mUoNCwF84wMNX7aWb/QyhuZ4HEZkOQAkWOT/fXNca+9n/h0SCPtZ0t7XDyhi4i0F8Nxm6QHF6IjlgEdZCwB8IfHCI5bRIdGK0Y/mFN0CYJtNKNS7+JAIbEkecwUgRLVfNRa/AcDDZlUNx1xLD3/1g7rSLPgcAC9Eq+jugzpwNA9nFIijxiYP5KkrN7V2i5/tLcvOm8eOGsXEtcPSJHV9WphprJpOPPAPFU2R44OHpYZ23MsEo6bOV8Zr6FuWb5qvp5VRCWD28HGvoR9Ys+NGMqgaIKnJeHOklvPEgbWA6I7cA2pZ21O6r1dZtqr36WFrWVRWUIH18JE7knhpQK67GzgFFVQ4gerQPfvSAFJVn9RrDxeErz2cnn7tQcmRt9RktPACQV5BmU9/14sbHTVJnafHw+l0OKa//dWTfzX9H5g3wTc7M+2GAAAAAElFTkSuQmCC,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=edmonton oilers hockey,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=Edmonton Oilers searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 6db47af2-d3ed-47ec-b8d5-cb01470747b3
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=georgia governor inauguration tickets,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=georgia governor inauguration tickets searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 597e19fe-6600-470a-9c0e-35740560cb03
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cheesecake factory peabody roof storm,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=cheesecake factory peabody roof storm searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0be5aca1-10cd-4f05-be8a-9043184e549e
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=lana del rey ethel cain song,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=lana del rey ethel cain song searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5006af19-ed2b-4bb8-b232-3ba057a29aa1
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=magic card prices post unban,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=magic card prices post unban searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ea320c25-dfff-4a5c-8c63-b0100c327b28
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=anthropic claude desktop,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=anthropic claude desktop searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c4754614-8a5b-41e1-91d4-abb4af4f6268
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=six kings slam novak djokovic,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=six kings slam novak djokovic searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7b47e0ca-e3dd-4b2f-9c6e-419ed19cd359
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pattie boyd aimee lou wood,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=pattie boyd aimee lou wood searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: dcc2834a-0b90-41e0-9071-0167eaefacbb
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=surprising timepieces 2026,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=surprising timepieces 2026 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2b9df78a-65a8-4a82-9b2a-89d933e33ba0
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=joe burrow american flag,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=joe burrow american flag searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 45fe4be3-36ed-4f43-b502-3f748b84b36b
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=electrical grid,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=electrical grid searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fd32c267-1b7d-4434-9ab5-b91b6f05307e
+12-30 02:48:02.159  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=vehicle registration renewal,group_id=web32883,response_id=d9659079-fa31-4644-8d60-fd3d8036087a,support_query_builder=false,} searchAction=vehicle registration renewal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 55ff0904-0814-4973-8e93-f264b712e211
+12-30 02:48:02.164  5444  5752 W ProximityAuth: [GetSyncedDevices] Attestation: No devices out of 0 passed verification.
+12-30 02:48:02.172   545   832 D ConnectivityService: NetReassign [138 : null → 100] [c 0] [a 8] [i 15]
+12-30 02:48:02.172   545   825 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=138, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10139 RequestorUid: 10139 RequestorPkg: com.google.android.youtube UnderlyingNetworks: Null] ]
+12-30 02:48:02.172   545   825 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=138, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10139 RequestorUid: 10139 RequestorPkg: com.google.android.youtube UnderlyingNetworks: Null] ]
+12-30 02:48:02.172   545   825 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=138, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10139 RequestorUid: 10139 RequestorPkg: com.google.android.youtube UnderlyingNetworks: Null] ]
+12-30 02:48:02.172   545   825 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=138, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10139 RequestorUid: 10139 RequestorPkg: com.google.android.youtube UnderlyingNetworks: Null] ]
+12-30 02:48:02.201  5134  5134 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f2ac4b1 in: DESTROYED
+12-30 02:48:02.201  5134  5134 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-30 02:48:02.202  5134  5134 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@d009aa5
+12-30 02:48:02.232   545  2049 W InputManager-JNI: Input channel object '5379cc com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-30 02:48:02.243  5444  5746 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-30 02:48:02.273  5134  5209 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@6d0f87d]
+12-30 02:48:02.275  5134  5209 I TestRunner: finished: ana_cannot_restore_or_export_a_backup(com.drbadr.myclinic.AssistantBookCheckinTest)
