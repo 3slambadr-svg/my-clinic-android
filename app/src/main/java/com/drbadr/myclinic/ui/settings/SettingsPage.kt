@@ -403,14 +403,17 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
     val p = LocalPalette.current
     val activity = ctx as? androidx.fragment.app.FragmentActivity
     val probe = activity?.let(::bioProbe)
+    // المعيار الوحيد اللي بيفرق فعلاً: هل النظام عنده بصمة أو وش بيقبلها التطبيقات
+    // (weak). `FEATURE_FACE` مش معيار — أجهزة كتير الوش فيها شغال ومابتعلنش عنه،
+    // والاعتماد عليه هو اللي قفل مفتاح الوش على تاب الدكتور. بيفضل معروض في سطر
+    // الفحص تحت للمعلومة بس.
     val faceEnabled = probe?.let {
-        it.faceFeature && it.weak == BiometricManager.BIOMETRIC_SUCCESS
+        it.weak == BiometricManager.BIOMETRIC_SUCCESS
     } == true
     val faceReason = when {
         probe == null -> "مش قادرين نفحص القفل دلوقتي"
-        !probe.faceFeature -> "مفيش كاميرا وش"
         probe.weak != BiometricManager.BIOMETRIC_SUCCESS ->
-            "التليفون مش بيسمح للتطبيقات تستخدمه"
+            "النظام مش لاقي بصمة ولا وش متسجل — سجّل الوش من إعدادات الجهاز الأول"
         else -> null
     }
     // ممنوع نقفل مفتاح الوش من هنا. الفحص ده بيقرا إيه اللي النظام **بيسمح** بيه للتطبيقات،
