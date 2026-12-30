@@ -245,8 +245,10 @@ object Reminders {
 
     private fun dayReminder(today: LocalDate, day: DayNumbers): Reminder = Reminder(
         key = "day-" + today,
-        title = "تقرير اليوم",
-        body = "محصّل النهاردة " + day.collected + " · حجوزات " + day.bookings +
+        // التاريخ بأرقام في العنوان (طلبه ٢٩/١٢): الساعة ٠٠:٠٠ «النهاردة» غلط — الإشعار
+        // بيوصل بعد ما اليوم اللي بيحكي عنه خلص.
+        title = "تقرير اليوم · " + Fmt.date(today),
+        body = "محصّل " + Fmt.date(today) + " " + day.collected + " · حجوزات " + day.bookings +
             " · مستنيين الدكتور " + day.waiting,
         route = "reports"
     )
