@@ -17,3 +17,13 @@ import java.util.UUID
  */
 fun newId(prefix: String): String =
     prefix + System.currentTimeMillis().toString(36) + UUID.randomUUID().toString().replace("-", "").take(12)
+
+/**
+ * معرّف الزيارة اللي بتتسجل من حجز — **مكان واحد**.
+ *
+ * الحجز بيسجل زيارة واحدة (`v` + معرّف الحجز) مهما كان الجهاز، ودفعة تانية على نفس
+ * الحجز لازم تتعلّق **بنفس الزيارة** عشان تبان سطر جوه حساب الحجز زي الصفحة
+ * (app.js: `addRec('payments', {..., visitId: vRec.id})`). لو الحساب ده اتكرر في
+ * مكانين، دفعة واحدة بتتعلّق بزيارة والتانية بزيارة تانية — وده بالظبط اللي بنمنعه.
+ */
+fun visitIdOf(bookingId: String): String = "v" + bookingId

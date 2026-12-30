@@ -199,7 +199,12 @@ fun AddPaymentDialog(
     recordedBy: String,
     onDone: (String) -> Unit,
     onClose: () -> Unit,
-    allowed: Boolean = true
+    allowed: Boolean = true,
+    /**
+     * الزيارة اللي الدفعة بتسددها. فاضية = دفعة على الحساب (من ملف المريض).
+     * من حجز = [com.drbadr.myclinic.core.visitIdOf] عشان تبقى سطر جوه حساب الحجز.
+     */
+    visitId: String = ""
 ) {
     if (!allowed) {
         MoneyRefusal(onClose)
@@ -239,7 +244,13 @@ fun AddPaymentDialog(
                     attempt.end(); saving = false
                     onDone("المبلغ لازم يبقى أكبر من صفر")
                 } else {
-                    val r = repo.addPayment(Payment(attempt.id, patient.id, v, method, Instant.now(), recordedBy))
+                    val r = repo.addPayment(
+                        Payment(
+                            id = attempt.id, patientId = patient.id, amount = v,
+                            method = method, at = Instant.now(), recordedBy = recordedBy,
+                            visitId = visitId
+                        )
+                    )
                     onDone("الدفعة: " + receiptLine(r))
                     onClose()
                 }

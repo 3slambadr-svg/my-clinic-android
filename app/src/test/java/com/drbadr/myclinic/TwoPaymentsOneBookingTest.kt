@@ -7,6 +7,7 @@ import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.VisitLine
 import com.drbadr.myclinic.core.newId
+import com.drbadr.myclinic.core.visitIdOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -56,6 +57,19 @@ class TwoPaymentsOneBookingTest {
         note = "حساب الحجز",
         visitId = visitId
     )
+
+    @Test
+    fun the_second_payment_lands_on_the_same_visit_as_the_checkout() {
+        // المسارين (خلاص الحجز، و«دفعة على الحساب» من نفس الحجز) لازم يحسبوا نفس المعرّف،
+        // وإلا الدفعة التانية بتتعلّق بزيارة مش موجودة ومابتظهرش في حساب الحجز.
+        assertEquals("vbook1", visitIdOf("book1"))
+        val repo = repo()
+        repo.addPayment(payment(newId("pay"), 200.0, "سارة"))            // من الخلاص
+        repo.addPayment(payment(newId("pay"), 300.0, "د. محمود"))         // من «دفعة على الحساب»
+        val onTheVisit = repo.paymentsOf("p1").filter { it.visitId == visitIdOf("book1") }
+        assertEquals("الاتنين على نفس الزيارة", 2, onTheVisit.size)
+        assertEquals(500.0, onTheVisit.sumOf { it.amount }, 0.001)
+    }
 
     @Test
     fun two_payment_ids_are_never_the_same() {

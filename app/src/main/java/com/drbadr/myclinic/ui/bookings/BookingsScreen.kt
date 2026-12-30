@@ -187,6 +187,8 @@ fun BookingsPage(state: AppState) {
     var cancelFor by remember { mutableStateOf<Booking?>(null) }
     var deleteFor by remember { mutableStateOf<Booking?>(null) }
     var checkoutFor by remember { mutableStateOf<Booking?>(null) }
+    /** حجز بندفع عليه **بعد** ما اتخلص: الدفعة تتعلّق بنفس زيارة الحجز. */
+    var payFor by remember { mutableStateOf<Booking?>(null) }
 
     // «حجز جديد» من الرئيسية: المطلوب الفورم نفسه، مش القايمة. الرئيسية بتحط الطلب
     // في `state.newBooking` وبتفتح الحجوزات، وهنا بيتحوّل لفورم مفتوح ويتصفّر عشان
@@ -439,6 +441,9 @@ fun BookingsPage(state: AppState) {
                 }
             },
             onCheckout = { actionsFor = null; checkoutFor = b },
+            // دفعة تانية على نفس الحجز: بتتسجل على **نفس** الزيارة (`visitIdOf`)،
+            // فبتبان سطر جوه حساب الحجز زي الصفحة. «خلص الحجز» نفسه مابيتفتحش تاني.
+            onPayment = { actionsFor = null; payFor = b },
             onEdit = { actionsFor = null; editing = b; formSession++; formOpen = true },
             onCancel = { actionsFor = null; cancelFor = b },
             onDelete = { actionsFor = null; deleteFor = b }
@@ -475,6 +480,23 @@ fun BookingsPage(state: AppState) {
             onClose = { checkoutFor = null },
             onDone = { text -> checkoutFor = null; afterWrite(text) }
         )
+    }
+
+    payFor?.let { b ->
+        val patient = state.repo.patient(b.patientId)
+        if (patient == null) {
+            payFor = null
+        } else {
+            com.drbadr.myclinic.ui.patients.AddPaymentDialog(
+                repo = state.repo,
+                patient = patient,
+                recordedBy = (state.identity as? com.drbadr.myclinic.core.IdentityState.Ready)?.email ?: "—",
+                onDone = { text -> payFor = null; afterWrite(text) },
+                onClose = { payFor = null },
+                allowed = state.identity.can("accounts"),
+                visitId = com.drbadr.myclinic.core.visitIdOf(b.id)
+            )
+        }
     }
 
     state.refusal?.let { r ->
@@ -648,6 +670,7 @@ private fun BookingActionSheet(
     onClose: () -> Unit,
     onMove: (String, String) -> Unit,
     onCheckout: () -> Unit,
+    onPayment: () -> Unit,
     onEdit: () -> Unit,
     onCancel: () -> Unit,
     onDelete: () -> Unit
@@ -670,6 +693,9 @@ private fun BookingActionSheet(
                     onMove(BookingStatus.IN_CHAIR, "دخل الكرسي")
                 }
                 if (canCheckin && open) SheetItem("خلص" + if (canMoney) " وحساب" else "") { onCheckout() }
+                // دفعة تانية على حجز **اتخلص**: الحجز مالوش «خلص» تاني (سلوك مقصود)،
+                // بس الفلوس اللي اتاخدت بعد كده لازم تتحسب على نفس الزيارة.
+                if (canMoney && booking.status == BookingStatus.DONE) SheetItem("دفعة على الحساب") { onPayment() }
                 if (canBook) SheetItem("تعديل الحجز") { onEdit() }
                 // ملف المريض ورا مفتاح «المرضى»: اختيار المريض للحجز مسموح لكل عضو،
                 // وقراية ملفه لأ. البند بيفضل ظاهر وبيقول السبب (SPEC 3.2).
@@ -977,7 +1003,7 @@ internal fun CheckoutDialog(
         val at = atOf(booking.date, 12, 0)
         // المعرّف من الحجز نفسه: جهازين بيخلصوا نفس الحجز بيكتبوا **نفس المستند**، مش
         // زيارة تانية. ده اللي بيمنع الزيادة المزدوجة من غير ما نستنى السحابة (SPEC M17).
-        val visitId = "v" + booking.id
+        val visitId = com.drbadr.myclinic.core.visitIdOf(booking.id)
         // سطر الخدمة بياخد سعرها **قبل** الخصم، والخصم بيتسجل على الزيارة لوحده — الكشف
         // بيقرا الاتنين من نفس المستند (`gross − discount`).
         val lines = buildList {
