@@ -102,4 +102,37 @@ class PatientScrollKeyTest {
         assertEquals("uid-doctor|900", prefs().getString("scroll:patientscreen:3@p-ahmed", null))
         assertEquals(null, prefs().getString("scroll:patientscreen:3", null))
     }
+
+    /** الروشتة: كل روشتة بتبدأ من أولها — مش على إزاحة الروشتة اللي قبلها. */
+    @Test
+    fun aNewPrescriptionStartsAtTheTop() {
+        ScrollMemory.bind(ctx(), "uid-doctor")
+        val a = ScrollMemory.keyFor("prescriptionview:1", "rx-ahmed-1")
+        val b = ScrollMemory.keyFor("prescriptionview:1", "rx-mona-1")
+
+        ScrollMemory.put(a, 1200)
+
+        assertEquals(1200, ScrollMemory.recall(a))
+        assertEquals(0, ScrollMemory.recall(b))
+    }
+
+    /** تابات ملف المريض: تمرير أفقي لمريض ماتنقلش لمريض تاني. */
+    @Test
+    fun thePatientTabsDoNotShareOneOffset() {
+        ScrollMemory.bind(ctx(), "uid-doctor")
+        val a = ScrollMemory.keyFor("patienttabs:1", "p-ahmed")
+        val b = ScrollMemory.keyFor("patienttabs:1", "p-mona")
+
+        ScrollMemory.put(a, 220)
+
+        assertEquals(220, ScrollMemory.recall(a))
+        assertEquals(0, ScrollMemory.recall(b))
+    }
+
+    /** والشاشات التانية اللي مالهاش عنصر متغيّر سايبة زي ما هي. */
+    @Test
+    fun aScreenWithNoItemKeepsItsPlainKey() {
+        assertEquals("screens:1", ScrollMemory.keyFor("screens:1", null))
+        assertEquals("paymentsscreen:1", ScrollMemory.keyFor("paymentsscreen:1", ""))
+    }
 }

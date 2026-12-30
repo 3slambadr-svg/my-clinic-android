@@ -116,7 +116,16 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
     // الأزرار قاعدة تحت الشاشة على طول، زي أزرار الشيت في القديم («الروشتة جاهزة»):
     // الورقة بتسكرول جوه، والأزرار مابتسكرولش معاها — مش تحت الطية.
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberKeptScroll("prescriptionview:1"))) {
+        // **المفتاح بالروشتة، مش رقم ثابت.** كان `prescriptionview:1` لكل الروشتات،
+        // فروشتة مريض تاني كانت بتفتح على إزاحة اللي قبلها — والورقة طويلة، فالأزرار
+        // اللي تحت (طباعة/حفظ/واتساب) تبقى بره الشاشة من غير ما حد يشوفها.
+        Column(
+            Modifier.weight(1f).verticalScroll(
+                rememberKeptScroll(
+                    com.drbadr.myclinic.ui.ScrollMemory.keyFor("prescriptionview:1", rx.id)
+                )
+            )
+        ) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
