@@ -279,6 +279,20 @@ object AuditFeed {
     @Volatile
     private var running = false
 
+    /**
+     * `ownerUid` بتاع مستند العيادة — **صاحب العيادة مابيتقالوش على نفسه**، من أي جهاز
+     * ومن أي واجهة (التطبيق أو الصفحة).
+     *
+     * الحاجة اللي كشفته (٣٠/١٢ ٠٢:٣٢): الدكتور عمل أكشن بنفسه ووصلته إشعارات فيها
+     * «المساعد في التطبيق» والسطر «انا · التقارير». الحدث مكتوب من **الصفحة** (التطبيق
+     * ما بيكتبش «انا» في أي مكان — `Audit.write` بيكتب `who.name`، ولو فاضي الإيميل)،
+     * و`byUid` اللي كتبته مش uid جهازه، فشرط «اللي عمله صاحب الجهاز مابيتقالوش» اللي
+     * تحت مامسكش الحدث. الشرط هنا بيسأل سؤال تاني: **مين صاحب العيادة**، مش مين صاحب
+     * الجهاز ده.
+     */
+    @Volatile
+    private var ownerUid = ""
+
     fun start(ctx: Context, uid: String) {
         if (running) return
         if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
@@ -287,6 +301,11 @@ object AuditFeed {
         if (!NotifyGate.isManager(ctx)) return
         running = true
         val app = ctx.applicationContext ?: ctx
+        // صاحب العيادة: قراية واحدة عند البدء، مش مع كل حدث.
+        runCatching {
+            Cloud.db().document(Cloud.CLINIC_PATH).get()
+                .addOnSuccessListener { d -> ownerUid = d.getString("ownerUid").orEmpty() }
+        }
         val since = System.currentTimeMillis() - WINDOW_MS
         var first = true
         reg = Cloud.db().document(Cloud.CLINIC_PATH).collection(Audit.COLLECTION)
@@ -312,17 +331,37 @@ object AuditFeed {
         running = false
     }
 
+    /**
+     * اسم اللي عمل الحدث زي ما يتحط في الإشعار.
+     *
+     * «انا» و«أنا» و"I"/"me" مش أسماء — دي لافتة «أنا» اللي الصفحة بتحطها للمستخدم
+     * الحالي. الإشعار اللي بيقول «انا · التقارير» مالوش معنى على تليفون الدكتور
+     * (الصورة ٣٠/١٢ ٠٢:٣٢)، فبدل ما نبعتها بنقول «صاحب العيادة». والاسم الفاضي =
+     * «مساعد» زي الأول.
+     */
+    internal fun who(by: String): String {
+        val t = by.trim()
+        if (t.isBlank()) return "مساعد"
+        val self = t == "انا" || t == "أنا" || t.equals("i", true) || t.equals("me", true) ||
+            t == "أنا شخصياً" || t == "انا شخصيا"
+        return if (self) "صاحب العيادة" else t
+    }
+
     private fun post(ctx: Context, uid: String, doc: DocumentSnapshot, baseline: Boolean) {
         val byUid = doc.getString("byUid").orEmpty()
         // اللي عمله صاحب الجهاز ده مابيتقالوش على نفسه.
         if (byUid.isBlank() || byUid == uid) return
+        // **وصاحب العيادة كمان**، من أي جهاز ومن أي واجهة: فعله هو مش محتاج إشعار
+        // يعدّي على تليفونه. الحدث اللي جاي من الصفحة `byUid` بتاعه مش uid التليفون،
+        // فالشرط اللي فوق بيسيبه يعدّي.
+        if (ownerUid.isNotBlank() && byUid == ownerUid) return
         val at = doc.getLong("at") ?: return
         val key = EventLog.key(Audit.COLLECTION, doc.id, at.toString())
         if (EventLog.wasSeen(ctx, key)) return
         // العلامة قبل الإشعار: نفس قاعدة [EventFeed]، والحدث اللي بيتقال مابيتقالش مرتين.
         EventLog.markSeen(ctx, key)
         val kind = doc.getString("kind").orEmpty()
-        val by = doc.getString("by").orEmpty().ifBlank { "مساعد" }
+        val by = who(doc.getString("by").orEmpty())
         when (kind) {
             Audit.KIND_SCREEN -> {
                 val screen = doc.getString("screen").orEmpty()
