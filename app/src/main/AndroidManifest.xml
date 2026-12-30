@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- تحديث من جوّه التطبيق (طلبه ٣٠/١٢ ١٩:٥١): فتح المثبّت على ملف نزّلناه. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- شارة «المزامنة السحابية» بتسأل النظام عن الشبكة دلوقتي ([NetWatch]). من غير
          الإذن ده السؤال بيرجع «مفيش شبكة» دايمًا، والشارة تقول «مش متصل» وهي متصلة. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -74,6 +76,17 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/notify_report_paths" />
+        </provider>
+
+        <!-- ملف التحديث اللي نزّلناه: مسار لوحده، **مش** مسار تقرير الإشعارات. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
         </provider>
     </application>
 </manifest>

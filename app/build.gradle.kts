@@ -1,3 +1,16 @@
+/** عدد الكوميتات على الفرع — رقم بيتزايد لوحده مع كل كوميت. */
+fun gitCommitCount(): Int = try {
+    val p = ProcessBuilder("git", "rev-list", "--count", "HEAD")
+        .directory(rootDir)
+        .redirectErrorStream(true)
+        .start()
+    val out = p.inputStream.bufferedReader().readText().trim()
+    p.waitFor()
+    out.toIntOrNull() ?: 1
+} catch (e: Exception) {
+    1
+}
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -43,7 +56,11 @@ android {
         applicationId = "com.drbadr.myclinic"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        // **`versionCode` بيتغيّر مع كل بيلد** — من غيره التحديث من جوّه التطبيق ما
+        // بيشتغلش أبدًا: كل نسخة بتحمل ١، والتطبيق بيشوف كل حاجة «زي اللي عندي».
+        // الرقم = عدد الكوميتات على الفرع (تراكمي، ومش بيتكرر). `ship-apk.sh` بيرفض
+        // تسليم رقمه أقل من المنشور، فالحارس على الريباس في التسليم مش هنا.
+        versionCode = gitCommitCount()
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // اختبارات الجهاز بتتبني على demo، مش على debug. debug بيحمل مفاتيح

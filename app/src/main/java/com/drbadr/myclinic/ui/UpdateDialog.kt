@@ -1,0 +1,159 @@
+package com.drbadr.myclinic.ui
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import com.drbadr.myclinic.BuildConfig
+import com.drbadr.myclinic.core.AppUpdate
+import com.drbadr.myclinic.core.AppUpdateCheck
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/**
+ * «فيه نسخة جديدة» — الحوار اللي بيشوفه الدكتور والمساعد عند الإقلاع وعند الرجوع للتطبيق.
+ *
+ * طلب الدكتور ٣٠/١٢ ١٩:٥١. مش مربوط بصلاحية: ده تحديث، مش بيانات.
+ * - مفيش إجبار: «بعدين» موجودة.
+ * - الشبكة لو وقعت أو الملف مش راجع: **صامت**.
+ * - التنزيل بيتحقق من الـmd5 قبل ما يفتح المثبّت؛ لو غلط الملف بيتمسح ويقول «مش سليم».
+ */
+@Composable
+fun AppUpdateHost(currentVersionCode: Int = BuildConfig.VERSION_CODE) {
+    val context = LocalContext.current
+    var available by remember { mutableStateOf<AppUpdate?>(null) }
+    var later by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var downloaded by remember { mutableStateOf<File?>(null) }
+
+    suspend fun check() {
+        if (later) return
+        val info = withContext(Dispatchers.IO) { AppUpdateCheck.fetch() } ?: return
+        if (AppUpdateCheck.isNewer(currentVersionCode, info.versionCode)) available = info
+    }
+
+    // الفحص عند الإقلاع، وبعد كده **مرة مع كل رجوع للمقدمة** (مش كل شوية).
+    var resumeTick by remember { mutableStateOf(0) }
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val obs = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) resumeTick++
+        }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+    LaunchedEffect(resumeTick) { check() }
+
+    val info = available ?: return
+    // **خطوتين وزرار واحد** (فويسه ١٩:٥٢: «اضغط للتحميل، وبعدها اضغط للتثبيت»):
+    // «تحميل» → بينزّل ويتحقق من الـmd5 → نفس الزرار بيبقى «تثبيت» → شاشة أندرويد.
+    GlassAlertDialog(
+        onDismissRequest = { if (!busy) { later = true; available = null } },
+        title = { Text("فيه نسخة جديدة من التطبيق", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold)) },
+        text = {
+            Column {
+                Text(
+                    "النسخة الجديدة " + info.versionName.ifBlank { info.versionCode.toString() } +
+                        " · اللي عندك " + currentVersionCode,
+                    style = TextStyle(fontSize = TS.body)
+                )
+                if (busy) {
+                    Spacer(Modifier.height(6.dp))
+                    Text("بينزّل…", style = TextStyle(fontSize = TS.secondary, color = LocalPalette.current.muted))
+                }
+                if (downloaded != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Text("التنزيل خلص والملف سليم — دوس تثبيت.", style = TextStyle(fontSize = TS.secondary, color = LocalPalette.current.ok))
+                }
+                if (error != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(error!!, style = TextStyle(fontSize = TS.secondary, color = LocalPalette.current.danger))
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { if (!busy) { later = true; available = null } }, modifier = Modifier.testTag("update_later")) {
+                Text("بعدين")
+            }
+        },
+        confirmButton = {
+            val ready = downloaded
+            Button(
+                onClick = {
+                    if (ready != null) {
+                        installApk(context, ready)
+                    } else {
+                        busy = true
+                        error = null
+                        Thread {
+                            val dir = File(context.cacheDir, "updates")
+                            val apk = File(dir, "my-clinic.apk")
+                            val ok = AppUpdateCheck.download(info.url, info.md5, apk)
+                            busy = false
+                            if (ok) downloaded = apk else error = "التحميل مش سليم، جرّب تاني"
+                        }.start()
+                    }
+                },
+                modifier = Modifier.testTag(if (ready != null) "update_install" else "update_download"),
+                enabled = !busy
+            ) {
+                Text(
+                    when {
+                        busy -> "بينزّل…"
+                        ready != null -> "تثبيت"
+                        else -> "تحميل"
+                    }
+                )
+            }
+        }
+    )
+}
+
+/** يفتح المثبّت، أو يوديه على «تثبيت تطبيقات مجهولة» لو الإذن مقفول. */
+fun installApk(context: Context, apk: File) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        !context.packageManager.canRequestPackageInstalls()
+    ) {
+        runCatching {
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+        return
+    }
+    runCatching {
+        val uri: Uri = FileProvider.getUriForFile(context, context.packageName + ".updates", apk)
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+}
