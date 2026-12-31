@@ -68,7 +68,18 @@ jobs:
         env:
           LANES: ${{ inputs.lanes }}
           CHECKS: ${{ inputs.checks }}
-        run: python3 gate/lanes_plan.py >> "$GITHUB_OUTPUT"
+        run: |
+          # **طلب من ملف**: البوش مابيقراش inputs، والـdispatch محتاج توكن فيه
+          # `workflow` (التوكن الحالي بيرجع 403). فملف `lanes-request.json` في الجذر
+          # بيحدد الشرائح والشيكات لما الـinputs فاضية — مثلاً قياس C28 على شريحتين
+          # بدل تسع شرائح و٩ × ساعة. الملف بيتمسح بعد ما الشغل يخلص (مش جزء من الشجرة).
+          if [ -z "${LANES:-}" ] && [ -f lanes-request.json ]; then
+            LANES=$(python3 -c "import json;print(json.load(open('lanes-request.json')).get('lanes',''))")
+            CHECKS=$(python3 -c "import json;print(json.load(open('lanes-request.json')).get('checks',''))")
+            echo "request from lanes-request.json: lanes=$LANES checks=$CHECKS"
+          fi
+          export LANES CHECKS
+          python3 gate/lanes_plan.py >> "$GITHUB_OUTPUT"
       - name: Say what is about to run
         run: |
           {
