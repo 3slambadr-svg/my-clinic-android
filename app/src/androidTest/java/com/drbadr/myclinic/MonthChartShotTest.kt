@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -65,6 +66,23 @@ class MonthChartShotTest {
         val dir = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
         runCatching {
             val bmp: Bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+            FileOutputStream(File(dir, "$name.png")).use {
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+            File(dir, "$name.status.txt").writeText("ok ${bmp.width}x${bmp.height}")
+        }.onFailure { e ->
+            File(dir, "$name.status.txt").writeText("failed: ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }
+
+    /**
+     * صورة الحوار. وقت ما الحوار مفتوح فيه **جذرين** (شاشة التطبيق ونافذة الحوار)،
+     * فـ`onRoot()` بيرمي `Expected exactly 1 node but found 2` — بنصوّر عقدة الحوار نفسها.
+     */
+    private fun shotDialog(name: String) {
+        val dir = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
+        runCatching {
+            val bmp: Bitmap = rule.onNode(isDialog()).captureToImage().asAndroidBitmap()
             FileOutputStream(File(dir, "$name.png")).use {
                 bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
             }
@@ -142,6 +160,6 @@ class MonthChartShotTest {
             val n = rule.onAllNodesWithText(label, substring = false).fetchSemanticsNodes()
             assertTrue("«$label» مش في حوار الشهر", n.isNotEmpty())
         }
-        shot("month-picker")
+        shotDialog("month-picker")
     }
 }
