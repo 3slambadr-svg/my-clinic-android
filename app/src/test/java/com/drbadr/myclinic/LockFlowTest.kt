@@ -63,9 +63,29 @@ class LockFlowTest {
         assertEquals("فلتر المريض بيتحدد من المسار", "p-42", s.rxPatient)
     }
 
-    /** من غير ضغطة تحت القفل، الفتح بيفضل على الرئيسية — مفيش انتقال مخترع. */
+    /**
+     * من غير ضغطة تحت القفل: الشاشة اللي اتقفل عليها هي اللي بترجع.
+     *
+     * **التوقع ده اتغيّر بعد ما الدكتور قال (٢٢–٢٣/١٢) «يفتح على نفس الشاشة وآخر مكان كان
+     * واقف فيه».** قبل كده كان `lockNow` بيحط `locked = true` وبس، والفحص كان بيتأكد إن
+     * مفيش حاجة مستنية. دلوقتي القفل بيسجّل شاشته، فالتطبيق بيرجع لها.
+     */
     @Test
-    fun unlockingWithNothingPendingStaysWhereItWas() {
+    fun unlockingWithNothingTappedReturnsToTheScreenItWasLockedOn() {
+        val s = AppState(demo = true, appContext = ctx())
+        s.start()
+        s.open(Route.Patients)
+        s.lockNow()
+        assertEquals("القفل سجّل الشاشة اللي هو واقف عليها", Route.Patients, s.pendingAfterUnlock)
+        s.onUnlocked()
+        assertFalse(s.locked)
+        assertEquals("ورجع لها بعد الفتح", Route.Patients, s.route)
+        assertNull(s.pendingAfterUnlock)
+    }
+
+    /** والقفل من الرئيسية بيرجع للرئيسية — مفيش انتقال مخترع. */
+    @Test
+    fun lockingFromHomeReturnsToHome() {
         val s = AppState(demo = true, appContext = ctx())
         s.start()
         s.lockNow()
