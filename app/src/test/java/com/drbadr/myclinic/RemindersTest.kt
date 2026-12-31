@@ -359,7 +359,7 @@ class RemindersTest {
     }
 
     @Test
-    fun weekly_report_only_on_saturday_and_monthly_only_on_the_first() {
+    fun weekly_report_only_on_saturday_and_the_month_is_whatever_the_worker_asks_for() {
         val week = PeriodNumbers(
             LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 26),
             "9,000 ج.م", "2,000 ج.م", "7,000 ج.م"
@@ -373,10 +373,19 @@ class RemindersTest {
             LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
             "40,000 ج.م", "9,000 ج.م", "31,000 ج.م"
         )
-        assertTrue(Reminders.evening(thursday, emptyList(), emptyList(), true, null, month)
-            .none { it.title == "تقرير الشهر" })
-        assertTrue(Reminders.evening(at(2027, 1, 1, 21), emptyList(), emptyList(), true, null, month)
-            .any { it.title == "تقرير الشهر" })
+        // **القاعدة اتغيّرت ٣١/١٢ (بلاغ المدقق، وأمر الدكتور):** تقرير الشهر والسنة
+        // مابقوش مربوطين بيوم جوه `Reminders.evening` — الـworker هو اللي بيقرر النافذة
+        // (يوم ١، أو أول ٣ أيام والمفتاح لسه مفتوح) عشان التقرير مايتفوتش لو جولة
+        // الـWorkManager وصلت قبل ٢١:٠٠. فـ`evening` بيبعت اللي جاله، ومابيخترعش.
+        assertTrue("الشهر جاي ومش بيتبعت",
+            Reminders.evening(thursday, emptyList(), emptyList(), true, null, month)
+                .any { it.title == "تقرير الشهر" })
+        assertTrue("مفيش شهر جاي وفيه تقرير شهر",
+            Reminders.evening(thursday, emptyList(), emptyList(), true, null, null)
+                .none { it.title == "تقرير الشهر" })
+        assertTrue("السنة جاية ومش بتبعت",
+            Reminders.evening(at(2027, 1, 2, 21), emptyList(), emptyList(), true, null, null, month)
+                .any { it.title == "تقرير السنة" })
     }
 
     /**
