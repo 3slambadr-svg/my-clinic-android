@@ -1,6 +1,7 @@
 package com.drbadr.myclinic
 
 import android.Manifest
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.pm.PackageManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -65,10 +66,28 @@ class NotificationChannelsTest {
     @Test
     fun the_old_channels_are_deleted() {
         wipe()
-        // نكريت القديمة الأول كأنها من نسخة سابقة، وبعدين نشغّل الإنشاء الجديد.
+        // نكريت القديمة الأول كأنها من نسخة سابقة. من غير السطرين دول التست بيثبت
+        // إن القديمة «مش موجودة» — وده كان هيكون صح حتى لو الكود مانسحهاش أبدًا،
+        // لأن اللي مسحها كان الـwipe فوق. الشرط المسبق هو اللي يخلي الحكم على الكود.
+        NotificationChannel(
+            NotificationCenter.CHANNEL_BOOKINGS_OLD, "الحجوزات", NotificationManager.IMPORTANCE_HIGH
+        ).let { mgr.createNotificationChannel(it) }
+        NotificationChannel(
+            NotificationCenter.CHANNEL_PAYMENTS_OLD, "الدفعات", NotificationManager.IMPORTANCE_HIGH
+        ).let { mgr.createNotificationChannel(it) }
+        assertNotNull(
+            "الشرط المسبق فشل: القناة القديمة ماتكريتش قبل النداء، فالتست مش بيقيس حاجة",
+            mgr.getNotificationChannel(NotificationCenter.CHANNEL_BOOKINGS_OLD)
+        )
+        assertNotNull(
+            "الشرط المسبق فشل: القناة القديمة ماتكريتش قبل النداء، فالتست مش بيقيس حاجة",
+            mgr.getNotificationChannel(NotificationCenter.CHANNEL_PAYMENTS_OLD)
+        )
+
         NotificationCenter.ensureChannels(ctx)
-        assertNull("القناة القديمة «bookings» لسه موجودة", mgr.getNotificationChannel(NotificationCenter.CHANNEL_BOOKINGS_OLD))
-        assertNull("القناة القديمة «payments» لسه موجودة", mgr.getNotificationChannel(NotificationCenter.CHANNEL_PAYMENTS_OLD))
+
+        assertNull("القناة القديمة «bookings» لسه موجودة — ensureChannels مانسحهاش", mgr.getNotificationChannel(NotificationCenter.CHANNEL_BOOKINGS_OLD))
+        assertNull("القناة القديمة «payments» لسه موجودة — ensureChannels مانسحهاش", mgr.getNotificationChannel(NotificationCenter.CHANNEL_PAYMENTS_OLD))
     }
 
     /** والإذن نفسه: من غيره النظام مابيهزّش مهما كان في القناة. */
