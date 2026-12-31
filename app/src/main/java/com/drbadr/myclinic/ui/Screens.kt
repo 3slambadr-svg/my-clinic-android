@@ -1469,6 +1469,11 @@ fun ReportsScreen(state: AppState) {
     }
     // نفس حقول التاريخ اللي الصفحة بتفلتر عليها: `date` في المدفوعات والمصروفات
     // والخصومات. قبل كده الأزرار مكنتش بتعمل حاجة والأرقام كانت من أول يوم في العيادة.
+    // **الشهر اللي الدكتور بيختاره** (طلبه ١/١ ١٢:٠٧ ص): كان «شهر» معناه الشهر الحالي
+    // وبس، ومكانش فيه طريق يغيّر السنة من الفلاتر. الاختيار ده بيمشي على `range`
+    // (فكل الكروت) وعلى الرسمة والجدول. الافتراضي الشهر الحالي من ساعة الجهاز.
+    var monthEnd by remember { mutableStateOf(YearMonth.now()) }
+    var monthPick by remember { mutableStateOf(false) }
     val range: Pair<java.time.LocalDate, java.time.LocalDate>? = when (period) {
         "النهاردة" -> today to today
         "أسبوع" -> today.minusDays(6) to today
@@ -1476,13 +1481,16 @@ fun ReportsScreen(state: AppState) {
         // في تبويب المصروفات. كان «من أول الشهر للنهاردة»، فمصروف بتاريخ لسه جاي في
         // نفس الشهر كان بيظهر في المصروفات ومش في التقرير: رقمين لنفس الشهر في نفس
         // اليوم، والالتباس في كلمة «شهر» هو اللي بيخلي الدكتور يقول «الأرقام مش مظبوطة».
-        "شهر" -> today.withDayOfMonth(1) to today.withDayOfMonth(today.lengthOfMonth())
+        // **«شهر» بقى الشهر اللي الدكتور بيختاره، مش الشهر الحالي** (طلبه ١/١ ١٢:٠٧ ص:
+        // «عاوز أقدر أغيّر السنة من هنا من الشهر»). كل الكروت اللي فوق بتقرا من `range`،
+        // فبتمشي ورا الاختيار هي كمان — مش الرسمة والجدول بس.
+        "شهر" -> monthEnd.atDay(1) to monthEnd.atEndOfMonth()
         else -> if (customFrom != null && customTo != null && !customTo.isBefore(customFrom)) customFrom to customTo else null
     }
     // عنوان الفترة زي الصفحة بالحرف («آخر 7 أيام» مش «أسبوع»).
     val periodLabel = when (period) {
         "أسبوع" -> "آخر 7 أيام"
-        "شهر" -> "الشهر ده"
+        "شهر" -> monthLabel(monthEnd)
         else -> period
     }
     fun inRange(at: java.time.Instant): Boolean {
@@ -1514,8 +1522,7 @@ fun ReportsScreen(state: AppState) {
     // **الشهر اللي الرسمة والجدول بياخدوه** (طلب الدكتور ٣١/١٢ ١١:٣٦ م): التنقّل كان
     // مستحيل — آخر ١٠ شهور تنتهي بالنهاردة وبس. الافتراضي الشهر الحالي، والتنقّل حر
     // لورا (أي سنة)، و«التالي» بيقف عند الشهر الحالي.
-    var monthEnd by remember { mutableStateOf(YearMonth.now()) }
-    var monthPick by remember { mutableStateOf(false) }
+
     val totals = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.periodTotals(range.first, range.second) else null
     }
@@ -1567,6 +1574,18 @@ fun ReportsScreen(state: AppState) {
                     Text(p, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                 }
             }
+        }
+
+        // منتقي الشهر والسنة جنب الفلاتر — من هنا الدكتور بيغيّر الشهر/السنة، وكل
+        // الكروت تحت بتتحرك معاه (مش الرسمة بس).
+        if (period == "شهر") {
+            MonthPicker(
+                end = monthEnd,
+                canNext = monthEnd < YearMonth.now(),
+                onPrev = { monthEnd = monthEnd.minusMonths(1) },
+                onNext = { if (monthEnd < YearMonth.now()) monthEnd = monthEnd.plusMonths(1) },
+                onOpen = { monthPick = true }
+            )
         }
         if (period == "فترة مخصصة") CardBox {
             Text("الفترة المخصصة", style = MaterialTheme.typography.titleMedium)
@@ -1755,14 +1774,6 @@ fun ReportsScreen(state: AppState) {
                 if (period == "شهر") {
                     CardBox {
                         Text("الإيرادات والمصروفات شهريًا", style = MaterialTheme.typography.titleMedium)
-                        MonthPicker(
-                            end = monthEnd,
-                            canNext = monthEnd < YearMonth.now(),
-                            onPrev = { monthEnd = monthEnd.minusMonths(1) },
-                            onNext = { if (monthEnd < YearMonth.now()) monthEnd = monthEnd.plusMonths(1) },
-                            onOpen = { monthPick = true }
-                        )
-                        Spacer(Modifier.height(6.dp))
                         MonthChart(months, monthEnd)
                         Spacer(Modifier.height(6.dp))
                         MonthTable(months, monthEnd)
