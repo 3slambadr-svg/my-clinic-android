@@ -395,9 +395,9 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
                             // الرسمة وتاريخ في الجدول.
                             Text(
                                 monthLabel(m.month),
+                                maxLines = 1,
                                 style = TextStyle(
                                     fontSize = TS.meta,
-                                    maxLines = 1,
                                     fontWeight = if (m.month == currentMonth) FontWeight.Bold else FontWeight.Normal,
                                     color = if (m.month == currentMonth) p.primary else p.muted,
                                     textDirection = TextDirection.Ltr
