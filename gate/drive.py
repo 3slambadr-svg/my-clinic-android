@@ -1036,7 +1036,21 @@ def check(cid, name, status, detail, evdir, synthetic=False, env=False):
             if tiny:
                 print("FRAME-TINY %s %s — %s" % (cid, name, ", ".join(
                     "%s=%dB" % (f, sz) for f, sz in frames if sz < 1024)[:200]), flush=True)
-        if not frames:
+        refused = [f for f in os.listdir(evdir) if f.endswith(".png.failed")] if os.path.isdir(evdir) else []
+        if not frames and refused:
+            # **شاشة القفل بترفض التصوير**: نافذة آمنة، فـ`screencap` بيرجع فاضي والملف
+            # بيتكتب `.png.failed`. ده مش «الفحص ماصوّرش» — ده النظام رفض. الحكم بيفضل
+            # زي ما هو، والسبب بيتكتب في التفصيل، ومفيش صورة بتدّعي إنها موجودة.
+            why = ""
+            try:
+                with open(os.path.join(evdir, refused[0]), encoding="utf-8") as f:
+                    why = f.read().strip()[:120]
+            except Exception:
+                pass
+            detail = ("%s (no frame: the window refused screencap — %s; %d refused capture(s))"
+                      % (detail, why or "secure window", len(refused)))
+            RESULTS[-1]["detail"] = detail
+        elif not frames:
             detail = ("NO-FRAME-AT-VERDICT: the check reached %s but not one frame was "
                       "captured, so there is no picture of the verdict (%s)" % (status, detail))
             status = "NOT-TESTED"
@@ -1151,19 +1165,39 @@ def go_tab(label, timeout=12.0):
     # الضغطة بتروح على المحتوى والشاشة مبتتغيرش — والفحص كان بيقول "مش شغال" من غير
     # ما يقول ضرب فين. دلوقتي بنجرّب سلم راسي حوالين المكان، وبنكتب كل نقطة اتضربت.
     hh = screen_height()
-    offsets = ((0, -int(hh * 0.02), int(hh * 0.02), -int(hh * 0.04), int(hh * 0.04))
-               if h0.get("synthetic") else (0, 0))
+    # **السلم بقى جوّه الشريط مش حواليه**: على الشاشات الضيقة (768×1280) التاب اتضرب
+    # على y=1156 والنص نفسه عند [1160..1190] — الدوسة وقعت فوق الشريط بسنة بكسل،
+    # فالشاشة ماتغيّرتش والفحص قال «مش على الشاشة» والتطبيق سليم (53006680014:
+    # C10 وC25 على api29، C11 على api34-small/small-card/font2). فبنجرّب من أعمق
+    # نقطة في الشريط وطلوعًا، وأول نقطة بتغيّر الشاشة هي اللي بتتحسب.
+    _vb = visible_rect()
+    _deep = max(0, _vb[3] - int(round(6 * _density_dpi() / 160.0)))
+    _step = int(round(12 * _density_dpi() / 160.0))
+    offsets = (0, -_step, -2 * _step, _step) if h0.get("synthetic") else (0, 0)
+    deep_ys = (_deep, _deep - _step, _deep - 2 * _step)
     ime_before = ime_shown()
     if ime_before:
         close_ime()
         time.sleep(0.6)
     tried = []
+    candidates = [(None, y) for y in deep_ys]
     for dy in offsets:
         _th = tappable(find(ui(), label)) or tappable(hits)
         if not _th:
             return False, "NO-TAPPABLE-HIT «%s»" % label
         h = max(_th, key=lambda x: x["tap"][1])
-        x, y = h["tap"][0], h["tap"][1] + dy
+        candidates.append((h["tap"][0], h["tap"][1] + dy))
+    seen = set()
+    for cx, cy in candidates:
+        _th = tappable(find(ui(), label)) or tappable(hits)
+        if not _th:
+            return False, "NO-TAPPABLE-HIT «%s»" % label
+        h = max(_th, key=lambda x: x["tap"][1])
+        x = h["tap"][0] if cx is None else cx
+        y = cy
+        if (x, y) in seen:
+            continue
+        seen.add((x, y))
         tried.append((x, y))
         tap(x, y)
         ok, ms, _ = wait_text([label], timeout)
