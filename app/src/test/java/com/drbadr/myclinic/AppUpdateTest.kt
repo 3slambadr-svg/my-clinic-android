@@ -1,6 +1,8 @@
 package com.drbadr.myclinic
 
 import com.drbadr.myclinic.core.AppUpdateCheck
+import com.drbadr.myclinic.core.DownloadProgress
+import com.drbadr.myclinic.core.DownloadText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -73,5 +75,38 @@ class AppUpdateTest {
         // نفس البايتات اللي في التقرير: md5 بيتحسب بالطريقة اللي السكريبت بيقارن بيها.
         assertEquals("d41d8cd98f00b204e9800998ecf8427e", AppUpdateCheck.md5Of(ByteArray(0)))
         assertEquals("900150983cd24fb0d6963f7d28e17f72", AppUpdateCheck.md5Of("abc".toByteArray()))
+    }
+
+    // ---------------------------------------------------------------- الاستكمال والتقدّم
+    // طلب الدكتور ٣١/١٢ ٣:٤٠: «الملف الناقص يتحفظ ويكمّل من حيث وقف».
+
+    @Test
+    fun aPartialFileIsResumedFromWhereItStopped() {
+        assertEquals("نص الملف محفوظ → نكمّل من ٣ ميجا", 3L * 1024 * 1024, AppUpdateCheck.resumeFrom(3L * 1024 * 1024, 14L * 1024 * 1024))
+        assertEquals("مفيش ملف → من الأول", 0L, AppUpdateCheck.resumeFrom(0L, 14L * 1024 * 1024))
+        assertEquals("طول سالب (قراية بايظة) → من الأول", 0L, AppUpdateCheck.resumeFrom(-5L, 14L * 1024 * 1024))
+    }
+
+    @Test
+    fun aPartialFileAsBigAsThePublishedOneStartsOver() {
+        // ملف بحجم المنشور ومش مطابق = تالف. الاستكمال عليه بيدّي ملف مستحيل يطابق.
+        assertEquals(0L, AppUpdateCheck.resumeFrom(14L * 1024 * 1024, 14L * 1024 * 1024))
+        assertEquals(0L, AppUpdateCheck.resumeFrom(20L * 1024 * 1024, 14L * 1024 * 1024))
+    }
+
+    @Test
+    fun theProgressLineShowsPercentMegabytesAndSpeed() {
+        val half = DownloadProgress(done = 7L * 1024 * 1024, total = 14L * 1024 * 1024, bytesPerSec = 2L * 1024 * 1024)
+        assertEquals(50, DownloadText.percent(half))
+        val line = DownloadText.line(half)
+        assertTrue("فيها النسبة: $line", line.contains("50%"))
+        assertTrue("وفيها ميجا من ميجا: $line", line.contains("7.0 من 14.0 ميجا"))
+        assertTrue("وفيها السرعة: $line", line.contains("2.0 ميجا/ث"))
+        // أول لحظة: مفيش سرعة لسه، والسطر مايقولش «٠.٠ ميجا/ث» كداب.
+        val start = DownloadText.line(DownloadProgress(0, 14L * 1024 * 1024, 0))
+        assertTrue("من غير سرعة في الأول: $start", !start.contains("ميجا/ث"))
+        assertTrue(start.contains("0%"))
+        // الحجم المجهول مايعملش قسمة على صفر.
+        assertEquals(0, DownloadText.percent(DownloadProgress(100, 0, 0)))
     }
 }

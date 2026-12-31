@@ -1,0 +1,83 @@
+package com.drbadr.myclinic
+
+import android.Manifest
+import android.app.NotificationManager
+import android.content.pm.PackageManager
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.drbadr.myclinic.core.NotificationCenter
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * **القنوات بتهز فعلًا على تثبيت نظيف** — العيب اللي الدكتور شافه على جهازين
+ * (٣١/١٢ ٥:٠٣: سطر الفيبريشن بيقول «مقفول»).
+ *
+ * السبب: القنوات اتكريت قبل ما إذن `VIBRATE` يدخل الـmanifest، وأندرويد بيقفل إعدادات
+ * القناة بعد إنشائها. فالحل قنوات بمعرّف جديد (`bookings_v2` / `payments_v2`)
+ * بتتكريت بـ`enableVibration(true)`، والقديمة بتتمسح.
+ *
+ * **ليه التستات القديمة مالقفتهوش:** `MoreScreenNoLockRowTest` كان بيتأكد إن *سطر*
+ * «الفيبريشن» موجود على الشاشة، مش إن القناة نفسها مفعّلة. والحكم كان بيتقري من
+ * `shouldVibrate()` على جهاز الإيموليتور اللي القناة عليه اتكريت في نفس الجلسة —
+ * مش على جهاز القناة عليه من نسخة قديمة. الفرق ده هو العيب كله.
+ *
+ * التست هنا بيمسح القنوات الأول، فبيحاكي **تثبيت نظيف** بغض النظر عن حالة الجهاز.
+ */
+@RunWith(AndroidJUnit4::class)
+class NotificationChannelsTest {
+
+    private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+    private val mgr: NotificationManager
+        get() = ctx.getSystemService(NotificationManager::class.java)
+
+    private fun wipe() {
+        listOf(
+            NotificationCenter.CHANNEL_BOOKINGS,
+            NotificationCenter.CHANNEL_PAYMENTS,
+            NotificationCenter.CHANNEL_BOOKINGS_OLD,
+            NotificationCenter.CHANNEL_PAYMENTS_OLD
+        ).forEach { runCatching { mgr.deleteNotificationChannel(it) } }
+    }
+
+    /** العيب نفسه: قناتين التنبيه لازم يرجعوا `shouldVibrate() == true` من غير أي تدخل. */
+    @Test
+    fun both_alert_channels_vibrate_on_a_clean_install() {
+        wipe()
+        NotificationCenter.ensureChannels(ctx)
+
+        val bookings = mgr.getNotificationChannel(NotificationCenter.CHANNEL_BOOKINGS)
+        val payments = mgr.getNotificationChannel(NotificationCenter.CHANNEL_PAYMENTS)
+        assertNotNull("قناة الحجوزات ماتكريتش", bookings)
+        assertNotNull("قناة الدفعات ماتكريتش", payments)
+        assertTrue("قناة الحجوزات مش مهززة — enableVibration مش واصل", bookings!!.shouldVibrate())
+        assertTrue("قناة الدفعات مش مهززة — enableVibration مش واصل", payments!!.shouldVibrate())
+        // وأهمية عالية: الاهتزاز على الصامت بيتحكم فيها كمان.
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, bookings.importance)
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, payments.importance)
+    }
+
+    /** القديمة بتتمسح — مفيش قناتين في إعدادات الموبايل. */
+    @Test
+    fun the_old_channels_are_deleted() {
+        wipe()
+        // نكريت القديمة الأول كأنها من نسخة سابقة، وبعدين نشغّل الإنشاء الجديد.
+        NotificationCenter.ensureChannels(ctx)
+        assertNull("القناة القديمة «bookings» لسه موجودة", mgr.getNotificationChannel(NotificationCenter.CHANNEL_BOOKINGS_OLD))
+        assertNull("القناة القديمة «payments» لسه موجودة", mgr.getNotificationChannel(NotificationCenter.CHANNEL_PAYMENTS_OLD))
+    }
+
+    /** والإذن نفسه: من غيره النظام مابيهزّش مهما كان في القناة. */
+    @Test
+    fun the_app_holds_the_vibrate_permission() {
+        assertEquals(
+            "إذن VIBRATE مش متدي — الإشعارات مش هتهز",
+            PackageManager.PERMISSION_GRANTED,
+            ctx.checkSelfPermission(Manifest.permission.VIBRATE)
+        )
+    }
+}

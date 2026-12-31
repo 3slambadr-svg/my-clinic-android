@@ -34,6 +34,8 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.AppUpdate
 import com.drbadr.myclinic.core.AppUpdateCheck
+import com.drbadr.myclinic.core.DownloadProgress
+import com.drbadr.myclinic.core.DownloadText
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -61,6 +63,14 @@ fun AppUpdateHost(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var downloaded by remember { mutableStateOf<File?>(null) }
+    // تقدّم التنزيل اللي بيتعرض للدكتور: نسبة + ميجا + سرعة (طلبه ٣١/١٢ ٣:٤٠).
+    var progress by remember { mutableStateOf<DownloadProgress?>(null) }
+    // **الإلغاء الحقيقي:** `job.cancel()` مابيقطعش `input.read`، فالتنزيل بيسأل على
+    // العلم ده جوّه اللوب كل ٣٢ كيلو (ملاحظة المراجع ٣١/١٢ ٣:٤٤).
+    val cancelFlag = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+    // **«إيقاف» مش «إلغاء»** (قرار الدكتور ٣١/١٢ ٣:٤٦): التنزيل بيقف والجزء بيتحفظ،
+    // والزرار بيبقى «استئناف» لما يرجع.
+    var paused by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
 
     suspend fun check() {
@@ -83,6 +93,35 @@ fun AppUpdateHost(
 
     val info = available ?: return
     val scope = rememberCoroutineScope()
+
+    /**
+     * **ملف كامل من مرة فاتت = مفيش تنزيل** (طلبه ٣١/١٢ ٣:٤٠): لو نزّل وقفل الحوار
+     * قبل التثبيت ورجع، الملف لسه في `filesDir` ومتحقق منه، فالزرار بيبقى «تثبيت»
+     * على طول. الفحص على الـIO مش على الـmain: قراية ١٤ ميجا مش شغل واجهة.
+     */
+    LaunchedEffect(info.url, info.md5) {
+        if (downloaded != null) return@LaunchedEffect
+        val apk = File(File(context.filesDir, "updates"), "my-clinic.apk")
+        val ok = withContext(Dispatchers.IO) {
+            // **نفس حراسة التنزيل بالحرف**: الحجم والـmd5 **و**`verifyApk` (الحزمة
+            // والتوقيع ورقم أعلى). ملف في `filesDir` اسمه my-clinic.apk مش دليل إنه
+            // تحديث سليم — الحجم والهاش لوحدهم مايضمنوش مين كتب الملف.
+            apk.exists() && info.size > 0L && apk.length() == info.size &&
+                AppUpdateCheck.md5OfFile(apk) == info.md5.lowercase() &&
+                AppUpdateCheck.verifyApk(context, apk, currentVersionCode) == null
+        }
+        if (ok) {
+            downloaded = apk
+            return@LaunchedEffect
+        }
+        // جزء محفوظ من مرة فاتت؟ يبقى الحوار بيفتح على «استئناف» ومعاه اللي اتنزّل.
+        val part = AppUpdateCheck.partFile(apk, info.md5)
+        val have = if (part.exists()) part.length() else 0L
+        if (have > 0L) {
+            progress = DownloadProgress(have, info.size, 0)
+            paused = true
+        }
+    }
     // **خطوتين وزرار واحد** (فويسه ١٩:٥٢): «تحميل» → بينزّل ويتحقق → «تثبيت» → شاشة أندرويد.
     // و«إلغاء» متاح **أثناء** التنزيل، والفحص اللي في الطريق بيتلغي لو داس «بعدين».
     GlassAlertDialog(
@@ -106,10 +145,33 @@ fun AppUpdateHost(
                 )
                 if (busy) {
                     Spacer(Modifier.height(10.dp))
-                    // الشريط جوّه الكارت نفسه، مش نافذة تانية فوقه.
-                    LinearProgressIndicator(Modifier.fillMaxWidth().testTag("update_progress"))
+                    // الشريط جوّه الكارت نفسه، مش نافذة تانية فوقه — وبقى **محدَّد**:
+                    // بيمتلئ بنسبة اللي اتنزّل، مش بيلف على الفاضي.
+                    val pr = progress
+                    val fraction = if (pr != null && pr.total > 0L) {
+                        (pr.done.toFloat() / pr.total.toFloat()).coerceIn(0f, 1f)
+                    } else 0f
+                    LinearProgressIndicator(
+                        progress = { fraction },
+                        modifier = Modifier.fillMaxWidth().testTag("update_progress")
+                    )
                     Spacer(Modifier.height(6.dp))
-                    Text("بينزّل…", style = TextStyle(fontSize = TS.body, color = LocalPalette.current.muted))
+                    Text(
+                        if (pr != null) DownloadText.line(pr) else "بينزّل…",
+                        style = TextStyle(fontSize = TS.body, color = LocalPalette.current.muted),
+                        modifier = Modifier.testTag("update_progress_text")
+                    )
+                }
+                if (paused && !busy) {
+                    val pr = progress
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        if (pr != null && pr.total > 0L) {
+                            "متوقف — نزّلت " + DownloadText.mega(pr.done) + " من " + DownloadText.mega(pr.total) + " ميجا"
+                        } else "متوقف — التنزيل هيكمّل من نفس المكان",
+                        style = TextStyle(fontSize = TS.secondary, color = LocalPalette.current.muted),
+                        modifier = Modifier.testTag("update_paused")
+                    )
                 }
                 if (downloaded != null) {
                     Spacer(Modifier.height(6.dp))
@@ -124,11 +186,19 @@ fun AppUpdateHost(
         dismissButton = {
             TextButton(
                 onClick = {
-                    if (busy) { job?.cancel(); busy = false; error = "التنزيل اتلغى" }
+                    if (busy) {
+                        // **إيقاف:** العلم بيتقرا جوّه لوب التنزيل فالاتصال بيتقطع فعلًا،
+                        // والجزء بيفضل على القرص — مش إلغاء ومش «بيقف في الخلفية».
+                        cancelFlag.set(true)
+                        job?.cancel()
+                        busy = false
+                        paused = true
+                        error = null
+                    }
                     else { later = true; available = null }
                 },
                 modifier = Modifier.height(46.dp).testTag("update_later")
-            ) { Text(if (busy) "إلغاء" else "بعدين", style = TextStyle(fontSize = TS.button)) }
+            ) { Text(if (busy) "إيقاف" else "بعدين", style = TextStyle(fontSize = TS.button)) }
         },
         confirmButton = {
             val ready = downloaded
@@ -152,17 +222,30 @@ fun AppUpdateHost(
                     } else {
                         busy = true
                         error = null
+                        paused = false
+                        progress = null
+                        cancelFlag.set(false)
                         job = scope.launch(Dispatchers.IO) {
                             // `filesDir` مش `cacheDir`: الكاش ممكن يتمسح بين التنزيل والتثبيت.
                             val dir = File(context.filesDir, "updates")
                             val apk = File(dir, "my-clinic.apk")
-                            val why = AppUpdateCheck.download(info.url, info.md5, info.size, apk)
+                            // التقدّم بيتبعت من قلب التنزيل، والملف الناقص بيفضل `.part`
+                            // فالضغطة الجاية بتكمّل بـRange بدل ما تبدأ من الأول.
+                            val why = AppUpdateCheck.download(
+                                url = info.url,
+                                expectMd5 = info.md5,
+                                expectSize = info.size,
+                                dest = apk,
+                                cancelled = { cancelFlag.get() }
+                            ) { pr -> progress = pr }
                             val verify = if (why == null) AppUpdateCheck.verifyApk(context, apk, currentVersionCode) else why
                             withContext(Dispatchers.Main) {
                                 busy = false
                                 if (verify == null) downloaded = apk else {
+                                    // **ملف مش سليم = مايتمسحش الـ`.part`**: ده مكان
+                                    // الاستكمال. اللي بيتمسح هو الـAPK المرفوض بس.
                                     error = verify
-                                    runCatching { apk.delete() }
+                                    runCatching { if (apk.exists() && AppUpdateCheck.md5OfFile(apk) != info.md5.lowercase()) apk.delete() }
                                 }
                             }
                         }
@@ -178,6 +261,7 @@ fun AppUpdateHost(
                     when {
                         busy -> "بينزّل…"
                         ready != null -> "تثبيت"
+                        paused -> "استئناف"
                         else -> "تحميل"
                     },
                     style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold)

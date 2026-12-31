@@ -40,9 +40,23 @@ import com.drbadr.myclinic.R
  */
 object NotificationCenter {
 
-    const val CHANNEL_BOOKINGS = "bookings"
-    const val CHANNEL_PAYMENTS = "payments"
+    /**
+     * **`_v2` مش تسمية شكلية** (عيب الدكتور ٣١/١٢ ٥:٠٣، على جهازين: سطر الفيبريشن
+     * بيقول «مقفول»).
+     *
+     * القنوات القديمة اتكريت **قبل** ما إذن `VIBRATE` يدخل الـmanifest، وأندرويد
+     * بيقفل إعدادات القناة بعد إنشائها — فالقنوات اللي على أجهزته قعدت على «اهتزاز
+     * مقفول» ومفيش كود يقدر يغيّرها (المستخدم بس من إعدادات النظام). الحل الصح:
+     * قنوات جديدة بمعرّف جديد بتتكريت بـ`enableVibration(true)` من أول لحظة،
+     * والقديمة بتتمسح بعدها عشان ماتفضلش قناتين في إعدادات الموبايل.
+     */
+    const val CHANNEL_BOOKINGS = "bookings_v2"
+    const val CHANNEL_PAYMENTS = "payments_v2"
     const val CHANNEL_SYSTEM = "system"
+
+    /** المعرّفات القديمة — بتتمسح مرة واحدة عند أول إنشاء للجديدة. */
+    const val CHANNEL_BOOKINGS_OLD = "bookings"
+    const val CHANNEL_PAYMENTS_OLD = "payments"
 
     /** المسار اللي الشاشة بتقراه لما الإشعار يتضغط (SPEC 12.8). */
     const val EXTRA_ROUTE = "clinic.route"
@@ -71,6 +85,11 @@ object NotificationCenter {
         channel(mgr, CHANNEL_BOOKINGS, "الحجوزات", "حجز جديد — من غير بيانات مريض")
         channel(mgr, CHANNEL_PAYMENTS, "الدفعات", "دفعة جديدة — من غير بيانات مريض")
         channel(mgr, CHANNEL_SYSTEM, "تنبيهات العيادة", "مستلزمات، مديونيات، تقرير اليوم، وحالة النسخ الاحتياطي")
+        // **بعد** ما الجديدة اتكريت: القديمة بتتمسح. لو مسحناها قبل، إشعار جاي في
+        // اللحظة دي كان هيقع على قناة مش موجودة. والمسح مش بيرجع في التحديث —
+        // `createNotificationChannel` مابيعيدش قناة اتشالت بنفس المعرّف بنفس الإعدادات.
+        runCatching { mgr.deleteNotificationChannel(CHANNEL_BOOKINGS_OLD) }
+        runCatching { mgr.deleteNotificationChannel(CHANNEL_PAYMENTS_OLD) }
     }
 
     private fun channel(mgr: NotificationManager, id: String, name: String, about: String) {
