@@ -34,6 +34,7 @@ import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.NotifyAsk
+import com.drbadr.myclinic.core.NotificationCenter
 import com.drbadr.myclinic.core.NotifyHealth
 import com.drbadr.myclinic.core.NotifyReport
 import com.drbadr.myclinic.core.FirestoreRepo
@@ -200,6 +201,32 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
                 ClinicLiveService.setEnabled(ctx, v)
                 onChanged(); state.bumpRevision()
             })
+        }
+        RowDivider()
+        // **الفيبريشن: الحقيقة من القناة نفسها** (طلبه ٣١/١٢ ٣:٣٧: «عشان يعرف لو هو
+        // قافله من إعدادات النظام»). الكود بيطلب الفيبريشن، والنظام هو اللي بيحكم —
+        // فالسطر بيقرا القناة من النظام، مش من الكود.
+        val vib = remember(rev) { NotifyReport.vibration(ctx, NotificationCenter.CHANNEL_BOOKINGS) }
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("الفيبريشن", style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                CardHint(
+                    when (vib) {
+                        true -> "مفعّل. على الصامت الإشعار بيهز لو «اهتزاز في الصامت» مفعّل في إعدادات الموبايل."
+                        false -> "مقفول. من إعدادات الموبايل: الإشعارات ← «الحجوزات» أو «الدفعات» ← الفيبريشن."
+                        null -> "مش قادر أقرا إعداد القناة على الإصدار ده من أندرويد."
+                    }
+                )
+            }
+            if (vib != null) {
+                Text(
+                    if (vib) "مفعّل" else "مقفول",
+                    style = TextStyle(fontSize = TS.meta, color = if (vib) p.ok else p.danger)
+                )
+            }
         }
         RowDivider()
         // السيرفر: بيتبني لما السكربت يتظبط. المفتاح بيقول الحقيقة بدل ما يبان شغال.

@@ -77,7 +77,20 @@ object NotificationCenter {
         if (mgr.getNotificationChannel(id) != null) return
         val importance = if (id == CHANNEL_SYSTEM) NotificationManager.IMPORTANCE_DEFAULT
         else NotificationManager.IMPORTANCE_HIGH
-        mgr.createNotificationChannel(NotificationChannel(id, name, importance).apply { description = about })
+        mgr.createNotificationChannel(
+            NotificationChannel(id, name, importance).apply {
+                description = about
+                // **الفيبريشن مكتوب صريح على قناتي الحجز والدفعات** (طلبه ٣١/١٢ ٣:٣٧).
+                // كان ماشي على افتراضي أندرويد (مفعّل)، وده مايتعوّلش عليه في حاجة
+                // الدكتور سأل عنها بالنص. قناة تنبيهات العيادة (DEFAULT) وقناة الخدمة
+                // الدايمة (LOW في ClinicLiveService) مابنلمسهمش: دول مش المفروض ينبّهوا.
+                //
+                // **ومهم:** إعدادات القناة بتتقفل بعد إنشائها — التغيير ده بيسري على
+                // التثبيتات الجديدة بس. الإذن فوق هو اللي بيسري على الأجهزة اللي عندها
+                // القناة خلاص.
+                if (importance == NotificationManager.IMPORTANCE_HIGH) enableVibration(true)
+            }
+        )
     }
 
     /**
