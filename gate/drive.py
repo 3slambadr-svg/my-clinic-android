@@ -4957,7 +4957,19 @@ def run_lock_fix():
     if len(drawn) >= 3:
         return stop("the bottom bar is still drawn on the lock screen: %s" % ", ".join(drawn))
 
+    # **برومبت البصمة بيغطي شاشة القفل.** لما يكون فيه بصمة متسجلة، التطبيق بيفتح برومبت
+    # النظام لوحده، ودوسة «بالباسورد» بتاعته هي أول حاجة المستخدم بيشوفها — وزرار
+    # التطبيق نفسه («دخول بالباسورد») مستخبي ورا البرومبت. الفحص كان بيدوّر على زرار
+    # التطبيق في الشاشة اللي فوق، فقال «مفيش زرار» على شاشة شغالة (api29-pixel2،
+    # ٣١/١٢ ٩:١٥ م: الشاشة كانت `افتح My clinic | بصمة أو وش | بالباسورد`).
+    # بنقفل البرومبت بدوسة «بالباسورد» بتاعته، وبعدها بنكمل زي الأول — الشرط ما اتليّنش:
+    # لسه لازم خانة باسورد وكيبورد وزرار دخول.
     hits, _ = find_scroll(cfg["passwordRoute"])
+    if not hits and any("بصمة أو وش" in x or "Touch the fingerprint sensor" in x for x in t0):
+        neg = tap_first(["بالباسورد"], wait=1.8, swipes=0, exclude=[cfg["passwordRoute"]])
+        if neg:
+            print("C28 prompt-dismissed with «بالباسورد»", flush=True)
+            hits, _ = find_scroll(cfg["passwordRoute"])
     if not hits:
         return stop("no «%s» control on the lock screen, so the password route could not open"
                     % cfg["passwordRoute"])
