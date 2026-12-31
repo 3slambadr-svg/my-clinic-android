@@ -348,7 +348,10 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
         Text("مفيش شهور في الجدول.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
         return
     }
-    val maxValue = max(1L, rows.maxOf { max(it.collected, it.expenses) })
+    // **الربح داخل المقياس**: عمود الربح بيترسم على نفس المحور، فالمقياس لازم يشيله
+    // وإلا العمود يطلع بره الرسمة. الخسارة (ربح سالب) مابترسمش عمود — بتفضل «خسارة»
+    // حمرا في الجدول تحتها، وعمودها بصفر.
+    val maxValue = max(1L, rows.maxOf { max(max(it.collected, it.expenses), max(0L, it.profit)) })
     Row(Modifier.fillMaxWidth()) {
         // محور النسب — نفس فكرة الصفحة (0/25/50/75/100%) بدل مبالغ على المحور.
         Column(Modifier.height(120.dp), verticalArrangement = Arrangement.SpaceBetween) {
@@ -371,20 +374,30 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
                         strokeWidth = 1.dp.toPx()
                     )
                     rows.forEachIndexed { i, m ->
-                        val x = i * slotPx + slotPx * 0.18f
+                        val x = i * slotPx + slotPx * 0.10f
                         val revH = (m.collected.toFloat() / maxValue.toFloat()) * size.height
                         val expH = (m.expenses.toFloat() / maxValue.toFloat()) * size.height
+                        val profit = if (m.profit > 0L) m.profit else 0L
+                        val proH = (profit.toFloat() / maxValue.toFloat()) * size.height
                         if (revH > 0f) drawRect(p.primary, topLeft = Offset(x, size.height - revH), size = Size(barW, revH))
                         if (expH > 0f) drawRect(p.accent, topLeft = Offset(x + barW + gap, size.height - expH), size = Size(barW, expH))
+                        // **عمود الربح أحمر** (طلب الدكتور ٣١/١٢ ٨:٥٧) — تالت عمود في نفس
+                        // المقياس، بنفس عرض الاتنين اللي قبله.
+                        if (proH > 0f) drawRect(p.danger, topLeft = Offset(x + 2 * (barW + gap), size.height - proH), size = Size(barW, proH))
                     }
                 }
                 Row(Modifier.fillMaxWidth().height(16.dp)) {
                     rows.forEach { m ->
                         Box(Modifier.width(slot), contentAlignment = Alignment.TopCenter) {
+                            // **نفس تسمية الجدول** (طلب الدكتور ٣١/١٢ ٨:٥٨: «خلي شكلها متناسق
+                            // مع الجدول»): الرسمة والجدول تحت بعض في كارت واحد، فلازم الشهور
+                            // تتسمى بنفس الاسم ونفس الترتيب — «3/2026» في الاتنين، مش رقم في
+                            // الرسمة وتاريخ في الجدول.
                             Text(
-                                m.month.monthValue.toString(),
+                                monthLabel(m.month),
                                 style = TextStyle(
                                     fontSize = TS.meta,
+                                    maxLines = 1,
                                     fontWeight = if (m.month == currentMonth) FontWeight.Bold else FontWeight.Normal,
                                     color = if (m.month == currentMonth) p.primary else p.muted,
                                     textDirection = TextDirection.Ltr
@@ -400,6 +413,8 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         LegendSquare("إيراد", p.primary)
         LegendSquare("مصروف", p.accent)
+        // الليجند بيقول التلاتة، وواحد منهم بلون العمود بالظبط.
+        LegendSquare("ربح", p.danger)
     }
 }
 
