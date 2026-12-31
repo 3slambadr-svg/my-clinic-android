@@ -244,7 +244,7 @@ fun StoreBuyDialog(
         text = {
             val t = remember(rev) { local.totals(store.id) }
             Column {
-                Text("كان عليا: ${Fmt.money(t.opening)}", style = MaterialTheme.typography.bodyLarge)
+                Text("كان عليا: ${Fmt.money(t.carried)}", style = MaterialTheme.typography.bodyLarge)
                 Text("مصروف اليوم: ${Fmt.money(t.today)}", style = MaterialTheme.typography.bodyLarge)
                 Text("الإجمالي: ${Fmt.money(t.total)}", style = MaterialTheme.typography.bodyLarge)
                 Text("دفعت: ${Fmt.money(t.paid)}", style = MaterialTheme.typography.bodyLarge)

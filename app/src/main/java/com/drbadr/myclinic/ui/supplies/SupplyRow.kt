@@ -207,7 +207,7 @@ fun OrphanSupplyRow(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StoreMoneyBlock(t: com.drbadr.myclinic.core.StoreTotals) {
-    val opening = t.opening
+    val carried = t.carried
     val paid = t.paid
     val left = t.left
     val today = t.today
@@ -226,7 +226,7 @@ fun StoreMoneyBlock(t: com.drbadr.myclinic.core.StoreTotals) {
             Modifier.fillMaxWidth().padding(top = 6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            StoreMoneyCell("كان عليا", Fmt.money(opening), null, Modifier.fillMaxWidth())
+            StoreMoneyCell("كان عليا", Fmt.money(carried), null, Modifier.fillMaxWidth())
             StoreMoneyCell("مصروف اليوم", Fmt.money(today), null, Modifier.fillMaxWidth())
             StoreMoneyCell("الإجمالي", Fmt.money(total), null, Modifier.fillMaxWidth())
             StoreMoneyCell("دفعت", Fmt.money(paid), null, Modifier.fillMaxWidth())
@@ -238,7 +238,7 @@ fun StoreMoneyBlock(t: com.drbadr.myclinic.core.StoreTotals) {
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            StoreMoneyCell("كان عليا", Fmt.money(opening), null)
+            StoreMoneyCell("كان عليا", Fmt.money(carried), null)
             StoreMoneyCell("مصروف اليوم", Fmt.money(today), null)
             StoreMoneyCell("الإجمالي", Fmt.money(total), null)
             StoreMoneyCell("دفعت", Fmt.money(paid), null)

@@ -96,8 +96,11 @@ class SuppliesLocal(private val repo: ClinicRepo) {
     fun totals(storeId: String, zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
                today: java.time.LocalDate = java.time.LocalDate.now(zone)): com.drbadr.myclinic.core.StoreTotals {
         val store = repo.stores().firstOrNull { it.id == storeId }
+        // الدفعات بتاريخها: «دفعت» في الكارت مدفوع **النهاردة** بس، واللي قبل النهاردة
+        // بينزل من «كان عليا». مجموع واحد من غير تواريخ كان بيخصم المدفوع مرتين.
+        val pays = repo.storePaysOf(storeId).map { it.amount to it.at }
         return com.drbadr.myclinic.core.StoreAccount.of(
-            store?.opening ?: 0.0, store?.buys ?: emptyList(), paid(storeId), zone, today
+            store?.opening ?: 0.0, store?.buys ?: emptyList(), pays, zone, today
         )
     }
 

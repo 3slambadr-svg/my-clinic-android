@@ -46,7 +46,7 @@ class StoreMoneyWrapTest {
     private val today = 500.0
     // الإجمالي = كان عليا + مصروف اليوم، ويتبقى = الإجمالي − دفعت.
     private val totals = com.drbadr.myclinic.core.StoreTotals(
-        opening = opening, today = today, total = opening + today, paid = paid,
+        carried = opening, today = today, total = opening + today, paid = paid,
         left = opening + today - paid
     )
 

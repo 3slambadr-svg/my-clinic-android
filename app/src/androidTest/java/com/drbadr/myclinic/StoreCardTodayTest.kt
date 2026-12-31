@@ -50,27 +50,48 @@ class StoreCardTodayTest {
         }
     }
 
-    /** الأرقام الخمسة ظاهرة على الكارت، وكل واحد بنصه العربي. */
-    @Test
-    fun the_store_card_shows_the_five_numbers() {
-        val t = StoreTotals(
-            opening = 3135.0, today = 500.0, total = 3635.0, paid = 3000.0, left = 635.0
-        )
+    private fun card(t: StoreTotals) {
         rule.setContent {
             MyClinicTheme(dark = false) {
                 Box(Modifier.width(330.dp).padding(12.dp)) { StoreMoneyBlock(t) }
             }
         }
         rule.waitForIdle()
-
         listOf("كان عليا", "مصروف اليوم", "الإجمالي", "دفعت", "يتبقى").forEach { label ->
             val n = rule.onAllNodesWithText(label, substring = false).fetchSemanticsNodes()
             assertTrue("«$label» مش على الكارت", n.isNotEmpty())
         }
-        listOf("3,135 ج.م", "500 ج.م", "3,635 ج.م", "3,000 ج.م", "635 ج.م").forEach { v ->
-            val n = rule.onAllNodesWithText(v, substring = false).fetchSemanticsNodes()
-            assertTrue("الرقم «$v» مش على الكارت", n.isNotEmpty())
-        }
+    }
+
+    private fun has(value: String) {
+        val n = rule.onAllNodesWithText(value, substring = false).fetchSemanticsNodes()
+        assertTrue("الرقم «$value» مش على الكارت", n.isNotEmpty())
+    }
+
+    /**
+     * الصورة اللي الدكتور طلبها — مثال «٣١٣٥ ودفعت ٣٠٠٠ يبقى اللي عليا ١٣٥»:
+     * كان عليا 135 · مصروف اليوم 500 · الإجمالي 635 · دفعت 0 · يتبقى 635.
+     */
+    @Test
+    fun the_card_on_the_day_of_the_purchase() {
+        card(StoreTotals(carried = 135.0, today = 500.0, total = 635.0, paid = 0.0, left = 635.0))
+        listOf("135 ج.م", "500 ج.م", "635 ج.م").forEach { has(it) }
+        has("0 ج.م")
         shot("store-card-today")
+    }
+
+    /** وبعد ما يدفع الـ635 النهاردة: دفعت 635، يتبقى 0، وكان عليا زي ما هي 135. */
+    @Test
+    fun the_card_after_paying_today() {
+        card(StoreTotals(carried = 135.0, today = 500.0, total = 635.0, paid = 635.0, left = 0.0))
+        listOf("135 ج.م", "500 ج.م", "635 ج.م").forEach { has(it) }
+        shot("store-card-after-pay")
+    }
+
+    /** وبكرة: كان عليا = يتبقى بتاع النهاردة (0)، ومصروف اليوم ودفعت من صفر. */
+    @Test
+    fun the_card_the_next_day() {
+        card(StoreTotals(carried = 0.0, today = 0.0, total = 0.0, paid = 0.0, left = 0.0))
+        shot("store-card-next-day")
     }
 }
