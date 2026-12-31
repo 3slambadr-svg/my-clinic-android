@@ -1,16 +1,21 @@
 package com.drbadr.myclinic
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -53,7 +58,28 @@ class StoreCardTodayTest {
     private fun card(t: StoreTotals) {
         rule.setContent {
             MyClinicTheme(dark = false) {
-                Box(Modifier.width(330.dp).padding(12.dp)) { StoreMoneyBlock(t) }
+                // **خلفية حقيقية**: الكارت في التطبيق بيقعد على سطح الشاشة. من غير خلفية،
+                // الصورة بتطلع شفافة والأرقام الغامقة بتتقري على أسود — صورة مش بتتورّى.
+                Box(
+                    Modifier.width(330.dp)
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(12.dp)
+                ) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = MaterialTheme.shapes.medium,
+                        tonalElevation = 1.dp
+                    ) {
+                        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                            Text(
+                                "استور النور",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            StoreMoneyBlock(t)
+                        }
+                    }
+                }
             }
         }
         rule.waitForIdle()
