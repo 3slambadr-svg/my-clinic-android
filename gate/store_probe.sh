@@ -22,7 +22,11 @@ adb shell settings put system font_scale 1.0 || true
 adb shell am force-stop "$PKG" || true
 
 echo "== run $CLASS on api$API"
+# **`leaveApksInstalledAfterRun`** مش رفاهية: من غيره الـtask بيشيل التطبيق بعد الاختبار،
+# و`run-as` بيرد «unknown package» — وده اللي حصل في رن 52870431145 (الصورة طلعت ٥٠ بايت
+# نص خطأ). نفس العلم اللي اللينز بتستخدمه في gate/device-lane.sh.
 gradle :app:connectedDemoAndroidTest --no-daemon \
+  -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
   -Pandroid.testInstrumentationRunnerArguments.class=$CLASS \
   > "$OUT/gradle.log" 2>&1
 RC=$?
@@ -41,9 +45,25 @@ fi
 mkdir -p "$OUT/results"
 find app/build/outputs/androidTest-results -name '*.xml' -exec cp {} "$OUT/results/" \; 2>/dev/null || true
 
-# الدليل البصري: الاختبار بيكتب الصورة في مجلد التطبيق الخارجي.
-adb pull "/sdcard/Android/data/$PKG/files/supplies-fixed.png" "$OUT/supplies-fixed.png" > "$OUT/pull.txt" 2>&1 || true
-adb pull "/sdcard/Android/data/$PKG/files/supplies-fixed.status.txt" "$OUT/supplies-fixed.status.txt" >> "$OUT/pull.txt" 2>&1 || true
+# الدليل البصري: الاختبار بيكتب الصورة في `filesDir` بتاع التطبيق.
+# **بتتسحب من جوه التطبيق بـ`run-as`**، مش من /sdcard: الاختبار بيكتب في `filesDir`،
+# والمجلد الخارجي رجع فاضي على الإيموليتور في رن 52868676590.
+adb exec-out run-as "$PKG" cat files/supplies-fixed.png > "$OUT/supplies-fixed.png" 2>"$OUT/pull.txt" || true
+adb exec-out run-as "$PKG" cat files/supplies-fixed.status.txt > "$OUT/supplies-fixed.status.txt" 2>>"$OUT/pull.txt" || true
+# ملف ٥٠ بايت بنص خطأ مش صورة. الحكم على التوقيع مش على وجود الملف.
+python3 - "$OUT/supplies-fixed.png" <<'PY'
+import sys
+p = sys.argv[1]
+try:
+    b = open(p, "rb").read(8)
+except Exception:
+    b = b""
+if not (len(b) == 8 and b[:8] == b"\x89PNG\r\n\x1a\n"):
+    import os
+    if os.path.exists(p):
+        print("   not a PNG, removed: " + open(p, encoding="utf-8", errors="replace").read(200))
+        os.remove(p)
+PY
 adb exec-out screencap -p > "$OUT/screen-after-test.png" 2>/dev/null || true
 cat "$OUT/pull.txt" || true
 

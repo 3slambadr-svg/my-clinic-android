@@ -1,6 +1,5 @@
 package com.drbadr.myclinic
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -20,6 +19,7 @@ import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Store
 import com.drbadr.myclinic.core.StorePay
 import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.MyClinicTheme
 import com.drbadr.myclinic.ui.SuppliesTab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -98,7 +98,10 @@ class SuppliesStoreVisibleTest {
     private fun lateRepo(): LateStores = LateStores(DemoRepo(canBrowsePatients = true))
 
     private fun render(content: @Composable () -> Unit) {
-        rule.setContent { MaterialTheme { content() } }
+        // **بثيم التطبيق، مش MaterialTheme عريانة.** الصورة اللي بتطلع من الاختبار
+        // هي اللي بتتبعت للدكتور، وبلون MaterialTheme الافتراضي الشاشة بتطلع رمادي
+        // فاتح ومش شبه شاشته خالص (رن 52872232187). `dark = true` زي وضعه.
+        rule.setContent { MyClinicTheme(dark = true) { content() } }
         rule.waitForIdle()
         // «No compose hierarchies found in the app» معناها إن الشجرة لسه ماتكوّنتش،
         // مش إن الشاشة فاضية — نفس الحارس اللي في AssistantBookCheckinTest.
@@ -221,8 +224,10 @@ class SuppliesStoreVisibleTest {
      * فوق. بنكتب ملف حالة عشان اللي بيقرا الدليل يعرف إن الصورة مش موجودة ليه.
      */
     private fun shot(name: String) {
-        val dir = InstrumentationRegistry.getInstrumentation()
-            .targetContext.getExternalFilesDir(null) ?: return
+        // **`filesDir` مش `getExternalFilesDir`**: الأول رجع null على الإيموليتور في رن
+        // 52868676590 (التلاتة طلعوا `shot=no`)، فالصورة ماتسحبتش. المجلد الداخلي
+        // بيتسحب بـ`adb exec-out run-as` — نفس الطريق اللي اللينز بتسحب بيه الدليل.
+        val dir = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
         runCatching {
             val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
             File(dir, "$name.png").outputStream().use { out ->
