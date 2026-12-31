@@ -965,6 +965,16 @@ def contradiction(cid, verdict, xml_after, missing, alias, forb):
     return CONTRADICTIONS[-1]
 
 
+# **فحوصات اتقاعدت** — بتقيس حالة مش موجودة، فبتتسجّل هنا بدل ما تطلع «سقطت» أو «عدّت».
+# الشريط اللي كان تحت شاشة القفل اتشال بأمر الدكتور (٢٦/١٢)، وصف «اقفل الآن» خرج من
+# شاشة «المزيد» (٣١/١٢ ٣:٣٥)، فالقفل بقى في الدرج وفي الإعدادات ← الأمان.
+RETIRED = {
+    "C12b": "biometric_prompt — بيفترض تاب تحت شاشة القفل، والشريط اتشال بقرار الدكتور ٢٦/١٢",
+    "C12e": "lock_button_tap_unlocks_at_font_13 — بيدوّر على «اقفل الآن» على الشاشة نفسها، "
+            "والقفل بقى في الدرج/الإعدادات (٣١/١٢ ٣:٣٥)",
+}
+
+
 def check(cid, name, status, detail, evdir, synthetic=False, env=False):
     """Record one verdict. Also print how long the work since the previous verdict took,
     so a slow walk names the step that ate the minutes instead of being guessed at.
@@ -973,6 +983,9 @@ def check(cid, name, status, detail, evdir, synthetic=False, env=False):
     fingerprint that can enrol). It stays NOT-TESTED and it is named in the summary, but it does
     not redden the run — see the tally in main()."""
     global _LAST_MARK
+    if cid in RETIRED:
+        print("RETIRED %s %s — %s" % (cid, name, RETIRED[cid]), flush=True)
+        return
     now = time.monotonic()
     secs = 0.0 if _LAST_MARK is None else now - _LAST_MARK
     _LAST_MARK = now
@@ -1009,10 +1022,20 @@ def check(cid, name, status, detail, evdir, synthetic=False, env=False):
         for f in os.listdir(evdir):
             if f.endswith(".png"):
                 try:
-                    if os.path.getsize(os.path.join(evdir, f)) >= 1024:
-                        frames.append(f)
+                    # **أي صورة = صورة.** شاشة القفل سودا، والـPNG بتاعتها بتتضغط لحد
+                    # ٧٠٠ بايت، فالشرط القديم (١٠٢٤ بايت) كان بيقول «مافيش صورة» ويحوّل
+                    # حكم C29 الصحيح إلى NOT-TESTED. الحجم بيتكتب في الرد عشان صورة
+                    # صغيرة جدًا تبان إنها صغيرة، مش تتحسب كأنها صورة كاملة.
+                    size_b = os.path.getsize(os.path.join(evdir, f))
+                    if size_b > 0:
+                        frames.append((f, size_b))
                 except OSError:
                     pass
+        if frames:
+            tiny = [f for f, sz in frames if sz < 1024]
+            if tiny:
+                print("FRAME-TINY %s %s — %s" % (cid, name, ", ".join(
+                    "%s=%dB" % (f, sz) for f, sz in frames if sz < 1024)[:200]), flush=True)
         if not frames:
             detail = ("NO-FRAME-AT-VERDICT: the check reached %s but not one frame was "
                       "captured, so there is no picture of the verdict (%s)" % (status, detail))
@@ -1716,26 +1739,44 @@ _SCREEN_CACHE = {}
 
 
 def _screen_size():
-    """(width, height) read once: parse() needs it on every dump and `wm size` is a shell call."""
+    """(width, height) read once: parse() needs it on every dump and `wm size` is a shell call.
+
+    **الـOverride قبل الـPhysical** — نفس سبب [wm_size]: الشاشة اللي التطبيق شغال عليها
+    هي اللي العقد بتتقاس بيها، مش مقاس الجهاز الأصلي.
+    """
     if not _SCREEN_CACHE:
-        out = sh("wm", "size")
-        m = re.search(r"(\d+)x(\d+)", out)
-        if m:
-            _SCREEN_CACHE["w"], _SCREEN_CACHE["h"] = int(m.group(1)), int(m.group(2))
+        size = wm_size()
+        if size:
+            _SCREEN_CACHE["w"], _SCREEN_CACHE["h"] = size
         else:
             _SCREEN_CACHE["w"], _SCREEN_CACHE["h"] = 1080, 2400
     return _SCREEN_CACHE["w"], _SCREEN_CACHE["h"]
 
 
+def wm_size():
+    """حجم الشاشة اللي التطبيق شغال عليه فعلاً.
+
+    **الـOverride قبل الـPhysical**: على api29 الشاشة معرّفة 1080×1920 والمحاكي شغال
+    768×1280، فـ`wm size` بيرجّع سطرين. أول رقم كان بيتاخد (1920)، والتابات بتتضرب
+    على y=1776 — بره الشاشة المرئية — فالدوسة مابتوصّلش حاجة والفحص يقول «مش على
+    الشاشة» والتطبيق سليم (52996956608: C10 وC25 وC11 على api29 والشاشتين الصغيرة).
+    """
+    out = sh("wm", "size") or ""
+    m = re.search(r"Override size:\s*(\d+)x(\d+)", out)
+    if not m:
+        m = re.search(r"(\d+)x(\d+)", out)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
 def screen_height():
-    out = sh("wm", "size")
-    m = re.search(r"(\d+)x(\d+)", out)
-    return int(m.group(2)) if m else 2400
+    size = wm_size()
+    return size[1] if size else 2400
 
 
 def screen_width():
     """عرض الشاشة الحقيقي — عشان السحبات والأحجام ماتكونش مكتوبة على مقاس جهاز واحد."""
-    out = sh("wm", "size")
+    size = wm_size()
+    out = "%dx%d" % size if size else ""
     m = re.search(r"(\d+)x(\d+)", out)
     return int(m.group(1)) if m else 1080
 
