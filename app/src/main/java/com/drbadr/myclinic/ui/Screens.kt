@@ -87,6 +87,8 @@ import com.drbadr.myclinic.core.PeriodPatients
 import com.drbadr.myclinic.ui.reports.CashNetCard
 import com.drbadr.myclinic.ui.reports.DailyChart
 import com.drbadr.myclinic.ui.reports.MonthChart
+import com.drbadr.myclinic.ui.reports.MonthPickDialog
+import com.drbadr.myclinic.ui.reports.MonthPicker
 import com.drbadr.myclinic.ui.reports.MethodBucketsCard
 import com.drbadr.myclinic.ui.reports.MonthTable
 import com.drbadr.myclinic.ui.reports.MoneyInCard
@@ -1509,6 +1511,11 @@ fun ReportsScreen(state: AppState) {
     // «شوف كل N دفعة» بترجع مقفولة لما الفترة تتغير — قايمة مفتوحة من فترة تانية
     // بتخلي الشاشة تفتح على 98 سطر بدل ملخص.
     var paymentsExpanded by remember(period, range) { mutableStateOf(false) }
+    // **الشهر اللي الرسمة والجدول بياخدوه** (طلب الدكتور ٣١/١٢ ١١:٣٦ م): التنقّل كان
+    // مستحيل — آخر ١٠ شهور تنتهي بالنهاردة وبس. الافتراضي الشهر الحالي، والتنقّل حر
+    // لورا (أي سنة)، و«التالي» بيقف عند الشهر الحالي.
+    var monthEnd by remember { mutableStateOf(YearMonth.now()) }
+    var monthPick by remember { mutableStateOf(false) }
     val totals = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.periodTotals(range.first, range.second) else null
     }
@@ -1525,8 +1532,8 @@ fun ReportsScreen(state: AppState) {
     val daily = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.dailySeries(range.first, range.second) else null
     }
-    val months = remember(state.repo, revision, refreshTick, dataOk) {
-        if (dataOk) money.monthSeries() else emptyList()
+    val months = remember(state.repo, revision, refreshTick, dataOk, monthEnd) {
+        if (dataOk) money.monthSeries(today = monthEnd.atDay(1)) else emptyList()
     }
     val patientTable = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.periodPatientTable(range.first, range.second) else null
@@ -1748,10 +1755,25 @@ fun ReportsScreen(state: AppState) {
                 if (period == "شهر") {
                     CardBox {
                         Text("الإيرادات والمصروفات شهريًا", style = MaterialTheme.typography.titleMedium)
+                        MonthPicker(
+                            end = monthEnd,
+                            canNext = monthEnd < YearMonth.now(),
+                            onPrev = { monthEnd = monthEnd.minusMonths(1) },
+                            onNext = { if (monthEnd < YearMonth.now()) monthEnd = monthEnd.plusMonths(1) },
+                            onOpen = { monthPick = true }
+                        )
                         Spacer(Modifier.height(6.dp))
-                        MonthChart(months, YearMonth.now())
+                        MonthChart(months, monthEnd)
                         Spacer(Modifier.height(6.dp))
-                        MonthTable(months, YearMonth.now())
+                        MonthTable(months, monthEnd)
+                    }
+                    if (monthPick) {
+                        MonthPickDialog(
+                            end = monthEnd,
+                            thisYear = YearMonth.now().year,
+                            onPick = { monthEnd = it; monthPick = false },
+                            onDismiss = { monthPick = false }
+                        )
                     }
                 } else if (daily != null) {
                     CardBox {

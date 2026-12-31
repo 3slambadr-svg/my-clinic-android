@@ -21,6 +21,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.MonthMovement
 import com.drbadr.myclinic.ui.MyClinicTheme
 import com.drbadr.myclinic.ui.reports.MonthChart
+import com.drbadr.myclinic.ui.reports.MonthPickDialog
+import com.drbadr.myclinic.ui.reports.MonthPicker
 import com.drbadr.myclinic.ui.reports.MonthTable
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -88,6 +90,13 @@ class MonthChartShotTest {
                     ) {
                         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                             Text("الإيرادات والمصروفات شهريًا", style = MaterialTheme.typography.titleSmall)
+                            MonthPicker(
+                                end = YearMonth.of(2026, 12),
+                                canNext = false,
+                                onPrev = {},
+                                onNext = {},
+                                onOpen = {}
+                            )
                             MonthChart(months, YearMonth.of(2026, 12))
                             MonthTable(months, YearMonth.of(2026, 12))
                         }
@@ -101,6 +110,38 @@ class MonthChartShotTest {
             val n = rule.onAllNodesWithText(label, substring = false).fetchSemanticsNodes()
             assertTrue("«$label» مش في الليجند", n.isNotEmpty())
         }
+        // منتقي الشهر نفسه: «السابق» و«التالي» والشهر في النص
+        listOf("السابق", "التالي", "12/2026").forEach { label ->
+            val n = rule.onAllNodesWithText(label, substring = false).fetchSemanticsNodes()
+            assertTrue("«$label» مش في منتقي الشهر", n.isNotEmpty())
+        }
         shot("month-chart")
+    }
+
+    /** صورة تانية للحوار اللي بيختار السنة والشهر — الدكتور بيشوف الاختيار نفسه. */
+    @Test
+    fun the_month_picker_dialog() {
+        rule.setContent {
+            MyClinicTheme(dark = false) {
+                Box(
+                    Modifier.width(360.dp)
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(10.dp)
+                ) {
+                    MonthPickDialog(
+                        end = YearMonth.of(2026, 3),
+                        thisYear = 2026,
+                        onPick = {},
+                        onDismiss = {}
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        listOf("اختار الشهر", "2026", "1", "3", "12").forEach { label ->
+            val n = rule.onAllNodesWithText(label, substring = false).fetchSemanticsNodes()
+            assertTrue("«$label» مش في حوار الشهر", n.isNotEmpty())
+        }
+        shot("month-picker")
     }
 }

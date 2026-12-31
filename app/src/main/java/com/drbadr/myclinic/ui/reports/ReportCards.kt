@@ -16,9 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
@@ -44,6 +49,7 @@ import com.drbadr.myclinic.core.MonthMovement
 import com.drbadr.myclinic.core.PayerRow
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.PeriodPatientRow
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
 import java.time.LocalDate
@@ -341,6 +347,94 @@ fun MoneyInCard(totals: MethodTotals) {
  * شارت الشهور فوق جدول العشر شهور: عمودين لكل شهر (إيراد ومصروف)، وأرقام الشهور
  * تحت الأعمدة زي الصفحة. الأرقام على المحور نسبة من أعلى شهر، مش مبلغ.
  */
+/**
+ * منتقي الشهر اللي الرسمة والجدول بيعرضوه.
+ *
+ * **ليه:** الرسمة والجدول كانوا نافذة متحركة (آخر ١٠ شهور تنتهي بالنهاردة) ومفيش أي تنقّل،
+ * فشهور ٢٠٢٦ كانت هتخرج شهر بشهر ومفيش طريق يرجّع لها (طلب الدكتور ٣١/١٢ ١١:٣٦ م:
+ * «لازم يرجع لـ3/2026 وأي شهر قديم»). الافتراضي الشهر الحالي، و«التالي» بيقف عنده —
+ * المستقبل مش تقرير.
+ */
+@Composable
+fun MonthPicker(
+    end: YearMonth,
+    canNext: Boolean,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onOpen: () -> Unit
+) {
+    val p = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TextButton(onClick = onPrev) { Text("السابق", style = TextStyle(fontSize = TS.meta, color = p.primary)) }
+        TextButton(onClick = onOpen) {
+            Text(
+                monthLabel(end),
+                style = TextStyle(fontSize = TS.body, color = p.text, fontWeight = FontWeight.Bold),
+                modifier = Modifier.testTag("report_month_label")
+            )
+        }
+        TextButton(onClick = onNext, enabled = canNext) {
+            Text(
+                "التالي",
+                style = TextStyle(
+                    fontSize = TS.meta,
+                    color = if (canNext) p.primary else p.muted
+                )
+            )
+        }
+    }
+}
+
+/** حوار السنة/الشهر: سنة بأزرار، وتحتها ١٢ شهر — أي شهر في أي سنة. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MonthPickDialog(
+    end: YearMonth,
+    thisYear: Int,
+    onPick: (YearMonth) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var year by remember(end) { mutableStateOf(end.year) }
+    GlassAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("اختار الشهر") },
+        text = {
+            Column {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = { year -= 1 }) { Text("سنة قبل") }
+                    Text(
+                        year.toString(),
+                        style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold)
+                    )
+                    TextButton(onClick = { if (year < thisYear) year += 1 }) { Text("سنة بعد") }
+                }
+                Spacer(Modifier.height(6.dp))
+                FlowRow(maxItemsInEachRow = 4) {
+                    for (m in 1..12) {
+                        val ym = YearMonth.of(year, m)
+                        val chosen = ym == end
+                        val future = ym > YearMonth.of(thisYear, 12)
+                        Button(
+                            onClick = { if (!future) onPick(ym) },
+                            enabled = !future,
+                            modifier = Modifier.padding(3.dp).testTag("month_${year}_$m")
+                        ) { Text(m.toString(), style = TextStyle(fontSize = TS.meta)) }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("إغلاق") } }
+    )
+}
+
 @Composable
 fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
     val p = LocalPalette.current
