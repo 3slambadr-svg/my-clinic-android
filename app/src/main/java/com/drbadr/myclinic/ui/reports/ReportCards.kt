@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -363,29 +364,23 @@ fun MonthPicker(
     onNext: () -> Unit,
     onOpen: () -> Unit
 ) {
-    val p = LocalPalette.current
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TextButton(onClick = onPrev) { Text("السابق", style = TextStyle(fontSize = TS.meta, color = p.primary)) }
-        TextButton(onClick = onOpen) {
-            Text(
-                monthLabel(end),
-                style = TextStyle(fontSize = TS.body, color = p.text, fontWeight = FontWeight.Bold),
-                modifier = Modifier.testTag("report_month_label")
-            )
-        }
-        TextButton(onClick = onNext, enabled = canNext) {
-            Text(
-                "التالي",
-                style = TextStyle(
-                    fontSize = TS.meta,
-                    color = if (canNext) p.primary else p.muted
-                )
-            )
-        }
+    // **نفس شكل أزرار الفترة اللي جنبه بالحرف** (طلب الدكتور ١/١ ١٢:١٢ ص: «اعملها زجاجي
+    // زي التطبيق وشكل متناسق»): نفس الـButton/OutlinedButton ونفس الـtypography ونفس
+    // maxLines/softWrap، ومابيتلفّش في Row خاص — بيتحط جوه نفس الـFlowRow بتاع الفلاتر،
+    // فالارتفاع والمسافات والالتفاف بيجوا من نفس المكان.
+    OutlinedButton(onClick = onPrev) {
+        Text("السابق", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+    }
+    Button(onClick = onOpen) {
+        Text(
+            monthLabel(end),
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+    OutlinedButton(onClick = onNext, enabled = canNext) {
+        Text("التالي", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
     }
 }
 

@@ -1574,19 +1574,19 @@ fun ReportsScreen(state: AppState) {
                     Text(p, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                 }
             }
+            // **منتقي الشهر والسنة في نفس صف الفلاتر** (طلبه ١/١ ١٢:٠٧ و١٢:١٢): نفس
+            // الأزرار ونفس المسافات، وكل الكروت تحت بتتحرك مع الاختيار.
+            if (period == "شهر") {
+                MonthPicker(
+                    end = monthEnd,
+                    canNext = monthEnd < YearMonth.now(),
+                    onPrev = { monthEnd = monthEnd.minusMonths(1) },
+                    onNext = { if (monthEnd < YearMonth.now()) monthEnd = monthEnd.plusMonths(1) },
+                    onOpen = { monthPick = true }
+                )
+            }
         }
 
-        // منتقي الشهر والسنة جنب الفلاتر — من هنا الدكتور بيغيّر الشهر/السنة، وكل
-        // الكروت تحت بتتحرك معاه (مش الرسمة بس).
-        if (period == "شهر") {
-            MonthPicker(
-                end = monthEnd,
-                canNext = monthEnd < YearMonth.now(),
-                onPrev = { monthEnd = monthEnd.minusMonths(1) },
-                onNext = { if (monthEnd < YearMonth.now()) monthEnd = monthEnd.plusMonths(1) },
-                onOpen = { monthPick = true }
-            )
-        }
         if (period == "فترة مخصصة") CardBox {
             Text("الفترة المخصصة", style = MaterialTheme.typography.titleMedium)
             // اختصارات الفترة (SPEC 4.10): تختار اليوم أو الفترة بضغطة بدل ما تكتب

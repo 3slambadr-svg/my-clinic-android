@@ -108,13 +108,15 @@ class MonthChartShotTest {
                     ) {
                         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                             Text("الإيرادات والمصروفات شهريًا", style = MaterialTheme.typography.titleSmall)
-                            MonthPicker(
-                                end = YearMonth.of(2026, 12),
-                                canNext = false,
-                                onPrev = {},
-                                onNext = {},
-                                onOpen = {}
-                            )
+                            androidx.compose.foundation.layout.Row {
+                                MonthPicker(
+                                    end = YearMonth.of(2026, 12),
+                                    canNext = false,
+                                    onPrev = {},
+                                    onNext = {},
+                                    onOpen = {}
+                                )
+                            }
                             MonthChart(months, YearMonth.of(2026, 12))
                             MonthTable(months, YearMonth.of(2026, 12))
                         }
