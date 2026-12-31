@@ -177,9 +177,11 @@ object Reminders {
             // **تقرير اليوم مش هنا.** مكانه [night] الساعة ٠٠:٠٠؛ اللي فضل هنا الأسبوع
             // والشهر والسنة زي ما هم ٩ بالليل.
             if (week != null && now.dayOfWeek == DayOfWeek.SATURDAY) out.add(weekReminder(week))
-            if (month != null && now.dayOfMonth == 1) out.add(monthReminder(month))
+            // الشرط بقى «الشهر جاهز» مش «النهاردة يوم ١»: الـworker هو اللي بيقرر
+            // نافذة التقاط التقرير لو الجولة اللي على أول الشهر فاتت.
+            if (month != null) out.add(monthReminder(month))
             // التقرير السنوي زي الشهري بالحرف (طلبه 28/12 23:32): أول يوم في السنة.
-            if (year != null && now.dayOfMonth == 1 && now.monthValue == 1) out.add(yearReminder(year))
+            if (year != null) out.add(yearReminder(year))
         }
         return out
     }

@@ -31,7 +31,6 @@ import kotlin.coroutines.resume
  * ومابيقراش حاجة وهو مش محتاج. الفشل بيرجع retry، مش بينجح وهو مابعتش.
  */
 class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
-
     override suspend fun doWork(): Result {
         if (BuildConfig.READ_ONLY) return Result.success()
         val ok = ReminderSchedule.tick(applicationContext)
@@ -40,6 +39,9 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 }
 
 object ReminderSchedule {
+
+    /** كام يوم بعد أول الشهر/السنة لسه التقرير بيتعاد فيه لو الجولة اللي عليهم فاتت. */
+    private const val CATCH_UP_DAYS = 3
 
     const val MORNING = "clinic-reminders-morning"
     /** متابعات اليوم — 00:02، جدول مستقل عن الصبح والمسائي. */
@@ -226,14 +228,31 @@ object ReminderSchedule {
         }
 
         val week = if (now.dayOfWeek == DayOfWeek.SATURDAY) period(money, today.minusDays(6), today) else null
-        val month = if (now.dayOfMonth == 1) {
-            val last = today.minusDays(1)
-            period(money, money.monthStart(last), last)
+
+        // **تقرير الشهر والسنة مايتفوتوش لو الجولة اللي عليهم اتأخرت.**
+        //
+        // كان الشرط `dayOfMonth == 1` بس: لو جولة الـWorkManager على يوم ١ وصلت ٢٠:٥٩
+        // (flex أو Doze) بدل ٢١:٠٠، التقرير بيتخطى، والمفتاح `month-…` مايتعلّمش،
+        // و`ReminderFallback` بيرجّع بس لما الجولة **تفشل** مش لما تفوت — فالتقرير كان
+        // بيضيع خالص (المدقق، ٣١/١٢). دلوقتي: أول جولة بعد ٢١:٠٠ في أول [CATCH_UP_DAYS]
+        // أيام، وطالما المفتاح لسه مفتوح، التقرير بيتبعت. لو اتبعت خلاص، المفتاح بيقفله
+        // ومفيش تكرار.
+        val lastDay = today.minusDays(1)
+        val monthKey = "month-" + lastDay.year + "-" + lastDay.monthValue
+        val monthDue = now.dayOfMonth == 1 ||
+            (now.dayOfMonth <= CATCH_UP_DAYS && !ReminderLog.wasSent(ctx, monthKey))
+        val month = if (monthDue) {
+            period(money, money.monthStart(lastDay), lastDay)
         } else null
 
-        // السنة: أول يناير، عن السنة اللي خلصت.
-        val year = if (today.monthValue == 1 && today.dayOfMonth == 1) {
-            period(money, LocalDate.of(today.year - 1, 1, 1), today.minusDays(1))
+        // السنة: عن السنة اللي خلصت — بنفس قاعدة الشهر (أول يناير، أو أول جولة بعدها
+        // والمفتاح لسه مفتوح).
+        val yearKey = "year-" + (today.year - 1)
+        val yearDue = (today.monthValue == 1 && today.dayOfMonth == 1) ||
+            (today.monthValue == 1 && today.dayOfMonth <= CATCH_UP_DAYS &&
+                !ReminderLog.wasSent(ctx, yearKey))
+        val year = if (yearDue) {
+            period(money, LocalDate.of(today.year - 1, 1, 1), lastDay)
         } else null
 
         val followUps = repo.followUps()
