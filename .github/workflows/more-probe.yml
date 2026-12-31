@@ -1,0 +1,81 @@
+name: more-probe
+
+# طلب الدكتور ٣١/١٢ ٣:٣٥: صف «اقفل الآن / خروج» يتشال من شاشة «المزيد» بس،
+# والقفل والخروج يفضلوا في الإعدادات. الاختبار `MoreScreenNoLockRowTest` بيقيس
+# الاتنين، والسكربت بيطلع صورة الشاشة بعد التغيير على تلات إصدارات أندرويد.
+on:
+  push:
+    branches: [ 'more/run*' ]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    name: more screen on api${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 30, 33]
+    concurrency:
+      group: more-probe-${{ github.ref }}-${{ matrix.api }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the demo APK and the test APK
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon \
+            > /tmp/build.log 2>&1 || { tail -n 60 /tmp/build.log; exit 1; }
+          tail -n 5 /tmp/build.log
+
+      - name: Boot the emulator and run the more-screen test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest SHOT=more-screen \
+              bash gate/store_probe.sh ${{ matrix.api }} /tmp/more-probe
+            RC=$?
+            ls -l /tmp/more-probe || true
+            exit $RC
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: more-probe-api${{ matrix.api }}-${{ github.sha }}
+          path: /tmp/more-probe
+          if-no-files-found: warn
+          retention-days: 14

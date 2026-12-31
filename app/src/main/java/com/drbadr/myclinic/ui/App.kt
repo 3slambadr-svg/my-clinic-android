@@ -1776,14 +1776,11 @@ fun moreScreenRoutes(can: (String) -> Boolean): List<Route> = listOf(
 fun MoreScreen(state: AppState) {
     val all = moreScreenRoutes { state.identity.can(it) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("app:1")).screenBottomInset().padding(12.dp)) {
-        // القفل وخروج فوق خالص، مش آخر القايمة: تحت 12 زرار كانوا بره الشاشة،
-        // والقفل اللي مش على الشاشة مش موجود بالنسبة للي بيدوّر عليه.
-        // نفس الاسم «اقفل الآن» هنا وجوه الإعدادات ← الأمان.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { state.lockNow() }, modifier = Modifier.weight(1f)) { Text("اقفل الآن") }
-            OutlinedButton(onClick = { state.signOut() }, modifier = Modifier.weight(1f)) { Text("خروج") }
-        }
-        Spacer(Modifier.height(6.dp))
+        // **صف «اقفل الآن / خروج» اتشال من هنا** (طلب الدكتور ٣١/١٢ ٣:٣٥، بالصورة:
+        // «شيل قفل وخروج اللي فوق دي من هنا بس»). كانوا فوق خالص عشان مايقعوش بره
+        // الشاشة، ودلوقتي مكانهم الإعدادات ← الأمان (`SecurityCard`): فيها
+        // «اقفل الآن» و«تسجيل الخروج» بنفس الفعل — والدرج المنسحب لسه فيه الاتنين
+        // كمان. اتأكدت من الاتنين قبل الشيل، والتطبيق مااتسابش من غير طريق للخروج.
         // خط الليستة كان `bodyLarge` (14sp) بلون Material الافتراضي: أصغر من أي قايمة
         // تانية في التطبيق (الدرج 16.5sp) وباهت على الزجاج. الدكتور ٢٧/١٢: «الخط محتاج
         // يكبر ويكون اوضح شويه زي اللي قولت عليهم قبل كدا» — فبقى نفس مقاس الدرج

@@ -13,7 +13,9 @@ set -uo pipefail
 API="${1:-?}"
 OUT="${2:-/tmp/store-probe}"
 PKG="${PKG:-com.drbadr.myclinic.demo}"
-CLASS=com.drbadr.myclinic.SuppliesStoreVisibleTest
+# اسم الاختبار والصورة من برّه: نفس السكربت بيخدم أكتر من شاشة.
+CLASS="${CLASS:-com.drbadr.myclinic.SuppliesStoreVisibleTest}"
+SHOT="${SHOT:-supplies-fixed}"
 mkdir -p "$OUT"
 
 adb wait-for-device
@@ -48,10 +50,10 @@ find app/build/outputs/androidTest-results -name '*.xml' -exec cp {} "$OUT/resul
 # الدليل البصري: الاختبار بيكتب الصورة في `filesDir` بتاع التطبيق.
 # **بتتسحب من جوه التطبيق بـ`run-as`**، مش من /sdcard: الاختبار بيكتب في `filesDir`،
 # والمجلد الخارجي رجع فاضي على الإيموليتور في رن 52868676590.
-adb exec-out run-as "$PKG" cat files/supplies-fixed.png > "$OUT/supplies-fixed.png" 2>"$OUT/pull.txt" || true
-adb exec-out run-as "$PKG" cat files/supplies-fixed.status.txt > "$OUT/supplies-fixed.status.txt" 2>>"$OUT/pull.txt" || true
+adb exec-out run-as "$PKG" cat "files/$SHOT.png" > "$OUT/$SHOT.png" 2>"$OUT/pull.txt" || true
+adb exec-out run-as "$PKG" cat "files/$SHOT.status.txt" > "$OUT/$SHOT.status.txt" 2>>"$OUT/pull.txt" || true
 # ملف ٥٠ بايت بنص خطأ مش صورة. الحكم على التوقيع مش على وجود الملف.
-python3 - "$OUT/supplies-fixed.png" <<'PY'
+python3 - "$OUT/$SHOT.png" <<'PY'
 import sys
 p = sys.argv[1]
 try:
@@ -109,9 +111,10 @@ for f in sorted(glob.glob("app/build/outputs/androidTest-results/**/*.xml", recu
         name = tc.get("name") or "?"
         print("STEP|%s|%s" % (SHORT.get(name, name), "FAIL" if bad else "OK"))
 
-shot = "yes" if os.path.isfile(os.path.join(out, "supplies-fixed.png")) else "no"
-if shot == "no" and os.path.isfile(os.path.join(out, "supplies-fixed.status.txt")):
-    print("   screenshot: " + open(os.path.join(out, "supplies-fixed.status.txt"), encoding="utf-8").read().strip())
+shot = "yes" if os.path.isfile(os.path.join(out, os.environ.get("SHOT", "supplies-fixed") + ".png")) else "no"
+status_file = os.path.join(out, os.environ.get("SHOT", "supplies-fixed") + ".status.txt")
+if shot == "no" and os.path.isfile(status_file):
+    print("   screenshot: " + open(status_file, encoding="utf-8").read().strip())
 
 print("RESULT|api=%s|tests=%d|failed=%d|errors=%d|shot=%s|gradle_rc=%s"
       % (api, tests, failures, errors, shot, rc))
