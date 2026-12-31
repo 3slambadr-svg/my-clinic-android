@@ -52,11 +52,15 @@ object NotificationCenter {
      */
     const val CHANNEL_BOOKINGS = "bookings_v2"
     const val CHANNEL_PAYMENTS = "payments_v2"
-    const val CHANNEL_SYSTEM = "system"
+    /** **`system_v2`** بنفس السبب: الدكتور طلب (٣١/١٢ ٥:٣٤) «فعّله على جميع الإشعارات»،
+     *  وقناة تنبيهات العيادة كانت `DEFAULT` من غير فيبريشن صريح — والقناة اللي على
+     *  أجهزته اتكريت خلاص بإعدادها القديم، فمفيش كود يغيّرها. معرّف جديد = إعداد جديد. */
+    const val CHANNEL_SYSTEM = "system_v2"
 
     /** المعرّفات القديمة — بتتمسح مرة واحدة عند أول إنشاء للجديدة. */
     const val CHANNEL_BOOKINGS_OLD = "bookings"
     const val CHANNEL_PAYMENTS_OLD = "payments"
+    const val CHANNEL_SYSTEM_OLD = "system"
 
     /** المسار اللي الشاشة بتقراه لما الإشعار يتضغط (SPEC 12.8). */
     const val EXTRA_ROUTE = "clinic.route"
@@ -90,6 +94,7 @@ object NotificationCenter {
         // `createNotificationChannel` مابيعيدش قناة اتشالت بنفس المعرّف بنفس الإعدادات.
         runCatching { mgr.deleteNotificationChannel(CHANNEL_BOOKINGS_OLD) }
         runCatching { mgr.deleteNotificationChannel(CHANNEL_PAYMENTS_OLD) }
+        runCatching { mgr.deleteNotificationChannel(CHANNEL_SYSTEM_OLD) }
     }
 
     private fun channel(mgr: NotificationManager, id: String, name: String, about: String) {
@@ -99,15 +104,18 @@ object NotificationCenter {
         mgr.createNotificationChannel(
             NotificationChannel(id, name, importance).apply {
                 description = about
-                // **الفيبريشن مكتوب صريح على قناتي الحجز والدفعات** (طلبه ٣١/١٢ ٣:٣٧).
-                // كان ماشي على افتراضي أندرويد (مفعّل)، وده مايتعوّلش عليه في حاجة
-                // الدكتور سأل عنها بالنص. قناة تنبيهات العيادة (DEFAULT) وقناة الخدمة
-                // الدايمة (LOW في ClinicLiveService) مابنلمسهمش: دول مش المفروض ينبّهوا.
+                // **الفيبريشن صريح على كل قنوات التنبيه التلاتة** — الحجوزات والدفعات
+                // وتنبيهات العيادة (طلبه ٣١/١٢ ٣:٣٧، وبعده ٥:٣٤: «فعّله على جميع
+                // الإشعارات»). كان ماشي على افتراضي أندرويد، وده مايتعوّلش عليه في
+                // حاجة الدكتور سأل عنها بالنص.
+                //
+                // **الاستثناء الوحيد** قناة الخدمة الدايمة (`IMPORTANCE_LOW` في
+                // [ClinicLiveService]): شريط ثابت طول اليوم، وهزّه مزعج ومش مفيد —
+                // وهي أصلاً مش بتتكريت هنا.
                 //
                 // **ومهم:** إعدادات القناة بتتقفل بعد إنشائها — التغيير ده بيسري على
-                // التثبيتات الجديدة بس. الإذن فوق هو اللي بيسري على الأجهزة اللي عندها
-                // القناة خلاص.
-                if (importance == NotificationManager.IMPORTANCE_HIGH) enableVibration(true)
+                // التثبيتات الجديدة بس، واللي على أجهزته اتكريت خلاص محتاج معرّف جديد.
+                enableVibration(true)
             }
         )
     }

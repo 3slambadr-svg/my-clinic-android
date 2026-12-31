@@ -40,26 +40,34 @@ class NotificationChannelsTest {
         listOf(
             NotificationCenter.CHANNEL_BOOKINGS,
             NotificationCenter.CHANNEL_PAYMENTS,
+            NotificationCenter.CHANNEL_SYSTEM,
             NotificationCenter.CHANNEL_BOOKINGS_OLD,
-            NotificationCenter.CHANNEL_PAYMENTS_OLD
+            NotificationCenter.CHANNEL_PAYMENTS_OLD,
+            NotificationCenter.CHANNEL_SYSTEM_OLD
         ).forEach { runCatching { mgr.deleteNotificationChannel(it) } }
     }
 
-    /** العيب نفسه: قناتين التنبيه لازم يرجعوا `shouldVibrate() == true` من غير أي تدخل. */
+    /** العيب نفسه: **كل** قنوات التنبيه لازم ترجع `shouldVibrate() == true` من غير تدخل. */
     @Test
-    fun both_alert_channels_vibrate_on_a_clean_install() {
+    fun all_alert_channels_vibrate_on_a_clean_install() {
         wipe()
         NotificationCenter.ensureChannels(ctx)
 
         val bookings = mgr.getNotificationChannel(NotificationCenter.CHANNEL_BOOKINGS)
         val payments = mgr.getNotificationChannel(NotificationCenter.CHANNEL_PAYMENTS)
+        val alerts = mgr.getNotificationChannel(NotificationCenter.CHANNEL_SYSTEM)
         assertNotNull("قناة الحجوزات ماتكريتش", bookings)
         assertNotNull("قناة الدفعات ماتكريتش", payments)
+        assertNotNull("قناة تنبيهات العيادة ماتكريتش", alerts)
         assertTrue("قناة الحجوزات مش مهززة — enableVibration مش واصل", bookings!!.shouldVibrate())
         assertTrue("قناة الدفعات مش مهززة — enableVibration مش واصل", payments!!.shouldVibrate())
+        // طلب الدكتور ٣١/١٢ ٥:٣٤: «فعّله على جميع الإشعارات» — تنبيهات العيادة كمان.
+        assertTrue("قناة تنبيهات العيادة مش مهززة — enableVibration مش واصل", alerts!!.shouldVibrate())
         // وأهمية عالية: الاهتزاز على الصامت بيتحكم فيها كمان.
         assertEquals(NotificationManager.IMPORTANCE_HIGH, bookings.importance)
         assertEquals(NotificationManager.IMPORTANCE_HIGH, payments.importance)
+        // تنبيهات العيادة تفضل DEFAULT: طلب الهز بس، مش تغيير الأهمية.
+        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, alerts.importance)
     }
 
     /** القديمة بتتمسح — مفيش قناتين في إعدادات الموبايل. */
@@ -75,6 +83,9 @@ class NotificationChannelsTest {
         NotificationChannel(
             NotificationCenter.CHANNEL_PAYMENTS_OLD, "الدفعات", NotificationManager.IMPORTANCE_HIGH
         ).let { mgr.createNotificationChannel(it) }
+        NotificationChannel(
+            NotificationCenter.CHANNEL_SYSTEM_OLD, "تنبيهات العيادة", NotificationManager.IMPORTANCE_DEFAULT
+        ).let { mgr.createNotificationChannel(it) }
         assertNotNull(
             "الشرط المسبق فشل: القناة القديمة ماتكريتش قبل النداء، فالتست مش بيقيس حاجة",
             mgr.getNotificationChannel(NotificationCenter.CHANNEL_BOOKINGS_OLD)
@@ -83,11 +94,16 @@ class NotificationChannelsTest {
             "الشرط المسبق فشل: القناة القديمة ماتكريتش قبل النداء، فالتست مش بيقيس حاجة",
             mgr.getNotificationChannel(NotificationCenter.CHANNEL_PAYMENTS_OLD)
         )
+        assertNotNull(
+            "الشرط المسبق فشل: القناة القديمة ماتكريتش قبل النداء، فالتست مش بيقيس حاجة",
+            mgr.getNotificationChannel(NotificationCenter.CHANNEL_SYSTEM_OLD)
+        )
 
         NotificationCenter.ensureChannels(ctx)
 
         assertNull("القناة القديمة «bookings» لسه موجودة — ensureChannels مانسحهاش", mgr.getNotificationChannel(NotificationCenter.CHANNEL_BOOKINGS_OLD))
         assertNull("القناة القديمة «payments» لسه موجودة — ensureChannels مانسحهاش", mgr.getNotificationChannel(NotificationCenter.CHANNEL_PAYMENTS_OLD))
+        assertNull("القناة القديمة «system» لسه موجودة — ensureChannels مانسحهاش", mgr.getNotificationChannel(NotificationCenter.CHANNEL_SYSTEM_OLD))
     }
 
     /** والإذن نفسه: من غيره النظام مابيهزّش مهما كان في القناة. */

@@ -222,15 +222,19 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
             owner.lifecycle.addObserver(obs)
             onDispose { owner.lifecycle.removeObserver(obs) }
         }
-        // **القناتين مش واحدة** (باتش المراجع ٣١/١٢ ٣:٤٩): الحجوزات والدفعات قناتين
-        // منفصلتين في النظام، والدكتور ممكن يقفل واحدة بس. السطر بيقول «مفعّل» بس
-        // لما الاتنين مفعّلين، و«مقفول» لو أي واحدة مقفولة، و`null` لو مش معروف.
+        // **التلات قنوات مش واحدة** (باتش المراجع ٣١/١٢ ٣:٤٩، وطلبه ٥:٣٤: الفيبريشن
+        // على جميع الإشعارات): الحجوزات والدفعات وتنبيهات العيادة قنوات منفصلة في
+        // النظام، والدكتور ممكن يقفل واحدة بس. السطر بيقول «مفعّل» بس لما التلاتة
+        // مفعّلين، و«مقفول» لو أي واحدة مقفولة، و`null` لو مش معروف.
         val vib = remember(rev, resumeTick) {
-            val bookings = NotifyReport.vibration(ctx, NotificationCenter.CHANNEL_BOOKINGS)
-            val payments = NotifyReport.vibration(ctx, NotificationCenter.CHANNEL_PAYMENTS)
+            val channels = listOf(
+                NotificationCenter.CHANNEL_BOOKINGS,
+                NotificationCenter.CHANNEL_PAYMENTS,
+                NotificationCenter.CHANNEL_SYSTEM
+            ).map { NotifyReport.vibration(ctx, it) }
             when {
-                bookings == false || payments == false -> false
-                bookings == true && payments == true -> true
+                channels.any { it == false } -> false
+                channels.all { it == true } -> true
                 else -> null
             }
         }
@@ -243,7 +247,7 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
                 CardHint(
                     when (vib) {
                         true -> "مفعّل. على الصامت الإشعار بيهز لو «اهتزاز في الصامت» مفعّل في إعدادات الموبايل."
-                        false -> "مقفول. من إعدادات الموبايل: الإشعارات ← «الحجوزات» أو «الدفعات» ← الفيبريشن."
+                        false -> "مقفول. من إعدادات الموبايل: الإشعارات ← «الحجوزات» أو «الدفعات» أو «تنبيهات العيادة» ← الفيبريشن."
                         null -> "مش قادر أقرا إعداد القناة على الإصدار ده من أندرويد."
                     }
                 )

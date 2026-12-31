@@ -22,8 +22,10 @@ import com.google.firebase.messaging.RemoteMessage
 class Notify : FirebaseMessagingService() {
 
     companion object {
-        /** لازم يطابق [NotificationCenter.CHANNEL_SYSTEM] — القناة اللي الشاشة بتختبرها. */
-        const val CHANNEL_ID = "system"
+        /** نفس [NotificationCenter.CHANNEL_SYSTEM] بالمرجع مش بالنص — معرّف مكتوب
+         *  بالإيد هنا بيفضل بيبعت على القناة القديمة بعد أي تغيير في المعرّف
+         *  (`AlertLog` بيبني إشعاره بالثابت ده). */
+        const val CHANNEL_ID = NotificationCenter.CHANNEL_SYSTEM
         const val CHANNEL_NAME = "أحداث العيادة"
 
         fun ensureChannel(ctx: Context) = NotificationCenter.ensureChannels(ctx)
