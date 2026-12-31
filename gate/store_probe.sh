@@ -16,6 +16,8 @@ PKG="${PKG:-com.drbadr.myclinic.demo}"
 # اسم الاختبار والصورة من برّه: نفس السكربت بيخدم أكتر من شاشة.
 CLASS="${CLASS:-com.drbadr.myclinic.SuppliesStoreVisibleTest}"
 SHOT="${SHOT:-supplies-fixed}"
+# ممكن يكون فيه أكتر من صورة (شاشة المزيد + التنبيهات).
+SHOTS="${SHOTS:-$SHOT}"
 mkdir -p "$OUT"
 
 adb wait-for-device
@@ -50,8 +52,11 @@ find app/build/outputs/androidTest-results -name '*.xml' -exec cp {} "$OUT/resul
 # الدليل البصري: الاختبار بيكتب الصورة في `filesDir` بتاع التطبيق.
 # **بتتسحب من جوه التطبيق بـ`run-as`**، مش من /sdcard: الاختبار بيكتب في `filesDir`،
 # والمجلد الخارجي رجع فاضي على الإيموليتور في رن 52868676590.
-adb exec-out run-as "$PKG" cat "files/$SHOT.png" > "$OUT/$SHOT.png" 2>"$OUT/pull.txt" || true
-adb exec-out run-as "$PKG" cat "files/$SHOT.status.txt" > "$OUT/$SHOT.status.txt" 2>>"$OUT/pull.txt" || true
+: > "$OUT/pull.txt"
+for n in $SHOTS; do
+  adb exec-out run-as "$PKG" cat "files/$n.png" > "$OUT/$n.png" 2>>"$OUT/pull.txt" || true
+  adb exec-out run-as "$PKG" cat "files/$n.status.txt" > "$OUT/$n.status.txt" 2>>"$OUT/pull.txt" || true
+done
 # ملف ٥٠ بايت بنص خطأ مش صورة. الحكم على التوقيع مش على وجود الملف.
 python3 - "$OUT/$SHOT.png" <<'PY'
 import sys
@@ -116,8 +121,14 @@ status_file = os.path.join(out, os.environ.get("SHOT", "supplies-fixed") + ".sta
 if shot == "no" and os.path.isfile(status_file):
     print("   screenshot: " + open(status_file, encoding="utf-8").read().strip())
 
-print("RESULT|api=%s|tests=%d|failed=%d|errors=%d|shot=%s|gradle_rc=%s"
-      % (api, tests, failures, errors, shot, rc))
+line = ("RESULT|api=%s|tests=%d|failed=%d|errors=%d|shot=%s|gradle_rc=%s"
+        % (api, tests, failures, errors, shot, rc))
+print(line)
+# ملف الحكم: التجميع بعد التلات أجهزة بيقرا من هنا مش من اللوج.
+try:
+    open(os.path.join(out, "verdict.txt"), "w", encoding="utf-8").write(line + "\n")
+except Exception:
+    pass
 
 # صفر اختبار مش نجاح: لازم الاختبارات تكون اشتغلت فعلًا.
 sys.exit(0 if tests > 0 and failures == 0 and errors == 0 else 1)

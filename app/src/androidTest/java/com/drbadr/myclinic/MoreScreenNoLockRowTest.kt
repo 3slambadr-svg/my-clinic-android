@@ -9,6 +9,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.IdentityState
@@ -16,6 +17,7 @@ import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.MoreScreen
 import com.drbadr.myclinic.ui.MyClinicTheme
+import com.drbadr.myclinic.ui.settings.NotificationsPage
 import com.drbadr.myclinic.ui.settings.SettingsPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -102,6 +104,26 @@ class MoreScreenNoLockRowTest {
 
         assertTrue("«اقفل الآن» لسه في الإعدادات", nodes("اقفل الآن") > 0)
         assertTrue("«تسجيل الخروج» لسه في الإعدادات", nodes("تسجيل الخروج") > 0)
+    }
+
+    // ------------------------------------------------------------------ ٣
+
+    /**
+     * سطر «الفيبريشن: مفعّل/مقفول» في شاشة التنبيهات (طلبه ٣١/١٢ ٣:٣٧) — والصورة معاه.
+     *
+     * السطر جوّه كارت الحالة المطوي، فالتست بيفتحه الأول. والحكم مش على لون السطر:
+     * المطلوب إنه **يوجد**، وإنه بيقرا من القناة اللي على الجهاز مش من الكود.
+     */
+    @Test
+    fun the_notifications_page_shows_the_vibration_line() {
+        render { NotificationsPage(doctor()) }
+
+        assertEquals("السطر مش موجود قبل ما الكارت يتفتح", 0, nodes("الفيبريشن"))
+        rule.onAllNodesWithText("حالة الإشعارات والإعدادات", substring = true)[0].performClick()
+        await("سطر الفيبريشن", 20_000L) { nodes("الفيبريشن") > 0 }
+        assertTrue("السطر ظاهر", nodes("الفيبريشن") > 0)
+
+        shot("notifications-screen")
     }
 
     // ------------------------------------------------------------------ صورة

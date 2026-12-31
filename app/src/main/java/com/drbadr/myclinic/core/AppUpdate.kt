@@ -32,6 +32,29 @@ data class AppUpdate(
     val size: Long = 0L
 )
 
+/** تقدّم تنزيل واحد: اللي اتنزّل، الإجمالي، والسرعة اللحظية بالبايت/ثانية. */
+data class DownloadProgress(val done: Long, val total: Long, val bytesPerSec: Long)
+
+/**
+ * نص التقدّم اللي الدكتور بيشوفه (طلبه ٣١/١٢ ٣:٤٠): **نسبة مئوية + ميجا من ميجا + سرعة**.
+ *
+ * دالة عادية مش composable، عشان تتقاس على الـJVM من غير جهاز (`AppUpdateTest`).
+ * و`Locale.ROOT` صريح: الأرقام في الواجهة لاتينية، و`String.format` من غير لوكيل
+ * بيقرا لغة الجهاز — على موبايل عربي ممكن تطلع أرقام عربية وتكسر القراية.
+ */
+object DownloadText {
+
+    fun percent(p: DownloadProgress): Int =
+        if (p.total <= 0L) 0 else ((p.done * 100L) / p.total).toInt().coerceIn(0, 100)
+
+    fun mega(bytes: Long): String = String.format(Locale.ROOT, "%.1f", bytes / (1024.0 * 1024.0))
+
+    fun line(p: DownloadProgress): String {
+        val head = percent(p).toString() + "% · " + mega(p.done) + " من " + mega(p.total) + " ميجا"
+        return if (p.bytesPerSec > 0L) head + " · " + mega(p.bytesPerSec) + " ميجا/ث" else head
+    }
+}
+
 object AppUpdateCheck {
 
     /** نفس أصل الصفحة اللي `/dl` بيقرا منها — ملف جنب الـAPK، مش `version.json` بتاع الصفحة. */
@@ -100,57 +123,195 @@ object AppUpdateCheck {
     }
 
     /**
-     * ينزّل ويتحقق. بيرجع `null` لو الملف سليم، أو سبب الفشل.
+     * ينزّل ويتحقق، وبيكمّل من حيث وقف. بيرجع `null` لو الملف سليم، أو سبب الفشل.
      *
-     * الهاش بيتحسب **تدفّق** (٣٢ كيلو في المرة) جوّه الـtry: قراية الـAPK كله في الرام
-     * كانت بتوقّع التطبيق على ملف ١٤ ميجا (OOM)، والاستثناء كان بيهرب من `Thread` خام.
+     * طلب الدكتور ٣١/١٢ ٣:٤٠، وأربع حاجات طلعت من مراجعة الكود:
+     *  - **تقدّم:** النسبة والميجا والسرعة بتطلع من [onProgress] كل ~٢٠٠ مللي.
+     *  - **استكمال:** اللي اتنزّل بيتحفظ في `<dest>.<md5 أول ٨>.part`، والمرة الجاية
+     *    الطلب بيروح بـ`Range: bytes=<have>-`. لو السيرفر رد ٢٠٠ (ماعملش Range)
+     *    بنبدأ من الأول بدل ما نلزق جسمين مختلفين. و**اسم الملف فيه الـmd5** عشان
+     *    نسخة جديدة ماتكمّلش على بايتات نسخة قديمة.
+     *  - **ملف كامل من مرة فاتت:** لو `dest` موجود وحجمه وmd5 بتوعه مطابقين، مفيش
+     *    تنزيل خالص — بيرجع `null` على طول.
+     *  - **الإلغاء بينفّذ فعلًا:** [cancelled] بيتسأل كل ٣٢ كيلو، ولو بقى `true`
+     *    الاتصال بيتقطع والملف الناقص بيفضل للاستكمال. `job.cancel()` لوحده مابيوقفش
+     *    `input.read` — كانت «إلغاء» كذبة والداتا بتتصرف.
+     *
+     * والـmd5 بيتحسب على الملف كله **قبل** ما يتسمّى `dest`، يعني مفيش مثبّت بيتفتح على
+     * ملف ناقص: الناقص بيفضل `.part` ومابيتسمّاش APK.
      */
-    fun download(url: String, expectMd5: String, expectSize: Long, dest: File, timeoutMs: Int = 90000): String? {
-        if (!urlAllowed(url)) return "الرابط مش من أصل معروف"
+    fun download(
+        url: String,
+        expectMd5: String,
+        expectSize: Long,
+        dest: File,
+        timeoutMs: Int = 90000,
+        cancelled: () -> Boolean = { false },
+        /**
+         * حارس الأصل. الافتراضي هو [urlAllowed] بتاع الإنتاج؛ التست بس بيوسّعه لسيرفر
+         * محلي عشان يقيس ٢٠٦/٢٠٠/٤١٦/الإلغاء على شبكة حقيقية من غير ما يخرج للإنترنت.
+         */
+        allowCheck: (String) -> Boolean = { urlAllowed(it) },
+        onProgress: (DownloadProgress) -> Unit = {}
+    ): String? {
+        if (!allowCheck(url)) return "الرابط مش من أصل معروف"
+        val want = expectMd5.lowercase()
+        dest.parentFile?.mkdirs()
+
+        // (١) ملف كامل وسليم من مرة فاتت: مفيش تنزيل.
+        if (dest.exists() && expectSize > 0 && dest.length() == expectSize && md5OfFile(dest) == want) {
+            onProgress(DownloadProgress(expectSize, expectSize, 0))
+            return null
+        }
+        if (dest.exists()) dest.delete()
+
+        // **اسم الجزء مربوط بالنسخة**: نسخة تانية = بايتات تانية، والاستكمال عليها
+        // بيدّي ملف مستحيل يطابق الـmd5 (ملاحظة المراجع ٣١/١٢).
+        val part = partFile(dest, want)
+        // أجزاء نسخ قديمة في نفس المجلد مالها لازمة — بتتشال أول ما نبدأ تنزيل جديد.
+        dest.parentFile?.listFiles()?.forEach { f ->
+            if (f.name.startsWith(dest.name + ".") && f.name.endsWith(".part") && f.name != part.name) {
+                runCatching { f.delete() }
+            }
+        }
+        var start = resumeFrom(if (part.exists()) part.length() else 0L, expectSize)
+        if (start == 0L && part.exists()) part.delete()
+
         var conn: HttpURLConnection? = null
         return try {
-            dest.parentFile?.mkdirs()
-            if (dest.exists()) dest.delete()
-            conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                connectTimeout = timeoutMs
-                readTimeout = timeoutMs
-                instanceFollowRedirects = true
+            // محاولتين كتير: التانية بس لو السيرفر رد ٤١٦ (المدى المطلوب مش موجود
+            // عنده — يعني الجزء اللي عندنا مالوش لازمة). من غير كده كان بيقفل للأبد.
+            var attempt = 0
+            while (true) {
+                if (cancelled()) return "التنزيل اتلغى"
+                conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = timeoutMs
+                    readTimeout = timeoutMs
+                    instanceFollowRedirects = true
+                    if (start > 0L) setRequestProperty("Range", "bytes=" + start + "-")
+                }
+                val code = conn!!.responseCode
+                if (code == 416 && start > 0L && attempt == 0) {
+                    attempt++
+                    runCatching { conn!!.disconnect() }
+                    part.delete()
+                    start = 0L
+                    continue
+                }
+                if (code !in 200..299) return "الخادم رفض التحميل"
+                // ٢٠٦ = كمّل من حيث وقفنا. أي حاجة تانية = السيرفر ماعملش Range.
+                if (start > 0L && code != HttpURLConnection.HTTP_PARTIAL) {
+                    start = 0L
+                    part.delete()
+                }
+                break
             }
-            if (conn.responseCode !in 200..299) return "الخادم رفض التحميل"
-            val digest = MessageDigest.getInstance("MD5")
-            var written = 0L
-            var firstTwo = ByteArray(0)
-            conn.inputStream.use { input ->
-                dest.outputStream().use { out ->
+            val live = conn!!
+            val total = if (expectSize > 0) expectSize
+            else (start + live.contentLength.toLong()).coerceAtLeast(0L)
+            var written = start
+            var lastAt = System.currentTimeMillis()
+            var lastDone = start
+            onProgress(DownloadProgress(written, total, 0))
+            live.inputStream.use { input ->
+                java.io.FileOutputStream(part, start > 0L).use { out ->
                     val buf = ByteArray(32 * 1024)
                     while (true) {
+                        // **الإلغاء بيتسأل جوّه اللوب** — `job.cancel()` لوحده مابيقطعش
+                        // قراية على الشبكة.
+                        if (cancelled()) {
+                            runCatching { live.disconnect() }
+                            return "التنزيل اتلغى"
+                        }
                         val n = input.read(buf)
                         if (n <= 0) break
-                        if (firstTwo.size < 2) firstTwo = (String(firstTwo) + String(buf, 0, n)).take(2).toByteArray()
-                        digest.update(buf, 0, n)
                         out.write(buf, 0, n)
                         written += n
+                        val now = System.currentTimeMillis()
+                        if (now - lastAt >= 200L) {
+                            val bps = ((written - lastDone) * 1000L) / (now - lastAt).coerceAtLeast(1L)
+                            onProgress(DownloadProgress(written, total, bps))
+                            lastAt = now
+                            lastDone = written
+                        }
                     }
                 }
             }
+            onProgress(DownloadProgress(written, total, 0))
+
             if (expectSize > 0 && written != expectSize) {
-                dest.delete(); return "الحجم مش زي المنشور"
+                // **`.part` مابيتمسحش**: ده اللي المرة الجاية بتكمّل منه.
+                if (written > expectSize) {
+                    part.delete()
+                    return "الحجم أكبر من المنشور"
+                }
+                return "التنزيل وقف قبل الآخر — المرة الجاية يكمّل من نفس المكان"
             }
-            // توقيع ZIP: أي APK بيبدأ بـ"PK". ملف نصّي أو HTML مش هيتسطّب.
-            if (firstTwo.size < 2 || firstTwo[0] != 'P'.code.toByte() || firstTwo[1] != 'K'.code.toByte()) {
-                dest.delete(); return "الملف مش APK"
+            // توقيع ZIP على الملف الكامل: ملف نصّي أو HTML مش هيتسطّب.
+            if (!startsWithPk(part)) {
+                part.delete()
+                return "الملف مش APK"
             }
-            val got = digest.digest().joinToString("") { String.format(Locale.ROOT, "%02x", it) }
-            if (got != expectMd5.lowercase()) {
-                dest.delete(); return "التحميل مش سليم، جرّب تاني"
+            val got = md5OfFile(part)
+            if (got == null || got != want) {
+                // بايتات غلط: الاستكمال عليها هيبني ملف غلط للأبد، فبتتمسح.
+                part.delete()
+                return "التحميل مش سليم، جرّب تاني"
+            }
+            if (!part.renameTo(dest)) {
+                part.copyTo(dest, overwrite = true)
+                part.delete()
             }
             null
         } catch (t: Throwable) {
-            runCatching { dest.delete() }
-            "التحميل مش سليم، جرّب تاني"
+            // الشبكة وقعت في النص: `.part` بيفضل زي ما هو، والمرة الجاية بتكمّل.
+            "التنزيل وقف — المرة الجاية يكمّل من نفس المكان"
         } finally {
             runCatching { conn?.disconnect() }
         }
+    }
+
+    /**
+     * نبدأ من الأول ولا نكمّل؟ `have` = اللي عندنا في `.part`.
+     *
+     * صفر أو سالب = من الأول. ولو عندنا أكتر من الحجم المنشور (ملف قديم/تالف) =
+     * من الأول كمان، لأن الاستكمال عليه بيدّي ملف مستحيل يطابق.
+     */
+    /**
+     * ملف الجزء: **اسمه فيه أول ٨ حروف من الـmd5**. نسخة جديدة = اسم جديد، فالاستكمال
+     * مابيختلطش ببايتات نسخة قديمة (ملاحظة المراجع ٣١/١٢ ٣:٤٤). والحوار بيستخدم نفس
+     * الدالة عشان يعرف فيه جزء محفوظ ولا لأ.
+     */
+    fun partFile(dest: File, md5: String): File = File(dest.path + "." + md5.lowercase().take(8) + ".part")
+
+    fun resumeFrom(have: Long, expectSize: Long): Long = when {
+        have <= 0L -> 0L
+        expectSize > 0L && have >= expectSize -> 0L
+        else -> have
+    }
+
+    /** تدفّق على الملف كله — الـAPK ١٤ ميجا، فقرايته في الرام بتوقّع التطبيق. */
+    fun md5OfFile(f: File): String? = try {
+        val digest = MessageDigest.getInstance("MD5")
+        f.inputStream().use { input ->
+            val buf = ByteArray(32 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n <= 0) break
+                digest.update(buf, 0, n)
+            }
+        }
+        digest.digest().joinToString("") { String.format(Locale.ROOT, "%02x", it) }
+    } catch (t: Throwable) {
+        null
+    }
+
+    private fun startsWithPk(f: File): Boolean = try {
+        val head = ByteArray(2)
+        val n = f.inputStream().use { it.read(head) }
+        n == 2 && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte()
+    } catch (t: Throwable) {
+        false
     }
 
     /**

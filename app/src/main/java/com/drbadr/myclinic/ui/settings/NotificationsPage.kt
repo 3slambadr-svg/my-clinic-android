@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,9 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.Cloud
@@ -206,7 +210,30 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
         // **الفيبريشن: الحقيقة من القناة نفسها** (طلبه ٣١/١٢ ٣:٣٧: «عشان يعرف لو هو
         // قافله من إعدادات النظام»). الكود بيطلب الفيبريشن، والنظام هو اللي بيحكم —
         // فالسطر بيقرا القناة من النظام، مش من الكود.
-        val vib = remember(rev) { NotifyReport.vibration(ctx, NotificationCenter.CHANNEL_BOOKINGS) }
+        // **بتتقرا تاني كل ما الشاشة ترجع للمقدمة**: الدكتور بيخرج لإعدادات النظام
+        // يقفل الفيبريشن ويرجع، ولازم السطر يقول الحقيقة الجديدة مش اللي قبل الخروج
+        // (ملاحظة المراجع ٣١/١٢ ٣:٤٤ — نفس اللي `AppUpdateHost` بيعمله).
+        var resumeTick by remember { mutableStateOf(0) }
+        val owner = LocalLifecycleOwner.current
+        DisposableEffect(owner) {
+            val obs = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) resumeTick++
+            }
+            owner.lifecycle.addObserver(obs)
+            onDispose { owner.lifecycle.removeObserver(obs) }
+        }
+        // **القناتين مش واحدة** (باتش المراجع ٣١/١٢ ٣:٤٩): الحجوزات والدفعات قناتين
+        // منفصلتين في النظام، والدكتور ممكن يقفل واحدة بس. السطر بيقول «مفعّل» بس
+        // لما الاتنين مفعّلين، و«مقفول» لو أي واحدة مقفولة، و`null` لو مش معروف.
+        val vib = remember(rev, resumeTick) {
+            val bookings = NotifyReport.vibration(ctx, NotificationCenter.CHANNEL_BOOKINGS)
+            val payments = NotifyReport.vibration(ctx, NotificationCenter.CHANNEL_PAYMENTS)
+            when {
+                bookings == false || payments == false -> false
+                bookings == true && payments == true -> true
+                else -> null
+            }
+        }
         Row(
             Modifier.fillMaxWidth().padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
