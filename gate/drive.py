@@ -4966,7 +4966,8 @@ def run_lock_fix():
     # لسه لازم خانة باسورد وكيبورد وزرار دخول.
     hits, _ = find_scroll(cfg["passwordRoute"])
     if not hits and any("بصمة أو وش" in x or "Touch the fingerprint sensor" in x for x in t0):
-        neg = tap_first(["بالباسورد"], wait=1.8, swipes=0, exclude=[cfg["passwordRoute"]])
+        neg = tap_first(["بالباسورد"], wait=1.8, swipes=0,
+                        exclude_any=[cfg["passwordRoute"]])
         if neg:
             print("C28 prompt-dismissed with «بالباسورد»", flush=True)
             hits, _ = find_scroll(cfg["passwordRoute"])

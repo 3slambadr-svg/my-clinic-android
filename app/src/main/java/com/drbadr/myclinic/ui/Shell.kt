@@ -1164,10 +1164,17 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
             }
         }
         // **«اقفل الآن» و«خروج» رجعوا** (٢٩/١٢): الدكتور طلبهم بنفس الصورة القديمة
-        // بعد ما كان طلب شيلهم (٢٨/١٢ ٢٣:٢٤). نفس الصفين بالحرف اللي كانوا هنا:
-        // القفل بيقفل ويودّي الرئيسية، والخروج بيسجّل خروج ويودّي الرئيسية.
+        // بعد ما كان طلب شيلهم (٢٨/١٢ ٢٣:٢٤).
+        //
+        // **القفل بيرجع للشاشة اللي هو واقف عليها، مش للرئيسية.** السطر القديم كان
+        // `lockNow(); onPick(Route.Home)`، و`open(Home)` والتطبيق مقفول بيحط
+        // `pendingAfterUnlock = Home` فوق الشاشة اللي `lockNow` حفظها للتو — فاللي
+        // بيفتح بيلاقي الرئيسية مهما كان واقف فين. اتقاس على api35-pixel7
+        // (لينز ٥٣٠٢٥٧٣٧٨٩٤، C28): القفل من تاب «المرضى» وبعد الفتح الرئيسية.
+        // `onPick(state.route)` بيقفل الدرج بس — نفس المسار، فالحفظ بيفضل صح.
+        // «خروج» بيفضل يودّي الرئيسية: الحساب بيتغيّر، مفيش شاشة قديمة ترجع.
         Row(
-            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
+            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick(state.route) }.padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
