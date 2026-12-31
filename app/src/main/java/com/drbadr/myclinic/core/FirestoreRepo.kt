@@ -1674,6 +1674,32 @@ class FirestoreRepo(
     }
 
     /**
+     * مصروف على حساب الاستور — بيضاف لمصفوفة `buys` على مستند الاستور.
+     *
+     * **مش مصروف في «المصروفات»**: الدفعة هي الفلوس الخارجة، والمصروف ده اللي اتأخر على
+     * الدكتور. الكتابة على `stores` مسموحة لمن عنده صلاحية المصروفات، فمفيش مجموعة
+     * جديدة ومفيش لمس لـ`firestore.rules`.
+     */
+    override fun addStoreBuy(storeId: String, amount: Double, date: String): WriteReceipt {
+        refuseWrite("تسجيل مصروف استور")
+        val store = storeList.firstOrNull { it.id == storeId }
+            ?: return WriteReceipt("stores", storeId, WriteState.FAILED)
+        if (amount <= 0.0) return WriteReceipt("stores", storeId, WriteState.FAILED)
+        val at = runCatching { Instant.parse(date) }.getOrNull() ?: Instant.now()
+        val buy = StoreBuy("buy-" + System.currentTimeMillis(), amount, at)
+        val updated = Store(store.id, store.name, store.phone, store.opening, store.buys + buy)
+        storeList.removeAll { it.id == storeId }
+        storeList.add(updated)
+        return write("stores", storeId, mapOf(
+            "name" to updated.name, "phone" to updated.phone, "opening" to updated.opening,
+            "buys" to updated.buys.map {
+                mapOf("id" to it.id, "amount" to it.amount, "date" to it.at.toString())
+            },
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    /**
      * دفعة استور = مصروف مربوط بيها. نفس `addStorePay` عند الصفحة (app.js 4633):
      * `storePays` + `expenses` بتصنيف «خامات ومستلزمات»، وبعدها `expenseId` على الدفعة.
      */
@@ -2497,7 +2523,21 @@ internal fun rowOf(
     }
     // الاستورات ودفعاتها بتتقري لوحدها (`loadStores`) مش مع `loadAll`، وليها نفس
     // المسار: السحابة الأول وبعدها الطابور.
-    "stores" -> Store(id, f.str("name"), f.str("phone"), f.num("opening"))
+    "stores" -> Store(
+        id, f.str("name"), f.str("phone"), f.num("opening"),
+        // مصروفات الاستور: مصفوفة على المستند. الصفوف القديمة مالهاش الحقل ده،
+        // فبترجع قايمة فاضية والكارت بيقول «مصروف اليوم: 0».
+        itemRows(f.any("buys")).mapNotNull { raw ->
+            val b = ItemFields(raw)
+            val amount = b.num("amount")
+            if (amount <= 0.0) return@mapNotNull null
+            StoreBuy(
+                b.str("id").ifBlank { "buy-" + b.str("date") },
+                amount,
+                instant(b.str("date")) ?: unknownInstant("stores/$id.buys.date", onUnreadableDate)
+            )
+        }
+    )
     "storePays" -> StorePay(
         id, f.str("storeId"), f.num("amount"),
         instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),

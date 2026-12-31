@@ -219,3 +219,73 @@ fun DeleteStorePayDialog(
         dismissButton = { TextButton(onClick = onCancel) { Text("إلغاء") } }
     )
 }
+
+/**
+ * «+ مصروف» — مصروف على حساب الاستور (طلب الدكتور ٣١/١٢ ٦:٥٠: «مصروف اليوم»، والإجمالي
+ * = كان عليا + مصروف اليوم، والرصيد يرحّل).
+ *
+ * **مابيكتبش في «المصروفات»**: الدفعة هي الفلوس الخارجة، والمصروف ده اللي اتأخر على
+ * الدكتور. لو اتحسب في الاتنين، الحساب يعدّ الفلوس مرتين — وده اللي حذّر منه بالنص.
+ */
+@Composable
+fun StoreBuyDialog(
+    local: SuppliesLocal,
+    store: StoreDoc,
+    onClose: () -> Unit
+) {
+    var amount by remember { mutableStateOf("") }
+    var line by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    var rev by remember { mutableIntStateOf(0) }
+    val guard = rememberDirtyGuard("" to amount)
+    GlassAlertDialog(
+        onDismissRequest = { guard.close(onClose) },
+        title = { Text("مصروف على " + store.name) },
+        text = {
+            val t = remember(rev) { local.totals(store.id) }
+            Column {
+                Text("كان عليا: ${Fmt.money(t.opening)}", style = MaterialTheme.typography.bodyLarge)
+                Text("مصروف اليوم: ${Fmt.money(t.today)}", style = MaterialTheme.typography.bodyLarge)
+                Text("الإجمالي: ${Fmt.money(t.total)}", style = MaterialTheme.typography.bodyLarge)
+                Text("دفعت: ${Fmt.money(t.paid)}", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    if (t.left < 0) "دفعت زيادة ${Fmt.money(-t.left)}" else "يتبقى: ${Fmt.money(t.left)}",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = { amount = it },
+                    label = { Text("مصروف اليوم") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                TextButton(
+                    enabled = !saving,
+                    onClick = {
+                        val v = Fmt.amount(amount)
+                        if (v == null || v <= 0.0) {
+                            line = "المبلغ لازم يبقى رقم أكبر من صفر"
+                            return@TextButton
+                        }
+                        saving = true
+                        val r = local.addBuy(store.id, v, java.time.Instant.now().toString())
+                        saving = false
+                        if (r.state == WriteState.FAILED) {
+                            line = "المصروف ماتسجلش — الحفظ مرفوض في النسخة دي"
+                            return@TextButton
+                        }
+                        amount = ""
+                        rev++
+                        line = "اتسجل: ${Fmt.money(v)} — مصروف اليوم بقى ${Fmt.money(local.todaySpend(store.id))}"
+                    }
+                ) { Text("سجّل المصروف") }
+                line?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium,
+                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إغلاق") } }
+    )
+}

@@ -121,6 +121,7 @@ fun SuppliesTab(state: AppState) {
     var editStore by remember { mutableStateOf<StoreDoc?>(null) }
     var deleteStore by remember { mutableStateOf<StoreDoc?>(null) }
     var payStore by remember { mutableStateOf<StoreDoc?>(null) }
+    var buyStore by remember { mutableStateOf<StoreDoc?>(null) }
     var logStore by remember { mutableStateOf<StoreDoc?>(null) }
     var moveItem by remember { mutableStateOf<Supply?>(null) }
     var arriveAllAt by remember { mutableStateOf<StoreDoc?>(null) }
@@ -255,7 +256,7 @@ fun SuppliesTab(state: AppState) {
                         Text(s.whatsapp, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                if (money) StoreMoneyBlock(s.opening, local.paid(s.id), local.left(s.id))
+                if (money) StoreMoneyBlock(local.totals(s.id))
                 SupplyDivider()
                 FlowRow(
                     Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -277,6 +278,10 @@ fun SuppliesTab(state: AppState) {
                         )
                     }
                     if (canPay) {
+                        // «+ مصروف» — مصروف النهاردة على حساب الاستور. بيتجمع على اللي قبله،
+                        // والرصيد بيرحّل بيه (طلب الدكتور ٣١/١٢ ٦:٥٠). مابيعملش مصروف في
+                        // «المصروفات» عشان مايتحسبش مرتين.
+                        if (canPay) OutlinedButton(onClick = { buyStore = s }) { Text("+ مصروف") }
                         OutlinedButton(onClick = { payStore = s }) { Text("+ دفعة") }
                     }
                     // «الدفعات (N)» سجل، مش دفعة جديدة — نفس زرار الصفحة (app.js:4529).
@@ -471,6 +476,9 @@ fun SuppliesTab(state: AppState) {
         )
     }
 
+    buyStore?.let { s ->
+        StoreBuyDialog(local, s, onClose = { buyStore = null })
+    }
     payStore?.let { s ->
         StorePayDialog(local, s, money, canPay = canPay, canDelete = canDelete, onClose = { payStore = null })
     }

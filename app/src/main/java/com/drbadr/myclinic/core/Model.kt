@@ -301,7 +301,14 @@ data class Store(
     val name: String,
     val phone: String = "",
     /** «كان عليا» وقت ما الاستور اتضاف. */
-    val opening: Double = 0.0
+    val opening: Double = 0.0,
+    /**
+     * مصروفات الاستور — «مصروف اليوم» بيتجمع منها، والرصيد بيرحّل بيها.
+     *
+     * مصفوفة على مستند الاستور نفسه، مش مجموعة جديدة: `firestore.rules` بتسمح
+     * بالكتابة في `stores`، ومجموعة جديدة كانت هتحتاج تعديل في ملف ممنوع نلمسه.
+     */
+    val buys: List<StoreBuy> = emptyList()
 )
 
 /**
@@ -624,6 +631,15 @@ interface ClinicRepo {
     fun loadStores(onDone: (Boolean) -> Unit = {}) = onDone(false)
 
     fun addStore(s: Store): WriteReceipt = WriteReceipt("stores", s.id, WriteState.FAILED)
+
+    /**
+     * مصروف على حساب استور — «مصروف اليوم» في الكارت.
+     *
+     * **مابيعملش مصروف في «المصروفات»** عن قصد: دفعة الاستور هي الفلوس الخارجة، والمصروف
+     * ده هو اللي اتأخر على الدكتور. لو اتحسب في الاتنين كان الحساب عدّ الفلوس مرتين.
+     */
+    fun addStoreBuy(storeId: String, amount: Double, date: String): WriteReceipt =
+        WriteReceipt("stores", storeId, WriteState.FAILED)
 
     /**
      * دفعة استور = مصروف مربوط بيها، زي `addStorePay` عند الصفحة: بيكتب `storePays`
@@ -1041,6 +1057,18 @@ class DemoRepo(
         storeList.add(s)
         queue("stores", s.id)
         return WriteReceipt("stores", s.id, WriteState.QUEUED)
+    }
+
+    override fun addStoreBuy(storeId: String, amount: Double, date: String): WriteReceipt {
+        val store = storeList.firstOrNull { it.id == storeId }
+            ?: return WriteReceipt("stores", storeId, WriteState.FAILED)
+        if (amount <= 0.0) return WriteReceipt("stores", storeId, WriteState.FAILED)
+        val at = runCatching { Instant.parse(date) }.getOrNull() ?: Instant.now()
+        val buy = StoreBuy("buy-" + System.currentTimeMillis(), amount, at)
+        storeList.removeAll { it.id == storeId }
+        storeList.add(Store(store.id, store.name, store.phone, store.opening, store.buys + buy))
+        queue("stores", storeId)
+        return WriteReceipt("stores", storeId, WriteState.QUEUED)
     }
 
     override fun saveSupply(s: Supply): WriteReceipt {
