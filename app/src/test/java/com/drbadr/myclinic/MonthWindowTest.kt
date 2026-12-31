@@ -1,6 +1,15 @@
 package com.drbadr.myclinic
 
 import com.drbadr.myclinic.core.Booking
+import com.drbadr.myclinic.core.Expense
+import com.drbadr.myclinic.core.FollowUp
+import com.drbadr.myclinic.core.Payment
+import com.drbadr.myclinic.core.Prescription
+import com.drbadr.myclinic.core.Service
+import com.drbadr.myclinic.core.Supply
+import com.drbadr.myclinic.core.Visit
+import com.drbadr.myclinic.core.WriteReceipt
+import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Patient
@@ -23,6 +32,19 @@ class MonthWindowTest {
         override fun patients(): List<Patient> = emptyList()
         override fun patient(id: String): Patient? = null
         override fun bookingsOn(date: LocalDate): List<Booking> = emptyList()
+        override fun followUps(): List<FollowUp> = emptyList()
+        override fun visitsOf(patientId: String): List<Visit> = emptyList()
+        override fun paymentsOf(patientId: String): List<Payment> = emptyList()
+        override fun services(): List<Service> = emptyList()
+        override fun expenses(): List<Expense> = emptyList()
+        override fun supplies(): List<Supply> = emptyList()
+        override fun prescriptions(): List<Prescription> = emptyList()
+        override fun balance(patientId: String): Double = 0.0
+        override fun addPatient(p: Patient): Patient = p
+        override fun addBooking(b: Booking) {}
+        override fun addPayment(p: Payment): WriteReceipt = WriteReceipt("payments", p.id, WriteState.ACKED)
+        override fun addVisit(v: Visit) {}
+        override fun deletePatient(id: String) {}
     }
 
     private fun window(end: YearMonth) =
