@@ -73,12 +73,17 @@ def main():
     # عدّاه، والكومبايل سقط بـ`unresolved reference 'StoreBuy'` (١/١ ٩:٠٥ م،
     # offline-harness ٥٣٠٢٢٣٠٦٨٢). فالفحص بيقرا الرموز اللي جوه الملف الناقص
     # كمان، مش اسمه بس.
+    TOP = re.compile(
+        r"^(?:@\w+\s+)*(?:internal |public |private |open |abstract |sealed |data |annotation )*"
+        r"(?:class|object|interface|enum class|fun|typealias)\s+([A-Za-z_][A-Za-z0-9_]*)",
+        re.M,
+    )
     wanted = {}
     for n in missing:
         src = os.path.join(CORE, n + ".kt")
         syms = {n}
         if os.path.isfile(src):
-            syms |= {m.group(1) for m in DECL.finditer(strip_comments(open(src, encoding="utf-8").read()))}
+            syms |= ({m.group(1) for m in TOP.finditer(strip_comments(open(src, encoding="utf-8").read()))} - stubbed)
         for sym in syms:
             wanted.setdefault(sym, n)
 
