@@ -1,14 +1,16 @@
-# gate — 8c02d427084ded37e375ba7d4cd3cce47c8ed14b
+# gate — 10f767c2a9a981e9ca90f428785e4996d9fc512a
 
-RUN 52881751771  commit 8c02d427084d  written 2026-12-31T01:58:03Z
+RUN 52882790183  commit 10f767c2a9a9  written 2026-12-31T02:07:18Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: not measured — no result file in this run
+- unit tests: 747 tests, 3 failed, 0 skipped, 128 result files
 - device tests: not measured — no device lane ran in this run
 - static gates: 28 PASS, 0 FAIL, 2 not applicable
 
 ## red
 
-- none
+- unit com.drbadr.myclinic.AppUpdateDownloadTest.a206ContinuesFromTheSavedBytes
+- unit com.drbadr.myclinic.AppUpdateDownloadTest.a200AnswerStartsOverInsteadOfGluingTwoBodies
+- unit com.drbadr.myclinic.AppUpdateDownloadTest.a416DropsThePartAndRetriesFromZero
