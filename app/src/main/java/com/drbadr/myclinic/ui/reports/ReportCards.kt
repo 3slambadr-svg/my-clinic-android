@@ -389,12 +389,12 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
                 Row(Modifier.fillMaxWidth().height(16.dp)) {
                     rows.forEach { m ->
                         Box(Modifier.width(slot), contentAlignment = Alignment.TopCenter) {
-                            // **نفس تسمية الجدول** (طلب الدكتور ٣١/١٢ ٨:٥٨: «خلي شكلها متناسق
-                            // مع الجدول»): الرسمة والجدول تحت بعض في كارت واحد، فلازم الشهور
-                            // تتسمى بنفس الاسم ونفس الترتيب — «3/2026» في الاتنين، مش رقم في
-                            // الرسمة وتاريخ في الجدول.
+                            // **رقم الشهر بس**: «3/2026» كامل مابيدخلش في خانة واحدة (خانة
+                            // الشهر في الرسمة ~٣٠dp، والتسمية الكاملة بتتقصّ لـ«3/20» — باين
+                            // في صورة الجهاز). الترتيب هو ترتيب الجدول، والاسم الكامل جنبه
+                            // في الجدول نفسه، فالسطر اللي تحت الرسمة بيقول كده.
                             Text(
-                                monthLabel(m.month),
+                                m.month.monthValue.toString(),
                                 maxLines = 1,
                                 style = TextStyle(
                                     fontSize = TS.meta,
