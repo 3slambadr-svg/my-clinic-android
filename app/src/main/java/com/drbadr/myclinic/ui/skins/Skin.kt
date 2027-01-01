@@ -41,7 +41,50 @@ data class Skin(
     /** الأيقونات: الحالة والمقاس والسُمك والاتجاه. */
     val icons: SkinIcons = SkinIcons(),
     /** الخط العربي. مفتاح نصي بيحلّ في `SkinFonts`؛ مجهول = خط التطبيق الحالي. */
-    val fontKey: String = "default"
+    val fontKey: String = "default",
+    /** خط العناوين، لو الثيم بيفرّق بينه وبين خط النص. `null` = نفس `fontKey`. */
+    val fontDisplayKey: String? = null,
+    /** توهج الخلفية (تدرّج فوق `bg`). `null` = مفيش — زي التطبيق الحالي. */
+    val bgGlow: SkinGlow? = null,
+    /** زرار الهيرو: تعبئته وحبره وحده وظله. `null` = زي التطبيق الحالي. */
+    val heroButton: SkinButton? = null,
+    /** ظل الكارت. `null` = ظل الزجاج الحالي. */
+    val cardShadow: SkinShadow? = null,
+    /** خلفية الشريط وخطه السفلي. `null` = زي التطبيق الحالي. */
+    val barBg: Color? = null,
+    val barBgDark: Color? = null,
+    /** منحنى الحركة لكل الثيم. `null` = المنحنى الحالي. */
+    val easing: SkinEasing? = null
+)
+
+/** توهج خلفية: مركزه وإشعاعه ولونه، نهارًا وليلًا. */
+data class SkinGlow(
+    val colorLight: Color,
+    val colorDark: Color,
+    /** مركز التوهج كنسبة من العرض/الارتفاع. */
+    val centerXPct: Float = 0.5f,
+    val centerYPct: Float = 0.12f,
+    val radiusPct: Float = 0.7f
+)
+
+/** زرار: تعبئة وحبر وحد وظل. */
+data class SkinButton(
+    val bg: Color,
+    val ink: Color,
+    val border: Color? = null,
+    val shadow: Color? = null
+)
+
+/** ظل: ارتفاعه ولونه. */
+data class SkinShadow(val dp: Int, val color: Color)
+
+/**
+ * منحنى الحركة. القيم هي اللي في المواصفة (cubic-bezier)، وبتتحوّل لـ
+ * `CubicBezierEasing(x1, y1, x2, y2)` في مكان واحد.
+ */
+data class SkinEasing(
+    val x1: Float = 0.2f, val y1: Float = 0f,
+    val x2: Float = 0.2f, val y2: Float = 1f
 )
 
 /** شكل الأيقونة في الثيم: أي حالة ومقاس وسُمك. */
