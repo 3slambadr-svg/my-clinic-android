@@ -14,7 +14,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
-import java.io.FileOutputStream
 
 /**
  * **صورة لكل ثيم** (الدكتور ١/١ ٦:٢٨ ص): الرئيسية + الإعدادات وكارت الثيم، ستة ثيمات،
@@ -37,19 +36,38 @@ class SkinShotTest {
         )
     }
 
+    /**
+     * لقطة **مستقرة**: `takeScreenshot` بياخد آخر فريم اتقدّم للشاشة، و`waitForIdleSync`
+     * بيرجع وCompose لسه مابعتش الفريم الجديد — فكل لقطة كانت بتطلع الشاشة اللي **قبلها**
+     * (وده اللي خلّى `royal_gold-home` نسخة بالبايت من `default-settings`، و`neon-settings`
+     * صورة رئيسية). الحل: ناخد لقطات ورا بعض لحد ما لقطتين متتاليتين يتطابقوا — ساعتها
+     * الشاشة قفلت فعلًا — ونكتب الأخيرة.
+     */
     private fun shot(name: String) {
         runCatching {
             val inst = InstrumentationRegistry.getInstrumentation()
-            // **الفريم لازم يكون اتقفل قبل اللقطة.** `uiAutomation.takeScreenshot` بياخد
-            // framebuffer الجهاز، و`waitForIdle` بيخلص وCompose لسه بيبعت الفريم —
-            // فاللقطة كانت بتطلع الشاشة اللي قبلها (بالصدفة: الإعدادات والثيم السابق).
             inst.waitForIdleSync()
-            val bmp = inst.uiAutomation.takeScreenshot() ?: return
-            val dir = inst.targetContext.filesDir
-            FileOutputStream(File(dir, "$name.png")).use {
-                bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            rule.waitForIdle()
+            val png = android.graphics.Bitmap.CompressFormat.PNG
+            var previous: ByteArray? = null
+            var settled: ByteArray? = null
+            var size = ""
+            for (attempt in 0 until 12) {
+                val b = inst.uiAutomation.takeScreenshot() ?: break
+                size = "${b.width}x${b.height}"
+                val out = java.io.ByteArrayOutputStream()
+                b.compress(png, 100, out)
+                val bytes = out.toByteArray()
+                if (previous != null && bytes.contentEquals(previous)) { settled = bytes; break }
+                previous = bytes
+                Thread.sleep(150)
             }
-            File(dir, "$name.status.txt").writeText("ok ${bmp.width}x${bmp.height}")
+            val bytes = settled ?: previous ?: error("takeScreenshot returned nothing")
+            val dir = inst.targetContext.filesDir
+            File(dir, "$name.png").writeBytes(bytes)
+            val md5 = java.security.MessageDigest.getInstance("MD5").digest(bytes)
+                .joinToString("") { "%02x".format(it) }
+            File(dir, "$name.status.txt").writeText("ok $size md5=$md5")
         }.onFailure { e ->
             val dir = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
             File(dir, "$name.status.txt").writeText("failed: ${e.javaClass.simpleName}: ${e.message}")
@@ -89,19 +107,18 @@ class SkinShotTest {
             // للشاشة اللي قبلها ومحدش يعرف.
             // **`runCatching` بالقصد**: لو النص اتغيّر في ثيم، الصورة تفضل تتاخد
             // (والانتظار بيدّي الفرصة للفريم يقفل) بدل ما التست يفشل على نص.
-            runCatching {
-                rule.waitUntil(5_000) {
-                    rule.onAllNodesWithText("حجوزات النهاردة").fetchSemanticsNodes().isNotEmpty()
-                }
+            // **بدون `runCatching`**: الصورة اللي بتطلع لشاشة تانية أسوأ من تست أحمر —
+            // الأحمر بيقول الحقيقة، والصورة الغلط بتوصل للدكتور. لو النص مش موجود، التست
+            // بيفشل ومحدش بيشحن صورة مضلّلة.
+            rule.waitUntil(10_000) {
+                rule.onAllNodesWithText("حجوزات النهاردة").fetchSemanticsNodes().isNotEmpty()
             }
             shot("skin-" + skin.id + "-home")
             // الإعدادات: فيها كارت الثيم
             state.open(com.drbadr.myclinic.ui.Route.Settings)
             rule.waitForIdle()
-            runCatching {
-                rule.waitUntil(5_000) {
-                    rule.onAllNodesWithText("الثيم").fetchSemanticsNodes().isNotEmpty()
-                }
+            rule.waitUntil(10_000) {
+                rule.onAllNodesWithText("الثيم").fetchSemanticsNodes().isNotEmpty()
             }
             shot("skin-" + skin.id + "-settings")
         }
