@@ -108,6 +108,10 @@ jobs:
           ls -la apk/app.apk
           echo "APK=$PWD/apk/app.apk" >> "$GITHUB_ENV"
 
+      # مقارنة الأيقونات بتتقاس بالبكسل، فالسكربت محتاج Pillow على الـrunner.
+      - name: Pillow for the icon check
+        run: python3 -m pip install --quiet --disable-pip-version-check pillow
+
       # سطر واحد مقصود: الأكشن بينفّذ كل سطر لوحده بـ`sh -c`. الحكم على النتيجة
       # من `verdict.txt` في خطوة بعد كده، مش من كود خروج الأكشن.
       - name: Boot the emulator, shoot every theme
@@ -145,7 +149,7 @@ jobs:
           echo "---"
           cat theme-shots/verdict.txt 2>/dev/null || echo "no verdict.txt"
           echo "---"
-          cat theme-shots/manifest.json 2>/dev/null | head -60 || true
+          cat theme-shots/manifest.json 2>/dev/null | head -90 || true
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
