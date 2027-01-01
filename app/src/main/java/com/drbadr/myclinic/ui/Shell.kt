@@ -447,7 +447,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
         // اللمس: أي ضغطة تحته وهي الخانة مفتوحة = «ضغط بره» في SPEC 4.4.2.
         Modifier.onGloballyPositioned { state.headerBottomPx = it.boundsInRoot().bottom }
     ) {
-        Surface(color = p.surface.copy(alpha = 0.58f), shadowElevation = 0.dp) {
+        Surface(color = p.surface.copy(alpha = p.surface.alpha * 0.58f), shadowElevation = 0.dp) {
             Row(
                 // أندرويد 15 (targetSdk 35) بيمدد السطح تحت شريط الحالة: من غير
                 // الحجز ده زرار القائمة بيتغطى بشريط النظام والضغطة بتروحله.

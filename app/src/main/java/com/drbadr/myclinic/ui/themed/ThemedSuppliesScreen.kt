@@ -691,7 +691,7 @@ private fun TCard(
     // سطح الكارت: الستة سطح صريح (`cardFillAlpha` = ١)، والأساسي ٠٫٣٠ في الليل
     // زي كروت التطبيق الحالية.
     val dark = p.bg.luminance() < 0.35f
-    val surface = if (dark) p.surface.copy(alpha = skin.cardFillAlpha) else p.surface
+    val surface = if (dark) p.surface.copy(alpha = p.surface.alpha * skin.cardFillAlpha) else p.surface
     // **الظل من الثيم** (`Skin.cardShadow`): ارتفاعه ولونه، مش جدول هنا.
     // `null` (هادي) = مفيش ظل · `CardStyle.HARD` (جريء) = ظل صلب بإزاحة بدون تمويه.
     val shadowSpec = skin.cardShadow

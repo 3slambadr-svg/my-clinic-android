@@ -403,7 +403,7 @@ private fun ThemedCard(
     val border = borderColor ?: (hair ?: p.line)
     // شفافية سطح الكارت من الثيم (`Skin.cardFillAlpha`): الستة ١ (سطح صريح)،
     // والأساسي ٠٫٣٠ = شكل التطبيق الحالي في الليل.
-    val fill = if (p.bg.luminance() < 0.35f) p.surface.copy(alpha = skin.cardFillAlpha) else p.surface
+    val fill = if (p.bg.luminance() < 0.35f) p.surface.copy(alpha = p.surface.alpha * skin.cardFillAlpha) else p.surface
     val cardShadow = skin.cardShadow
     val hardShadow = skin.cardStyle == CardStyle.HARD
 

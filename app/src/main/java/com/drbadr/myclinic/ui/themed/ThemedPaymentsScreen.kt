@@ -193,7 +193,7 @@ private fun ThemedCard(
     val bw = skin.shapes.borderWidth
     // الزجاجي بيبان زجاج بس لو السطح شفاف شوية؛ المسطّح والجريء سطح مصمت.
     val surface = when (skin.cardStyle) {
-        CardStyle.GLASS -> p.surface.copy(alpha = if (dark) skin.cardFillAlpha else 1f)
+        CardStyle.GLASS -> p.surface.copy(alpha = if (dark) p.surface.alpha * skin.cardFillAlpha else 1f)
         else -> p.surface
     }
     val sh = skin.cardShadow

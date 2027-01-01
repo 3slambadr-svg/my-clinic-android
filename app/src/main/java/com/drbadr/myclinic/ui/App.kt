@@ -1718,7 +1718,7 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                     // مصنفر مش شفاف: ٠.٩٧ — على ٠.٩ كان الكلام اللي ورا اللوح بيتقرا
                     // («أهلاً د. محمود» كانت بتتقرا من جوه الدرج) وده مش زجاج، ده شباك.
                     // اللون لسه بيبان من ورا، والكلام لأ.
-                    drawerContainerColor = LocalPalette.current.surface.copy(alpha = 0.97f),
+                    drawerContainerColor = LocalPalette.current.surface.compositeOver(LocalPalette.current.bg).copy(alpha = 0.97f),
                     drawerShape = androidx.compose.foundation.shape.RoundedCornerShape(
                         topEnd = 26.dp, bottomEnd = 26.dp
                     )

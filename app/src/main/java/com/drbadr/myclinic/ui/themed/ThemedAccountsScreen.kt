@@ -575,7 +575,7 @@ private class Look(val skin: Skin, val p: Palette, val dark: Boolean) {
      * ومفيش توكن للسطح الممزوج (`Skin.cardFill`)، فالشاشة هنا زي الرئيسية على `p.surface`.
      */
     val surface: Color =
-        if (skin.cardStyle == CardStyle.GLASS) p.surface.copy(alpha = if (dark) skin.cardFillAlpha else 1f)
+        if (skin.cardStyle == CardStyle.GLASS) p.surface.copy(alpha = if (dark) p.surface.alpha * skin.cardFillAlpha else 1f)
         else p.surface
 
     /**

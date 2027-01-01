@@ -224,7 +224,7 @@ private fun ThemeCardRow(
             )
             .clip(shape)
             // شفافية سطح الكارت من الثيم (`Skin.cardFillAlpha`) — ٠٫٣٠ للأساسي.
-            .background(if (dark) p.surface.copy(alpha = current.cardFillAlpha) else p.surface)
+            .background(if (dark) p.surface.copy(alpha = p.surface.alpha * current.cardFillAlpha) else p.surface)
             // خط الإضاءة الثابت فوق الكارت (`SkinGlass.cardTopLine`) — زي الرئيسية.
             .then(
                 current.glass.cardTopLine?.let { ink ->

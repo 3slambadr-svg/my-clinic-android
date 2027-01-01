@@ -332,7 +332,7 @@ private fun ThmCard(
             .clip(shape)
             // شفافية سطح الكارت من الثيم (`Skin.cardFillAlpha`) — ٠٫٣٠ للأساسي.
             .background(
-                if (p.bg.luminance() < 0.35f) p.surface.copy(alpha = skin.cardFillAlpha)
+                if (p.bg.luminance() < 0.35f) p.surface.copy(alpha = p.surface.alpha * skin.cardFillAlpha)
                 else p.surface
             )
             // خط الإضاءة الثابت فوق الكارت (`SkinGlass.cardTopLine`) — زي الرئيسية.

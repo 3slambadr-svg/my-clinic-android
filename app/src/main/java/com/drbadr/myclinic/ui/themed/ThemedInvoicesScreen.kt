@@ -717,7 +717,7 @@ private fun InvoiceCard(
     val edge = (if (dark) skin.shapes.hairlineDark else skin.shapes.hairline) ?: p.line
     // الزجاجي بيبان زجاج بس لو السطح شفاف شوية؛ المسطّح والجريء سطح مصمت.
     val surface = when (skin.cardStyle) {
-        CardStyle.GLASS -> p.surface.copy(alpha = if (dark) skin.cardFillAlpha else 1f)
+        CardStyle.GLASS -> p.surface.copy(alpha = if (dark) p.surface.alpha * skin.cardFillAlpha else 1f)
         else -> p.surface
     }
     val base = modifier.fillMaxWidth()

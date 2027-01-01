@@ -1375,6 +1375,38 @@ def main():
           if not sp_bad else "a text size multiplies density itself and then converts to sp: %s"
           % ", ".join(sp_bad[:6]))
 
+    # S37 الشفافية بتتضرب، مش بتستبدل
+    #
+    # عيب الزجاجي: `p.surface` في الوضع الغامق أبيض بشفافية ٩٪، والكود كان بيعمل
+    # `p.surface.copy(alpha = 1f)` — و`copy(alpha=)` **بيستبدل** الشفافية، فالسطح
+    # الأبيض ٩٪ بقى أبيض صريح، والنص فضل أبيض → الشاشة مش مقروءة (صورتين من الدكتور:
+    # الإعدادات والقايمة). الصح `alpha = p.surface.alpha * cardFillAlpha`.
+    # الفحص بيمسك الشكلين اللي عملوا العيب: رقم ثابت في `alpha`، أو `cardFillAlpha`
+    # من غير ضرب في `surface.alpha`.
+    alpha_bad = []
+    for f in sorted(_pl.Path(root, "app", "src").rglob("*.kt")):
+        if not f.is_file():
+            continue
+        try:
+            lines = strip_comments(f.read_text(encoding="utf-8", errors="replace")).splitlines()
+        except Exception:
+            continue
+        for i, line in enumerate(lines, 1):
+            m = re.search(r"surface\.copy\(alpha\s*=\s*([^)]*)", line)
+            if not m:
+                continue
+            expr = m.group(1)
+            if ".alpha *" in expr or ".alpha*" in expr:
+                continue
+            if re.match(r"^[0-9.]+f?$", expr.strip()):
+                alpha_bad.append("%s:%d (%s)" % (f, i, expr.strip()))
+            elif "cardFillAlpha" in expr:
+                alpha_bad.append("%s:%d (cardFillAlpha without surface.alpha)" % (f, i))
+    check("S37", "surface_alpha_multiplies_not_replaces", "PASS" if not alpha_bad else "FAIL",
+          "every translucent surface multiplies its own alpha instead of replacing it"
+          if not alpha_bad else "a surface copy replaces alpha instead of multiplying it: %s"
+          % ", ".join(alpha_bad[:6]))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
