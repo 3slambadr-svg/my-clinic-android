@@ -97,12 +97,12 @@ object PasswordChange {
         user.reauthenticate(EmailAuthProvider.getCredential(mail, old)).await()
     }
 
-    private fun recentLogin(e: Exception): Boolean {
-        val code = (e as? com.google.firebase.auth.FirebaseAuthException)?.errorCode ?: ""
-        val raw = e.message ?: ""
-        return has(code, "requires_recent_login") || has(raw, "requires_recent_login") ||
+    private fun recentLogin(e: Exception): Boolean = isOldSession(codeOf(e), e.message ?: "")
+
+    /** الجلسة قديمة بأي شكل فايربيز بيقوله. */
+    private fun isOldSession(code: String, raw: String): Boolean =
+        has(code, "requires_recent_login") || has(raw, "requires_recent_login") ||
             has(raw, "credential_too_old_login_again")
-    }
 
     /** رسالة واحدة بالعربي، من غير أي تفاصيل تقنية ومن غير أي حاجة عن مريض. */
     private fun arabic(e: Exception): String = messageFor(codeOf(e), e.message ?: "")
@@ -116,7 +116,7 @@ object PasswordChange {
             has(code, "too_many_requests") -> "محاولات كتير — استنى شوية وجرّب تاني"
             // **قبل كده كانت بتقع على الرسالة العامة**، والسبب الحقيقي كان بيتشال:
             // الجلسة القديمة بترجع `requires-recent-login` ومحتاجة خروج ودخول، مش «جرّب تاني».
-            recentLogin(e) -> "الجلسة قديمة — اعمل خروج وادخل تاني وجرّب"
+            isOldSession(code, raw) -> "الجلسة قديمة — اعمل خروج وادخل تاني وجرّب"
             has(code, "operation_not_allowed") || has(code, "user_disabled") ->
                 "تغيير الباسورد مش متاح على الحساب ده"
             else -> "مقدرتش أغيّر الباسورد دلوقتي — جرّب تاني"
