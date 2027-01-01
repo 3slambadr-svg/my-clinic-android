@@ -111,11 +111,15 @@ class FollowupAttendTest {
         error("unreachable")
     }
 
-    private val screens = "src/main/java/com/drbadr/myclinic/ui/Screens.kt"
+    /**
+     * الإجراءات بقت في `ui/HomeActions.kt` (١/١): «حضر» و«لم يحضر» مابقوش lambdas جوه
+     * `Screens.kt`، الشاشتين بتنادي نفس الدالة — فالفحص بيتحاكم على الدالة.
+     */
+    private val actions = "src/main/java/com/drbadr/myclinic/ui/HomeActions.kt"
 
     @Test
     fun `the attend button closes the follow-up instead of moving it`() {
-        val attend = bodyOf(source(screens), "text = \"حضر\",")
+        val attend = bodyOf(source(actions), "internal fun AppState.attendFollowUp(")
 
         assertTrue(
             "«حضر» لازم يمشي على followUpAfterAttend — القفل مرة واحدة في core",
@@ -137,7 +141,7 @@ class FollowupAttendTest {
 
     @Test
     fun `the miss button moves the date through the one rule`() {
-        val miss = bodyOf(source(screens), "text = \"لم يحضر\",")
+        val miss = bodyOf(source(actions), "internal fun AppState.missFollowUp(")
 
         // القرار ٢٩/١٢ (١٣:٣٧): «لم يحضر» بيرجّع الميعاد لليوم اللي بعده «زي الأول».
         // والنقلة نفسها في `followUpAfterMiss` في الكور — زي `followUpAfterAttend` —

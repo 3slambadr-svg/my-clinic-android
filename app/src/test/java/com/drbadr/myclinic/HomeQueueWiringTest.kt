@@ -32,6 +32,10 @@ class HomeQueueWiringTest {
 
     private fun screens(): String = source("src/main/java/com/drbadr/myclinic/ui/Screens.kt")
 
+    private fun actions(): String = source("src/main/java/com/drbadr/myclinic/ui/HomeActions.kt")
+
+    private fun themed(): String = source("src/main/java/com/drbadr/myclinic/ui/themed/ThemedHomeScreen.kt")
+
     private fun shell(): String = source("src/main/java/com/drbadr/myclinic/ui/Shell.kt")
 
     private fun bookings(): String = source("src/main/java/com/drbadr/myclinic/ui/bookings/BookingsScreen.kt")
@@ -184,8 +188,8 @@ class HomeQueueWiringTest {
             home.contains("cancelFollowUp")
         )
         assertTrue(
-            "ونص السؤال زي الصفحة: «تلغي المتابعة دي؟ مش هتظهر تاني في متابعات قريبة.»",
-            home.contains("تلغي المتابعة دي؟")
+            "والسؤال نفسه في `HomeActions.kt` — نص واحد للشاشتين",
+            actions().contains("تلغي المتابعة دي؟ مش هتظهر تاني في متابعات قريبة.")
         )
     }
 
@@ -209,8 +213,8 @@ class HomeQueueWiringTest {
         // بعده)، والقاعدة نفسها بتكتب `missedOn` و`prevDate` و`rolledAt` مع بعض —
         // الحقلين لسه بيتكتبوا، بس من مكان واحد بدل ما الشاشة تكررهم.
         assertTrue(
-            "و«لم يحضر» في الرئيسية بيمشي على القاعدة",
-            home().contains("followUpAfterMiss(f, today, Instant.now())")
+            "و«لم يحضر» في الرئيسية بيمشي على القاعدة — من `HomeActions.kt`",
+            actions().contains("followUpAfterMiss(f, today, Instant.now())")
         )
         val model = source("src/main/java/com/drbadr/myclinic/core/Model.kt")
         assertTrue("والحقلين في نموذج المتابعة", model.contains("val missedOn") && model.contains("val prevDate"))
@@ -251,5 +255,35 @@ class HomeQueueWiringTest {
             "الفورم لازم يركّز على خانة اسم المريض أول ما يفتح",
             form.contains("requestFocus()")
         )
+    }
+
+    /**
+     * **الشاشتين على نفس الدوال.** البلوكات الستة (تحريك الحجز، حضر، لم يحضر، رجّعه،
+     * إلغاء/تعديل، مسح) كانت مكتوبة جوه `HomeScreen`، والنسخة المثيمة نسختها — فأي
+     * إصلاح في واحدة بيسيب التانية على السلوك القديم. دلوقتي الاتنين بينادوا
+     * `ui/HomeActions.kt`، والفحص ده بيفشل لو حاجة رجعت تتكتب جوه شاشة تاني.
+     */
+    @Test
+    fun bothHomeScreensCallTheSameActions() {
+        val homeSrc = flat(home())
+        val themedSrc = flat(
+            bodyOf(themed(), "fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current)")
+        )
+        val calls = listOf(
+            "state.moveBooking(", "state.attendFollowUp(", "state.missFollowUp(",
+            "state.restoreFollowUpToday(", "state.cancelFollowUpNow(",
+            "state.rescheduleFollowUp(", "state.deleteBookingConfirmed("
+        )
+        for (call in calls) {
+            assertTrue("الرئيسية الافتراضية لازم تنادي $call", homeSrc.contains(call))
+            assertTrue("والنسخة المثيمة لازم تنادي نفس الـ$call", themedSrc.contains(call))
+        }
+        // ومفيش نسخة تانية من القاعدة جوه أي شاشة
+        assertFalse("ممنوع `followUpAfterAttend` جوه الشاشة الافتراضية", homeSrc.contains("followUpAfterAttend("))
+        assertFalse("ولا جوه المثيمة", themedSrc.contains("followUpAfterAttend("))
+        assertFalse("ولا `followUpAfterMiss` جوه الافتراضية", homeSrc.contains("followUpAfterMiss("))
+        assertFalse("ولا جوه المثيمة", themedSrc.contains("followUpAfterMiss("))
+        assertFalse("ولا مسح مباشر من غير الدالة", homeSrc.contains("state.repo.deleteBooking("))
+        assertFalse("ولا جوه المثيمة", themedSrc.contains("state.repo.deleteBooking("))
     }
 }

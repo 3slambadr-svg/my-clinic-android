@@ -289,35 +289,8 @@ fun HomeScreen(state: AppState) {
     // الحالة لـ`done` وخلاص. التحويل المباشر كان بيسيب الزيارة والفلوس مش مسجّلة —
     // نفس العيب اللي اتصلح في BookingsScreen:602.
     var checkoutFor by remember { mutableStateOf<com.drbadr.myclinic.core.Booking?>(null) }
-    // حركة الحالة: الكتابة بترجع تقرير، واللي مااتحركش بيقول إنه مااتحركش. الزرار اللي
-    // بيسكت على فشل أسوأ من زرار ميت، وده اللي الدكتور واقف قدامه.
-    fun moveBooking(b: com.drbadr.myclinic.core.Booking, next: String) {
-        // الحالة من المرآة مش من الصف المرسوم: الصف ممكن يكون قديم (اتحرك من الصفحة، أو
-        // المستمع لسه ماجاش)، والخطوة بتتحسب من حالة قديمة فترجّع الحجز لورا.
-        val fresh = state.repo.bookings().firstOrNull { it.id == b.id }
-        if (fresh == null) {
-            state.bumpRevision()
-            android.widget.Toast.makeText(
-                ctx, "الحجز اتشال — الصف بيتشال", android.widget.Toast.LENGTH_SHORT
-            ).show()
-            return
-        }
-        if (fresh.status != b.status) {
-            state.bumpRevision()
-            android.widget.Toast.makeText(
-                ctx, "الحجز اتغيّر من مكان تاني — الصف اتحدّث", android.widget.Toast.LENGTH_SHORT
-            ).show()
-            return
-        }
-        if (next == com.drbadr.myclinic.core.BookingStatus.DONE) { checkoutFor = fresh; return }
-        val ok = runCatching {
-            state.repo.setBookingStatus(b.id, next).state != com.drbadr.myclinic.core.WriteState.FAILED
-        }.getOrDefault(false)
-        state.bumpRevision()
-        if (!ok) android.widget.Toast.makeText(
-            ctx, "الحجز ماتحركش — جرّب تاني", android.widget.Toast.LENGTH_SHORT
-        ).show()
-    }
+    // **حركة الحالة بقت في `ui/HomeActions.kt`.** نفس الدالة اللي الشاشة المثيمة
+    // بتنادي عليها، فإصلاح واحد بيوصل للاتنين.
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("screens:1")).screenBottomInset()) {
         // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
@@ -632,7 +605,7 @@ fun HomeScreen(state: AppState) {
                                     ink = p.onFill,
                                     fill = p.primaryDark,
                                     line = p.primaryDark,
-                                    onClick = { moveBooking(b, next.second) }
+                                    onClick = { state.moveBooking(ctx, b, next.second)?.let { checkoutFor = it } }
                                 )
                             }
                             // واتساب على رقم المريض، برسالة الصفحة نفسها (queueItem، app.js:1978)،
@@ -852,55 +825,7 @@ fun HomeScreen(state: AppState) {
                                     text = "حضر",
                                     ink = p.onFill, fill = p.ok, line = p.ok,
                                     modifier = Modifier.padding(vertical = 3.dp),
-                                    onClick = {
-                                    // «حضر»: المريض يدخل طابور النهاردة على طول بحجز «وصل» جاي
-                                    // من المتابعة (زي `app.js:5002-5034`)، والمتابعة **بتقفل**
-                                    // — مابيتقدّمش ميعادها ومابيتعملش لها واحدة جديدة، لأن الميعاد
-                                    // الجاي بيحدده هو بإيده (قراره 28/12).
-                                    val repo = state.repo
-                                    val live = repo.bookingsOn(today).firstOrNull {
-                                        it.patientId == f.patientId &&
-                                            it.status != com.drbadr.myclinic.core.BookingStatus.DONE &&
-                                            it.status != com.drbadr.myclinic.core.BookingStatus.CANCELLED
-                                    }
-                                    if (live == null) {
-                                        val fuService = repo.services().firstOrNull { it.name == "متابعة" }
-                                        // المساعد مابيشوفش أسعار (`serviceBrief` بترجّع صفر)،
-                                        // فالحجز بيتكتب **من غير سعر معروف** بدل ما يتكتب
-                                        // بصفر مخفي: جهاز الدكتور بيملّي السعر بعدين،
-                                        // والتحصيل بيتوقف لحد ما يتكتب.
-                                        val priceKnown = fuService != null && fuService.price > 0.0
-                                        repo.addBooking(
-                                            com.drbadr.myclinic.core.Booking(
-                                                id = com.drbadr.myclinic.core.newId("bk"),
-                                                patientId = f.patientId,
-                                                patientName = fuName,
-                                                date = today,
-                                                at = Instant.now(),
-                                                isFollowUp = true,
-                                                note = f.note,
-                                                serviceName = "متابعة",
-                                                price = if (priceKnown) fuService!!.price else 0.0,
-                                                pricePending = !priceKnown,
-                                                status = com.drbadr.myclinic.core.BookingStatus.ARRIVED,
-                                                // الرابط اللي بيخلّي مسح الحجز يرجّع المتابعة،
-                                                // والحساب يسدّد باقيها بدل ما يحاسبها مرتين.
-                                                followUpId = f.id
-                                            )
-                                        )
-                                    } else if (live.status == com.drbadr.myclinic.core.BookingStatus.BOOKED) {
-                                        repo.setBookingStatus(live.id, com.drbadr.myclinic.core.BookingStatus.ARRIVED)
-                                    }
-                                    // القفل بيتكتب على **نفس** مستند المتابعة (upsert
-                                    // بالمعرّف)، مش مستند جديد: `done` مع `lastAction`
-                                    // و`lastActionAt` زي الصفحة بالحرف (`app.js:5213`) — من
-                                    // غيرهم التقرير مابيعرفش إن المريض حضر (SPEC 5.7 / M9).
-                                    // الحكم نفسه في `followUpAfterAttend` عشان يتفحص.
-                                    repo.addFollowUp(
-                                        com.drbadr.myclinic.core.followUpAfterAttend(f, Instant.now())
-                                    )
-                                    state.bumpRevision()
-                                    }
+                                    onClick = { state.attendFollowUp(f, fuName, today) }
                                 )
                                 // «لم يحضر» بيكتب غياب على ميعاد — أحمر وإطاره أحمر، عشان
                                 // مايتلخبطش مع «حضر» اللي جنبه وهو اللي بيدخّل المريض الطابور.
@@ -909,61 +834,16 @@ fun HomeScreen(state: AppState) {
                                     ink = p.danger, fill = p.dangerWeak, line = p.danger,
                                     modifier = Modifier.padding(vertical = 3.dp),
                                     enabled = canMiss,
-                                    onClick = {
-                                    // «لم يحضر»: الغياب بيتسجل **والميعاد بيرجع لليوم اللي بعده**
-                                    // (طلبه ٢٩/١٢ ١٣:٣٧: «زي الأول»). قبل كده كان الغياب بيتسجل
-                                    // والميعاد ثابت، فالمتابعة تقعد «متأخرة» لحد ما يحدد ميعاد
-                                    // بإيده. وقبل الميعاد ممنوع: الصفحة بترفض (app.js:5158)،
-                                    // والحكم في `followupMissAllowed` والمقارنة على تاريخ مش نص.
-                                    if (!com.drbadr.myclinic.core.followupMissAllowed(f.due, today)) {
-                                        android.widget.Toast.makeText(
-                                            ctx,
-                                            "الميعاد لسه ${Fmt.date(f.due)} — الغياب بيتسجل يوم الميعاد",
-                                            android.widget.Toast.LENGTH_SHORT
-                                        ).show()
-                                    } else {
-                                        // النقلة نفسها في `followUpAfterMiss` (زي
-                                        // `followUpAfterAttend`): `due + 1`، و`prevDate` التاريخ
-                                        // القديم، و`rolledAt` في نفس الـ`copy` عشان الترحيل
-                                        // التلقائي ماينقلهاش خطوة تانية نفس اليوم. الحكم في الكور
-                                        // عشان يتفحص من غير أندرويد.
-                                        state.repo.addFollowUp(
-                                            com.drbadr.myclinic.core.followUpAfterMiss(f, today, Instant.now())
-                                        )
-                                        state.bumpRevision()
-                                    }
-                                    }
+                                    onClick = { state.missFollowUp(ctx, f, today) }
                                 )
                                 // الإلغاء بيسأل الأول زي الصفحة: دوسة غلط على كلمة جنب
                                 // «حضر» كانت بتشيل متابعة المريض من غير رجعة.
-                                // «رجّعه النهاردة»: نفس شرط الصفحة (`fuUndoable`) — غياب
-                                // اتسجل النهاردة والميعاد اتنقل لبكره. بترجّع التاريخ
-                                // للنهاردة وتنقّص عدّاد الغياب.
-                                val undoable = !f.done && !f.cancelled &&
-                                    f.lastAction == com.drbadr.myclinic.core.FollowUp.MISSED &&
-                                    f.missedOn == today && f.due.isAfter(today)
-                                if (undoable) ActionChip(
+                                // «رجّعه النهاردة»: نفس الشرط في `followUpUndoable`.
+                                if (followUpUndoable(f, today)) ActionChip(
                                     text = "رجّعه النهاردة",
                                     ink = p.primaryDark, fill = p.primaryWeak, line = p.line,
                                     modifier = Modifier.padding(vertical = 3.dp),
-                                    onClick = {
-                                        state.repo.addFollowUp(
-                                            f.copy(
-                                                due = today,
-                                                missedCount = maxOf(0, f.missedCount - 1),
-                                                lastAction = com.drbadr.myclinic.core.FollowUp.RESTORED,
-                                                lastActionAt = Instant.now(),
-                                                missedOn = null,
-                                                prevDate = null,
-                                                // **العلامة بتتشال مع الرجوع**: `rolledAt` بتاعة
-                                                // «لم يحضر» كانت هتخلّي الترحيل التلقائي يتخطى
-                                                // المتابعة النهاردة وهي راجعة على النهاردة —
-                                                // يعني «رجّعه» تبقى نص رجوع.
-                                                rolledAt = null
-                                            )
-                                        )
-                                        state.bumpRevision()
-                                    }
+                                    onClick = { state.restoreFollowUpToday(f, today) }
                                 )
                                 ActionChip(
                                     text = "إلغاء المتابعة",
@@ -1053,15 +933,14 @@ fun HomeScreen(state: AppState) {
             title = { Text("إلغاء المتابعة") },
             text = {
                 Text(
-                    "تلغي المتابعة دي؟ مش هتظهر تاني في متابعات قريبة.",
+                    FOLLOW_UP_CANCEL_QUESTION,
                     style = TextStyle(fontSize = TS.body, color = p.text)
                 )
             },
             confirmButton = {
                 Button(onClick = {
-                    state.repo.addFollowUp(doomedFollowUp.copy(cancelled = true))
+                    state.cancelFollowUpNow(doomedFollowUp)
                     cancelFollowUp = null
-                    state.bumpRevision()
                 },
                     shape = dialogButtonShape()) { Text("الغي المتابعة") }
             },
@@ -1113,9 +992,8 @@ fun HomeScreen(state: AppState) {
                     if (d == null) {
                         fuError = "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
                     } else {
-                        state.repo.addFollowUp(editingFu.copy(due = d, note = fuNote.trim()))
+                        state.rescheduleFollowUp(editingFu, d, fuNote)
                         editFollowUp = null
-                        state.bumpRevision()
                     }
                 },
                     shape = dialogButtonShape()) { Text("حفظ") }
@@ -1157,14 +1035,8 @@ fun HomeScreen(state: AppState) {
     // بتفضل لأنها حساب، ودفعاتها مابتتلمسش.
     val doomed = bookingToDelete
     if (doomed != null) {
-        // **بندوّر بالطريقة اللي «حضر» بيكتب بيها فعلًا.** «حضر» بيحط معرّف المتابعة
-        // على **الحجز** (`followUpId`)، ومابيكتبش `bookingId` على المتابعة — فالبحث
-        // القديم (`followUps.filter { it.bookingId == doomed.id }`) كان بيرجع فاضي
-        // دايمًا، والحوار يقول «حجز عادي» ويخبّي الوعد اللي المسح بيعمله فعلًا.
-        val fromFollowUp = state.repo.followUps().firstOrNull { it.id == doomed.followUpId }
-            ?: state.repo.followUps().firstOrNull { it.bookingId == doomed.id }
-        val visitsFromIt = state.repo.visitsOf(doomed.patientId).filter { it.bookingId == doomed.id }
-        val paysOnThem = state.repo.paymentsOf(doomed.patientId).count { pay -> visitsFromIt.any { it.id == pay.visitId } }
+        // كلام الحوار وحسابه في `bookingDeleteLines` — نفس النص في الشاشتين.
+        val lines = bookingDeleteLines(state, doomed)
         GlassAlertDialog(
             destructive = true,
             onDismissRequest = { bookingToDelete = null },
@@ -1176,39 +1048,16 @@ fun HomeScreen(state: AppState) {
                         style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text)
                     )
                     Spacer(Modifier.height(8.dp))
-                    if (fromFollowUp != null) {
-                        Text(
-                            "الصف ده جاي من متابعة" +
-                                (if (fromFollowUp.note.isNotBlank()) " (" + fromFollowUp.note + ")" else "") +
-                                // **القاعدة اتغيّرت ٢٩/١٢ 17:15**: بترجع بتاريخ النهاردة
-                                // والأصل جنبه — الجملة القديمة («مستحقة زي ما كانت») بقت
-                                // تقول حاجة والتطبيق بيعمل حاجة تانية.
-                                " — لو مسحته: الحجز يتمسح من الطابور والعدّادات، والمتابعة ترجع لقايمة المتابعات بتاريخ النهاردة، وميعادها الأصلي يفضل مكتوب عليها.",
-                            style = TextStyle(fontSize = TS.meta, color = p.muted)
-                        )
-                    } else {
-                        Text(
-                            "هيتمسح خالص: هيخرج من طابور النهاردة، ومن العدّادات، ومن التقارير.",
-                            style = TextStyle(fontSize = TS.meta, color = p.muted)
-                        )
-                    }
-                    if (visitsFromIt.isNotEmpty()) {
+                    lines.forEach { line ->
+                        Text(line, style = TextStyle(fontSize = TS.meta, color = p.muted))
                         Spacer(Modifier.height(6.dp))
-                        Text(
-                            "الزيارة اللي اتسجلت منه بتفضل في سجل المريض — هي حساب، مش ميعاد." +
-                                (if (paysOnThem > 0) " وفيه " + Ar.count(paysOnThem, "مفيش دفعات", "دفعة واحدة متسجلة", "دفعتين متسجلتين", "دفعات متسجلة", "دفعة متسجلة") + " عليها، مش هتتمسح." else ""),
-                            style = TextStyle(fontSize = TS.meta, color = p.muted)
-                        )
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text("المريض ودفعاته ما بيتلمسوش.", style = TextStyle(fontSize = TS.meta, color = p.muted))
                 }
             },
             confirmButton = {
                 Button(onClick = {
-                    state.repo.deleteBooking(doomed.id)
+                    state.deleteBookingConfirmed(doomed)
                     bookingToDelete = null
-                    state.bumpRevision()
                 },
                     shape = dialogButtonShape()) { Text("امسح الحجز") }
             },

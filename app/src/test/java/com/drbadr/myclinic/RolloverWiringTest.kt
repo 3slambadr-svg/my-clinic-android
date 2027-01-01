@@ -54,6 +54,7 @@ class RolloverWiringTest {
     private fun flat(s: String): String = s.replace(Regex("\\s+"), " ").trim()
 
     private val screens = "src/main/java/com/drbadr/myclinic/ui/Screens.kt"
+    private val actions_kt = "src/main/java/com/drbadr/myclinic/ui/HomeActions.kt"
     private val app = "src/main/java/com/drbadr/myclinic/ui/App.kt"
     private val repo = "src/main/java/com/drbadr/myclinic/core/FirestoreRepo.kt"
     private val rollover = "src/main/java/com/drbadr/myclinic/core/Rollover.kt"
@@ -86,11 +87,14 @@ class RolloverWiringTest {
         // الحجوزات، مش طابور الرئيسية. اللي بيتحاكم هو المسار: أي DONE بيعدّي على حوار
         // الحساب قبل أي كتابة. الشرط القديم كان بيمنع ظهور الكلمة في الملف كله، فبقى
         // بيفشل على كود سليم — الفحص كان غلط مش الكود.
-        val move = flat(bodyOf(src, "fun moveBooking(b: com.drbadr.myclinic.core.Booking, next: String)"))
+        // **المنطق انتقل لـ`ui/HomeActions.kt`** (١/١): الشاشتين بتنادي نفس الدالة،
+        // فالفحص بقى على الدالة نفسها مش على جسم `HomeScreen`.
+        val actions = flat(source(actions_kt))
+        val move = flat(bodyOf(actions, "fun AppState.moveBooking(ctx: Context, b: Booking, next: String): Booking?"))
         assertTrue(
-            "«خلص» لازم يفتح حوار الحساب قبل أي كتابة",
-            // السلوك، مش اسم المتغير: أي مرشّح بيتحط في checkoutFor ثم رجوع قبل الكتابة.
-            Regex("BookingStatus\\.DONE\\)\\s*\\{\\s*checkoutFor\\s*=\\s*\\w+;\\s*return\\s*}").containsMatchIn(move)
+            "«خلص» لازم يرجّع الحجز للحساب قبل أي كتابة",
+            // السلوك، مش اسم المتغير: أي مرشّح بيرجع للشاشة تفتح بيه الحساب قبل الكتابة.
+            Regex("BookingStatus\\.DONE\\)\\s*return\\s+\\w+").containsMatchIn(move)
         )
     }
 

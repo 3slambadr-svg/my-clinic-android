@@ -73,7 +73,9 @@ class VoidedUiWiringTest {
 
     @Test
     fun `a miss goes through the core rule and the undo clears the roll mark`() {
-        val src = main("ui/Screens.kt")
+        // **الإجراءات انتقلت لـ`ui/HomeActions.kt`** (١/١): الشاشتين بتنادي نفس الدالة،
+        // والفحص بيتحاكم على مكان القاعدة الواحد.
+        val src = main("ui/HomeActions.kt")
         assertTrue(
             "«لم يحضر» بينادي `followUpAfterMiss`",
             src.contains("followUpAfterMiss(f, today, Instant.now())")

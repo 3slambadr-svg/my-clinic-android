@@ -75,20 +75,32 @@ import com.drbadr.myclinic.core.followupMissAllowed
 import com.drbadr.myclinic.core.newId
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.Avatar
+import com.drbadr.myclinic.ui.FOLLOW_UP_CANCEL_QUESTION
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.LineIcon
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.Palette
 import com.drbadr.myclinic.ui.Route
+import com.drbadr.myclinic.ui.attendFollowUp
+import com.drbadr.myclinic.ui.bookingDeleteLines
 import com.drbadr.myclinic.ui.bookings.CheckoutDialog
+import com.drbadr.myclinic.ui.cancelFollowUpNow
+import com.drbadr.myclinic.ui.deleteBookingConfirmed
 import com.drbadr.myclinic.ui.displayName
+import com.drbadr.myclinic.ui.followUpUndoable
+import com.drbadr.myclinic.ui.missFollowUp
+import com.drbadr.myclinic.ui.moveBooking
 import com.drbadr.myclinic.ui.openClinicWhatsApp
 import com.drbadr.myclinic.ui.patients.NewPatientDialog
 import com.drbadr.myclinic.ui.rememberKeptScroll
 import com.drbadr.myclinic.ui.rememberToday
+import com.drbadr.myclinic.ui.rescheduleFollowUp
+import com.drbadr.myclinic.ui.restoreFollowUpToday
 import com.drbadr.myclinic.ui.reminderText
 import com.drbadr.myclinic.ui.screenBottomInset
+import com.drbadr.myclinic.ui.skins.CardStyle
 import com.drbadr.myclinic.ui.skins.LocalSkin
+import com.drbadr.myclinic.ui.skins.SkinShadow
 import com.drbadr.myclinic.ui.skins.Skin
 import com.drbadr.myclinic.ui.skins.skinClickable
 import java.time.Instant
@@ -109,8 +121,10 @@ import java.time.LocalDate
  * `.card` حشو 13، عنوان 13.5/700، فراغ 9 · `.queue-row` فرق 9، حشو 9/0،
  * دائرة 26 (11/700)، اسم 12.5/700، سطر 10.5 · `.chip` حشو 4/8، 10/700 ·
  * `.person` حشو 10/12، فرق 10، أفاتار 36 · `.btn` حشو 10/14، 12.5/700 ·
- * `.btn-mini` حشو 6/10، 11/700 · الحواف: كارت/زر/شيبس لكل ثيم من متغيّرات
- * `--r-card/--r-btn/--r-chip`.
+ * `.btn-mini` حشو 6/10، 11/700.
+ *
+ * **الحواف مش هنا:** كلها من `SkinShapes` (`card`/`button`/`chip`)، والسكينات
+ * بتتولّد من المواصفة — فمفيش جدول أرقام تاني في الملف ده.
  *
  * **اللي مش في النموذج واتاخد من الشاشة الحالية (مش تخمين):**
  * - ارتفاع زرار الفعل 44dp: النموذج بيقول الشيبس 22، والشيبس مش زرار؛ التطبيق
@@ -131,34 +145,11 @@ import java.time.LocalDate
 // ١) التوكنز
 // ============================================================
 
-/** الحواف من متغيّرات النموذج: `--r-card` / `--r-btn` / `--r-chip` لكل ثيم. */
-private class ThGeo(
-    val card: Dp,
-    val button: Dp,
-    val chip: Dp,
-    /** الهيرو = `--r-card` في كل الثيمات (§3 في المواصفة). */
-    val hero: Dp,
-    /** التدرّج 120° (من أعلى اليمين) بدل 135° — §4. */
-    val heroFromTopRight: Boolean
-)
-
-private fun geoOf(skin: Skin): ThGeo = when (skin.id) {
-    "royal_gold" -> ThGeo(22.dp, 99.dp, 999.dp, 22.dp, heroFromTopRight = true)
-    "glass" -> ThGeo(24.dp, 18.dp, 14.dp, 24.dp, heroFromTopRight = true)
-    "bubbly" -> ThGeo(26.dp, 999.dp, 999.dp, 26.dp, heroFromTopRight = true)
-    "neon" -> ThGeo(6.dp, 6.dp, 4.dp, 6.dp, heroFromTopRight = true)
-    "minimal" -> ThGeo(12.dp, 10.dp, 8.dp, 12.dp, heroFromTopRight = false)
-    "brutal" -> ThGeo(4.dp, 2.dp, 2.dp, 4.dp, heroFromTopRight = false)
-    else -> ThGeo(
-        card = skin.shapes.card,
-        button = skin.shapes.chip,
-        chip = skin.shapes.chip,
-        hero = skin.shapes.card,
-        heroFromTopRight = false
-    )
-}
-
-/** جسم الشاشة: §1 — 12/14/20 وفرق 12، و«هادي» 16/16/22 وفرق 16. */
+/**
+ * جسم الشاشة: §1 — 12/14/20 وفرق 12، و«هادي» 16/16/22 وفرق 16.
+ *
+ * ده حشو تخطيط، مش توكن في `SkinShapes`، فمكانه هنا.
+ */
 private class ThBody(val top: Dp, val side: Dp, val bottom: Dp, val gap: Dp)
 
 private fun bodyOf(skin: Skin): ThBody =
@@ -187,7 +178,6 @@ private class ThType(private val fontScale: Float) {
     val statValue = s(19f)
     val bigMoney = s(21f)
     val num = s(11f)
-    val avatarInk = s(14f)
     val statTracking = (-0.2f / fontScale).sp
 }
 
@@ -204,7 +194,17 @@ private enum class Tone { NEUTRAL, GOOD, BAD, WARN, ACCENT }
  * `p.primaryDark` · good ← `p.ok` · bad ← `p.danger` · hero ← `Skin.hero`.
  */
 private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
-    val geo = geoOf(skin)
+    /**
+     * الحواف كلها من `SkinShapes` — مفيش جدول أرقام هنا.
+     *
+     * `button` اتضافت في `SkinShapes` (main 85a0a54fe) — الزر بياخدها، والشيبس
+     * بياخد `chip`، لأن النموذج بيفرّق بينهم (الزجاجي: زر 18 وشيبس 14).
+     */
+    val cardRadius: Dp = skin.shapes.card
+    val chipRadius: Dp = skin.shapes.chip
+    val btnRadius: Dp = skin.shapes.button
+    /** الهيرو = حافة الكارت في كل الثيمات (§3). */
+    val heroRadius: Dp = skin.shapes.card
     val body = bodyOf(skin)
     val ink = p.text
     val ink2 = p.muted
@@ -216,39 +216,17 @@ private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
     val hero = if (dark) (skin.heroDark ?: skin.hero) else skin.hero
     val cardFill = p.surface
 
-    /** حد الكارت: جريء 2px حبر، نيون أكسنت 30%، زجاجي أبيض 28%، والباقي خط الشعر. */
-    val cardBorderWidth: Dp = if (skin.id == "brutal") 2.dp else 1.dp
-    val cardBorderColor: Color = when (skin.id) {
-        "brutal" -> p.line
-        "neon" -> p.primary.copy(alpha = 0.30f)
-        "glass" -> p.glassSheen.copy(alpha = 0.28f)
-        else -> line
-    }
+    /** حد الكارت من الثيم: `SkinShapes.borderWidth` ولون حد الشعر (وإلا `p.line`). */
+    val cardBorderWidth: Dp = skin.shapes.borderWidth
+    val cardBorderColor: Color = line
 
-    /** الظل: جريء صلب بإزاحة 5، وهادي من غير ظل، والباقي ظل ملوّن ناعم. */
-    val shadowDp: Dp = when (skin.id) {
-        "royal_gold" -> 14.dp
-        "glass" -> 16.dp
-        "bubbly" -> 8.dp
-        "neon" -> 10.dp
-        else -> 10.dp
-    }
-    val shadowColor: Color = when (skin.id) {
-        "royal_gold" -> p.primary.copy(alpha = 0.45f)
-        "glass" -> p.glassShadow.copy(alpha = 0.35f)
-        "bubbly" -> p.primary.copy(alpha = 0.30f)
-        "neon" -> p.accent.copy(alpha = 0.35f)
-        else -> p.glassShadow.copy(alpha = 0.25f)
-    }
+    /**
+     * ظل الكارت من الثيم نفسه (`Skin.cardShadow`)، مش جدول هنا.
+     * `null` (هادي) = مفيش ظل · `cardStyle == HARD` (جريء) = ظل صلب بإزاحة.
+     */
+    val cardShadow: SkinShadow? = skin.cardShadow
+    val hardShadow: Boolean = skin.cardStyle == CardStyle.HARD
 
-    /** حد الهيرو: جريء 2px حبر، ذهبي 1px أبيض 28%، والباقي بدون. */
-    val heroBorderWidth: Dp = when (skin.id) {
-        "brutal" -> 2.dp
-        "royal_gold" -> 1.dp
-        else -> 0.dp
-    }
-    val heroBorderColor: Color =
-        if (skin.id == "brutal") p.line else p.glassSheen.copy(alpha = 0.28f)
 
     fun role(tone: Tone): Color = when (tone) {
         Tone.NEUTRAL -> p.text
@@ -259,12 +237,18 @@ private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
     }
 
     /** تعبئة إحصائية: النموذج «سطح + دور 14%»، وجريء سطح صريح. */
+    /**
+     * تعبئة الإحصائية: النموذج «سطح + دور 14%».
+     *
+     * استثناء «جريء» (`cardStyle == HARD`): كروته سطح أبيض صريح بحد ملوّن
+     * (`.t-brutal .stat.is-good { background: var(--surface) }`)، مش تعبئة ملوّنة.
+     */
     fun statFill(tone: Tone): Color =
-        if (skin.id == "brutal" || tone == Tone.NEUTRAL) p.surface
+        if (skin.cardStyle == CardStyle.HARD || tone == Tone.NEUTRAL) p.surface
         else lerp(p.surface, role(tone), 0.14f)
 
     fun statLine(tone: Tone): Color =
-        if (skin.id == "brutal") role(tone)
+        if (skin.cardStyle == CardStyle.HARD) role(tone)
         else if (tone == Tone.NEUTRAL) line
         else role(tone).copy(alpha = 0.45f)
 
@@ -281,8 +265,8 @@ private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
     fun chipInk(tone: Tone): Color =
         if (tone == Tone.NEUTRAL) ink2 else lerp(role(tone), ink, 0.15f)
 
-    /** حد شيبس جريء 2px زي `.t-brutal .chip { border-width: 2px }`. */
-    val chipBorderWidth: Dp = if (skin.id == "brutal") 2.dp else 1.dp
+    /** سُمك حد الشيبس من الثيم كمان (`SkinShapes.borderWidth`). */
+    val chipBorderWidth: Dp = skin.shapes.borderWidth
 }
 
 // ============================================================
@@ -291,23 +275,41 @@ private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
 
 /** ظل الكارت: جريء مستطيل صلب بإزاحة (`.card-shadow: 5px 5px 0`)، وهادي بلا ظل. */
 private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
-    if (th.skin.id == "brutal") return drawBehind {
-        val off = 5.dp.toPx()
+    val sh = th.cardShadow ?: return this
+    // «جريء» ظله صلب بإزاحة بدون تمويه (`.card-shadow: 5px 5px 0`) — بيتحسب بالرسم.
+    if (th.hardShadow) return drawBehind {
+        val off = sh.dp.dp.toPx()
         drawRoundRect(
-            color = th.p.glassShadow.copy(alpha = if (th.dark) 0.85f else 1f),
+            color = sh.color,
             topLeft = Offset(off, off),
             size = Size(size.width, size.height),
-            cornerRadius = CornerRadius(th.geo.card.toPx(), th.geo.card.toPx())
+            cornerRadius = CornerRadius(th.cardRadius.toPx(), th.cardRadius.toPx())
         )
     }
-    if (th.skin.id == "minimal") return this
     return shadow(
-        elevation = th.shadowDp,
+        elevation = sh.dp.dp,
         shape = shape,
         clip = false,
-        ambientColor = th.shadowColor,
-        spotColor = th.shadowColor
+        ambientColor = sh.color,
+        spotColor = sh.color
     )
+}
+
+/**
+ * خط الإضاءة الثابت فوق الكارت (`SkinGlass.cardTopLine`).
+ *
+ * النموذج بيرسم `inset 0 1px 0` — **خط ثابت، مش لمعة بتتحرك** (قرار ١/١): الزجاجي
+ * أبيض ٢٥٪، والذهبي ٦٪، والباقي `null` = مفيش خط.
+ */
+private fun Modifier.thSheen(th: Th): Modifier {
+    val ink = th.skin.glass.cardTopLine ?: return this
+    return drawBehind {
+        drawRect(
+            color = ink,
+            topLeft = Offset.Zero,
+            size = Size(size.width, 1.dp.toPx())
+        )
+    }
 }
 
 /** كارت: حشو 13، حافة `--r-card`، حد وظل الثيم (`.card` في النموذج). */
@@ -320,12 +322,13 @@ private fun ThCard(
     borderWidth: Dp = th.cardBorderWidth,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(th.geo.card)
+    val shape = RoundedCornerShape(th.cardRadius)
     Box(
         modifier.fillMaxWidth()
             .thCardShadow(th, shape)
             .clip(shape)
             .background(fill)
+            .thSheen(th)
             .border(borderWidth, borderColor, shape)
     ) {
         Column(Modifier.padding(13.dp), content = content)
@@ -335,7 +338,7 @@ private fun ThCard(
 /** شيبس حالة: حشو 4/8، 10/700 (`.chip`). */
 @Composable
 private fun ThChip(th: Th, t: ThType, text: String, tone: Tone) {
-    val shape = RoundedCornerShape(th.geo.chip)
+    val shape = RoundedCornerShape(th.chipRadius)
     Box(
         Modifier
             .clip(shape)
@@ -372,7 +375,7 @@ private fun ThMini(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(th.geo.chip)
+    val shape = RoundedCornerShape(th.chipRadius)
     val fill = if (filled) th.role(tone) else th.chipFill(tone)
     val ink = if (filled) th.p.onFill else th.chipInk(tone)
     val edge = if (filled) th.role(tone) else th.chipLine(tone)
@@ -426,13 +429,14 @@ private fun ThStat(
     tone: Tone,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(th.geo.card)
+    val shape = RoundedCornerShape(th.cardRadius)
     Box(
         modifier
             .heightIn(min = 85.dp)
             .thCardShadow(th, shape)
             .clip(shape)
             .background(th.statFill(tone))
+            .thSheen(th)
             .border(th.cardBorderWidth, th.statLine(tone), shape)
             .skinClickable { onClick() }
     ) {
@@ -476,14 +480,15 @@ private fun ThShortcut(
     label: String,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(th.geo.card)
-    val iconShape = RoundedCornerShape(th.geo.button + 2.dp)
+    val shape = RoundedCornerShape(th.cardRadius)
+    val iconShape = RoundedCornerShape(th.btnRadius + 2.dp)
     Column(
         modifier
             .heightIn(min = 78.dp)
             .thCardShadow(th, shape)
             .clip(shape)
             .background(th.cardFill)
+            .thSheen(th)
             .border(th.cardBorderWidth, th.cardBorderColor, shape)
             .skinClickable { onClick() }
             .padding(start = 4.dp, end = 4.dp, top = 11.dp, bottom = 9.dp),
@@ -516,8 +521,8 @@ private fun ThShortcut(
 @Composable
 private fun ThHero(th: Th, t: ThType, state: AppState, today: LocalDate) {
     val hero = th.hero
-    val shape = RoundedCornerShape(th.geo.hero)
-    val btnShape = RoundedCornerShape(th.geo.button)
+    val shape = RoundedCornerShape(th.heroRadius)
+    val btnShape = RoundedCornerShape(th.btnRadius)
     val btnBg = th.skin.heroButton?.bg ?: th.accent2
     val btnInk = th.skin.heroButton?.ink ?: th.p.onFill
     val shadowInk = hero.shadow
@@ -534,23 +539,28 @@ private fun ThHero(th: Th, t: ThType, state: AppState, today: LocalDate) {
             )
             .clip(shape)
             .drawBehind {
-                val brush = if (th.geo.heroFromTopRight)
+                // زاوية الثيم (`SkinHero.angleDeg`): في CSS الزاوية من فوق وبتلف مع
+                // عقارب الساعة، فاتجاه التدرّج = (sin θ, −cos θ). الطول = أطول مسافة
+                // على الاتجاه ده جوه الصندوق، عشان التدرّج يغطيه كله (مش 1px).
+                val rad = Math.toRadians(hero.angleDeg.toDouble())
+                val dx = kotlin.math.sin(rad).toFloat()
+                val dy = -kotlin.math.cos(rad).toFloat()
+                val span = kotlin.math.abs(size.width * dx) + kotlin.math.abs(size.height * dy)
+                val cx = size.width / 2f
+                val cy = size.height / 2f
+                drawRect(
                     Brush.linearGradient(
-                        listOf(hero.start, hero.end),
-                        start = Offset(size.width, 0f),
-                        end = Offset(0f, size.height)
+                        listOfNotNull(hero.start, hero.mid, hero.end),
+                        start = Offset(cx - dx * span / 2f, cy - dy * span / 2f),
+                        end = Offset(cx + dx * span / 2f, cy + dy * span / 2f)
                     )
-                else Brush.linearGradient(
-                    listOf(hero.start, hero.end),
-                    start = Offset(0f, 0f),
-                    end = Offset(size.width, size.height)
                 )
-                drawRect(brush)
             }
+            // حد الهيرو من الثيم (`SkinHero.border`/`borderWidthDp`): ذهبي 1px أبيض
+            // 28%، جريء 2px حبر، والباقي بدون.
             .then(
-                if (th.heroBorderWidth > 0.dp)
-                    Modifier.border(th.heroBorderWidth, th.heroBorderColor, shape)
-                else Modifier
+                hero.border?.let { Modifier.border(hero.borderWidthDp.dp, it, shape) }
+                    ?: Modifier
             )
     ) {
         Row(
@@ -576,9 +586,25 @@ private fun ThHero(th: Th, t: ThType, state: AppState, today: LocalDate) {
                     maxLines = 1
                 )
             }
+            val hb = th.skin.heroButton
             Box(
-                Modifier.clip(btnShape)
+                Modifier
+                    // ظل الزرار من الثيم (`SkinButton.shadow`) قبل القص عشان يبان بره.
+                    .then(
+                        if (hb?.shadow != null) Modifier.shadow(
+                            elevation = 8.dp,
+                            shape = btnShape,
+                            clip = false,
+                            ambientColor = hb.shadow,
+                            spotColor = hb.shadow
+                        ) else Modifier
+                    )
+                    .clip(btnShape)
                     .background(btnBg)
+                    .then(
+                        if (hb?.border != null)
+                            Modifier.border(1.dp, hb.border, btnShape) else Modifier
+                    )
                     .skinClickable { state.openNewBooking() }
                     .padding(horizontal = 15.dp, vertical = 10.dp)
             ) {
@@ -679,54 +705,14 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
     var editFollowUp by remember { mutableStateOf<FollowUp?>(null) }
     var checkoutFor by remember { mutableStateOf<Booking?>(null) }
 
-    // حركة الحالة: الكتابة بترجع تقرير، واللي مااتحركش بيقول إنه مااتحركش.
-    fun moveBooking(b: Booking, next: String) {
-        val fresh = state.repo.bookings().firstOrNull { it.id == b.id }
-        if (fresh == null) {
-            state.bumpRevision()
-            android.widget.Toast.makeText(
-                ctx, "الحجز اتشال — الصف بيتشال", android.widget.Toast.LENGTH_SHORT
-            ).show()
-            return
-        }
-        if (fresh.status != b.status) {
-            state.bumpRevision()
-            android.widget.Toast.makeText(
-                ctx, "الحجز اتغيّر من مكان تاني — الصف اتحدّث", android.widget.Toast.LENGTH_SHORT
-            ).show()
-            return
-        }
-        if (next == BookingStatus.DONE) {
-            checkoutFor = fresh
-            return
-        }
-        val ok = runCatching {
-            state.repo.setBookingStatus(b.id, next).state != com.drbadr.myclinic.core.WriteState.FAILED
-        }.getOrDefault(false)
-        state.bumpRevision()
-        if (!ok) android.widget.Toast.makeText(
-            ctx, "الحجز ماتحركش — جرّب تاني", android.widget.Toast.LENGTH_SHORT
-        ).show()
-    }
+    // **مفيش منطق هنا.** تحريك الحجز وأفعال المتابعة والمسح كلهم في
+    // `ui/HomeActions.kt` — نفس الدوال اللي `HomeScreen` بينادي عليها، عشان
+    // الإصلاح يوصل للشاشتين مرة واحدة.
 
-    Box(Modifier.fillMaxSize().background(p.bg)) {
-        // توهّج الخلفية من الثيم (§4): طبقة `radial-gradient` فوق لون الصفحة.
-        skin.bgGlow?.let { g ->
-            Box(
-                Modifier.fillMaxSize().drawBehind {
-                    drawRect(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                if (dark) g.colorDark else g.colorLight,
-                                Color.Transparent
-                            ),
-                            center = Offset(size.width * g.centerXPct, size.height * g.centerYPct),
-                            radius = size.maxDimension * g.radiusPct
-                        )
-                    )
-                }
-            )
-        }
+    // **الخلفية مش بتاعتي، خالص.** الشل بيرسم `GlassBackdrop` حوالين الشاشة، وهو
+    // اللي بيحوّل `Skin.bgGlow` لتدرّج الصفحة، وبيرجع لـ`p.bg` في الثيم اللي مالوش
+    // توهج (`26fa4d1`). فالشاشة شفافة: مفيش توهج مرتين، ومفيش لون صفحة بيغطي تدرّج الشل.
+    Box(Modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxSize()
                 .verticalScroll(rememberKeptScroll("themed:home:1"))
@@ -988,7 +974,10 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
                                         ThChip(th, t, BookingStatus.label(st), tone)
                                         if (next != null && state.identity.can("checkin")) ThMini(
                                             th, t, next.first, Tone.ACCENT
-                                        ) { moveBooking(b, next.second) }
+                                        ) {
+                                            state.moveBooking(ctx, b, next.second)
+                                                ?.let { checkoutFor = it }
+                                        }
                                         if (Wa.number(phone).isNotEmpty()) Box(
                                             Modifier.clip(RoundedCornerShape(8.dp))
                                                 .skinClickable {
@@ -1155,38 +1144,7 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
                                 ) {
                                     // «حضر»: المريض يدخل الطابور والمتابعة بتقفل.
                                     ThMini(th, t, "حضر", Tone.GOOD) {
-                                        val repo = state.repo
-                                        val live = repo.bookingsOn(today).firstOrNull {
-                                            it.patientId == f.patientId &&
-                                                it.status != BookingStatus.DONE &&
-                                                it.status != BookingStatus.CANCELLED
-                                        }
-                                        if (live == null) {
-                                            val fuService = repo.services()
-                                                .firstOrNull { it.name == "متابعة" }
-                                            val priceKnown =
-                                                fuService != null && fuService.price > 0.0
-                                            repo.addBooking(
-                                                Booking(
-                                                    id = newId("bk"),
-                                                    patientId = f.patientId,
-                                                    patientName = fuName,
-                                                    date = today,
-                                                    at = Instant.now(),
-                                                    isFollowUp = true,
-                                                    note = f.note,
-                                                    serviceName = "متابعة",
-                                                    price = if (priceKnown) fuService!!.price else 0.0,
-                                                    pricePending = !priceKnown,
-                                                    status = BookingStatus.ARRIVED,
-                                                    followUpId = f.id
-                                                )
-                                            )
-                                        } else if (live.status == BookingStatus.BOOKED) {
-                                            repo.setBookingStatus(live.id, BookingStatus.ARRIVED)
-                                        }
-                                        repo.addFollowUp(followUpAfterAttend(f, Instant.now()))
-                                        state.bumpRevision()
+                                        state.attendFollowUp(f, fuName, today)
                                     }
                                     // «لم يحضر»: الغياب بيتسجل والميعاد بيرجع لليوم اللي بعده.
                                     ThMini(
@@ -1194,38 +1152,13 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
                                         filled = false,
                                         enabled = canMiss
                                     ) {
-                                        if (!followupMissAllowed(f.due, today)) {
-                                            android.widget.Toast.makeText(
-                                                ctx,
-                                                "الميعاد لسه ${Fmt.date(f.due)} — الغياب بيتسجل يوم الميعاد",
-                                                android.widget.Toast.LENGTH_SHORT
-                                            ).show()
-                                        } else {
-                                            state.repo.addFollowUp(
-                                                followUpAfterMiss(f, today, Instant.now())
-                                            )
-                                            state.bumpRevision()
-                                        }
+                                        state.missFollowUp(ctx, f, today)
                                     }
-                                    // «رجّعه النهاردة»: نفس شرط الشاشة الحالية.
-                                    val undoable = !f.done && !f.cancelled &&
-                                        f.lastAction == FollowUp.MISSED &&
-                                        f.missedOn == today && f.due.isAfter(today)
-                                    if (undoable) ThMini(
+                                    // «رجّعه النهاردة»: نفس شرط الشاشة الحالية (`followUpUndoable`).
+                                    if (followUpUndoable(f, today)) ThMini(
                                         th, t, "رجّعه النهاردة", Tone.ACCENT, filled = false
                                     ) {
-                                        state.repo.addFollowUp(
-                                            f.copy(
-                                                due = today,
-                                                missedCount = maxOf(0, f.missedCount - 1),
-                                                lastAction = FollowUp.RESTORED,
-                                                lastActionAt = Instant.now(),
-                                                missedOn = null,
-                                                prevDate = null,
-                                                rolledAt = null
-                                            )
-                                        )
-                                        state.bumpRevision()
+                                        state.restoreFollowUpToday(f, today)
                                     }
                                     ThMini(
                                         th, t, "إلغاء المتابعة", Tone.NEUTRAL, filled = false
@@ -1320,18 +1253,19 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
     if (doomedFollowUp != null) {
         GlassAlertDialog(
             onDismissRequest = { cancelFollowUp = null },
+            // إلغاء المتابعة فعل هدّام — الحوار بيتلوّن أحمر (`e46300b`).
+            destructive = true,
             title = { Text("إلغاء المتابعة") },
             text = {
                 Text(
-                    "تلغي المتابعة دي؟ مش هتظهر تاني في متابعات قريبة.",
+                    FOLLOW_UP_CANCEL_QUESTION,
                     style = TextStyle(fontSize = 13.5.sp, color = p.text)
                 )
             },
             confirmButton = {
                 Button(onClick = {
-                    state.repo.addFollowUp(doomedFollowUp.copy(cancelled = true))
+                    state.cancelFollowUpNow(doomedFollowUp)
                     cancelFollowUp = null
-                    state.bumpRevision()
                 }) { Text("الغي المتابعة") }
             },
             dismissButton = {
@@ -1381,9 +1315,8 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
                     if (d == null) {
                         fuError = "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
                     } else {
-                        state.repo.addFollowUp(editingFu.copy(due = d, note = fuNote.trim()))
+                        state.rescheduleFollowUp(editingFu, d, fuNote)
                         editFollowUp = null
-                        state.bumpRevision()
                     }
                 }) { Text("حفظ") }
             },
@@ -1421,14 +1354,10 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
     // مسح حجز: نفس كلام الشاشة الحالية قبل المسح
     val doomed = bookingToDelete
     if (doomed != null) {
-        val fromFollowUp = state.repo.followUps().firstOrNull { it.id == doomed.followUpId }
-            ?: state.repo.followUps().firstOrNull { it.bookingId == doomed.id }
-        val visitsFromIt = state.repo.visitsOf(doomed.patientId)
-            .filter { it.bookingId == doomed.id }
-        val paysOnThem = state.repo.paymentsOf(doomed.patientId)
-            .count { pay -> visitsFromIt.any { it.id == pay.visitId } }
+        val lines = bookingDeleteLines(state, doomed)
         GlassAlertDialog(
             onDismissRequest = { bookingToDelete = null },
+            destructive = true,
             title = { Text("حذف الحجز") },
             text = {
                 Column {
@@ -1441,42 +1370,19 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
                         )
                     )
                     Spacer(Modifier.height(8.dp))
-                    if (fromFollowUp != null) {
+                    lines.forEach { line ->
                         Text(
-                            "الصف ده جاي من متابعة" +
-                                (if (fromFollowUp.note.isNotBlank()) " (" + fromFollowUp.note + ")" else "") +
-                                " — لو مسحته: الحجز يتمسح من الطابور والعدّادات، والمتابعة ترجع لقايمة المتابعات بتاريخ النهاردة، وميعادها الأصلي يفضل مكتوب عليها.",
+                            line,
                             style = TextStyle(fontSize = 10.sp, color = p.muted)
                         )
-                    } else {
-                        Text(
-                            "هيتمسح خالص: هيخرج من طابور النهاردة، ومن العدّادات، ومن التقارير.",
-                            style = TextStyle(fontSize = 10.sp, color = p.muted)
-                        )
-                    }
-                    if (visitsFromIt.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
-                        Text(
-                            "الزيارة اللي اتسجلت منه بتفضل في سجل المريض — هي حساب، مش ميعاد." +
-                                (if (paysOnThem > 0) " وفيه " + Ar.count(
-                                    paysOnThem, "مفيش دفعات", "دفعة واحدة متسجلة",
-                                    "دفعتين متسجلتين", "دفعات متسجلة", "دفعة متسجلة"
-                                ) + " عليها، مش هتتمسح." else ""),
-                            style = TextStyle(fontSize = 10.sp, color = p.muted)
-                        )
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "المريض ودفعاته ما بيتلمسوش.",
-                        style = TextStyle(fontSize = 10.sp, color = p.muted)
-                    )
                 }
             },
             confirmButton = {
                 Button(onClick = {
-                    state.repo.deleteBooking(doomed.id)
+                    state.deleteBookingConfirmed(doomed)
                     bookingToDelete = null
-                    state.bumpRevision()
                 }) { Text("امسح الحجز") }
             },
             dismissButton = {
