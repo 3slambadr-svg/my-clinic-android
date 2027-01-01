@@ -867,7 +867,10 @@ private fun TGhost(text: String, skin: Skin, modifier: Modifier = Modifier, onCl
 
 /** فعل نصي زي `.link`: بلا خلفية، حبر الأكسنت، ١١/٧٠٠. */
 @Composable
-private fun TLink(text: String, skin: Skin, onClick: () -> Unit, tone: Color? = null) {
+// `onClick` آخر برامتر: النداءات بتستخدم trailing lambda (`TLink("وصل", skin) { … }`)،
+// وطول ما `tone` بعدها الكومبايلر بيحط اللامدا في `tone` ويرمي
+// «No value passed for parameter onClick».
+private fun TLink(text: String, skin: Skin, tone: Color? = null, onClick: () -> Unit) {
     val p = LocalPalette.current
     Text(
         text,
