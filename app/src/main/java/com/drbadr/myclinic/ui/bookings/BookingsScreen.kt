@@ -1420,7 +1420,7 @@ private val CheckoutMethods = listOf(
  */
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-private fun BookingFormDialog(
+internal fun BookingFormDialog(
     state: AppState,
     day: LocalDate,
     editing: Booking?,
@@ -1867,7 +1867,7 @@ private fun BookingFormDialog(
 
 /** اختيار الخدمة من قايمة الأسعار أو خدمة بسعر مخصص — زي «اختار الخدمة» في القديم. */
 @Composable
-private fun ServicePickerDialog(
+internal fun ServicePickerDialog(
     state: AppState,
     canMoney: Boolean,
     onClose: () -> Unit,
@@ -1929,7 +1929,7 @@ private fun ServicePickerDialog(
  * هيظهر («26/12/2026»). مفيش أسماء شهور ومفيش لغة جهاز، ومفيش تقويم بيرسم الشهر.
  */
 @Composable
-private fun NumericDateDialog(
+internal fun NumericDateDialog(
     initial: LocalDate,
     onClose: () -> Unit,
     onPick: (LocalDate) -> Unit
@@ -1995,7 +1995,7 @@ private fun NumericDateDialog(
  * بنفس `Fmt.time` اللي الشاشة هتستخدمه، فاللي في المعاينة هو اللي هيتحفظ.
  */
 @Composable
-private fun TwelveHourTimeDialog(
+internal fun TwelveHourTimeDialog(
     hour24: Int,
     minute: Int,
     onClose: () -> Unit,
