@@ -49,3 +49,34 @@ for i in 1 2 3; do
   say "cold run $i: ${t:-not measured} ms"
   sleep 2
 done
+
+# ---------------------------------------------------------------------------------
+# **الإعدادات** (٢/١): الدكتور داس «الإعدادات» من قائمة «المزيد» والتطبيق جمّد ٧ ثواني.
+# الشاشة دي فيها منتقي الثيمات (`ThemeCard`) — ٨ كروت. القياس هنا: زمن أول فريم عند
+# الفتح المباشر على الشاشة، وستاك المين ثريد لو عدّى ٢ ثانية.
+#
+# الفتح المباشر بـ`--es clinic.route settings`: نفس المسار اللي الإشعار بيستخدمه
+# (`MainActivity.openFromNotification` → `state.open(Route.Settings)`)، و`--es skin`
+# بيحط الثيم قبل الرسم عشان نقيس نفس اللي الدكتور شايله.
+# ---------------------------------------------------------------------------------
+say ""
+say "== الإعدادات: زمن الفتح لكل ثيم =="
+for skin in default royal_gold glass brutal neon; do
+  for i in 1 2; do
+    adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+    adb logcat -c >/dev/null 2>&1
+    t=$(adb shell am start -W -n "$ACT" --es clinic.route settings --es skin "$skin" 2>>"$OUT/am.log" | tr -d '\r' | sed -n 's/^TotalTime: //p' | head -1)
+    say "settings open (skin=$skin) run $i: ${t:-not measured} ms"
+    sleep 2
+    adb logcat -d 2>/dev/null | grep -E "JANK\|phase=to-settings" | sed 's/^.*JANK|/JANK|/' | tail -1 | tee -a "$NUM"
+    if [ -n "${t:-}" ] && [ "$t" -gt 2000 ] 2>/dev/null; then
+      pid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}')
+      if [ -n "${pid:-}" ]; then
+        adb shell kill -3 "$pid" >/dev/null 2>&1
+        sleep 3
+        say "--- main thread stack (skin=$skin, ${t}ms) ---"
+        adb shell "cat /data/anr/traces.txt 2>/dev/null" | tr -d '\r' | sed -n '/"main"/,/^$/p' | head -45 | tee -a "$NUM"
+      fi
+    fi
+  done
+done
