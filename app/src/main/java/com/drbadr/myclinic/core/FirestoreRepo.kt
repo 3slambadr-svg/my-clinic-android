@@ -1281,11 +1281,14 @@ class FirestoreRepo(
         val before = followUpList[idx]
         followUpList[idx] = f
         val zone = ZoneId.systemDefault()
-        // «النهاردة» بتتاخد من وقت النقلة اللي حسبة `rolloverDue` كتبته في `rolledAt`، مش
-        // من ساعة الجهاز وقت الكتابة: الاتنين لازم يكونوا نفس اليوم، وإلا متابعة اتحسبت
-        // ١١:٥٩ بالليل واتكتبت ١٢:٠١ تتكتب مرتين.
+        // اليوم اللي النقلة محسوبة له هو `f.due` — اللي `rolloverDue` حسبه من يوم الترحيل —
+        // **مش** يوم مشتق من `rolledAt` في منطقة الجهاز. الاشتقاق التاني كان بيقسم النقلة
+        // على يومين لما الوقت يبقى قريب من منتصف الليل: ١٢:٠٥ بالقاهرة = ٢٢:٠٥ UTC امبارح،
+        // فجافا الهارنس (UTC) كانت بتقول «السحابة مش ورا» والمتابعة ماتتنقلش خالص
+        // (`roll.two_devices.followup_date` = 2026-12-31). على تليفونه المنطقة قاهرة،
+        // فالاشتقاق كان بيوافق اليوم بالغلط — يعني العيب كان مستخبي ورا التطابق ده.
         val at = f.rolledAt ?: Instant.now()
-        val today = at.atZone(zone).toLocalDate()
+        val today = f.due
         return rollGuarded(
             collection = "followups",
             id = f.id,

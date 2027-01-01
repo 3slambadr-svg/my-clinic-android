@@ -172,6 +172,11 @@ internal fun bookingRollFields(
  * `+1` مش `today` زي الحجز (قراره ٢٩/١٢: المتابعة اللي فاتت أسبوع بتفضل خطوة ورا كل يوم،
  * مش بتقفز لليوم في نقلة واحدة). والـ`rolledAt` المخزّن هو علامة «اتنقلت النهاردة»:
  * جهاز تاني بيقراه فيطلع قراره `null`، فاليوم اللي فيه خمس فتحات مايبقاش خمس نقلات.
+ *
+ * **`today` هنا هو اليوم اللي النقلة محسوبة له** — اللي `rolloverDue` اشتغل عليه — مش يوم
+ * بيتحسب تاني من ساعة الجهاز. الحارس بتاع «مرة واحدة في اليوم» بيقارن يوم `rolledAt`
+ * المخزّن مع يوم `at` بتاع **نفس** النقلة، والاتنين بيتقاسوا بنفس المنطقة، فمفيش يومين
+ * مختلفين لنقلة واحدة.
  */
 internal fun followUpRollFields(
     storedDue: LocalDate?,
@@ -187,7 +192,7 @@ internal fun followUpRollFields(
     if (storedDone || storedCancelled) return null
     if (storedDue == null) return null
     if (!storedDue.isBefore(today)) return null
-    if (storedRolledAt?.atZone(zone)?.toLocalDate() == today) return null
+    if (storedRolledAt?.atZone(zone)?.toLocalDate() == at.atZone(zone).toLocalDate()) return null
     return mapOf(
         "date" to storedDue.plusDays(1).toString(),
         "origDate" to (storedOrigDate ?: storedDue).toString(),
