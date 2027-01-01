@@ -82,7 +82,11 @@ val BubblySkin = Skin(
         border = null, shadow = Color(0x40000000)
     ),
     // النموذج: `--card-shadow` للنهار و`[data-mode=dark]` لليل — الأرقام منقولة بالحرف.
-    cardShadow = SkinShadow(14, 24, -22, Color(0x80783C28)),
+    cardShadow = SkinShadow(
+        14, 24, -22, Color(0x80783C28),
+        // النموذج بيكتب الطبقة المسطحة الأول: `0 6px 0 -2px rgba(255,107,87,.12)`.
+        over = SkinShadow(6, 0, -2, Color(0x1FFF6B57)),
+    ),
     cardShadowDark = SkinShadow(6, 0, -2, Color(0x40000000)),
     button = SkinButton(bg = Color(0xFFFF6B57), ink = Color(0xFFFFFFFF), border = null, shadow = Color(0x99B33C30), shadowKind = ButtonShadowKind.LIP, shadowDp = 4),
     cardFillAlpha = 1f,

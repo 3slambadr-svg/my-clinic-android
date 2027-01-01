@@ -345,6 +345,12 @@ private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
         val dy = sh.offsetY.dp.toPx()
         val pad = CardShadow.pad(blur, spread, dy)
         val img = CardShadow.of(w, h, r, blur, spread, dy, sh.color.toArgb())
+        // الطبقة اللي فوق (مَرِح نهارًا): نفس الرسم بأرقامها هي.
+        val overImg = sh.over?.let { o ->
+            CardShadow.of(
+                w, h, r, o.blur.dp.toPx(), o.spread.dp.toPx(), o.offsetY.dp.toPx(), o.color.toArgb()
+            ) to CardShadow.pad(o.blur.dp.toPx(), o.spread.dp.toPx(), o.offsetY.dp.toPx())
+        }
         drawIntoCanvas { canvas ->
             val outline = androidx.compose.ui.graphics.Path().apply {
                 addRoundRect(
@@ -357,6 +363,10 @@ private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
             // الظل مابيرسمش تحت الكارت نفسه (CSS كده): الفرق بيقصّ الداخل.
             canvas.clipPath(outline, androidx.compose.ui.graphics.ClipOp.Difference)
             drawImage(img, dstOffset = androidx.compose.ui.unit.IntOffset(-pad, -pad))
+            if (overImg != null) {
+                val (oimg, opad) = overImg
+                drawImage(oimg, dstOffset = androidx.compose.ui.unit.IntOffset(-opad, -opad))
+            }
             canvas.restore()
             // طبقة الحد `0 0 0 1px` (ذهبي غامق ونيون).
             val ring = sh.ring

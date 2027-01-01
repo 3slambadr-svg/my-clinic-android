@@ -176,6 +176,11 @@ data class SkinShadow(
     val color: Color,
     /** طبقة الحد `0 0 0 1px` — `null` = مفيش. */
     val ring: Color? = null,
+    /**
+     * الطبقة التانية اللي **فوق** الظل (النموذج بيكتبها الأول: مَرِح نهارًا
+     * `0 6px 0 -2px rgba(255,107,87,.12)` قبل ظل `0 14px 24px -22px`). `null` = مفيش.
+     */
+    val over: SkinShadow? = null,
 )
 
 /**
