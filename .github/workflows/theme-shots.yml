@@ -1,0 +1,171 @@
+name: theme-shots
+
+# **صور كل ثيم وفيديو الحركة، من APK موجود — من غير أي بناء.**
+#
+# الطلب (١/١): الرئيسية + الإعدادات لكل واحد من الست ثيمات، وفيديو ١٠–١٥ ثانية
+# لكل ثيم (تبديل تابات، فتح شاشة، رجوع) — من التطبيق الحقيقي على إيميوليتور api30.
+#
+# ليه من غير بناء: الصور مالهاش علاقة بالكود اللي اتغيّر النهاردة. بناء demo كل مرة
+# بياخد ٧ دقايق على الفاضي، والملف اللي عايزين نشوفه هو اللي الدكتور بيركّبه.
+#
+# إزاي بنجيب الـAPK:
+#   apk_artifact = "demo"  → أحدث APK ديمو متبني في المستودع (artifact)، بتنزيل
+#                            بالتوكن الداخلي. بيانات مخترعة، بيفتح من غير حساب.
+#   apk_artifact = ""      → بيحمّل apk_url (المنشور، افتراضيًا لينك التحميل).
+#                            **نسخة clinic مابتفتحش على إيميوليتور نضيف**: بتقف على
+#                            شاشة الدخول، والسكربت بيرجع NEEDS_LOGIN بدل ما يصور
+#                            شاشة الدخول ويسميها «الرئيسية».
+#
+# **المخرجات artifact جوه الرن بس — مفيش Release ومفيش لينك عام** (قرار ١/١):
+# ولا حتى للنسخة الديمو. اللي بيسحب النواتج محتاج توكن بصلاحية Actions:read.
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: 'APK تنزّله لو مفيش artifact'
+        required: false
+        default: 'https://clinic-bot.3slambadr.workers.dev/dl'
+      apk_artifact:
+        description: 'اسم artifact فيه APK (فاضي = استخدم apk_url)'
+        required: false
+        default: 'demo'
+      mode:
+        description: 'dark | light | both | diag (فاضي = .github/shots-mode.txt)'
+        required: false
+        default: ''
+      video_seconds:
+        description: 'طول فيديو كل ثيم بالثواني'
+        required: false
+        default: '14'
+  push:
+    branches: [ 'shots/**' ]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  capture:
+    name: themes on api30
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: theme-shots-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # الـAPK: من artifact (بتوكن المستودع) أو من لينك. الفحص إن الملف APK فعلًا
+      # قبل ما ننزل على الإيميوليتور — ملف HTML باسم .apk بيوقع الرن عند التركيب.
+      - name: Get the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_URL: ${{ inputs.apk_url || 'https://clinic-bot.3slambadr.workers.dev/dl' }}
+          APK_PATTERN: ${{ inputs.apk_artifact || 'demo' }}
+        run: |
+          set -euo pipefail
+          mkdir -p apk
+          if [ -n "$APK_PATTERN" ]; then
+            gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" > /tmp/arts.json
+            jq -r '.artifacts[] | select(.expired == false) | "\(.created_at)\t\(.id)\t\(.name)"' \
+              /tmp/arts.json | sort -r | grep -i -- "$APK_PATTERN" | head -5 || true
+            ID=$(jq -r --arg p "$APK_PATTERN" \
+              '[.artifacts[] | select(.expired == false) | select(.name | test($p; "i"))]
+               | sort_by(.created_at) | reverse | .[0].id // empty' /tmp/arts.json)
+            NAME=$(jq -r --arg p "$APK_PATTERN" \
+              '[.artifacts[] | select(.expired == false) | select(.name | test($p; "i"))]
+               | sort_by(.created_at) | reverse | .[0].name // empty' /tmp/arts.json)
+            if [ -z "$ID" ]; then
+              echo "::error::no artifact matching '$APK_PATTERN' — set apk_url instead"
+              exit 1
+            fi
+            echo "artifact: $NAME ($ID)"
+            curl -sSL -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${ID}/zip" \
+              -o /tmp/apk.zip
+            unzip -o -q /tmp/apk.zip -d apk
+          else
+            echo "downloading $APK_URL"
+            curl -sSL --max-time 180 "$APK_URL" -o apk/app.apk
+          fi
+          APK=$(find apk -name '*.apk' -size +1M | head -1 || true)
+          if [ -z "$APK" ]; then echo "::error::no APK in the download"; ls -la apk; exit 1; fi
+          unzip -l "$APK" | grep -q 'AndroidManifest.xml' || { echo "::error::$APK is not an APK"; exit 1; }
+          cp "$APK" apk/app.apk
+          ls -la apk/app.apk
+          echo "APK=$PWD/apk/app.apk" >> "$GITHUB_ENV"
+
+      # سطر واحد مقصود: الأكشن بينفّذ كل سطر لوحده بـ`sh -c`. الحكم على النتيجة
+      # من `verdict.txt` في خطوة بعد كده، مش من كود خروج الأكشن.
+      - name: Boot the emulator, shoot every theme
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          THEME_OUT: ${{ github.workspace }}/theme-shots
+          THEME_MODE: ${{ inputs.mode || '' }}
+          THEME_VIDEO_SECONDS: ${{ inputs.video_seconds || '14' }}
+          THEME_APK: ${{ github.workspace }}/apk/app.apk
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: >-
+            mkdir -p theme-shots; adb wait-for-device; python3 gate/theme_capture.py; echo "theme_capture exit=$?"
+
+      - name: What came out
+        if: always()
+        run: |
+          set -uo pipefail
+          ls -la theme-shots || true
+          echo "=== run.log (المسار خطوة بخطوة — ده اللي بيتشخّص منه) ==="
+          head -c 6000 theme-shots/run.log 2>/dev/null || echo "no run.log"
+          echo "=== run.log tail ==="
+          tail -n 25 theme-shots/run.log 2>/dev/null || true
+          echo "---"
+          cat theme-shots/verdict.txt 2>/dev/null || echo "no verdict.txt"
+          echo "---"
+          cat theme-shots/manifest.json 2>/dev/null | head -60 || true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: theme-shots-${{ github.sha }}
+          path: theme-shots
+          if-no-files-found: warn
+          retention-days: 14
+
+      # الفشل لازم يطلع أحمر: الأكشن بياكل كود الخروج، فالحكم من الملف.
+      - name: Fail when the frames are not there
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -s theme-shots/verdict.txt ]; then
+            echo "::error::no verdict.txt — the capture never finished"
+            exit 1
+          fi
+          if ! grep -q '^PASS' theme-shots/verdict.txt; then
+            echo "::error::$(cat theme-shots/verdict.txt)"
+            exit 1
+          fi
+          echo "$(cat theme-shots/verdict.txt)"
