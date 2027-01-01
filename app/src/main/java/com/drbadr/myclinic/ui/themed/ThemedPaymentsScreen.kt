@@ -385,9 +385,16 @@ fun ThemedPaymentsScreen(
     val couldNotRead = state.repo.couldNotRead()
     val todayTotals = remember(state.revision, refresh) { money.collectedOn(today) }
     val monthTotals = remember(state.revision, refresh) { money.collectedThisMonth(today) }
+    // **خريطة مرضى مرة واحدة، مش بحث لكل دفعة** (١/١، عطل «المدفوعات»):
+    // `repo.patient(id)` = `patientList.firstOrNull { it.id == id }` — **لفة كاملة على
+    // كل المرضى لكل نداء**. الشاشة كانت بتناديها **مرة لكل دفعة**، يعني
+    // O(الدفعات × المرضى) **على الـmain thread جوه الرسمة**. مع بيانات سنين
+    // (دفعات كتير × مرضى كتير) ده بيقفل الواجهة — وده اللي الدكتور شافه: «يقف
+    // ويقطع ويقفل». الخريطة بتخلّيها O(الدفعات + المرضى).
     val rows = remember(state.revision, refresh) {
+        val byId = state.repo.patients().associateBy { it.id }
         state.repo.payments()
-            .map { pay -> state.repo.patient(pay.patientId) to pay }
+            .map { pay -> byId[pay.patientId] to pay }
             .sortedByDescending { (_, pay) -> pay.at }
     }
     val recorded = rows.count { !it.second.isVoided }
