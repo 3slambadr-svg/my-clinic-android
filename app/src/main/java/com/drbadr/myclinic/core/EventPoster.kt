@@ -183,14 +183,20 @@ object EventPoster {
     private suspend fun userName(ctx: Context, uid: String): String {
         if (uid.isBlank() || !Cloud.isReady()) return ""
         names[uid]?.let { return it }
-        // **مفيش قراءة لمستند حد تاني** (القواعد الجديدة ١/١ ٦:٠٢ ص: قراءة `users`
-        // للأدمن أو صاحب المستند بس). قبل كده كان بيقرا مستند الدكتور عشان اسمه،
-        // فالمساعد كان بياخد permission-denied. الاسم بيجي من الجلسة لو ده أنا،
-        // وبيسيب فاضي لو حد تاني — إشعار من غير اسم أحسن من إشعار مرفوض.
+        // القواعد (١/١ ٦:٠٢ ص) بتسمح بقراءة `users/{uid}` **للأدمن** أو لصاحب المستند.
+        // فالأدمن بيقرا وبيجيب الاسم — والاسم ده هو «سجّله فلان» / «عدّله فلان» اللي
+        // الدكتور طلبه ٢٨/١٢، وكان اختفى لما القراءة اتشالت كلها (31e62e98).
+        // المساعد مابيقراش: القواعد بترفض له، والرفض كان بيوقّع الإشعار كله — فبيسيب
+        // الاسم فاضي زي دلوقتي، ومحدش بياخد permission-denied.
         return try {
             val mine = Cloud.auth().currentUser
             if (mine != null && mine.uid == uid) {
                 val n = (mine.displayName ?: "").trim()
+                if (n.isNotBlank()) { names[uid] = n; return n }
+            }
+            if (DeviceRegistry.role(ctx) == Role.ADMIN) {
+                val n = Cloud.db().document(Cloud.CLINIC_PATH).collection("users")
+                    .document(uid).get().await().getString("name").orEmpty()
                 if (n.isNotBlank()) { names[uid] = n; return n }
             }
             ""

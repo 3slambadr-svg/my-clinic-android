@@ -320,11 +320,16 @@ class SweepWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
 
     private fun me(): String = runCatching { Cloud.auth().currentUser?.uid.orEmpty() }.getOrDefault("")
 
-    // **مفيش قراءة لمستند حد تاني** (القواعد الجديدة ١/١ ٦:٠٢ ص): الاسم من الجلسة لو
-    // ده أنا، وإلا فاضي. قبل كده كانت بتقرا مستند الدكتور → permission-denied للمساعد.
+    // القواعد (١/١ ٦:٠٢ ص) بتسمح للأدمن يقرا `users/{uid}` — فالأدمن بيجيب الاسم،
+    // والمساعد بيسيبه فاضي (القواعد بترفض له، والرفض كان بيوقّع الإشعار كله).
+    // نفس تصليح `EventPoster.userName` بالحرف.
     private suspend fun userName(ctx: Context, uid: String): String = try {
         val mine = Cloud.auth().currentUser
-        if (mine != null && mine.uid == uid) (mine.displayName ?: "").trim() else ""
+        if (mine != null && mine.uid == uid) (mine.displayName ?: "").trim()
+        else if (DeviceRegistry.role(ctx) == Role.ADMIN) {
+            Cloud.db().document(Cloud.CLINIC_PATH).collection("users").document(uid)
+                .get().await().getString("name").orEmpty()
+        } else ""
     } catch (e: Exception) {
         ""
     }
