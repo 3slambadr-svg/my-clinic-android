@@ -59,6 +59,9 @@ val RoyalGoldSkin = Skin(
         shadowDp = 22, shadowAlpha = 0.26f, cardTopLine = Color(0x0FFFFFFF)
     ),
     bar = SkinBarColors(
+        // هالة التاب النشط من النموذج (`.t-gold .tab.is-on`)، بلون الأكسنت الذهبي
+        // `E0B85C` — نفس اللون اللي في `--accent` بتاع الثيم.
+        halo = Color(0xFFE0B85C),
         activePill = Color(0xFF1F1B14), activePillInk = Color(0xFFE0B85C),
         activePillBorder = Color(0xFFE0B85C), pillFill = Color(0xFF121116), pillFillDark = Color(0xFF121116)
     ),
