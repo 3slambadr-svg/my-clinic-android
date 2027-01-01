@@ -50,7 +50,7 @@ SKINS = [
 ]
 
 LOG = []
-STATE = {"pkg": "", "mode": "", "files": {}, "fail": [], "video": True}
+STATE = {"pkg": "", "mode": "", "files": {}, "hashes": {}, "fail": [], "video": True}
 
 
 def log(msg):
@@ -304,6 +304,7 @@ def shot(name, why=""):
     same = data == _LAST["data"]
     _LAST["data"] = data
     STATE["files"][name] = len(data)
+    STATE["hashes"][name] = hashlib.sha256(data).hexdigest()
     log("%s %d bytes%s" % (name, len(data), "  (IDENTICAL to the previous shot)" if same else ""))
     return True
 
@@ -402,16 +403,26 @@ def swipe_up(frac_from=0.78, frac_to=0.28, ms=420):
     time.sleep(0.7)
 
 
-def scroll_to_theme(max_swipes=16):
-    """كارت الثيم آخر الإعدادات قبل «منطقة خطر» — لازم ننزل له."""
+def chips_visible():
+    return find_node(SKINS[0][1]) is not None or find_node(SKINS[-1][1]) is not None
+
+
+def scroll_to_theme(max_swipes=18):
+    """كارت الثيم آخر الإعدادات قبل «منطقة خطر» — لازم ننزل له.
+
+    العنوان لوحده مش كفاية: الشيبس تحته ممكن تكون تحت حد الشاشة، والضغط على
+    تسمية مش باينة بيروح على حاجة تانية. فبنقف لما الشيبس نفسها تبان.
+    """
     for _ in range(max_swipes):
-        n = find_node("الثيم")
-        if n:
-            # الكارت ظهر؛ شوية كمان عشان الشيبس تحته تبان كاملة.
-            swipe_up(0.62, 0.42, 300)
+        if chips_visible():
             return True
+        if find_node("الثيم"):
+            swipe_up(0.58, 0.46, 260)
+            if chips_visible():
+                return True
+            continue
         swipe_up()
-    return False
+    return chips_visible()
 
 
 def skin_pref(pkg):
@@ -422,7 +433,8 @@ def skin_pref(pkg):
 
 
 def pick_skin(label, skin_id):
-    for _ in range(6):
+    """يختار الثيم ويشوف المحفوظ على الجهاز — دليل مش تخمين."""
+    for i in range(8):
         n = find_node(label)
         if n:
             sh("input", "tap", str(n["cx"]), str(n["cy"]))
@@ -433,7 +445,11 @@ def pick_skin(label, skin_id):
                 time.sleep(1.0)
                 continue
             return True
-        swipe_up(0.70, 0.45, 350)
+        # مش باينة: مرة لفوق ومرة لتحت — التمرير في اتجاه واحد بس بيعدّي الكارت.
+        if i % 2 == 0:
+            swipe_up(0.70, 0.48, 320)
+        else:
+            swipe_up(0.40, 0.62, 320)
     return False
 
 
@@ -599,8 +615,10 @@ def finish(ok, why):
     missing = [n for n in want if n not in STATE["files"]]
     too_small = [n for n in want if STATE["files"].get(n, 0) < 20000]
 
-    homes = [STATE["files"].get("skin-%s-home-dark.png" % s) for s, _ in SKINS]
-    identical = len(set([h for h in homes if h])) < len([h for h in homes if h])
+    key = "home-%s" % (modes[0])
+    homes = [STATE["hashes"].get("skin-%s-%s.png" % (s, key)) for s, _ in SKINS]
+    seen = [h for h in homes if h]
+    identical = len(set(seen)) < len(seen)
 
     if ok is None:
         ok = not missing and not too_small and not identical
