@@ -1488,20 +1488,28 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         // ١/١ ٥:٣٧ ص): لو عمل الباسورد من التطبيق، الويب مايطلبهوش، والعكس. القراءة
         // async، و`null` (مستند مش مقروء / نت وقع) = **مابنقفلش قدامه**.
         var pwdNeeded by remember(readyNow?.uid) { mutableStateOf(false) }
+        // «غيّر بعدين» اتضغط: الشاشة تختفي في الفتحة دي، وبترجع في أول فتحة جديدة.
+        var pwdSkipped by remember(readyNow?.uid) { mutableStateOf(false) }
         LaunchedEffect(readyNow?.uid, pwdTick) {
             val r = readyNow ?: return@LaunchedEffect
             val cloud = com.drbadr.myclinic.core.NewPasswordGate.done(r.uid)
-            pwdNeeded = when (cloud) {
-                true -> false
-                null -> false
-                false -> !com.drbadr.myclinic.core.NewPasswordGate.localDone(gateCtx, r.uid)
-            }
+            // القرار في دالة نقية في الكور عشان يتقاس في تست (`shouldShow`).
+            pwdNeeded = com.drbadr.myclinic.core.NewPasswordGate.shouldShow(
+                cloud,
+                com.drbadr.myclinic.core.NewPasswordGate.localDone(gateCtx, r.uid),
+                pwdSkipped || com.drbadr.myclinic.core.NewPasswordGate.deferred
+            )
         }
         if (readyNow != null && !BuildConfig.DEMO_MODE && pwdNeeded) {
             com.drbadr.myclinic.ui.auth.NewPasswordScreen(
                 email = readyNow.email,
                 uid = readyNow.uid,
-                onDone = { pwdTick++ }
+                onDone = { pwdTick++ },
+                onSkip = {
+                    com.drbadr.myclinic.core.NewPasswordGate.deferred = true
+                    pwdSkipped = true
+                    pwdTick++
+                }
             )
             return@MyClinicTheme
         }

@@ -50,7 +50,8 @@ import kotlinx.coroutines.launch
 fun NewPasswordScreen(
     email: String,
     uid: String,
-    onDone: () -> Unit
+    onDone: () -> Unit,
+    onSkip: () -> Unit
 ) {
     val p = LocalPalette.current
     val ctx = LocalContext.current
@@ -60,6 +61,8 @@ fun NewPasswordScreen(
     var confirm by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    // المخرج بيظهر **بعد فشل مش باسورد قديم غلط** وبس (`PasswordChange.skipAllowed`).
+    var canSkip by remember { mutableStateOf(false) }
 
     // **لوح زجاجي في نص الشاشة، مش صفحة** (الدكتور ١/١ ٥:٣٥ ص): «الصورة كانت صفحة
     // بيضا فاضية، مش شكل التطبيق». الخلفية بتتغطى بسحابة خفيفة، واللوح نفسه
@@ -88,12 +91,19 @@ fun NewPasswordScreen(
                     style = TextStyle(fontSize = TS.pageTitle, fontWeight = FontWeight.Bold, color = p.text)
                 )
                 Spacer(Modifier.height(14.dp))
-                Field("الباسورد القديم", old, { old = it; error = null }, password = true)
-                Field("الباسورد الجديد", fresh, { fresh = it; error = null }, password = true)
-                Field("تأكيد الباسورد", confirm, { confirm = it; error = null }, password = true)
+                Field("الباسورد القديم", old, { old = it; error = null; canSkip = false }, password = true)
+                Field("الباسورد الجديد", fresh, { fresh = it; error = null; canSkip = false }, password = true)
+                Field("تأكيد الباسورد", confirm, { confirm = it; error = null; canSkip = false }, password = true)
                 error?.let {
                     Spacer(Modifier.height(6.dp))
                     Text(it, style = TextStyle(fontSize = TS.secondary, color = p.danger))
+                }
+                // **مخرج لما التغيير يفشل لسبب مش باسورد قديم غلط** (١/١): الشاشة دي
+                // إجبارية، ولما التغيير فشل قفلت العيادة كلها. المخرج ده مايفتحش باب
+                // لحد مش عارف الباسورد، ومابيتحفظش — الشاشة بترجع في أول فتحة.
+                if (canSkip) {
+                    Spacer(Modifier.height(10.dp))
+                    com.drbadr.myclinic.ui.settings.GhostBtn("غيّر بعدين") { onSkip() }
                 }
                 Spacer(Modifier.height(12.dp))
                 PrimaryBtn(
@@ -116,6 +126,7 @@ fun NewPasswordScreen(
                             onDone()
                         } else {
                             error = res.message
+                            canSkip = res.canSkip
                         }
                     }
                 }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.drbadr.myclinic.BuildConfig
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -15,21 +16,80 @@ import kotlinx.coroutines.tasks.await
  */
 object PasswordChange {
 
-    data class Result(val ok: Boolean, val message: String?)
+    /**
+     * [canSkip] = مسموح يعدّي من غير ما يغيّر، **لما الفشل مش باسورد قديم غلط**.
+     * القفل الكامل وقّف العيادة ١/١: الشاشة إجبارية، ومالهاش مخرج، والتغيير فشل.
+     */
+    data class Result(val ok: Boolean, val message: String?, val canSkip: Boolean = false)
 
     suspend fun apply(email: String, old: String, fresh: String): Result {
         if (BuildConfig.DEMO_MODE) return Result(true, null)
+        val auth = FirebaseAuth.getInstance()
+        val user = auth.currentUser ?: return Result(false, "مش عارف الحساب — اقفل التطبيق وافتحه تاني")
+        // **الإيميل من الحساب نفسه لو الهوية مالهاش إيميل** (١/١، الدكتور اتحبس على
+        // شاشة الباسورد). `Identity.resolve` بيرجّع لصاحب العيادة إيميل فاضي
+        // (`Ready(uid, "", …)`) لما ميكونش له مستند عضوية، والشرط القديم كان بيتخطى
+        // الـreauthenticate عشان كده — فـ`updatePassword` بترجع `requires-recent-login`
+        // والرسالة العامة «مقدرتش أغيّر الباسورد دلوقتي» هي اللي بتظهر، من غير مخرج.
+        val mail = mailFor(email, user.email)
         return try {
-            val auth = FirebaseAuth.getInstance()
-            val user = auth.currentUser ?: return Result(false, "مش عارف الحساب — اقفل التطبيق وافتحه تاني")
-            if (email.isNotBlank()) {
-                user.reauthenticate(EmailAuthProvider.getCredential(email, old)).await()
+            reauth(user, mail, old)
+            try {
+                user.updatePassword(fresh).await()
+            } catch (e: Exception) {
+                // الجلسة قديمة رغم التأكيد الأول: تأكيد تاني ومحاولة واحدة أخيرة.
+                if (!recentLogin(e)) throw e
+                reauth(user, mail, old)
+                user.updatePassword(fresh).await()
             }
-            user.updatePassword(fresh).await()
             Result(true, null)
         } catch (e: Exception) {
-            Result(false, arabic(e))
+            // **كود الخطأ الحقيقي في سجل التطبيق** (١/١): الرسالة اللي بيشوفها الدكتور
+            // عربية ومختصرة بالقصد، والكود كان بيتشال — فالسؤال «إيه اللي حصل بالظبط»
+            // مكانش ليه جواب غير التخمين.
+            Diag.record(Guards.IDENTITY, codeOf(e), "تغيير الباسورد فشل")
+            Result(false, arabic(e), canSkip = skipAllowed(codeOf(e), e.message ?: ""))
         }
+    }
+
+    /**
+     * الإيميل اللي بيتأكد بيه: **إيميل الهوية، وإلا إيميل الحساب نفسه**.
+     *
+     * صاحب العيادة من غير مستند عضوية بياخد `Ready(uid, "", …)` من [Identity.resolve]،
+     * فإيميل الهوية بيبقى فاضي — والشرط القديم كان بيتخطى الـreauthenticate عشان كده.
+     */
+    fun mailFor(identityEmail: String?, accountEmail: String?): String =
+        (identityEmail ?: "").ifBlank { accountEmail ?: "" }
+
+    /**
+     * المخرج مسموح إلا لما الفشل معناه «الباسورد القديم غلط» — ساعتها الباب يتقفل،
+     * لأن المخرج بقى طريقة لدخول حد مش عارف الباسورد.
+     */
+    fun skipAllowed(code: String, raw: String = ""): Boolean {
+        val c = code.lowercase()
+        val r = raw.lowercase()
+        val wrong = c.contains("wrong-password") || c.contains("invalid-credential") ||
+            r.contains("wrong-password") || r.contains("invalid_login_credentials")
+        return !wrong
+    }
+
+    /** كود Firebase زي ما هو، أو نص الاستثناء لو مفيش كود — للسجل مش للشاشة. */
+    private fun codeOf(e: Exception): String {
+        val code = (e as? com.google.firebase.auth.FirebaseAuthException)?.errorCode ?: ""
+        return if (code.isNotBlank()) code else (e.message ?: e.javaClass.simpleName)
+    }
+
+    /** تأكيد الهوية بالباسورد القديم. إيميل فاضي = مفيش تأكيد ممكن، والمحاولة بتكمل. */
+    private suspend fun reauth(user: FirebaseUser, mail: String, old: String) {
+        if (mail.isBlank()) return
+        user.reauthenticate(EmailAuthProvider.getCredential(mail, old)).await()
+    }
+
+    private fun recentLogin(e: Exception): Boolean {
+        val code = (e as? com.google.firebase.auth.FirebaseAuthException)?.errorCode ?: ""
+        val raw = e.message ?: ""
+        return code.contains("requires-recent-login") || raw.contains("requires-recent-login") ||
+            raw.contains("CREDENTIAL_TOO_OLD_LOGIN_AGAIN")
     }
 
     /** رسالة واحدة بالعربي، من غير أي تفاصيل تقنية ومن غير أي حاجة عن مريض. */
@@ -43,6 +103,11 @@ object PasswordChange {
             code.contains("weak-password") -> "الباسورد الجديد ضعيف — جرّب واحد أقوى"
             code.contains("network") || raw.contains("network") -> "محتاج نت عشان الباسورد يتغيّر"
             code.contains("too-many-requests") -> "محاولات كتير — استنى شوية وجرّب تاني"
+            // **قبل كده كانت بتقع على الرسالة العامة**، والسبب الحقيقي كان بيتشال:
+            // الجلسة القديمة بترجع `requires-recent-login` ومحتاجة خروج ودخول، مش «جرّب تاني».
+            recentLogin(e) -> "الجلسة قديمة — اعمل خروج وادخل تاني وجرّب"
+            code.contains("operation-not-allowed") || code.contains("user-disabled") ->
+                "تغيير الباسورد مش متاح على الحساب ده"
             else -> "مقدرتش أغيّر الباسورد دلوقتي — جرّب تاني"
         }
     }
@@ -71,6 +136,20 @@ object NewPasswordGate {
      */
     @Volatile
     var forceForShot: Boolean = false
+
+    /**
+     * «غيّر بعدين» اتضغط في الفتحة دي. **مش على القرص بالقصد**: الشاشة ترجع في أول
+     * فتحة جديدة، والقفل مايتحوّلش لإعداد دائم من ضغطة واحدة.
+     */
+    @Volatile
+    var deferred: Boolean = false
+
+    /** قرار ظهور الشاشة — دالة نقية عشان تتقاس في تست من غير Firebase. */
+    fun shouldShow(cloud: Boolean?, localDone: Boolean, deferred: Boolean): Boolean = when (cloud) {
+        true -> false
+        null -> false
+        false -> !localDone && !deferred
+    }
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
