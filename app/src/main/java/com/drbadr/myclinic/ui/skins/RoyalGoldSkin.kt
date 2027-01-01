@@ -44,7 +44,7 @@ val RoyalGoldSkin = Skin(
         card = 22.dp, button = 99.dp, chip = 999.dp,
         bar = 999.dp, barItem = 499.dp,
         borderWidth = 1.dp, cardPadding = 13.dp,
-        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
+        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 84.dp, bodyGap = 12.dp,
         // النموذج ٢٢–٢٤٪ — كان ٥٧٪.
         hairline = Color(0x3BE0B85C)
     ),

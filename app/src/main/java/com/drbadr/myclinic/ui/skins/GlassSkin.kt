@@ -44,7 +44,7 @@ val GlassSkin = Skin(
         card = 24.dp, button = 18.dp, chip = 14.dp,
         bar = 22.dp, barItem = 16.dp,
         borderWidth = 1.dp, cardPadding = 13.dp,
-        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
+        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 84.dp, bodyGap = 12.dp,
         hairline = Color(0x92CDD8FF)
     ),
     cardStyle = CardStyle.GLASS,

@@ -44,7 +44,7 @@ val NeonSkin = Skin(
         card = 6.dp, button = 6.dp, chip = 4.dp,
         bar = 6.dp, barItem = 6.dp,
         borderWidth = 1.dp, cardPadding = 13.dp,
-        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
+        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 84.dp, bodyGap = 12.dp,
         hairline = Color(0x9A22E1FF)
     ),
     cardStyle = CardStyle.GLASS,

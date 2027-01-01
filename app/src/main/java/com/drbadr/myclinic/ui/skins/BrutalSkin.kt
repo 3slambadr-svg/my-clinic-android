@@ -44,7 +44,7 @@ val BrutalSkin = Skin(
         card = 4.dp, button = 2.dp, chip = 2.dp,
         bar = 2.dp, barItem = 4.dp,
         borderWidth = 2.dp, cardPadding = 13.dp,
-        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
+        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 84.dp, bodyGap = 12.dp,
         hairline = Color(0xFF0F0F0F)
     ),
     cardStyle = CardStyle.HARD,

@@ -44,7 +44,7 @@ val BubblySkin = Skin(
         card = 26.dp, button = 999.dp, chip = 999.dp,
         bar = 999.dp, barItem = 499.dp,
         borderWidth = 1.dp, cardPadding = 13.dp,
-        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
+        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 84.dp, bodyGap = 12.dp,
         // النموذج `rgba(255,107,87,.16)` — كان ٥٥٪ فالكروت كانت بتقرا «إطار» مش «شعرة».
         hairline = Color(0x29FF6B57)
     ),

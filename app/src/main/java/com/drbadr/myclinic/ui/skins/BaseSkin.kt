@@ -61,7 +61,7 @@ val BaseSkin = Skin(
         card = 18.dp, button = 14.dp, chip = 10.dp,
         bar = 0.dp, barItem = 0.dp,
         borderWidth = 1.dp, cardPadding = 16.dp,
-        bodyTop = 16.dp, bodySide = 16.dp, bodyBottom = 22.dp, bodyGap = 16.dp,
+        bodyTop = 16.dp, bodySide = 16.dp, bodyBottom = 84.dp, bodyGap = 16.dp,
         hairline = Color(0x1F0B5F58)
     ),
     cardStyle = CardStyle.FLAT,
