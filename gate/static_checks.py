@@ -1279,6 +1279,40 @@ def main():
           "every audit row names its writer, and the feed only runs on the manager's device"
           if not audit_why else "; ".join(audit_why))
 
+    # S34 مُرسل الإشعارات: مسار فايرستور الصح، والفشل مايسكتش
+    #
+    # ١/١/٢٠٢٧: صفر إشعارات من التطبيق لأسابيع. السبب كان سطر واحد في `queryNew`:
+    # `firestore()` بتحط `…/documents/` قبل المسار، والمسار كان بيبدأ بـ
+    # `projects/<id>/databases/(default)/documents/` كمان — فبقى مكرر، وفايرستور رد
+    # 400، والدالة رجعت []، والجولة عدّت كأن مفيش جديد. الاختبار اللي كان ناقص:
+    # مفيش حاجة بتقيس المُرسل، لأنه ملف Apps Script بره بناء أندرويد.
+    sender_path = os.path.join(root, "sender", "fcm-sender.gs")
+    sender_why = []
+    if not os.path.exists(sender_path):
+        sender_why.append("sender/fcm-sender.gs is gone")
+    else:
+        body = read(sender_path)
+        # أي نداء لـ`firestore()` بمسار بيبدأ بـprojects/ = الأساس بيتحط مرتين.
+        if re.search(r"firestore\(\s*'(?:GET|POST|DELETE|PATCH|PUT)'\s*,\s*'projects/", body):
+            sender_why.append("a firestore() call passes a path that already starts with projects/, so the base is doubled")
+        if ":runQuery'" not in body:
+            sender_why.append("no runQuery call at all")
+        # الشكل اللي وقع: المسار متبني من `parent` الكامل (فيه projects/…/documents/)
+        # و`firestore()` بتحط الأساس فوقه. ده بالظبط الـ400 اللي وقّف كل الإشعارات.
+        if re.search(r"firestore\(\s*'POST'\s*,\s*parent\b", body):
+            sender_why.append("the runQuery path is built from the full parent, so firestore() doubles projects/…/documents/")
+        if "parent:" not in body:
+            sender_why.append("runQuery carries no parent, so the collection cannot be resolved")
+        if "runQuery ' + collection + ' failed" not in body:
+            sender_why.append("a failed query is silent again: nothing is logged when the read fails")
+        if "seedCursors(props)" not in body:
+            sender_why.append("no first-run cursor seeding: a fresh install would push every old booking")
+        if "(row.createdAt || row.updatedAt)" not in body:
+            sender_why.append("eventId no longer matches EventLog.key (createdAt), so a booking is announced twice")
+    check("S34", "push_sender_reads_the_right_path", "PASS" if not sender_why else "FAIL",
+          "runQuery posts to clinics/main2:runQuery with a parent, and a failed read is logged"
+          if not sender_why else "; ".join(sender_why))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
