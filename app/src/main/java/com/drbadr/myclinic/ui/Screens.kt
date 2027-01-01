@@ -1,5 +1,7 @@
 package com.drbadr.myclinic.ui
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.luminance
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -363,14 +365,43 @@ fun HomeScreen(state: AppState) {
             // **الهيرو بيقرا من الثيم** (`Skin.hero`): التدرّج وحبره. الافتراضي هو نفس
             // الأخضر المكتوب هنا قبل كده بالحرف (0F766E → 0B6B63)، فمفيش تغيير بصري.
             val skinNow = com.drbadr.myclinic.ui.skins.LocalSkin.current
-            val hero = if (p.bg.luminance() < 0.35f)
-                (skinNow.heroDark ?: skinNow.hero) else skinNow.hero
+            val darkNow = p.bg.luminance() < 0.35f
+            val hero = if (darkNow) (skinNow.heroDark ?: skinNow.hero) else skinNow.hero
+            // نصف القطر من شكل الثيم — والموك-أب أرقامه هي نفس أرقام `shapes.card` لكل ثيم.
+            val heroShape = RoundedCornerShape(skinNow.shapes.card)
             Box(
-                Modifier.background(
-                    androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(hero.start, hero.end)
+                Modifier
+                    // ظل/وهج ناعم تحت الكارت — في الليل بيبقى وهج أفتح مش ظل غامق.
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = heroShape,
+                        clip = false,
+                        ambientColor = if (darkNow) (hero.shadowDark ?: hero.shadow) else hero.shadow,
+                        spotColor = if (darkNow) (hero.shadowDark ?: hero.shadow) else hero.shadow
                     )
-                )
+                    .clip(heroShape)
+                    // تدرّج 135°: الافتراضي في Compose من أعلى يسار لأسفل يمين.
+                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(hero.start, hero.end)))
+                    // شريط اللمعة فوق التدرّج وتحت النص (drawBehind بيترسم فوق الخلفية
+                    // وتحت المحتوى)، مركزه ٥٢٪ من العرض زي الموك-أب.
+                    .drawBehind {
+                        if (hero.sheenAlpha > 0f) {
+                            val bandW = hero.sheenWidthDp.dp.toPx()
+                            val cx = size.width * hero.sheenCenterPct
+                            drawRect(
+                                brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color.Transparent,
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = hero.sheenAlpha),
+                                        androidx.compose.ui.graphics.Color.Transparent
+                                    ),
+                                    start = androidx.compose.ui.geometry.Offset(cx - bandW, 0f),
+                                    end = androidx.compose.ui.geometry.Offset(cx + bandW, size.height)
+                                ),
+                                size = size
+                            )
+                        }
+                    }
             ) {
             Column(Modifier.padding(18.dp)) {
                 Text(

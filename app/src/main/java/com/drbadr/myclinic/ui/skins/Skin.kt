@@ -50,10 +50,20 @@ data class Skin(
  * غامق على الذهبي، فالثيم بيقول حبره بدل ما نفترض أبيض.
  */
 data class SkinHero(
-    val start: Color = Color(0xFF0F766E),
-    val end: Color = Color(0xFF0B6B63),
+    /** تدرّج 135° — من أعلى يسار (فاتح) لأسفل يمين (غامق). أرقام الموك-أب بالبكسل. */
+    val start: Color = Color(0xFF0D9185),
+    val end: Color = Color(0xFF0B615A),
     val onHero: Color = Color.White,
-    val dateInk: Color = Color(0xFFD7F4F0)
+    val dateInk: Color = Color.White,
+    /** شريط لمعة أبيض قطري عبر الكارت — ده اللي بيدّي إحساس الزجاج. */
+    val sheenAlpha: Float = 0.20f,
+    /** مركز اللمعة كنسبة من عرض الكارت (الموك-أب: ٥٢٪). */
+    val sheenCenterPct: Float = 0.52f,
+    /** عرض شريط اللمعة بوحدات التصميم. */
+    val sheenWidthDp: Int = 120,
+    /** ظل/وهج ناعم تحت الهيرو. */
+    val shadow: Color = Color(0xFFC2E1DF),
+    val shadowDark: Color? = null
 )
 
 /**
