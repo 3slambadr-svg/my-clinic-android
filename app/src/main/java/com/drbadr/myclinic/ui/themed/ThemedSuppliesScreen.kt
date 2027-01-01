@@ -759,7 +759,7 @@ private fun NoteCard(skin: Skin, line: String, onDismiss: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(line, Modifier.weight(1f), style = txt(11.5f), color = p.text)
-        TLink("تمام", skin, onDismiss)
+        TLink("تمام", skin, onClick = onDismiss)
     }
 }
 

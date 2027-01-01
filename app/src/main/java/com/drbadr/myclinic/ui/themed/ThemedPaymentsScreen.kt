@@ -281,13 +281,7 @@ private fun ThemedButton(
     Box(
         modifier
             .then(
-                if (shadowInk != null) Modifier.shadow(
-                    elevation = 8.dp,
-                    shape = shape,
-                    clip = false,
-                    ambientColor = shadowInk,
-                    spotColor = shadowInk
-                ) else Modifier
+                skinButtonShadow(if (kind == PayBtnKind.FILL) btn else null, shape)
             )
             .clip(shape)
             .background(bg)

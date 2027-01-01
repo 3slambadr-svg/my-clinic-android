@@ -666,13 +666,7 @@ private fun ThemedButton(
         modifier
             // ظل الزرار من الثيم قبل القص عشان يبان بره (زي الرئيسية و«الفواتير»).
             .then(
-                if (shadowInk != null) Modifier.shadow(
-                    elevation = 8.dp,
-                    shape = shape,
-                    clip = false,
-                    ambientColor = shadowInk,
-                    spotColor = shadowInk
-                ) else Modifier
+                skinButtonShadow(if (accent) btn else null, shape)
             )
             .clip(shape)
             .background(bg)

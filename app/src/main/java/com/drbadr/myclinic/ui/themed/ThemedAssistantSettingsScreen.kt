@@ -216,7 +216,10 @@ fun ThemedAssistantSettingsScreen(
  * أرقام الشاشة — كلها من `SkinShapes`: نصف قطر الزر (`button`)، وحشو الجسم
  * (`bodyTop`/`bodySide`/`bodyBottom`) ومسافته (`bodyGap`). مفيش رقم مكتوب هنا.
  */
-private data class ThmNumbers(
+// `internal` مش `private`: الدوال اللي بتاخدها پاراميتر (`SyncCard` و`PasswordCard`
+// و`SecurityCard` و`QrCard`) `internal` لأن شاشة الإعدادات بتتنادى عليها، والكومبايلر
+// بيرفض إن دالة `internal` تكشف نوع `private-in-file`.
+internal data class ThmNumbers(
     val btnR: Dp,
     val bodyH: Dp,
     val bodyTop: Dp,
