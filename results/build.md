@@ -1,8 +1,8 @@
 # Build
 
-- commit: a9d6e7c9766f1b819c501e4fdde4e2fc89a13ec2
-- run: 53161494296
-- at: 2027-01-01T15:56:24Z
+- commit: 3864b0c1409e49346940a81719217b91bbe22587
+- run: 53162097144
+- at: 2027-01-01T16:02:28Z
 - result: failure
 
 ```
@@ -49,16 +49,9 @@ e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedAssistantSettingsScreen.kt:965:5 Function 'internal' exposes its 'private-in-file' parameter type 'ThmNumbers'.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedAssistantSettingsScreen.kt:1027:5 Function 'internal' exposes its 'private-in-file' parameter type 'ThmNumbers'.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedAssistantSettingsScreen.kt:1240:5 Function 'internal' exposes its 'private-in-file' parameter type 'ThmNumbers'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPrescriptionScreen.kt:1193:27 Unresolved reference 'Palette'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPrescriptionScreen.kt:1193:49 Unresolved reference 'Color'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPrescriptionScreen.kt:1194:7 Unresolved reference 'surface'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPrescriptionScreen.kt:1194:30 Unresolved reference 'surface'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPrescriptionScreen.kt:1200:44 Unresolved reference 'Color'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPrescriptionScreen.kt:1205:24 Argument type mismatch: actual type is 'kotlin.Any', but 'androidx.compose.ui.graphics.Color' was expected.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPrescriptionScreen.kt:1206:21 Argument type mismatch: actual type is 'kotlin.Any', but 'androidx.compose.ui.graphics.Color' was expected.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSuppliesScreen.kt:762:29 Argument type mismatch: actual type is 'kotlin.Function0<kotlin.Unit>', but 'androidx.compose.ui.graphics.Color?' was expected.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSuppliesScreen.kt:762:29 No value passed for parameter 'onClick'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798818944164.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798819318436.json
 
 FAILURE: Build failed with an exception.
 
@@ -267,6 +260,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 42s
+BUILD FAILED in 32s
 29 actionable tasks: 11 executed, 18 from cache
 ```
