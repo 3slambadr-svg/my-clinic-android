@@ -1,7 +1,6 @@
 package com.drbadr.myclinic.ui.settings
 
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.verticalScroll
@@ -21,7 +20,7 @@ import com.drbadr.myclinic.ui.screenBottomInset
 @Composable
 fun QrDownloadPage(state: AppState) {
     val ctx: Context = LocalContext.current
-    val say: (String) -> Unit = { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
+    val say: (String) -> Unit = { msg -> com.drbadr.myclinic.ui.FloatToast.show(ctx, msg) }
     Column(
         Modifier.fillMaxSize()
             .verticalScroll(rememberKeptScroll("qrpage:1"))
