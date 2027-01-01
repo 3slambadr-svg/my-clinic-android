@@ -68,7 +68,10 @@ import com.drbadr.myclinic.core.stampForEntry
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import com.drbadr.myclinic.core.PeriodTotals
 
 /**
  * المدفوعات — SPEC 4.6 و5.9.
@@ -113,8 +116,23 @@ fun PaymentsScreen(state: AppState) {
     // «مفيش نت ومفيش حاجة محفوظة» مش «بيتم التحميل»: القايمة الفاضية في الحالة دي
     // معناها إننا ماقرأناش، مش إن العيادة فاضية.
     val couldNotRead = state.repo.couldNotRead()
-    val todayTotals = remember(state.revision, refresh) { money.collectedOn(today) }
-    val monthTotals = remember(state.revision, refresh) { money.collectedThisMonth(today) }
+    // **الحسبة الكبيرة بره الـmain thread** (٢/١، بعد ما «سجل الأخطاء» رجع فاضي فطلع
+    // إن العطل تعليق مش استثناء): `collectedOn` + `collectedThisMonth` كانوا بيلفّوا على
+    // كل زيارات ودفعات ومصروفات العيادة **مرتين** جوه الرسمة، و`piasters` بتعمل
+    // `BigDecimal` لكل مبلغ. دلوقتي: نسخة من القوائم على الـmain (رخيصة)، والحساب لفة
+    // واحدة على `Dispatchers.Default`. الشاشة تقول «…» لحد ما تجهز.
+    var totals by remember(state.revision, refresh) { mutableStateOf<Pair<PeriodTotals, PeriodTotals>?>(null) }
+    LaunchedEffect(state.revision, refresh, ready) {
+        if (!ready) return@LaunchedEffect
+        val visits = state.repo.visits()
+        val payments = state.repo.payments()
+        val expenses = state.repo.expenses()
+        totals = withContext(Dispatchers.Default) {
+            money.dayAndMonthTotals(visits, payments, expenses, today)
+        }
+    }
+    val todayTotals = totals?.first
+    val monthTotals = totals?.second
     // **السطور من الدفعات، مش من المرضى.** كانت `patients().flatMap { paymentsOf(...) }`،
     // و`patients()` بترجع فاضية لما القراية تفشل بكاش فاضي — فدفعة في الطابور مالهاش
     // سطر خالص وهي على الجهاز، والدكتور يسجلها تاني. الاسم بيتجاب من ملف المريض،
@@ -162,19 +180,19 @@ fun PaymentsScreen(state: AppState) {
         PaymentBox {
             Text("تحصيل النهاردة", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (ready) money.text(todayTotals.collected) else "…",
+                if (ready && todayTotals != null) money.text(todayTotals.collected) else "…",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
-            Text(if (ready) Ar.payments(todayTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready && todayTotals != null) Ar.payments(todayTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
         }
         PaymentBox {
             Text("تحصيل الشهر", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (ready) money.text(monthTotals.collected) else "…",
+                if (ready && monthTotals != null) money.text(monthTotals.collected) else "…",
                 style = MaterialTheme.typography.titleLarge
             )
-            Text(if (ready) Ar.payments(monthTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready && monthTotals != null) Ar.payments(monthTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
         }
 
         PaymentBox {

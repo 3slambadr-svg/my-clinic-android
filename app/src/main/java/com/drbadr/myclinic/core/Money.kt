@@ -829,6 +829,63 @@ class Money(private val repo: ClinicRepo) {
     fun collectedThisMonth(today: LocalDate = LocalDate.now()): PeriodTotals =
         periodTotals(monthStart(today), today)
 
+    /**
+     * مجاميع النهاردة والشهر في **لفة واحدة** على قوائم جاهزة (٢/١).
+     *
+     * شاشة المدفوعات كانت بتنادي `collectedOn` و`collectedThisMonth` ورا بعض جوه الرسمة:
+     * مرتين على كل الزيارات وكل الدفعات وكل المصروفات من أول تاريخ العيادة، و`piasters`
+     * بتعمل `BigDecimal` لكل مبلغ — على الـmain thread. الدالة دي بتقرا قوائم بتوصلها
+     * (نسخة اتاخدت على الـmain، رخيصة) فتقدر تشتغل على `Dispatchers.Default`.
+     *
+     * نفس قواعد [periodTotals] بالحرف: الملغاة مش فلوس، والصفر مش دفعة، والزيارة في
+     * تاريخها والدفعة في تاريخها والمصروف في تاريخه.
+     */
+    fun dayAndMonthTotals(
+        visits: List<Visit>,
+        payments: List<Payment>,
+        expenses: List<Expense>,
+        today: LocalDate = LocalDate.now()
+    ): Pair<PeriodTotals, PeriodTotals> {
+        val from = monthStart(today)
+        var dayCharged = 0L
+        var dayCollected = 0L
+        var dayExpenses = 0L
+        var dayCount = 0
+        var monthCharged = 0L
+        var monthCollected = 0L
+        var monthExpenses = 0L
+        var monthCount = 0
+        for (v in visits) {
+            val d = v.at.atZone(zone).toLocalDate()
+            if (d.isBefore(from) || d.isAfter(today)) continue
+            val c = chargeOf(v)
+            monthCharged += c
+            if (d == today) dayCharged += c
+        }
+        for (p in payments) {
+            if (p.isVoided) continue
+            val d = p.at.atZone(zone).toLocalDate()
+            if (d.isBefore(from) || d.isAfter(today)) continue
+            val amount = piasters(p.amount)
+            if (amount <= 0L) continue
+            monthCollected += amount
+            monthCount++
+            if (d == today) {
+                dayCollected += amount
+                dayCount++
+            }
+        }
+        for (e in expenses) {
+            val d = e.at.atZone(zone).toLocalDate()
+            if (d.isBefore(from) || d.isAfter(today)) continue
+            val amount = piasters(e.amount)
+            monthExpenses += amount
+            if (d == today) dayExpenses += amount
+        }
+        return PeriodTotals(dayCharged, dayCollected, dayExpenses, dayCount) to
+            PeriodTotals(monthCharged, monthCollected, monthExpenses, monthCount)
+    }
+
     // ---------- كشف الحساب ----------
 
     /**
