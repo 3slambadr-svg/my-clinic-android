@@ -1242,6 +1242,57 @@ fun main() {
     net.connected = false
     InstantPoll.transport = { }
 
+    // ---------------------------------------------------------------- ROLL
+    // الترحيل: جهازين على نفس المستند (١/١). كل جهاز بيرحّل لوحده بعلامة محلية، والكتابة
+    // كانت بتاخد تاريخ محسوب على **مرآة الجهاز** — فجهازين = كتابتين، والتاني بيقدّم
+    // الحجز خطوة زيادة أو بيرجّعه ورا. الفحص بيحط جهازين قدام نفس السحابة ويتأكد إن
+    // النتيجة نقلة واحدة، والفلوس ما اتلمستش.
+    hdr("ROLL", "two devices roll the same booking and follow-up against one cloud")
+    FakeServer.reset(); Outbox.clear()
+    val rollDay = LocalDate.of(2027, 1, 1)
+    val rollAt = Instant.parse("2026-12-31T22:05:00Z")   // ١٢:٠٥ بالليل بتوقيت القاهرة
+    FakeServer.docs["$CLINIC/bookings/bk-r"] = mutableMapOf(
+        "patientId" to "p1", "patientName" to "سارة", "date" to "2026-12-31",
+        "time" to "10:00", "at" to "2026-12-31T08:00:00Z", "price" to 300.0,
+        "status" to "booked", "rollCount" to 0, "serviceName" to "حشو"
+    )
+    FakeServer.docs["$CLINIC/followups/fu-r"] = mutableMapOf(
+        "patientId" to "p1", "patientName" to "سارة", "date" to "2026-12-31",
+        "note" to "مراجعة", "done" to false, "cancelled" to false, "rollCount" to 0
+    )
+    val dev1 = FirestoreRepo("uid-doctor", readOnly = false)
+    val dev2 = FirestoreRepo("uid-doctor", readOnly = false)
+    dev1.loadAll { _, _ -> }
+    dev2.loadAll { _, _ -> }
+    // المرآتين شافوا الحجز والمتابعة **قبل** أي نقلة
+    val mirror1 = dev1.bookings().first { it.id == "bk-r" }
+    val mirror2 = dev2.bookings().first { it.id == "bk-r" }
+    val fu1 = dev1.followUps().first { it.id == "fu-r" }
+    val fu2 = dev2.followUps().first { it.id == "fu-r" }
+    applyRollover(dev1, rolloverDue(listOf(mirror1), listOf(fu1), rollDay, rollAt))
+    applyRollover(dev2, rolloverDue(listOf(mirror2), listOf(fu2), rollDay, rollAt.plusSeconds(3)))
+    val rolledB = FakeServer.docs["$CLINIC/bookings/bk-r"]
+    val rolledF = FakeServer.docs["$CLINIC/followups/fu-r"]
+    pcheck("roll.two_devices.booking_date", rolledB?.get("date")?.toString() ?: "MISSING", "2027-01-01")
+    pcheck("roll.two_devices.booking_count", (rolledB?.get("rollCount") as? Number)?.toInt().toString(), "1")
+    pcheck("roll.two_devices.booking_price_kept", (rolledB?.get("price") as? Number)?.toInt().toString(), "300")
+    pcheck("roll.two_devices.followup_date", rolledF?.get("date")?.toString() ?: "MISSING", "2027-01-01")
+    pcheck("roll.two_devices.followup_count", (rolledF?.get("rollCount") as? Number)?.toInt().toString(), "1")
+
+    // وجهاز مرآته قديمة (شايف ٢٠/١٢ والسحابة على ٥/١) مايرجّعش الميعاد ورا
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.docs["$CLINIC/followups/fu-w"] = mutableMapOf(
+        "patientId" to "p1", "patientName" to "سارة", "date" to "2027-01-05",
+        "note" to "مراجعة", "done" to false, "cancelled" to false, "rollCount" to 6
+    )
+    val staleDev = FirestoreRepo("uid-doctor", readOnly = false)
+    staleDev.loadAll { _, _ -> }
+    val staleFu = staleDev.followUps().first { it.id == "fu-w" }
+    // المرآة القديمة: الميعاد ٢٠/١٢ (زي ما الجهاز فاكره من أسبوع)
+    applyRollover(staleDev, rolloverDue(emptyList(), listOf(staleFu.copy(due = LocalDate.of(2026, 12, 20))), rollDay, rollAt))
+    val rewound = FakeServer.docs["$CLINIC/followups/fu-w"]
+    pcheck("roll.stale_mirror.no_rewind", rewound?.get("date")?.toString() ?: "MISSING", "2027-01-05")
+
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
 

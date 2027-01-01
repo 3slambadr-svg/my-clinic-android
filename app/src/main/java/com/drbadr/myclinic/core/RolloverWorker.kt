@@ -86,5 +86,16 @@ object RolloverSchedule {
         prefs(ctx).edit().putString(K_DONE, today).apply()
     }
 
+    /**
+     * شيل علامة «اترحّل النهاردة».
+     *
+     * ليه: العلامة معناها «اليوم خلص». لو الجولة فشلت في نص اليوم (الشبكة قطعت، أو الحجز
+     * نفسه لسه في الطابور)، اليوم مايبقاش خلص فعلًا — والعلامة كانت بتقفله لباقي اليوم
+     * والحجوزات تفضل على تاريخ إمبارح لحد بكره. النداء من مسار الفشل في [FirestoreRepo].
+     */
+    fun clearDone(ctx: Context) {
+        prefs(ctx).edit().remove(K_DONE).apply()
+    }
+
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

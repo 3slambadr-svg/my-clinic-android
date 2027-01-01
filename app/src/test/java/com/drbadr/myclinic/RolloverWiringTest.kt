@@ -163,13 +163,26 @@ class RolloverWiringTest {
 
     @Test
     fun rolloverWritesThePageFieldsOnly() {
+        // (١/١) المسار بقى transaction: الحقول اللي النقلة بتغيّرها بس، والقرار من
+        // المستند اللي في السحابة (`bookingRollFields`) مش من مرآة الجهاز. السلوك
+        // اللي الفحص ده بيحرسه هو **الكتابة الجزئية**: الكتابة الكاملة بترجّع حجز
+        // متمسوح وبتمسح createdAt وأي دفعة اتكتبت في نفس اللحظة.
         val booking = flat(bodyOf(source(repo), "override fun rollBooking(b: Booking): WriteReceipt"))
-        assertTrue("التحويل بيكتب بـupdate() مش كتابة كاملة", booking.contains("patchExisting("))
-        assertFalse("الكتابة الكاملة بترجّع حجز متمسوح وبتمسح createdAt", booking.contains("write(\"bookings\""))
+        assertTrue("النقل بيمشي على المسار المحروس", booking.contains("rollGuarded("))
+        assertTrue("والقرار من حقول السحابة", booking.contains("bookingRollFields("))
+        assertFalse("مفيش كتابة كاملة للحجز", booking.contains("write(\"bookings\""))
+        assertFalse("ومفيش update من المرآة", booking.contains("patchExisting(\"bookings\""))
 
         val followUp = flat(bodyOf(source(repo), "override fun rollFollowUp(f: FollowUp): WriteReceipt"))
-        assertTrue("نفس المسار للمتابعة", followUp.contains("patchExisting("))
-        assertFalse("ونفس السبب", followUp.contains("write(\"followups\""))
+        assertTrue("نفس المسار للمتابعة", followUp.contains("rollGuarded("))
+        assertTrue("وبنفس قاعدة اليوم الواحد", followUp.contains("followUpRollFields("))
+        assertFalse("ومفيش كتابة كاملة للمتابعة", followUp.contains("write(\"followups\""))
+
+        // الحارس نفسه: transaction بتقرا، وبتكتب لو المستند لسه محتاج.
+        val guard = flat(bodyOf(source(repo), "private fun rollGuarded("))
+        assertTrue("القراية والقرار جوه transaction", guard.contains("db.runTransaction"))
+        assertTrue("والكتابة جوه نفس الـtransaction", guard.contains("tx.update(ref"))
+        assertTrue("والمستند اللي مش محتاج نقلة مايتكتبش", guard.contains("RollOutcome.ALREADY"))
     }
 
     @Test

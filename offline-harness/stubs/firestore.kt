@@ -401,6 +401,17 @@ class Transaction {
     fun set(ref: DocumentReference, fields: Map<String, Any?>) {
         pending.add { FakeServer.set(ref.path, fields) }
     }
+
+    /**
+     * `tx.update` — **تحديث جزئي** زي السيرفر بالحرف: الحقول المذكورة بس بتتغيّر.
+     *
+     * محتاجة في كتابة الترحيل (١/١): `rollGuarded` بيقرا المستند جوه الـtransaction
+     * ويكتب حقول النقلة بس. من غيرها الهارنس مابيكومپايلش، والفرق بين `set` و`update`
+     * هنا مش شكلي: `set` بيمسح باقي الحقول، والترحيل كان هيضيّع فلوس الحجز.
+     */
+    fun update(ref: DocumentReference, fields: Map<String, Any>) {
+        pending.add { FakeServer.update(ref.path, fields) }
+    }
     internal fun commit() { pending.forEach { it() } }
 }
 

@@ -106,13 +106,95 @@ object RolloverOnce {
     /** `true` = أول مرة للحدث ده في الخمس ثواني اللي فاتوا. */
     fun begin(roll: Rollover): Boolean {
         if (roll.isEmpty) return false
-        val signature = roll.bookings.joinToString(",") { it.id }
+        // البصمة فيها الحجوزات **والمتابعات**: المتابعة بقت بتتنقل هي كمان، والبصمة اللي
+        // على الحجوزات بس كانت بتخلّي نقلتين مختلفتين — واحدة لمتابعة وواحدة لحجز —
+        // يتقالوا حدث واحد لو حصلوا في نفس الخمس ثواني.
+        val signature = (roll.bookings.map { "b:" + it.id } + roll.followUps.map { "f:" + it.id })
+            .sorted()
+            .joinToString(",")
         val now = System.currentTimeMillis()
         if (signature == lastSignature && now - lastAt < 5_000L) return false
         lastSignature = signature
         lastAt = now
         return true
     }
+}
+
+/**
+ * قرار النقلة على **المستند اللي في السحابة**، مش على مرآة الجهاز.
+ *
+ * ليه: كل جهاز بيرحّل لوحده بعلامة محلية ([RolloverSchedule.doneToday])، والكتابة كانت
+ * `update` بتواريخ محسوبة على مرآة الجهاز من غير أي فحص لما في السحابة. جهازين (أو جهاز
+ * مرآته قديمة) = كتابتين على نفس المستند: واحد بيرجّع العدّاد وصاحبه بيكتب تاريخ أقدم
+ * فيرجع الحجز ورا، ومتابعة تتقدّم خطوتين. ده شكل «حجوزات بتقفز» اللي الدكتور شكا منه ٢٩/١٢.
+ *
+ * الحل: الحكم بيتاخد من المستند نفسه **جوه transaction** ([bookingRollFields] و
+ * [followUpRollFields] تحت)، والكتابة بتقع بس لو المستند لسه محتاجها. تاني جهاز بيقرا
+ * اللي الأول كتبه، فقراره بيطلع «مفيش حاجة تتكتب» بدل ما يكتب فوقه.
+ *
+ * الدالتين دول **خالصين** (مفيش Firebase ومفيش وقت من الساعة): مدخلاتهم هي الحقول
+ * المخزّنة، ومخرجهم الحقول اللي تتكتب أو `null` — عشان يتحاكموا في تست من غير جهاز.
+ */
+
+/**
+ * حجز: بيتنقل للنهاردة لو لسه «محجوز» وتاريخه في السحابة فات.
+ *
+ * `null` معناه **مفيش كتابة**: السحابة فيها النقلة خلاص (تاريخ النهاردة أو بعده)، أو
+ * الحجز اتعلّم (وصل/في الكرسي/خلص/ملغي)، أو تاريخه مش مقروء — وساعتها مانخمّنش تاريخ
+ * بدال اللي مش مقروء.
+ *
+ * والتاريخ بياخد `today` **بس** لو اللي في السحابة أقدم منه: الكتابة عمرها ما بترجّع
+ * حجز ورا، حتى لو ساعة الجهاز اللي بيكتب متأخرة.
+ */
+internal fun bookingRollFields(
+    storedDate: LocalDate?,
+    storedOrigDate: LocalDate?,
+    storedRollCount: Int,
+    storedStatus: String?,
+    today: LocalDate,
+    at: Instant,
+): Map<String, Any?>? {
+    if (storedStatus != null && storedStatus != BookingStatus.BOOKED) return null
+    if (storedDate == null) return null
+    if (!storedDate.isBefore(today)) return null
+    return mapOf(
+        "date" to today.toString(),
+        "origDate" to (storedOrigDate ?: storedDate).toString(),
+        "rollFrom" to storedDate.toString(),
+        "rollCount" to storedRollCount + 1,
+        "rolledAt" to at.toString()
+    )
+}
+
+/**
+ * متابعة: خطوة **يوم واحد** من تاريخ السحابة، ومرة واحدة في اليوم.
+ *
+ * `+1` مش `today` زي الحجز (قراره ٢٩/١٢: المتابعة اللي فاتت أسبوع بتفضل خطوة ورا كل يوم،
+ * مش بتقفز لليوم في نقلة واحدة). والـ`rolledAt` المخزّن هو علامة «اتنقلت النهاردة»:
+ * جهاز تاني بيقراه فيطلع قراره `null`، فاليوم اللي فيه خمس فتحات مايبقاش خمس نقلات.
+ */
+internal fun followUpRollFields(
+    storedDue: LocalDate?,
+    storedOrigDate: LocalDate?,
+    storedRollCount: Int,
+    storedRolledAt: Instant?,
+    storedDone: Boolean,
+    storedCancelled: Boolean,
+    today: LocalDate,
+    at: Instant,
+    zone: ZoneId,
+): Map<String, Any?>? {
+    if (storedDone || storedCancelled) return null
+    if (storedDue == null) return null
+    if (!storedDue.isBefore(today)) return null
+    if (storedRolledAt?.atZone(zone)?.toLocalDate() == today) return null
+    return mapOf(
+        "date" to storedDue.plusDays(1).toString(),
+        "origDate" to (storedOrigDate ?: storedDue).toString(),
+        "rollFrom" to storedDue.toString(),
+        "rollCount" to storedRollCount + 1,
+        "rolledAt" to at.toString()
+    )
 }
 
 /** بيكتب نتيجة [rolloverDue] في المستودع، وبيرجّع عدد اللي اتحوّل. */
