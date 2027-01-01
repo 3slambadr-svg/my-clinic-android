@@ -123,7 +123,7 @@ import kotlinx.coroutines.delay
 // ---- أرقام المواصفة (CSS px = dp على 390dp) ----
 private const val TITLE_DP = 19f        // عنوان شاشة 19/700
 /** عدد الصفوف في الصفحة الواحدة من قايمة المدفوعات (٢/١). */
-private const val PAGE = 40
+private const val PAGE_SIZE = 40
 
 private const val HERO_NUM_DP = 21f     // مبلغ كبير 21/700
 private const val CARD_TITLE_DP = 13.5f // عنوان كارت 13.5/700
@@ -415,7 +415,7 @@ fun ThemedPaymentsScreen(
     // بتتحسب مرة، والصفوف بتسأل منها.
     val context = LocalContext.current
     // كم صف معروض دلوقتي — ٤٠ في المرة.
-    var shown by rememberSaveable { mutableStateOf(PAGE) }
+    var shown by rememberSaveable { mutableStateOf(PAGE_SIZE) }
     val conflictIds = remember(state.revision) {
         PaymentConflicts.all(context).mapTo(HashSet()) { it.paymentId }
     }
@@ -596,7 +596,7 @@ fun ThemedPaymentsScreen(
             Spacer(Modifier.height(10.dp))
             ThemedButton(
                 skin,
-                "شوف المزيد (" + (rows.size - shown) + ")",
+                "عرض دفعات أقدم (" + (rows.size - shown) + ")",
                 onClick = { shown += PAGE },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = sidePad),
                 kind = PayBtnKind.GHOST

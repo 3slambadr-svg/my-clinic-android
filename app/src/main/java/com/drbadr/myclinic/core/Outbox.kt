@@ -196,7 +196,7 @@ object Outbox {
         // وكل قارئ للطابور بيمر من هنا: `all()` (ومنها `pendingIds`/`pendingDeletes`)،
         // و`overlayPending` في المستودع، و`refreshQueue` في الحالة — فالتلاتة بياخدوا
         // نفس الكاش بدل ما كل واحد يفك لوحده.
-        val raw = p.getString(KEY, "[]") ?: "[]"
+        val raw = runCatching { p.getString(KEY, null) }.getOrNull() ?: return "[]"
         if (raw == cachedRaw) return cachedText
         reads.incrementAndGet()
         val plain = EncryptedPrefs.read(ctx, p, KEY, EncryptedPrefs.KeystoreSealer) ?: "[]"
@@ -605,6 +605,9 @@ object Outbox {
         val p = prefs() ?: return
         val had = JSONArray(readQueue(p)).length() > 0
         p.edit().remove(KEY).apply()
+        // الكاش بيتصفّر مع المسح — مش اعتمادًا على تغيّر النص، بالتصريح.
+        cachedRaw = null
+        cachedText = "[]"
         if (had) changed()
     }
 

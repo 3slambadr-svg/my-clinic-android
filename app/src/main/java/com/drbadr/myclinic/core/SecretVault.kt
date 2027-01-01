@@ -115,7 +115,15 @@ object SecretVault {
      *
      * ده الفرق المهم عن [get]: `get` بتمسح القيمة لما الفك يفشل، وده مقبول لتوكن درايف (أفضل من توكن بايظ)، و**مش مقبول** لطابور فيه دفعات لسه ماوصلتش السحابة.
      */
+    /**
+     * عدّاد القياس (٢/١): كل نداء لفك تشفير = عملية Keystore كاملة
+     * (`Cipher.getInstance` + `init` بالمفتاح + `doFinal`). الرقم ده هو اللي بيقول
+     * التكلفة الحقيقية لفتح شاشة فيها طابور مشفّر.
+     */
+    val opens = java.util.concurrent.atomic.AtomicLong(0)
+
     fun openText(ctx: Context, blob: String): String? {
+        opens.incrementAndGet()
         val k = key() ?: return null
         return runCatching {
             val bytes = Base64.decode(blob, Base64.NO_WRAP)

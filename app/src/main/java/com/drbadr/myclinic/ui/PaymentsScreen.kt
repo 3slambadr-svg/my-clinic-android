@@ -71,7 +71,7 @@ import java.time.ZoneId
 import kotlinx.coroutines.delay
 
 /** عدد الصفوف في الصفحة الواحدة من قايمة المدفوعات (٢/١). */
-private const val PAGE = 40
+private const val PAGE_SIZE = 40
 
 /**
  * المدفوعات — SPEC 4.6 و5.9.
@@ -139,7 +139,7 @@ fun PaymentsScreen(state: AppState) {
         writeStatesOf(state.repo, "payments", rows.map { it.second.id })
     }
     // كم صف معروض دلوقتي — ٤٠ في المرة.
-    var shown by rememberSaveable { mutableStateOf(PAGE) }
+    var shown by rememberSaveable { mutableStateOf(PAGE_SIZE) }
 
     // الكتابة اللي لسه في الطابور بتتراجع كام مرة محدودة بعد الحفظ، وبعدها الشاشة بتسيب
     // الحالة زي ما هي لحد «تحديث». ده مش poll في الخلفية: بيقف لوحده بعد 6 مرات.
@@ -310,7 +310,7 @@ fun PaymentsScreen(state: AppState) {
                 }
                 if (rows.size > shown) {
                     TextButton(onClick = { shown += PAGE }, modifier = Modifier.fillMaxWidth()) {
-                        Text("شوف المزيد (" + (rows.size - shown) + ")")
+                        Text("عرض دفعات أقدم (" + (rows.size - shown) + ")")
                     }
                 }
             }
