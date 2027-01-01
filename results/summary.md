@@ -1,11 +1,11 @@
-# gate — b000925f779043cd0ecb153a16f5fe5e5b0a298c
+# gate — ba1d15ce08b6b8b826f5c34b7df638eaa31a9c05
 
-RUN 53209230434  commit b000925f7790  written 2027-01-01T22:38:55Z
+RUN 53209895808  commit ba1d15ce08b6  written 2027-01-01T22:41:40Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 872 tests, 12 failed, 0 skipped, 144 result files
+- unit tests: 872 tests, 11 failed, 0 skipped, 144 result files
 - device tests: not measured — no device lane ran in this run
 - static gates: 32 PASS, 2 FAIL, 2 not applicable
 
@@ -14,7 +14,6 @@ If those numbers are not the run and the commit you are reading about, this file
 - S17 assistant_reach_is_gated — SettingsPage.kt:197 MedicinesCard is composed for every account
 - S35 cross_file_visibility_is_sound — 1 an internal declaration exposing a private type
 - unit com.drbadr.myclinic.MembershipSnapshotTest.a_perm_turned_on_in_the_snapshot_unlocks_the_screen_now
-- unit com.drbadr.myclinic.MoneyRulesTest.an_open_follow_up_is_not_a_debt_and_closing_it_makes_one
 - unit com.drbadr.myclinic.MoreScreenPermissionTest.onlyNotificationsIsOpenToEveryone
 - unit com.drbadr.myclinic.MoreScreenPermissionTest.anAccountWithNoKeysStillSeesNotifications
 - unit com.drbadr.myclinic.MoreScreenPermissionTest.assistantKeepsTheOpenScreens
