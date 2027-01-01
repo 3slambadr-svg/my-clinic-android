@@ -86,6 +86,9 @@ data class SkinBarColors(
     val activePill: Color? = null,
     /** حبر الأيقونة جوه الكبسولة المليانة. `null` = نفس حبر التاب النشط الحالي. */
     val activePillInk: Color? = null,
+    /** حد الكبسولة (1px من الموك-أب). `null` = مفيش حد. */
+    val activePillBorder: Color? = null,
+    val activePillBorderDark: Color? = null,
     /** كبسولة الليل. `null` = نفس كبسولة النهار. */
     val activePillDark: Color? = null,
     val activePillInkDark: Color? = null

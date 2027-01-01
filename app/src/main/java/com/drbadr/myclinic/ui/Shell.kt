@@ -1010,13 +1010,25 @@ fun ClinicBottomBar(
                             else LocalSkin.current.bar.activePill
                             val pillInk = if (dark) (LocalSkin.current.bar.activePillInkDark ?: LocalSkin.current.bar.activePillInk)
                             else LocalSkin.current.bar.activePillInk
+                            val pillBorder = if (dark) (LocalSkin.current.bar.activePillBorderDark ?: LocalSkin.current.bar.activePillBorder)
+                            else LocalSkin.current.bar.activePillBorder
                             val ink = if (active) (pillInk ?: (if (dark) (LocalSkin.current.bar.iconInkDark ?: p.accent) else LocalSkin.current.bar.iconInkLight))
                             else p.iconInk
                             val iconSize = if (degraded && !active) 22 else 19
                             if (active && pillColor != null) {
+                                // الكبسولة: ٦٠×٣٦ بوحدات التصميم (الموك-أب ٦٠×٥٧ في شريط أطول
+                                // من شريطنا)، نصف قطرها نص ارتفاعها، تعبئة + حد 1px.
+                                val capsule = RoundedCornerShape(50)
                                 Box(
-                                    Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
-                                        .background(pillColor, RoundedCornerShape(50)),
+                                    Modifier
+                                        .width(60.dp)
+                                        .height(36.dp)
+                                        .background(pillColor, capsule)
+                                        .then(
+                                            if (pillBorder != null)
+                                                Modifier.border(1.dp, pillBorder, capsule)
+                                            else Modifier
+                                        ),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     LineIcon(icon, iconSize, ink, label)
