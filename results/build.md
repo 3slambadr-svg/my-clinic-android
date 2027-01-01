@@ -1,8 +1,8 @@
 # Build
 
-- commit: b372005cd86c14282cea4fe741492471aa1ad0c8
-- run: 53142080050
-- at: 2027-01-01T13:04:30Z
+- commit: 1d1ab89d58a3bf581deeaa8a994b85c7e4f2dab9
+- run: 53143904751
+- at: 2027-01-01T13:20:39Z
 - result: success
 
 ```
@@ -29,8 +29,8 @@ Daemon will be stopped at the end of the build
 > Task :app:preDemoAndroidTestBuild SKIPPED
 > Task :app:processDemoAndroidTestManifest
 > Task :app:generateDemoAndroidTestBuildConfig FROM-CACHE
-> Task :app:checkDemoAndroidTestAarMetadata
 > Task :app:generateDemoAndroidTestResValues FROM-CACHE
+> Task :app:checkDemoAndroidTestAarMetadata
 > Task :app:mapDemoAndroidTestSourceSetPaths
 > Task :app:generateDemoAndroidTestResources FROM-CACHE
 > Task :app:mergeDemoAndroidTestResources FROM-CACHE
@@ -53,18 +53,24 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:processDemoJavaRes
 > Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:bundleDemoClassesToCompileJar
-> Task :app:compileDemoAndroidTestKotlin FROM-CACHE
-> Task :app:compileDemoUnitTestKotlin FROM-CACHE
+
+> Task :app:compileDemoUnitTestKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/test/java/com/drbadr/myclinic/BookingDocOracleTest.kt:114:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
+
+> Task :app:compileDemoAndroidTestKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidTest/java/com/drbadr/myclinic/money/MoneyDeviceZoneTest.kt:108:42 Check for instance is always 'true'.
+
 > Task :app:testDemoUnitTest
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 21, with a result file: 21
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798808523089.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798809482084.json
 
-BUILD SUCCESSFUL in 1m 18s
-38 actionable tasks: 18 executed, 20 from cache
+BUILD SUCCESSFUL in 1m 25s
+38 actionable tasks: 20 executed, 18 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -164,8 +170,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798808597266.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798809565493.json
 
-BUILD SUCCESSFUL in 1m 11s
+BUILD SUCCESSFUL in 1m 12s
 74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
