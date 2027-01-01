@@ -84,6 +84,11 @@ val RoyalGoldSkin = Skin(
     cardShadow = SkinShadow(12, Color(0xB2A67C1F)),
     button = SkinButton(bg = Color(0xFFE0B85C), ink = Color(0xFF14120C), border = null, shadow = Color(0x59E0B85C), shadowKind = ButtonShadowKind.GLOW, shadowDp = 22),
     cardFillAlpha = 1f,
+    // `.t-gold[data-mode=dark] .chip-ok/.chip-wait`: شفاف بحد ذهبي ٤٥٪ وحبر ذهبي.
+    chips = SkinChips(
+        okFill = Color.Transparent, okLine = Color(0x73E0B85C), okInk = Color(0xFFE0B85C),
+        waitFill = Color.Transparent, waitLine = Color(0x73E0B85C), waitInk = Color(0xFFE0B85C)
+    ),
     ghostButton = SkinButton(bg = Color(0x1FE0B85C), ink = Color(0xFF14120C), border = Color(0x4DE0B85C), shadow = null),
     bgGlow = SkinGlow(colorLight = Color(0x59E0B85C), colorDark = Color(0x2EE0B85C)),
     barBg = Color(0xE60A0A0C), barBgDark = Color(0xF0121116),

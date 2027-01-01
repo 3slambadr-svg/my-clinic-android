@@ -579,20 +579,22 @@ private class Look(val skin: Skin, val p: Palette, val dark: Boolean) {
         else p.surface
 
     /**
-     * `.t-gold[data-mode=dark] .chip-ok` / `.chip-wait`: شفاف بحد ذهبي 45٪.
-     *
-     * **بند مفتوح:** فرع على الثيم والوضع لأن مفيش توكن ليه (`Skin.chipOk`).
+     * شيبس الحالة من الثيم (`Skin.chips`) — البروتوتايب: `.t-gold[data-mode=dark]` شفاف
+     * بحد ذهبي ٤٥٪. **مفيش فرع على اسم الثيم هنا خلاص**؛ اللي مالوش توكن بياخد حساب
+     * البالِت زي الأول.
      */
-    private val GOLD_DARK_CHIPS: Boolean = skin.id == "royal_gold" && dark
+    // مش `private`: `StatusChip` (دالة في نفس الملف) بتقرا `look.chips`، وعضو `private`
+    // في كلاس مالوش وصول من برّه — حتى من نفس الملف.
+    val chips = skin.chips
 
     /** `.chip-ok`: خلفية good 16٪، حد 35٪، ونص = 85٪ good + 15٪ حبر. */
-    val okChipFill: Color = if (GOLD_DARK_CHIPS) Color.Transparent else p.ok.copy(alpha = 0.16f)
-    val okChipLine: Color = if (GOLD_DARK_CHIPS) p.accent.copy(alpha = 0.45f) else p.ok.copy(alpha = 0.35f)
-    val okChipInk: Color = if (GOLD_DARK_CHIPS) p.accent else lerp(p.ok, p.text, 0.15f)
+    val okChipFill: Color = chips?.okFill ?: p.ok.copy(alpha = 0.16f)
+    val okChipLine: Color = chips?.okLine ?: p.ok.copy(alpha = 0.35f)
+    val okChipInk: Color = chips?.okInk ?: lerp(p.ok, p.text, 0.15f)
 
     /** `.chip-wait`: خلفية أكسنت 14٪، حد 32٪، ونص أكسنت. */
-    val waitChipFill: Color = if (GOLD_DARK_CHIPS) Color.Transparent else p.accent.copy(alpha = 0.14f)
-    val waitChipLine: Color = if (GOLD_DARK_CHIPS) p.accent.copy(alpha = 0.45f) else p.accent.copy(alpha = 0.32f)
+    val waitChipFill: Color = chips?.waitFill ?: p.accent.copy(alpha = 0.14f)
+    val waitChipLine: Color = chips?.waitLine ?: p.accent.copy(alpha = 0.32f)
 
     /** `.chip-due`: خلفية bad 14٪، حد 32٪، ونص = 85٪ bad + 15٪ حبر. */
     val dueChipFill: Color = p.danger.copy(alpha = 0.14f)
@@ -954,7 +956,7 @@ private enum class AccChipTone { OK, WAIT, DUE }
 private fun StatusChip(text: String, look: Look, tone: AccChipTone) {
     val (fill, line, ink) = when (tone) {
         AccChipTone.OK -> Triple(look.okChipFill, look.okChipLine, look.okChipInk)
-        AccChipTone.WAIT -> Triple(look.waitChipFill, look.waitChipLine, look.p.accent)
+        AccChipTone.WAIT -> Triple(look.waitChipFill, look.waitChipLine, look.chips?.waitInk ?: look.p.accent)
         AccChipTone.DUE -> Triple(look.dueChipFill, look.dueChipLine, look.dueChipInk)
     }
     val shape = RoundedCornerShape(look.chipRadius)

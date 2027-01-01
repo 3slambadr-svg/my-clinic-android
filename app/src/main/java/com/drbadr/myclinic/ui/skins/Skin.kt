@@ -70,6 +70,14 @@ data class Skin(
      */
     val ghostButton: SkinButton? = null,
     /**
+     * شيبس الحالة لما الثيم بيغيّرها عن حساب البالِت. `null` = الحساب القديم
+     * (`.chip-ok` = good ١٦٪، `.chip-wait` = accent ١٤٪).
+     *
+     * البروتوتايب: `.t-gold[data-mode=dark]` بيعمل الشيبسين **شفافين بحد ذهبي ٤٥٪** —
+     * ده كان مكتوب في الشاشة كفرع على `skin.id == "royal_gold"`، والتوكن ده بيشيله.
+     */
+    val chips: SkinChips? = null,
+    /**
      * شفافية سطح الكارت في الوضع الليلي — ٠٫٣٠ = شكل التطبيق الحالي بالبكسل.
      * الستة بيحطوا ١ (سطح صريح) عشان كروت الليل عندهم متبقاش أشف من كروت النهار.
      */
@@ -108,6 +116,19 @@ data class SkinGlow(
     val secondYPct: Float = 1.00f,
     val secondRadiusPct: Float = 0.50f,
     val secondRadiusYPct: Float = 0.35f
+)
+
+/**
+ * شيبس الحالة (`chip-ok` / `chip-wait`) لما الثيم بيغيّرها. كل حقل `null` = الحساب
+ * القديم من البالِت.
+ */
+data class SkinChips(
+    val okFill: Color? = null,
+    val okLine: Color? = null,
+    val okInk: Color? = null,
+    val waitFill: Color? = null,
+    val waitLine: Color? = null,
+    val waitInk: Color? = null
 )
 
 /** شكل ظل الزرار — البروتوتايب بيفرّق بينهم في `.btn` نفسه. */
