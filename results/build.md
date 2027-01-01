@@ -1,13 +1,11 @@
 # Build
 
-- commit: e2624f52e7e6d1259778298f072fc44ae36badfe
-- run: 53185088459
-- at: 2027-01-01T19:06:23Z
+- commit: 6f56b65d6afd5ed4ad23cbc682567c1721e6c13a
+- run: 53185251273
+- at: 2027-01-01T19:07:39Z
 - result: failure
 
 ```
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPatientFileScreen.kt:250:41 Overload resolution ambiguity between candidates:
 val Double.dp: Dp
 val Float.dp: Dp
 val Int.dp: Dp
@@ -95,7 +93,9 @@ e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 val Double.dp: Dp
 val Float.dp: Dp
 val Int.dp: Dp
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798830352279.json
+
+> Task :app:compileDemoKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798830420876.json
 
 FAILURE: Build failed with an exception.
 
@@ -304,6 +304,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 33s
+BUILD FAILED in 39s
 29 actionable tasks: 11 executed, 18 from cache
 ```
