@@ -5,6 +5,7 @@ interface SharedPreferences {
     fun getBoolean(key: String, def: Boolean): Boolean
     fun getLong(key: String, def: Long): Long
     fun getInt(key: String, def: Int): Int
+    fun contains(key: String): Boolean
     fun edit(): Editor
     interface Editor {
         fun putString(k: String, v: String?): Editor
@@ -24,6 +25,7 @@ class MemPrefs : SharedPreferences {
     override fun getBoolean(key: String, def: Boolean): Boolean = map[key] as? Boolean ?: def
     override fun getLong(key: String, def: Long): Long = map[key] as? Long ?: def
     override fun getInt(key: String, def: Int): Int = map[key] as? Int ?: def
+    override fun contains(key: String): Boolean = map.containsKey(key)
     override fun edit(): SharedPreferences.Editor = object : SharedPreferences.Editor {
         private val ops = linkedMapOf<String, Any?>()
         private val dels = mutableListOf<String>()

@@ -1,5 +1,7 @@
 package com.drbadr.myclinic.core
 
+import android.content.Context
+
 /**
  * ستب لـ `SecretVault` في الهارنس.
  *
