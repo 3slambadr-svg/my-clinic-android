@@ -157,6 +157,13 @@ fun ExpensesTab(state: AppState) {
             .sortedByDescending { it.second }
     }
 
+    // **حالة الكتابة لكل سطر بنداء واحد** (٢/١): `writeState` بتفك تشفير الطابور مرتين
+    // في كل نداء (Keystore)، وكانت بتتنادى مرة لكل مصروف جوه الرسم. الخريطة بتتحسب
+    // مرة واحدة لكل تغيير، والسطور بتقرا منها.
+    val writes = remember(state.revision, inMonth) {
+        state.repo.writeStatesOf("expenses", inMonth.map { it.id })
+    }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("expensestab:1")).padding(bottom = 16.dp)) {
         message?.let { line ->
             ExpenseCard {
@@ -302,7 +309,11 @@ fun ExpensesTab(state: AppState) {
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            ExpenseWriteLine(state = state, expenseId = e.id)
+                            ExpenseWriteLine(
+                                state = state,
+                                expenseId = e.id,
+                                write = writes[e.id] ?: state.repo.writeState("expenses", e.id)
+                            )
                         }
                         Text(Fmt.money(e.amount), style = MaterialTheme.typography.bodyLarge)
                         IconButton(onClick = { editing = e }) {
@@ -397,8 +408,7 @@ fun ExpensesTab(state: AppState) {
  * تأكيد السحابة، وممنوع يختفي وهو لسه في الطابور (SPEC 4.7).
  */
 @Composable
-private fun ExpenseWriteLine(state: AppState, expenseId: String) {
-    val write = state.repo.writeState("expenses", expenseId)
+private fun ExpenseWriteLine(state: AppState, expenseId: String, write: WriteState) {
     if (write != WriteState.ACKED) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             if (write == WriteState.FAILED) "متحفظش، جرّب تاني" else com.drbadr.myclinic.core.queuedLabel(com.drbadr.myclinic.core.Outbox.lastFailureCode),

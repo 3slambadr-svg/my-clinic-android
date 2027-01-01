@@ -156,6 +156,13 @@ fun ThemedExpensesScreen(
             .sortedByDescending { it.second }
     }
 
+    // **حالة الكتابة لكل سطر بنداء واحد** (٢/١): `writeState` بتفك تشفير الطابور مرتين
+    // في كل نداء (Keystore)، وكانت بتتنادى مرة لكل مصروف جوه الرسم. الخريطة بتتحسب
+    // مرة واحدة لكل تغيير، والسطور بتقرا منها.
+    val writes = remember(state.revision, inMonth) {
+        state.repo.writeStatesOf("expenses", inMonth.map { it.id })
+    }
+
     // جسم الشاشة: 12 فوق / 14 يمين وشمال / 20 تحت، والمسافة بين الكروت 12 (المواصفة §1).
     // الكارت نفسه (ClinicCard) هو اللي بيحط 14/7 حواليه، فالباقي هنا بس.
     Column(
@@ -316,7 +323,13 @@ fun ThemedExpensesScreen(
                                 Fmt.date(e.at) + if (e.note.isBlank()) "" else " · " + e.note,
                                 style = t.s(11f, FontWeight.Normal, p.muted)
                             )
-                            ThemedWriteLine(state = state, expenseId = e.id, p = p, t = t)
+                            ThemedWriteLine(
+                                state = state,
+                                expenseId = e.id,
+                                write = writes[e.id] ?: state.repo.writeState("expenses", e.id),
+                                p = p,
+                                t = t
+                            )
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(Fmt.money(e.amount), style = t.s(13f, FontWeight.Bold, p.text))
@@ -588,8 +601,7 @@ private fun ThemedDivider(p: Palette, hair: Color?, width: androidx.compose.ui.u
  * «اتحفظ» قبل تأكيد السحابة، وممنوع يختفي وهو لسه في الطابور.
  */
 @Composable
-private fun ThemedWriteLine(state: AppState, expenseId: String, p: Palette, t: SkinType) {
-    val write = state.repo.writeState("expenses", expenseId)
+private fun ThemedWriteLine(state: AppState, expenseId: String, write: WriteState, p: Palette, t: SkinType) {
     if (write != WriteState.ACKED) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
