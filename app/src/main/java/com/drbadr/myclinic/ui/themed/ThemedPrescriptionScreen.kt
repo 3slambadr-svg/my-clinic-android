@@ -51,8 +51,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -497,7 +499,7 @@ private fun ThemedRxPicker(
             )
             RxGhostButton(text = "إلغاء", skin = skin, onClick = onClose)
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(bodyPad.gap))
         RxField(
             value = query,
             onValueChange = { query = it },
@@ -505,7 +507,7 @@ private fun ThemedRxPicker(
             skin = skin,
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(bodyPad.gap))
         if (found.isEmpty()) {
             Text(
                 text = "مفيش مريض بالاسم أو الرقم ده",
@@ -588,7 +590,7 @@ private fun ThemedRxForm(
             color = p.muted,
             maxLines = 1
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(bodyPad.gap))
 
         ClinicCard {
             Column {
@@ -683,7 +685,7 @@ private fun ThemedRxForm(
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(bodyPad.gap))
         ClinicCard {
             RxField(
                 value = notes,
@@ -954,7 +956,7 @@ private fun ThemedRxView(state: AppState, rx: Prescription, onClose: () -> Unit)
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(skin.shapes.card))
-                    .background(p.surface)
+                    .background(rxCardFill(p, skin))
                     .rxTopLine(skin)
             ) {
                 Column {
@@ -1145,16 +1147,16 @@ private fun ThemedRxRefused(state: AppState) {
 // =====================================================================================
 
 /**
- * حشو جسم الشاشة من المواصفة: 12 فوق / 14 على الجنب / 20 تحت.
- *
- * «هادي» أوسع في المواصفة (16/16/22)، ومفيش حقل في `Skin` لحشو الجسم — والشاشة
- * ممنوع تفرّق بين الثيمات بالاسم (`Skin.kt`: «مفيش شاشة اتعرفت على ثيم بالاسم»).
- * فالرقم العام بيتطبّق على الستة، والاستثناء مكتوب في التقرير: لو الليدر زوّد
- * `SkinShapes.bodyTop/bodySide/bodyBottom` كل الشاشات تاخده من سطر واحد.
+ * حشو جسم الشاشة ومسافته من الثيم: `SkinShapes.bodyTop/bodySide/bodyBottom/bodyGap`
+ * (12/14/20 وفاصل 12، و«هادي» 16/16/22 وفاصل 16 — من `.body` و`.t-minimal .body`).
  */
-private data class RxBodyPad(val top: Dp, val side: Dp, val bottom: Dp)
+private class RxBodyPad(val top: Dp, val side: Dp, val bottom: Dp, val gap: Dp)
 
-private fun bodyPadding(): RxBodyPad = RxBodyPad(12.dp, 14.dp, 20.dp)
+@Composable
+private fun bodyPadding(): RxBodyPad {
+    val s = LocalSkin.current.shapes
+    return RxBodyPad(s.bodyTop, s.bodySide, s.bodyBottom, s.bodyGap)
+}
 
 /**
  * مقاس خط بوحدات dp مش sp.
@@ -1185,6 +1187,26 @@ private fun RxHairline() {
 }
 
 /**
+ * سطح الكارت: لون اللوحة بشفافيته مضروب في `Skin.cardFillAlpha` (١ للستة = اللوحة
+ * بالحرف زي مرجع الرئيسية، و٠٫٣٠ للأساسي = شكل التطبيق الحالي).
+ */
+private fun rxCardFill(p: Palette, skin: Skin): Color =
+    p.surface.copy(alpha = p.surface.alpha * skin.cardFillAlpha)
+
+/**
+ * ظل الزرار من الثيم (`SkinButton.shadow`) — لونه من التوكِن وارتفاعه ٨ زي زرار
+ * الهيرو في مرجع الرئيسية. `null` = مفيش ظل.
+ */
+private fun Modifier.rxButtonShadow(color: Color?, shape: Shape): Modifier =
+    if (color == null) this else this.shadow(
+        elevation = 8.dp,
+        shape = shape,
+        clip = false,
+        ambientColor = color,
+        spotColor = color
+    )
+
+/**
  * خط الإضاءة الثابت فوق الكارت (`SkinGlass.cardTopLine`) — خط، مش لمعة بتتحرك.
  * `null` في الثيم = مفيش خط (وده حال خمسة من الستة).
  */
@@ -1196,13 +1218,11 @@ private fun Modifier.rxTopLine(skin: Skin): Modifier {
 }
 
 /**
- * الزرار الأساسي: حشو 10/14، نص 12.5/700، ونصف القطر `SkinShapes.button` (`.btn` =
- * `--r-btn` في النموذج، وهو نفس نصف قطر الحقل).
+ * الزرار الأساسي: حشو 10/14، نص 12.5/700، ونصف القطر `SkinShapes.button`.
  *
- * **الظل مسطّح.** المواصفة بتدي لكل ثيم `--btn-shadow` (ذهبي: توهّج، جريء: ظل صلب
- * بإزاحة، مرح: ظل سفلي). `SkinButton` بقت موجودة (`bg`/`ink`/`border`/`shadow`) لكن
- * `Skin` مافيهاش حقل زرار عام — الحقل الوحيد `heroButton`. فالشاشة مابتخترعش رقم
- * ومابتفرّقش بين الثيمات بالاسم؛ لو الليدر زوّد `Skin.button` تبقى سطر واحد هنا.
+ * التعبئة والحبر والحد والظل من `Skin.button` (البروتوتيب `.btn`: `--accent` +
+ * `--accent-ink` + `--btn-border` + `--btn-shadow`). `null` في الثيم = لون التطبيق
+ * الحالي (`p.primary` وحبره) وظل مسطّح.
  */
 @Composable
 private fun RxPrimaryButton(
@@ -1212,14 +1232,18 @@ private fun RxPrimaryButton(
     onClick: () -> Unit
 ) {
     val p = LocalPalette.current
+    val b = skin.button
+    val shape = RoundedCornerShape(skin.shapes.button)
+    val ink = b?.ink ?: p.onFill
     Button(
         onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(skin.shapes.button),
+        modifier = modifier.rxButtonShadow(b?.shadow, shape),
+        shape = shape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = p.primary,
-            contentColor = p.onFill
+            containerColor = b?.bg ?: p.primary,
+            contentColor = ink
         ),
+        border = b?.border?.let { BorderStroke(skin.shapes.borderWidth, it) },
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 0.dp,
             pressedElevation = 0.dp,
@@ -1231,14 +1255,17 @@ private fun RxPrimaryButton(
         Text(
             text = text,
             style = rxText(12.5f, FontWeight.Bold),
-            color = p.onFill,
+            color = ink,
             maxLines = 1,
             softWrap = false
         )
     }
 }
 
-/** الزرار الثانوي: تعبئة `primary` ١٢٪ وحد ٣٠٪ — نفس `.btn-ghost` في النموذج (نصف قطره من `.btn`). */
+/**
+ * الزرار الثانوي: تعبئة `primary` ١٢٪ وحد ٣٠٪ — نفس `.btn-ghost` في النموذج (نصف قطره
+ * وظلّه من `.btn`، وتعبئته من صيغة `.btn-ghost` نفسها مش من `--accent`).
+ */
 @Composable
 private fun RxGhostButton(
     text: String,
@@ -1247,10 +1274,12 @@ private fun RxGhostButton(
     onClick: () -> Unit
 ) {
     val p = LocalPalette.current
+    val b = skin.button
+    val shape = RoundedCornerShape(skin.shapes.button)
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(skin.shapes.button),
+        modifier = modifier.rxButtonShadow(b?.shadow, shape),
+        shape = shape,
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = p.primary.copy(alpha = 0.12f),
             contentColor = p.primary

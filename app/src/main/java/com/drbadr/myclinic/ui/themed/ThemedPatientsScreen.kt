@@ -112,8 +112,8 @@ import com.drbadr.myclinic.ui.skins.skinClickable
  *    `ok`/`danger` من البالِت، وحد الشيبس = `shapes.borderWidth` (٢ في «جريء» ✓).
  * 4. نصف قطر حقل البحث = `SkinShapes.button` (المواصفة: `.search` بياخد `--r-btn`).
  *    اتصلح بعد ما `button` اتضافت لـ`SkinShapes` في main (85a0a54fe).
- * 5. جسم الشاشة في «هادي» أوسع (16/16/22 وفاصل 16) — `Skin` مالهاش حقول body padding،
- *    فالشاشة بتستخدم مقاس واحد (14/12/20 وفاصل 12/8) للستة.
+ * 5. جسم الشاشة من `SkinShapes.bodyTop/bodySide/bodyBottom/bodyGap` — «هادي» 16/16/22
+ *    وفاصل 16، والباقي 12/14/20 وفاصل 12 (اتضافت في main `555818d8`).
  * 6. «دخول الشاشة 320ms» مش هنا: `App.kt` بيعمل انتقال الشاشات بـ`Motion.plan` +
  *    `SkinMotion.slideDp` — تكراره هنا كان هيبقى حركتين على نفس الشاشة.
  * 7. ابتسامة أيقونة المرضى في النموذج على **تاب الشريط السفلي**، والشريط ملك
@@ -154,9 +154,17 @@ fun ThemedPatientsScreen(state: AppState, skin: Skin = LocalSkin.current) {
     // العدد في العنوان هو كل الملفات (زي النموذج)، مش نتيجة البحث.
     val total = base.size
 
+    // حشو الجسم ومسافته من الثيم (`SkinShapes.body*`) — «هادي» أوسع من الستة.
+    val shapes = LocalSkin.current.shapes
     LazyColumn(
         Modifier.fillMaxSize().screenBottomInset(),
-        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 20.dp),
+        contentPadding = PaddingValues(
+            start = shapes.bodySide,
+            end = shapes.bodySide,
+            top = shapes.bodyTop,
+            bottom = shapes.bodyBottom
+        ),
+        // فاصل الصفوف ٨ من `.people { gap: 8px }` في النموذج — مش مسافة جسم الشاشة.
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // العنوان + البحث في عنصر واحد: المسافة بينهم ١٢ (فاصل جسم الشاشة)، والـ٤
@@ -164,7 +172,7 @@ fun ThemedPatientsScreen(state: AppState, skin: Skin = LocalSkin.current) {
         item(key = "head") {
             Column(
                 Modifier.fillMaxWidth().padding(bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(shapes.bodyGap)
             ) {
                 PtHead(count = total, onNewPatient = { newPatientOpen = true })
                 PtSearch(query = query, onQuery = { query = it })
@@ -434,7 +442,8 @@ private fun PtEmpty() {
  * كارت الصف بمادة الثيم.
  *
  * `CardStyle` هو اللي بيقول الشكل: GLASS = سطح + حد شعرة + ظل الثيم، FLAT = سطح + حد
- * من غير ظل، HARD = حد `borderWidth` تقيل + ظل صلب بإزاحة الثيم من غير تمويه (جريء).
+ * من غير ظل، HARD = حد `borderWidth` تقيل (لون `hairline` بتاع الثيم) + ظل صلب بإزاحة
+ * الثيم من غير تمويه (جريء).
  * الظل نفسه من `Skin.cardShadow` (`null` = مفيش ظل)، والحد من `borderWidth` + `hairline`،
  * وخط الإضاءة العلوي من `SkinGlass.cardTopLine` — مفيش رقم ظل ولا حد مكتوب هنا.
  * نفس مفردات `ClinicCard` في `Shell.kt`، بس بحشو الصف (10/12) بدل حشو الكارت العام —
@@ -475,14 +484,21 @@ private fun PtCard(onClick: (() -> Unit)? = null, content: @Composable () -> Uni
                 )
             )
             .clip(shape)
-            .background(p.surface)
+            .background(ptCardFill(p, skin))
             .ptTopLine(skin)
-            .border(shapes.borderWidth, if (hard) p.line else edge, shape)
+            .border(shapes.borderWidth, edge, shape)
             .then(if (onClick != null) Modifier.skinClickable { onClick() } else Modifier)
     ) {
         content()
     }
 }
+
+/**
+ * سطح الكارت: لون اللوحة بشفافيته مضروب في `Skin.cardFillAlpha` (١ للستة = اللوحة
+ * بالحرف زي مرجع الرئيسية، و٠٫٣٠ للأساسي = شكل التطبيق الحالي).
+ */
+private fun ptCardFill(p: Palette, skin: Skin): Color =
+    p.surface.copy(alpha = p.surface.alpha * skin.cardFillAlpha)
 
 /**
  * خط الإضاءة الثابت فوق الكارت (`SkinGlass.cardTopLine`).
@@ -536,12 +552,18 @@ private fun ThemedPatientsRefusal(state: AppState) {
             state.diag
         )
     }
+    val shapes = LocalSkin.current.shapes
     Column(
-        Modifier.fillMaxSize().screenBottomInset().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxSize().screenBottomInset().padding(
+            start = shapes.bodySide,
+            end = shapes.bodySide,
+            top = shapes.bodyTop,
+            bottom = shapes.bodyBottom
+        ),
+        verticalArrangement = Arrangement.spacedBy(shapes.bodyGap)
     ) {
         PtCard {
-            Column(Modifier.fillMaxWidth().padding(13.dp)) {
+            Column(Modifier.fillMaxWidth().padding(shapes.cardPadding)) {
                 Text(
                     "مش مسموح",
                     color = p.text,

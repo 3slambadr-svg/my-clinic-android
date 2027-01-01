@@ -143,11 +143,12 @@ import kotlin.math.roundToInt
  * المقاسات بـdp مش sp: النظام لما يكبّر الخط مش المفروض يكسر الكروت.
  */
 
-/** المقاسات المشتركة — من `.body` و`.card` و`.screen-head` في النموذج. */
-private val BODY_SIDE = 14.dp
-private val BODY_TOP = 12.dp
-private val BODY_BOTTOM = 20.dp
-private val BODY_GAP = 12.dp
+/**
+ * المقاسات المشتركة — من `.body` و`.card` و`.screen-head` في النموذج.
+ *
+ * حشو جسم الشاشة **مش هنا**: `SkinShapes.bodyTop/bodySide/bodyBottom/bodyGap`
+ * (12/14/20 وفاصل 12، و«هادي» 16/16/22 وفاصل 16).
+ */
 private val HEAD_GAP = 10.dp
 private val CARD_HEAD_GAP = 9.dp
 private val TOOTH_H = 26.dp
@@ -188,6 +189,12 @@ private class Tf(val p: Palette, val skin: Skin, val dark: Boolean) {
      * مفيش لون ثابت في الشاشة (بوابة S21).
      */
     val solidInk: Color get() = p.glassSheen
+
+    /**
+     * سطح الكارت: لون اللوحة بشفافيته مضروب في `Skin.cardFillAlpha` (١ للستة = اللوحة
+     * بالحرف زي مرجع الرئيسية، و٠٫٣٠ للأساسي = شكل التطبيق الحالي).
+     */
+    fun cardFill(): Color = surface.copy(alpha = surface.alpha * skin.cardFillAlpha)
 }
 
 /** مقاس خط بالـdp (مش sp) — تكبير خط النظام مايكسرش الكروت. */
@@ -259,7 +266,7 @@ private fun TfCard(
                 )
             )
             .clip(shape)
-            .background(t.surface)
+            .background(t.cardFill())
             .tfTopLine(skin)
             .border(if (soft) 0.dp else skin.shapes.borderWidth, t.hair, shape)
     ) {
@@ -338,7 +345,7 @@ private fun TfStat(label: String, value: String, tone: Color, modifier: Modifier
     Column(
         modifier
             .clip(RoundedCornerShape(t.card))
-            .background(t.surface)
+            .background(t.cardFill())
             .tfTopLine(t.skin)
             .border(t.skin.shapes.borderWidth, t.hair, RoundedCornerShape(t.card))
             .padding(horizontal = 12.dp, vertical = 11.dp)
@@ -768,7 +775,7 @@ private fun PatientFileBody(state: AppState, patientId: String) {
         )
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("themedpatientscreen:1"))
-                .screenBottomInset().padding(horizontal = BODY_SIDE, vertical = BODY_TOP)
+                .screenBottomInset().padding(horizontal = t.skin.shapes.bodySide, vertical = t.skin.shapes.bodyTop)
         ) {
             TfCard {
                 Text("مش مسموح", style = tfStyle(13.5f, FontWeight.Bold, t.ink))
@@ -783,7 +790,7 @@ private fun PatientFileBody(state: AppState, patientId: String) {
         val waiting = !state.loadedOnce && !state.readFailed
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("themedpatientscreen:2"))
-                .screenBottomInset().padding(horizontal = BODY_SIDE, vertical = BODY_TOP)
+                .screenBottomInset().padding(horizontal = t.skin.shapes.bodySide, vertical = t.skin.shapes.bodyTop)
         ) {
             TfCard {
                 Text(
@@ -887,8 +894,13 @@ private fun PatientFileBody(state: AppState, patientId: String) {
             .fillMaxSize()
             .verticalScroll(rememberKeptScroll(ScrollMemory.keyFor("themedpatientscreen:3", patientId)))
             .screenBottomInset()
-            .padding(start = BODY_SIDE, end = BODY_SIDE, top = BODY_TOP, bottom = BODY_BOTTOM),
-        verticalArrangement = Arrangement.spacedBy(BODY_GAP)
+            .padding(
+                start = t.skin.shapes.bodySide,
+                end = t.skin.shapes.bodySide,
+                top = t.skin.shapes.bodyTop,
+                bottom = t.skin.shapes.bodyBottom
+            ),
+        verticalArrangement = Arrangement.spacedBy(t.skin.shapes.bodyGap)
     ) {
         // ---- رأس الملف ----
         Row(verticalAlignment = Alignment.CenterVertically) {
