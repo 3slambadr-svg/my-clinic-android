@@ -51,18 +51,20 @@ data class Skin(
  */
 data class SkinHero(
     /** تدرّج 135° — من أعلى يسار (فاتح) لأسفل يمين (غامق). أرقام الموك-أب بالبكسل. */
-    val start: Color = Color(0xFF0D9185),
-    val end: Color = Color(0xFF0B615A),
+    val start: Color = Color(0xFF0F766E),
+    val end: Color = Color(0xFF0B6B63),
     val onHero: Color = Color.White,
-    val dateInk: Color = Color.White,
+    val dateInk: Color = Color(0xFFD7F4F0),
     /** شريط لمعة أبيض قطري عبر الكارت — ده اللي بيدّي إحساس الزجاج. */
-    val sheenAlpha: Float = 0.20f,
+    val sheenAlpha: Float = 0f,
     /** مركز اللمعة كنسبة من عرض الكارت (الموك-أب: ٥٢٪). */
     val sheenCenterPct: Float = 0.52f,
     /** عرض شريط اللمعة بوحدات التصميم. */
     val sheenWidthDp: Int = 120,
-    /** ظل/وهج ناعم تحت الهيرو. */
-    val shadow: Color = Color(0xFFC2E1DF),
+    /** نصف قطر زوايا الهيرو. ٢٠ = اللي التطبيق كان عليه قبل الثيمات. */
+    val radiusDp: Int = 20,
+    /** ظل/وهج تحت الهيرو. `null` = مفيش ظل — وده الافتراضي (التطبيق القديم). */
+    val shadow: Color? = null,
     val shadowDark: Color? = null
 )
 
@@ -193,11 +195,7 @@ object Skins {
      */
     val ALL: List<Skin> = listOf(
         DefaultSkin,
-        RoyalGoldSkin,
-        ClinicalBlueSkin,
-        DaylightSkin,
-        BoldInkSkin,
-        LiquidGlassSkin
+        RoyalGoldSkin
     )
 
     /** أي معرّف مش معروف بيرجع للافتراضي — مش شاشة فاضية ولا كراش. */

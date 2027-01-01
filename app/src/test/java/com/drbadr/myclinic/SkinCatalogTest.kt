@@ -32,7 +32,9 @@ class SkinCatalogTest {
      */
     @Test
     fun atLeastTheShippedSix() {
-        assertTrue("القايمة رجعت أقل من الستة: " + Skins.ALL.size, Skins.ALL.size >= 6)
+        // الدكتور (١/١) شال أربعة ثيمات وخلّى «أساسي» و«ذهبي ملكي»، وخمسة جداد جايين.
+        // الرقم هنا بيعكس القايمة الحقيقية: ٢ دلوقتي، والهدف ٧ بعد ما الخمسة يتحطوا.
+        assertTrue("القايمة رجعت أقل من الاتنين: " + Skins.ALL.size, Skins.ALL.size >= 2)
     }
 
     @Test

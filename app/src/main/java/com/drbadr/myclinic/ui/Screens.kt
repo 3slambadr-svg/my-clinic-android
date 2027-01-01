@@ -367,17 +367,21 @@ fun HomeScreen(state: AppState) {
             val skinNow = com.drbadr.myclinic.ui.skins.LocalSkin.current
             val darkNow = p.bg.luminance() < 0.35f
             val hero = if (darkNow) (skinNow.heroDark ?: skinNow.hero) else skinNow.hero
-            // نصف القطر من شكل الثيم — والموك-أب أرقامه هي نفس أرقام `shapes.card` لكل ثيم.
-            val heroShape = RoundedCornerShape(skinNow.shapes.card)
+            val heroShape = RoundedCornerShape(hero.radiusDp.dp)
             Box(
                 Modifier
                     // ظل/وهج ناعم تحت الكارت — في الليل بيبقى وهج أفتح مش ظل غامق.
-                    .shadow(
-                        elevation = 12.dp,
-                        shape = heroShape,
-                        clip = false,
-                        ambientColor = if (darkNow) (hero.shadowDark ?: hero.shadow) else hero.shadow,
-                        spotColor = if (darkNow) (hero.shadowDark ?: hero.shadow) else hero.shadow
+                    .then(
+                        // ظل الهيرو من الثيم. الافتراضي مالوش ظل — التطبيق القديم ماكانش فيه.
+                        hero.shadow?.let { sh ->
+                            Modifier.shadow(
+                                elevation = 12.dp,
+                                shape = heroShape,
+                                clip = false,
+                                ambientColor = if (darkNow) (hero.shadowDark ?: sh) else sh,
+                                spotColor = if (darkNow) (hero.shadowDark ?: sh) else sh
+                            )
+                        } ?: Modifier
                     )
                     .clip(heroShape)
                     // تدرّج 135°: الافتراضي في Compose من أعلى يسار لأسفل يمين.

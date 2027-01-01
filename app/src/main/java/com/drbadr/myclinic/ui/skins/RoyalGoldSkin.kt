@@ -76,6 +76,6 @@ val RoyalGoldSkin = Skin(
     glass = SkinGlass(strength = 1f, sheenMs = 320, sheenAlpha = 0.24f, edgeAlphaLight = 0.62f, edgeAlphaDark = 0.40f, shadowDp = 26, shadowAlpha = 0.34f, cardSheen = true),
     cardStyle = CardStyle.GLASS,
     bar = SkinBarColors(activePill = Color(0xFF2A2114), activePillInk = Color(0xFFE0B85C), activePillBorder = Color(0xFFE0B85C)),
-    hero = SkinHero(start = Color(0xFFE0885C), end = Color(0xFFC79A3F), onHero = Color(0xFF231A08), dateInk = Color(0xFF4A3A12)),
+    hero = SkinHero(start = Color(0xFFE5C472), end = Color(0xFFAB8124), onHero = Color(0xFF1A1408), dateInk = Color(0xFF1A1408), sheenAlpha = 0.20f, sheenCenterPct = 0.52f, sheenWidthDp = 120, radiusDp = 22, shadow = Color(0xFF2C2518)),
     heroDark = SkinHero(start = Color(0xFFC79A3F), end = Color(0xFFA67C1F), onHero = Color(0xFF1B1710), dateInk = Color(0xFF3A2E12))
 )
