@@ -423,6 +423,35 @@ class AppState(
         }
 
     /**
+     * الثيم (skin). مفتاح منفصل عن `theme_mode` — الوضع (نهار/ليل/حسب النظام) حاجة،
+     * والثيم حاجة تانية، وأي واحد فيهم بيتغيّر من غير ما يلمس التاني.
+     *
+     * الافتراضي `default` = التطبيق الحالي بالحرف. أي معرّف مش معروف (نسخة قديمة،
+     * مفتاح بايظ) بيرجع للافتراضي في `Skins.byId` — مش شاشة بيضا ولا كراش.
+     */
+    private var skinIdState by mutableStateOf(readSkinId())
+
+    private fun readSkinId(): String {
+        val prefs = appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+        return com.drbadr.myclinic.ui.skins.Skins.byId(prefs?.getString("theme_skin", null)).id
+    }
+
+    var skinId: String
+        get() = skinIdState
+        set(value) {
+            val id = com.drbadr.myclinic.ui.skins.Skins.byId(value).id
+            skinIdState = id
+            appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+                ?.edit()
+                ?.putString("theme_skin", id)
+                ?.apply()
+        }
+
+    /** الثيم اللي الشجرة بترسم بيه دلوقتي. */
+    val skin: com.drbadr.myclinic.ui.skins.Skin
+        get() = com.drbadr.myclinic.ui.skins.Skins.byId(skinIdState)
+
+    /**
      * آخر قيمة لليل عند الموبايل نفسه — جذر الواجهة بيحدّثها كل رسم من
      * `isSystemInDarkTheme()`. مخزّنة هنا عشان الشاشات اللي بتقرا [dark] (صف الوضع
      * الليلي في الدرج، شيبس الإعدادات) تبقى متطابقة مع اللوحة المرسومة.
@@ -1219,7 +1248,7 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         LocalMotionOn provides motionOn,
         LocalFrost provides frost
     ) {
-    MyClinicTheme(dark = dark) {
+    MyClinicTheme(dark = dark, skin = state.skin) {
         // حالة الشبكة: مستمع واحد للتطبيق كله، والشريط اللي فوق وشارة المزامنة بيقروا
         // منها الاتنين. بيتشال لما الشاشة تقفل، ومايتسجّلش تاني مع كل رسم.
         val netCtx = androidx.compose.ui.platform.LocalContext.current
@@ -1733,8 +1762,11 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
     val r = state.route
     // مسافة الانزلاق بالبكسل مرة واحدة، مش جوه الحركة: `transitionSpec` مش composable
     // فمابيقراش الكثافة.
+    // مسافة الانزلاق من الثيم: ثيم «جريء» بيمشي على صفر (ظهور بدون انزلاق)،
+    // والباقي بيمشي على مسافة التطبيق الحالية أو أقل.
+    val skinMotion = com.drbadr.myclinic.ui.skins.LocalMotion.current
     val slidePx = with(androidx.compose.ui.platform.LocalDensity.current) {
-        Motion.SLIDE_DP.dp.roundToPx()
+        skinMotion.slideDp.dp.roundToPx()
     }
     val ease = androidx.compose.animation.core.CubicBezierEasing(
         Motion.BEZIER_X1, Motion.BEZIER_Y1, Motion.BEZIER_X2, Motion.BEZIER_Y2
@@ -1752,7 +1784,7 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
             val to = screenKindOf(targetState)
             // الرجوع من شاشة تفاصيل بيتعكس في الاتجاه (SPEC 2.7: «الرجوع بالعكس»).
             val back = from.isDetail && !to.isDetail
-            val m = Motion.plan(from = from, to = to, back = back, instant = instantMotion)
+            val m = Motion.plan(from = from, to = to, back = back, instant = instantMotion, motion = skinMotion)
             val enter: androidx.compose.animation.EnterTransition = when (m.kind) {
                 // مفيش حركة: الشاشة بترسم كاملة في أول فريم.
                 MotionKind.NONE -> androidx.compose.animation.EnterTransition.None

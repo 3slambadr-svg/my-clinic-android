@@ -29,6 +29,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.WeightBold
+import com.drbadr.myclinic.ui.skins.skinClickable
 
 /**
  * أدوات الشكل لشاشات الإعدادات والإشعارات والدخول — نفس مقاسات التطبيق القديم:
@@ -96,7 +97,7 @@ fun PrimaryBtn(text: String, enabled: Boolean = true, onClick: () -> Unit) {
         style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = p.onFill),
         modifier = Modifier
             .background(if (enabled) p.primary else p.line, RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled) { onClick() }
+            .skinClickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp)
     )
 }
@@ -115,7 +116,7 @@ fun GhostBtn(text: String, enabled: Boolean = true, onClick: () -> Unit) {
         modifier = Modifier
             .background(p.surface, RoundedCornerShape(12.dp))
             .border(1.dp, p.line, RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled) { onClick() }
+            .skinClickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp)
     )
 }
@@ -129,7 +130,7 @@ fun DangerBtn(text: String, onClick: () -> Unit) {
         style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = p.onFill),
         modifier = Modifier
             .background(p.danger, RoundedCornerShape(12.dp))
-            .clickable { onClick() }
+            .skinClickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp)
     )
 }
@@ -148,7 +149,7 @@ fun SegBtn(text: String, selected: Boolean, enabled: Boolean = true, onClick: ()
         modifier = Modifier
             .background(if (enabled && selected) p.primaryWeak else p.surface2, RoundedCornerShape(10.dp))
             .border(1.dp, if (enabled && selected) p.primary else p.line, RoundedCornerShape(10.dp))
-            .clickable(enabled = enabled) { onClick() }
+            .skinClickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 7.dp)
     )
 }

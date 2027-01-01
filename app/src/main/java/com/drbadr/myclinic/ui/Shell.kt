@@ -57,6 +57,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -86,6 +87,10 @@ import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.ui.skins.CardStyle
+import com.drbadr.myclinic.ui.skins.LocalMotion
+import com.drbadr.myclinic.ui.skins.LocalShapes
+import com.drbadr.myclinic.ui.skins.LocalSkin
 
 /**
  * الهيكل: الهيدر، الشريط السفلي، الدرج، والكارت — كلهم من التطبيق القديم بالحرف.
@@ -116,10 +121,52 @@ fun ClinicCard(
 ) {
     val p = LocalPalette.current
     val dark = p.bg.luminance() < 0.35f
+    val skin = LocalSkin.current
+    val shapes = skin.shapes
+    // ---- ثيمات مش زجاج ----
+    // الكارت الزجاجي هو مسار التطبيق الحالي بالحرف (تحت). الثيمات التانية ليها
+    // مادة تانية: مسطح بحد رفيع، أو سطح بظل ناعم، أو حد تقيل بظل صلب بإزاحة.
+    // كله من `SkinShapes` و`Skin.cardStyle` — مفيش شاشة اتعرفت على ثيم بالاسم.
+    if (skin.cardStyle != CardStyle.GLASS) {
+        val shape = RoundedCornerShape(shapes.card)
+        val hard = skin.cardStyle == CardStyle.HARD
+        Box(
+            modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)
+                .drawBehind {
+                    if (hard) {
+                        // ظل صلب بإزاحة: مستطيل مدوّر بلون الحد، من غير أي تمويه.
+                        val off = 4.dp.toPx()
+                        drawRoundRect(
+                            color = p.line,
+                            topLeft = Offset(off, off),
+                            size = Size(size.width, size.height),
+                            cornerRadius = CornerRadius(shapes.card.toPx(), shapes.card.toPx())
+                        )
+                    }
+                }
+                .shadow(
+                    elevation = if (skin.cardStyle == CardStyle.SOFT) 8.dp else 0.dp,
+                    shape = shape,
+                    clip = false,
+                    ambientColor = p.glassShadow.copy(alpha = 0.10f),
+                    spotColor = p.glassShadow.copy(alpha = 0.10f)
+                )
+                .clip(shape)
+                .background(color ?: p.surface)
+                .then(
+                    if (hard || skin.cardStyle == CardStyle.FLAT)
+                        Modifier.border(shapes.borderWidth, borderColor ?: p.line, shape)
+                    else Modifier
+                )
+        ) {
+            Column(Modifier.padding(shapes.cardPadding)) { content() }
+        }
+        return
+    }
     if (dark) {
         Surface(
             modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(shapes.card),
             // الزجاج: نفس الكارت ونفس الحشو ونفس نصف القطر — الشفافية والحد الشعري بس هما
             // اللي اتغيروا، فالخلفية الناعمة بتبان من ورا الكارت.
             color = (color ?: p.surface).copy(alpha = 0.30f),
@@ -134,7 +181,7 @@ fun ClinicCard(
         }
         return
     }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(shapes.card)
     val base = color ?: p.surface
     val veil = GlassSpec.CARD_VEIL_LIGHT
     val shadowColor = p.glassShadow.copy(alpha = GlassSpec.CARD_SHADOW_ALPHA)
@@ -703,10 +750,9 @@ fun ClinicBottomBar(
     val slide by animateFloatAsState(
         targetValue = if (activeIdx < 0) -1f else activeIdx.toFloat(),
         // نابض بكتلة: بيوصل وبيستقر، مش بيرتد ورا الهدف
-        animationSpec = androidx.compose.animation.core.spring(
-            dampingRatio = 0.82f,
-            stiffness = androidx.compose.animation.core.Spring.StiffnessMedium
-        ),
+        // نابض التاب من الثيم: «جريء» بيقف مكانه فورًا، والليكويد بينط أكتر.
+        // الافتراضي = نفس رقم الشريط الحالي (0.82 / StiffnessMedium) بالحرف.
+        animationSpec = com.drbadr.myclinic.ui.skins.tabSpring(LocalMotion.current),
         label = "nav-pill"
     )
     // شريط عايم: حباية بحواف مدورة، مسافة من اليمين والشمال وتحت، والخمس أيقونات
@@ -862,7 +908,7 @@ fun ClinicBottomBar(
                             // (clip=false) — هالة ذهبية ١٤dp حوالين تاب بارتفاع ٥٠dp جوه
                             // حباية ٦٠dp، يعني بالظبط شريط باهت فوق الأيقونات. أي ظل على
                             // خلفية فاتحة بيقرا ضباب مش عمق.
-                            .clip(RoundedCornerShape(25.dp))
+                            .clip(RoundedCornerShape(LocalShapes.current.bar))
                             // **الزجاج على حباية فاتحة بيبقى أغمق، مش أفتح.**
                             // القياس على الإطار: الحباية 238 واللون اللي كان بيترسم 246.6 —
                             // ٨ وحدات فرق. أبيض على أبيض مابيتشافش مهما زوّدت ألفا.
@@ -896,7 +942,7 @@ fun ClinicBottomBar(
                             .border(
                                 1.2.dp,
                                 Color.White.copy(alpha = if (dark) 0.42f else 0.96f),
-                                RoundedCornerShape(25.dp)
+                                RoundedCornerShape(LocalShapes.current.bar)
                             )
                     )
                 }
@@ -911,7 +957,7 @@ fun ClinicBottomBar(
                             // بحواف حادة حول الأيقونة، وده اللي الدكتور شافه وسأل عنه —
                             // مش المؤشر. القصّ ده بيخليه جزء من الزجاج مش صندوق وراه.
                             (if (degraded) Modifier.width(widths[i]) else Modifier.weight(1f))
-                                .clip(RoundedCornerShape(22.dp))
+                                .clip(RoundedCornerShape(LocalShapes.current.barItem))
                                 .clickable {
                                     if (route == null) onMore() else state.open(route)
                                 },

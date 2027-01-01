@@ -130,8 +130,16 @@ object Motion {
         from: ScreenKind?,
         to: ScreenKind,
         back: Boolean = false,
-        instant: Boolean = false
+        instant: Boolean = false,
+        // بروفايل حركة الثيم. الافتراضي = أرقام SPEC 2.7 بالحرف، فكل الاختبارات
+        // والسلوك الحالي زي ما هما.
+        motion: com.drbadr.myclinic.ui.skins.SkinMotion = com.drbadr.myclinic.ui.skins.SkinMotion()
     ): ScreenMotion {
+        // السقف مش قابل للتفاوض: مفيش ثيم بياخد أكتر من MAX_MS، ولا ألفا أقل من
+        // ALPHA_FLOOR، ولا مقاس بره (٠٫٥…١). الثيم بيختار جوّه الحدود، مش فوقها.
+        val ms = motion.screenMs.coerceIn(0, MAX_MS)
+        val slide = motion.slideDp.coerceIn(0, 120)
+        val fromCard = motion.cardScale.coerceIn(0.5f, 1f)
         val still = ScreenMotion(MotionKind.NONE, 0, 1f, 1f, 0, 1, 0, 1f, 0)
         // أول رسم، أو الحركة مقفولة، أو دوسة رجوع في نص انتقال: مفيش حركة أصلاً.
         if (instant || from == null) return still
@@ -139,12 +147,12 @@ object Motion {
         if (to.isDetail) {
             return ScreenMotion(
                 kind = MotionKind.OPEN_FROM_CARD,
-                durationMs = DURATION_MS,
+                durationMs = ms,
                 enterAlpha = ALPHA_FLOOR,
-                enterScale = CARD_SCALE,
+                enterScale = fromCard,
                 enterSlideDp = 0,
                 direction = 1,
-                exitMs = DURATION_MS,
+                exitMs = ms,
                 exitAlpha = 0f,
                 exitSlideDp = 0
             )
@@ -153,12 +161,12 @@ object Motion {
         if (to.showsMoney) {
             return ScreenMotion(
                 kind = MotionKind.FADE,
-                durationMs = DURATION_MS,
+                durationMs = ms,
                 enterAlpha = ALPHA_FLOOR,
                 enterScale = 1f,
                 enterSlideDp = 0,
                 direction = 1,
-                exitMs = DURATION_MS,
+                exitMs = ms,
                 exitAlpha = 0f,
                 exitSlideDp = 0
             )
@@ -167,14 +175,14 @@ object Motion {
         val dir = if (back) -1 else 1
         return ScreenMotion(
             kind = MotionKind.SLIDE,
-            durationMs = DURATION_MS,
+            durationMs = ms,
             enterAlpha = ALPHA_FLOOR,
             enterScale = 1f,
-            enterSlideDp = SLIDE_DP,
+            enterSlideDp = slide,
             direction = dir,
-            exitMs = DURATION_MS,
+            exitMs = ms,
             exitAlpha = 0f,
-            exitSlideDp = SLIDE_DP / 2
+            exitSlideDp = slide / 2
         )
     }
 

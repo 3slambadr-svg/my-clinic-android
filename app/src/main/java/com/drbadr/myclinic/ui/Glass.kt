@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.Dialog
+import com.drbadr.myclinic.ui.skins.LocalSkin
+import com.drbadr.myclinic.ui.skins.SkinGlass
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
@@ -130,9 +132,9 @@ object GlassSpec {
      * السقوط لـ**لوح مصمت** مقصود: التلوين بيبقى ١ (لون السطح كامل)، مفيش لقطة
      * ومفيش لمعة. مفيش حالة تالتة — مش لوح نصّه ضباب ونصّه شفاف.
      */
-    fun plan(dark: Boolean, instant: Boolean): GlassPlan =
-        if (instant) GlassPlan(frost = false, veil = 1f, shadowDp = SHADOW_DP, sheenMs = 0)
-        else GlassPlan(frost = true, veil = veil(dark), shadowDp = SHADOW_DP, sheenMs = SHEEN_MS)
+    fun plan(dark: Boolean, instant: Boolean, glass: SkinGlass = SkinGlass()): GlassPlan =
+        if (instant) GlassPlan(frost = false, veil = 1f, shadowDp = glass.shadowDp, sheenMs = 0)
+        else GlassPlan(frost = true, veil = veil(dark, glass.strength), shadowDp = glass.shadowDp, sheenMs = glass.sheenMs)
 }
 
 /** اللوح في حالة واحدة: ضباب ولا مصمت، تلوين كام، ظل قد إيه، ولمعة ولا لأ. */
@@ -270,7 +272,10 @@ fun FrostedPanel(
     val p = LocalPalette.current
     val dark = p.bg.luminance() < 0.35f
     val motion = LocalMotionOn.current
-    val plan = GlassSpec.plan(dark = dark, instant = !motion)
+    // الزجاج من الثيم: قوة التلوين، مدة اللمعة وقوتها، ألمع الحرف، والظل.
+    // الافتراضي = أرقام `GlassSpec` بالحرف، فالثيم الحالي مابيتغيّرش ولا بكسل.
+    val glass = LocalSkin.current.glass
+    val plan = GlassSpec.plan(dark = dark, instant = !motion, glass = glass)
     val base = tint ?: p.glassVeil
     val frost = LocalFrost.current
     val view = LocalView.current
@@ -286,7 +291,7 @@ fun FrostedPanel(
     // اللي جوه حوار مابتقدرش تلقط اللي وراها، فكل حوار كان بيطلع بلا ضباب وبتلوين
     // ٠٫٧٨ — يعني ٢٢٪ من النص الحاد اللي وراه بيبان جوه الكلام (شاشة التعارض وحوار
     // «محتاج صلاحية الحسابات»، صور ٣٠/١٢ ٠٢:٣٢). دلوقتي: مفيش لقطة = مصمت.
-    val veil = if (shot == null) 1f else (if (plan.frost) GlassSpec.veil(dark, strength) else 1f)
+    val veil = if (shot == null) 1f else (if (plan.frost) GlassSpec.veil(dark, strength * glass.strength) else 1f)
     // مكان اللوح بالنسبة للنافذة اللي اتلقطت، عشان اللقطة تتحاذى مع اللي وراه.
     var at by remember { mutableStateOf(Offset.Zero) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -297,7 +302,7 @@ fun FrostedPanel(
             sweep.animateTo(1f, tween(plan.sheenMs, easing = LinearEasing))
         }
     }
-    val shadowColor = p.glassShadow.copy(alpha = GlassSpec.SHADOW_ALPHA)
+    val shadowColor = p.glassShadow.copy(alpha = glass.shadowAlpha)
     Box(
         modifier
             .shadow(
@@ -359,7 +364,7 @@ fun FrostedPanel(
                 if (plan.sheenMs > 0) {
                     val t = sweep.value
                     if (t < 1f) {
-                        val band = sin(PI * t).toFloat() * GlassSpec.SHEEN_ALPHA
+                        val band = sin(PI * t).toFloat() * glass.sheenAlpha
                         if (band > 0.001f) {
                             val x = (-0.35f + 1.7f * t) * size.width
                             drawRect(
@@ -377,6 +382,22 @@ fun FrostedPanel(
                         }
                     }
                 }
+                // ٤ب) ليكويد جلاس: لمعة حرف (سبيكولار) في الركن العلوي. الثيم السادس
+                // بس، وبتترسم مرة واحدة مع اللوح — مفيش أي حركة مستمرة، فمفيش تكلفة
+                // على الفريم في أي جهاز.
+                if (glass.liquid) {
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            listOf(
+                                p.glassSheen.copy(alpha = if (dark) 0.22f else 0.34f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.28f, 0f),
+                            radius = size.width * 0.55f
+                        ),
+                        size = Size(size.width, size.height * 0.62f)
+                    )
+                }
                 // ٥) خط داخلي غامق في القاع: السُمك.
                 drawLine(
                     color = p.glassFoot.copy(
@@ -391,7 +412,7 @@ fun FrostedPanel(
                 drawContent()
                 // الحد فوق المحتوى: علوي وبداية بس، وبيخفت للطرف التاني. الحد الأبيض
                 // اللي كان حوالين اللوح كله هو اللي كان بيخليه يبان إطار مش حرف.
-                val edge = if (dark) GlassSpec.EDGE_ALPHA_DARK else GlassSpec.EDGE_ALPHA_LIGHT
+                val edge = if (dark) glass.edgeAlphaDark else glass.edgeAlphaLight
                 drawOutline(
                     outline = shape.createOutline(size, layoutDirection, this),
                     brush = Brush.linearGradient(

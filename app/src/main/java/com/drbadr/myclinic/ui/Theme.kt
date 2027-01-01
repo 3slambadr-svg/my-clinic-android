@@ -7,6 +7,11 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import com.drbadr.myclinic.ui.skins.DefaultSkin
+import com.drbadr.myclinic.ui.skins.LocalMotion
+import com.drbadr.myclinic.ui.skins.LocalShapes
+import com.drbadr.myclinic.ui.skins.LocalSkin
+import com.drbadr.myclinic.ui.skins.Skin
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -109,14 +114,25 @@ private val ClinicType = Typography(
 )
 
 @Composable
-fun MyClinicTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun MyClinicTheme(
+    dark: Boolean = isSystemInDarkTheme(),
+    // الثيم. الافتراضي هو التطبيق الحالي بالحرف (`DefaultSkin` = LightPalette/DarkPalette)،
+    // فاللي مايختارش ثيم مابيشوفش أي فرق.
+    skin: Skin = DefaultSkin,
+    content: @Composable () -> Unit
+) {
     // التطبيق عربي من أول شاشة لآخر شاشة (SPEC 1). الاتجاه هنا مفروض، مش متسايب على لغة
     // الموبايل: من غير السطر ده، على موبايل لغته إنجليزي الشريط السفلي بيتقلب (الرئيسية
     // تبقى على الشمال بدل اليمين) وكل صف فيه عربي ورقم بيتقلب معاه.
-    val palette = if (dark) DarkPalette else LightPalette
+    val palette = if (dark) skin.dark else skin.light
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
-        LocalPalette provides palette
+        LocalPalette provides palette,
+        // الثيم كله بيتوزّع من هنا مرة واحدة: اللون (LocalPalette فوق)، والشكل،
+        // والحركة. أي شاشة بتقرا من التلاتة دول بتتغيّر مع الثيم من غير ما تعرف عنه حاجة.
+        LocalSkin provides skin,
+        LocalShapes provides skin.shapes,
+        LocalMotion provides skin.motion
     ) {
         MaterialTheme(
             colorScheme = schemeFrom(palette, dark),

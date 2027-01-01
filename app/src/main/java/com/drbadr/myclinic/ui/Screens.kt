@@ -68,6 +68,7 @@ import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Money
+import com.drbadr.myclinic.ui.skins.skinClickable
 import com.drbadr.myclinic.core.couldNotRead
 import com.drbadr.myclinic.core.isReady
 import com.drbadr.myclinic.core.loadError
@@ -1146,7 +1147,8 @@ private fun HomeTile(
 private fun ShortcutTile(modifier: Modifier, icon: Int, label: String, onClick: () -> Unit) {
     val p = LocalPalette.current
     Surface(
-        modifier = modifier.clickable { onClick() },
+        // الضغطة بإحساس الثيم (تصغير أو إزاحة). نفس `clickable` بالظبط + transform.
+        modifier = modifier.skinClickable { onClick() },
         shape = RoundedCornerShape(14.dp),
         color = p.surface,
         border = BorderStroke(1.dp, p.line)

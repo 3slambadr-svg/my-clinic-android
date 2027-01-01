@@ -1,0 +1,87 @@
+package com.drbadr.myclinic
+
+import com.drbadr.myclinic.ui.DarkPalette
+import com.drbadr.myclinic.ui.LightPalette
+import com.drbadr.myclinic.ui.Motion
+import com.drbadr.myclinic.ui.skins.CardStyle
+import com.drbadr.myclinic.ui.skins.Skins
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * عقد الثيمات — من غير جهاز ومن غير كومبايل واجهة.
+ *
+ * اللي بيتقاس هنا هو الحاجات اللي لو اتكسرت بتتكسر في صمت:
+ *   1. الثيم الافتراضي هو التطبيق الحالي **بنفس الكائنات** (LightPalette/DarkPalette)،
+ *      يعني لون واحد ما اتغيّرش في الثيم اللي الدكتور شغال بيه.
+ *   2. السقف: مفيش ثيم بياخد حركة أطول من 350ms ولا مقاس بره المدى.
+ *   3. المعرّفات فريدة، والافتراضي موجود، وأي معرّف غلط بيرجع للافتراضي مش لكراش.
+ *   4. كل ثيم عنده نسخة نهارية وليلية (طلب الدكتور: الوضع الليلي مايبوظش).
+ */
+class SkinCatalogTest {
+
+    @Test
+    fun sixSkins() {
+        assertEquals(6, Skins.ALL.size)
+    }
+
+    @Test
+    fun idsAreUnique() {
+        assertEquals(Skins.ALL.size, Skins.ALL.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun defaultIsTodayExactly() {
+        val d = Skins.byId(null)
+        assertEquals(Skins.DEFAULT_ID, d.id)
+        // نفس الكائن مش نسخة: لو حد عدّل بالِت الافتراضي، الاختبار ده بيسقط.
+        assertSame(LightPalette, d.light)
+        assertSame(DarkPalette, d.dark)
+        // الافتراضي زجاج، وشكله نفس أرقام التطبيق الحالية.
+        assertEquals(CardStyle.GLASS, d.cardStyle)
+        assertEquals(16f, d.shapes.card.value, 0.01f)
+        assertEquals(25f, d.shapes.bar.value, 0.01f)
+    }
+
+    @Test
+    fun unknownIdFallsBackToDefault() {
+        assertEquals(Skins.DEFAULT_ID, Skins.byId("nope").id)
+        assertEquals(Skins.DEFAULT_ID, Skins.byId("").id)
+    }
+
+    @Test
+    fun everySkinHasItsOwnPalette() {
+        val lights = Skins.ALL.map { it.light }
+        lights.forEachIndexed { i, p ->
+            for (j in i + 1 until lights.size) {
+                assertNotEquals(
+                    "ثيمين بنفس بالِت النهار: " + Skins.ALL[i].id + " / " + Skins.ALL[j].id,
+                    p.primary, lights[j].primary
+                )
+            }
+        }
+    }
+
+    @Test
+    fun motionStaysUnderTheCap() {
+        Skins.ALL.forEach { s ->
+            assertTrue(s.id + ": مدة " + s.motion.screenMs, s.motion.screenMs in 0..Motion.MAX_MS)
+            assertTrue(s.id + ": مسافة " + s.motion.slideDp, s.motion.slideDp in 0..120)
+            assertTrue(s.id + ": مقاس " + s.motion.cardScale, s.motion.cardScale > 0.5f && s.motion.cardScale <= 1f)
+            assertTrue(s.id + ": ضغط " + s.motion.pressScale, s.motion.pressScale > 0.8f && s.motion.pressScale <= 1f)
+        }
+    }
+
+    @Test
+    fun shapesArePositive() {
+        Skins.ALL.forEach { s ->
+            assertTrue(s.id, s.shapes.card.value > 0f)
+            assertTrue(s.id, s.shapes.button.value > 0f)
+            assertTrue(s.id, s.shapes.bar.value > 0f)
+            assertTrue(s.id, s.shapes.borderWidth.value > 0f)
+        }
+    }
+}
