@@ -76,8 +76,8 @@ val BoldInkSkin = Skin(
     glassFoot = Color(0xFFFFFFFF),
     glassShadow = Color(0xFF000000)
 ),
-    shapes = SkinShapes(card = 12.dp, button = 10.dp, chip = 8.dp, icon = 8.dp, sheet = 14.dp, bar = 16.dp, barItem = 10.dp, borderWidth = 2.dp),
-    motion = SkinMotion(screenMs = 120, slideDp = 0, cardScale = 0.99f, press = PressStyle.DIP, pressScale = 1f, dipDp = 3, tab = TabStyle.SNAP, tabSpringDamping = 1f, tabSpringStiffness = 10000f, sheenMs = 0),
+    shapes = SkinShapes(card = 12.dp, chip = 8.dp, bar = 16.dp, barItem = 10.dp, borderWidth = 2.dp),
+    motion = SkinMotion(screenMs = 120, slideDp = 0, cardScale = 0.99f, press = PressStyle.DIP, pressScale = 1f, dipDp = 3, tabSpringDamping = 1f, tabSpringStiffness = 10000f),
     glass = SkinGlass(strength = 1f, sheenMs = 0, sheenAlpha = 0f),
     cardStyle = CardStyle.HARD
 )

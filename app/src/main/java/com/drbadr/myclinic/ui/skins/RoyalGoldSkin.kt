@@ -71,8 +71,8 @@ val RoyalGoldSkin = Skin(
     glassFoot = Color(0xFFFFFFFF),
     glassShadow = Color(0xFF000000)
 ),
-    shapes = SkinShapes(card = 22.dp, button = 99.dp, chip = 99.dp, icon = 12.dp, sheet = 26.dp, bar = 30.dp, barItem = 22.dp, borderWidth = 1.dp),
-    motion = SkinMotion(screenMs = 300, slideDp = 22, cardScale = 0.94f, pressScale = 0.96f, tabSpringDamping = 0.70f, tabSpringStiffness = 900f, sheenMs = 320),
+    shapes = SkinShapes(card = 22.dp, chip = 99.dp, bar = 30.dp, barItem = 22.dp, borderWidth = 1.dp),
+    motion = SkinMotion(screenMs = 300, slideDp = 22, cardScale = 0.94f, pressScale = 0.96f, tabSpringDamping = 0.70f, tabSpringStiffness = 900f),
     glass = SkinGlass(strength = 1f, sheenMs = 320, sheenAlpha = 0.24f, edgeAlphaLight = 0.62f, edgeAlphaDark = 0.40f, shadowDp = 26, shadowAlpha = 0.34f),
     cardStyle = CardStyle.GLASS
 )

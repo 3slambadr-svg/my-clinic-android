@@ -71,8 +71,8 @@ val LiquidGlassSkin = Skin(
     glassFoot = Color(0xFFFFFFFF),
     glassShadow = Color(0xFF000000)
 ),
-    shapes = SkinShapes(card = 26.dp, button = 99.dp, chip = 99.dp, icon = 14.dp, sheet = 30.dp, bar = 30.dp, barItem = 24.dp, borderWidth = 1.dp),
-    motion = SkinMotion(screenMs = 320, slideDp = 26, cardScale = 0.90f, pressScale = 0.95f, tabSpringDamping = 0.58f, tabSpringStiffness = 700f, sheenMs = 260),
+    shapes = SkinShapes(card = 26.dp, chip = 99.dp, bar = 30.dp, barItem = 24.dp, borderWidth = 1.dp),
+    motion = SkinMotion(screenMs = 320, slideDp = 26, cardScale = 0.90f, pressScale = 0.95f, tabSpringDamping = 0.58f, tabSpringStiffness = 700f),
     glass = SkinGlass(strength = 0.95f, sheenMs = 260, sheenAlpha = 0.28f, edgeAlphaLight = 0.72f, edgeAlphaDark = 0.52f, shadowDp = 28, shadowAlpha = 0.32f, liquid = true),
     cardStyle = CardStyle.GLASS
 )

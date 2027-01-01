@@ -73,8 +73,8 @@ val DaylightSkin = Skin(
     glassFoot = Color(0xFFFFFFFF),
     glassShadow = Color(0xFF000000)
 ),
-    shapes = SkinShapes(card = 24.dp, button = 99.dp, chip = 99.dp, icon = 12.dp, sheet = 26.dp, bar = 28.dp, barItem = 20.dp, borderWidth = 1.dp),
-    motion = SkinMotion(screenMs = 220, slideDp = 12, cardScale = 0.96f, pressScale = 0.97f, tabSpringDamping = 0.62f, tabSpringStiffness = 800f, sheenMs = 200),
+    shapes = SkinShapes(card = 24.dp, chip = 99.dp, bar = 28.dp, barItem = 20.dp, borderWidth = 1.dp),
+    motion = SkinMotion(screenMs = 220, slideDp = 12, cardScale = 0.96f, pressScale = 0.97f, tabSpringDamping = 0.62f, tabSpringStiffness = 800f),
     glass = SkinGlass(strength = 1f, sheenMs = 200, sheenAlpha = 0.14f),
     cardStyle = CardStyle.SOFT
 )

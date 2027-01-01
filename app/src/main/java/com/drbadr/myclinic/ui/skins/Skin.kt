@@ -50,10 +50,7 @@ data class SkinBarColors(
 /** الحواف والحدود. أرقام الافتراضي هي نفس أرقام التطبيق الحالية بالحرف. */
 data class SkinShapes(
     val card: Dp = 16.dp,
-    val button: Dp = 12.dp,
     val chip: Dp = 10.dp,
-    val icon: Dp = 10.dp,
-    val sheet: Dp = 22.dp,
     val bar: Dp = 25.dp,
     val barItem: Dp = 22.dp,
     val borderWidth: Dp = 1.dp,
@@ -71,10 +68,8 @@ data class SkinShapes(
 enum class CardStyle { GLASS, FLAT, SOFT, HARD }
 
 /** إحساس الضغط على أي زرار/تاب. */
-enum class PressStyle { SCALE, DIP, GLOW }
+enum class PressStyle { SCALE, DIP }
 
-/** شكل مؤشر التاب النشط في الشريط السفلي. */
-enum class TabStyle { PILL_SLIDE, UNDERLINE, SNAP, GLOW }
 
 /**
  * الحركة. كل الأرقام جوّه سقف التطبيق: مفيش مدة أطول من [com.drbadr.myclinic.ui.Motion.MAX_MS]
@@ -93,11 +88,9 @@ data class SkinMotion(
     val pressScale: Float = 0.97f,
     /** إزاحة الضغط للثيم اللي بيحس «بيدوس» (جريء). */
     val dipDp: Int = 3,
-    val tab: TabStyle = TabStyle.PILL_SLIDE,
     val tabSpringDamping: Float = 0.82f,
     val tabSpringStiffness: Float = 1500f,
     /** مدة لمعة الزجاج عند الفتح. صفر = مفيش لمعة. */
-    val sheenMs: Int = 180
 )
 
 /**
@@ -107,7 +100,6 @@ data class SkinMotion(
 data class SkinGlass(
     /** مضاعف التلوين: أقل = شفافية أكتر (بحد أدنى آمن للقراية في GlassSpec.veil). */
     val strength: Float = 1f,
-    val sheenMs: Int = 180,
     val sheenAlpha: Float = 0.16f,
     val edgeAlphaLight: Float = 0.45f,
     val edgeAlphaDark: Float = 0.28f,

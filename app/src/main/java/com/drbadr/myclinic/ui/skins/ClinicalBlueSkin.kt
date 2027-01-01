@@ -71,8 +71,8 @@ val ClinicalBlueSkin = Skin(
     glassFoot = Color(0xFFFFFFFF),
     glassShadow = Color(0xFF000000)
 ),
-    shapes = SkinShapes(card = 16.dp, button = 12.dp, chip = 10.dp, icon = 10.dp, sheet = 20.dp, bar = 20.dp, barItem = 14.dp, borderWidth = 1.dp),
-    motion = SkinMotion(screenMs = 240, slideDp = 8, cardScale = 0.98f, pressScale = 0.98f, tabSpringDamping = 0.90f, tabSpringStiffness = 1500f, sheenMs = 140),
+    shapes = SkinShapes(card = 16.dp, chip = 10.dp, bar = 20.dp, barItem = 14.dp, borderWidth = 1.dp),
+    motion = SkinMotion(screenMs = 240, slideDp = 8, cardScale = 0.98f, pressScale = 0.98f, tabSpringDamping = 0.90f, tabSpringStiffness = 1500f),
     glass = SkinGlass(strength = 1f, sheenMs = 140, sheenAlpha = 0.10f, edgeAlphaLight = 0.40f, edgeAlphaDark = 0.26f),
     cardStyle = CardStyle.FLAT
 )
