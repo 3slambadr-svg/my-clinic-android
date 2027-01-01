@@ -1293,6 +1293,36 @@ fun main() {
     val rewound = FakeServer.docs["$CLINIC/followups/fu-w"]
     pcheck("roll.stale_mirror.no_rewind", rewound?.get("date")?.toString() ?: "MISSING", "2027-01-05")
 
+    // **جهازين على نفس الحجز: واحد ساعته مقدّمة يوم، والتاني مرآته قديمة.**
+    // ده شكل «حجوزات بتقفز» اللي الدكتور شكا منه. اللي **بنضمنه** بيتقاس بفحص، واللي
+    // **مش بنضمنه** بيتطبع تحته كسطر قياس صريح — مش كفحص ناجح.
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.docs["$CLINIC/bookings/bk-k"] = mutableMapOf(
+        "patientId" to "p1", "patientName" to "سارة", "date" to "2026-12-31",
+        "time" to "10:00", "at" to "2026-12-31T08:00:00Z", "price" to 300.0,
+        "status" to "booked", "rollCount" to 0, "serviceName" to "حشو"
+    )
+    val clockOkDev = FirestoreRepo("uid-doctor", readOnly = false)
+    val clockAheadDev = FirestoreRepo("uid-doctor", readOnly = false)
+    clockOkDev.loadAll { _, _ -> }
+    clockAheadDev.loadAll { _, _ -> }
+    val mClockOk = clockOkDev.bookings().first { it.id == "bk-k" }
+    val mClockAhead = clockAheadDev.bookings().first { it.id == "bk-k" }   // نفس المرآة القديمة
+    // الجهاز اللي ساعته صح بيدوّر النهاردة (١/١)
+    applyRollover(clockOkDev, rolloverDue(listOf(mClockOk), emptyList(), LocalDate.of(2027, 1, 1), rollAt))
+    pcheck("roll.clock_case.first_device", FakeServer.docs["$CLINIC/bookings/bk-k"]?.get("date")?.toString() ?: "MISSING", "2027-01-01")
+    // وجهاز ساعته مقدّمة يوم (فاكر النهاردة ٢/١) ومرآته لسه على ٣١/١٢
+    applyRollover(clockAheadDev, rolloverDue(listOf(mClockAhead), emptyList(), LocalDate.of(2027, 1, 2), rollAt.plusSeconds(60)))
+    val afterAhead = FakeServer.docs["$CLINIC/bookings/bk-k"]?.get("date")?.toString() ?: "MISSING"
+    pcheck("roll.clock_case.money_kept", (FakeServer.docs["$CLINIC/bookings/bk-k"]?.get("price") as? Number)?.toInt().toString(), "300")
+    // عدّاد النقل: كتابتين (واحدة من كل جهاز) — المستند واحد، والعدّاد بيحكي إن اتنقل مرتين.
+    pcheck("roll.clock_case.roll_count", (FakeServer.docs["$CLINIC/bookings/bk-k"]?.get("rollCount") as? Number)?.toInt().toString(), "2")
+    // **حد معروف، مش إنجاز**: جهاز ساعته مقدّمة يوم بيكتب بكره، لأن «النهاردة» عنده بكره،
+    // والفرق بين «الحجز فات يومين» و«الساعة غلط» مش موجود في أي حاجة في المستند. الحل
+    // الحقيقي: ترحيل من السيرفر (Apps Script مرة في اليوم) بتاريخ السيرفر — مش من العميل.
+    println("ROLL-LIMIT|roll.clock_case.ahead_device_writes|app=" + afterAhead +
+        "|want=2027-01-01|why=الجهاز اللي ساعته مقدّمة يوم بيكتب بكره — مفيش ساعة موثوقة على العميل")
+
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
 
