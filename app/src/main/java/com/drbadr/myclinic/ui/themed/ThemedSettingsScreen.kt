@@ -289,7 +289,8 @@ fun ThemedSettingsScreen(
             if (isAdmin || canPrices) MedicinesCard(state, state.revision, say)
 
             // ---------- ١١) النسخ الاحتياطي والدرايف ----------
-            if (isAdmin || canSettings) BackupCard(state)
+            // درايف والنسخ الاحتياطي: أدمن بس (جدول الدكتور ١/١).
+            if (isAdmin) BackupCard(state)
 
             // ---------- ١٢) سجل الأخطاء ----------
             // نفس مفتاح الدرج (`settings`) زي الشاشة الافتراضية.
