@@ -54,8 +54,9 @@ fun Modifier.skinClickable(
         .graphicsLayer {
             scaleX = scale
             scaleY = scale
+            // **النزول لتحت، مش مايل.** كان بيحط `dipDp` على المحورين مع بعض،
+            // فالضغطة بتنزل بزاوية ٤٥° بدل ما تدوس لتحت.
             if (motion.press == PressStyle.DIP) {
-                translationX = dip.toPx()
                 translationY = dip.toPx()
             }
         }

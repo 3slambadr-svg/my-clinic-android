@@ -838,14 +838,17 @@ fun ClinicBottomBar(
             //   نهار E4E7E3: أفتح من الصفحة اللي وراها (٢٠٥–٢٠٩) فتبان سطح فوقها،
             //   ومش أبيض عشان التسميات والأيقونات تفضل مقروءة.
             //   ليل 1C2126: نفس لون الڤيل القديم بالظبط، معتم من غير تدرّج.
-            val pillFill = if (dark) Color(0xFF1C2126) else Color(0xFFE4E7E3)
+            // تعبئة الحباية من الثيم. الافتراضي هو نفس اللونين بالحرف.
+            val barSkin = LocalSkin.current.bar
+            val pillFill = if (dark) (barSkin.pillFillDark ?: Color(0xFF1C2126))
+            else (barSkin.pillFill ?: Color(0xFFE4E7E3))
             // ---- **الظل اتشال خالص** (طلبه ٢٩/١٢، رابع مرة: «في شريط ضبابي فوق الأيقون»).
             // كان ١٢dp ثم ٢dp، والهالة فضلت. الطبقة كانت بترسم ظل الحباية **برّاها**
             // (قصّ `ClipOp.Difference`)، وأي ظل على خلفية فاتحة بيقرا ضباب مش عمق.
             // الحباية معتمة وحدها لامع، فمفيش حاجة محتاجة ظل عشان تفصلها عن اللي وراها.
             Box(
                 Modifier.matchParentSize()
-                .clip(RoundedCornerShape(26.dp))
+                .clip(RoundedCornerShape(LocalShapes.current.bar))
                 // الزجاج غامق ملوّن مش أبيض: الأيقونات البيضاء لازم تلاقي حاجة تغمق وراها،
                 // وده اللي في الفيديو — الحباية بتاخد لون المحتوى اللي تحتها وبتغمقه.
                 // الزجاج محايد: مفيش صبغة من ألوان التطبيق خالص. لون واحد من غير
@@ -976,7 +979,11 @@ fun ClinicBottomBar(
                                     strokeWidth = 1.8.dp.toPx()
                                 )
                                 drawLine(
-                                    color = Color(0xFF7A5C15).copy(alpha = if (dark) 0.40f else 0.32f),
+                                    // **خط قاع الشريط من الثيم** (كان ذهبي ثابت `7A5C15`، وكان
+                                    // هيطلع ذهبي تحت شريط أزرق أو نيون). الافتراضي هو نفس
+                                    // الذهبي بالحرف، فالتطبيق الحالي مابيتغيّرش.
+                                    color = (LocalSkin.current.bar.footLine ?: Color(0xFF7A5C15))
+                                        .copy(alpha = if (dark) 0.40f else 0.32f),
                                     start = Offset(r, size.height - 1.6.dp.toPx()),
                                     end = Offset(size.width - r, size.height - 1.6.dp.toPx()),
                                     strokeWidth = 1.6.dp.toPx()
@@ -1020,7 +1027,9 @@ fun ClinicBottomBar(
                             else LocalSkin.current.bar.activePillBorder
                             val ink = if (active) (pillInk ?: (if (dark) (LocalSkin.current.bar.iconInkDark ?: p.accent) else LocalSkin.current.bar.iconInkLight))
                             else p.iconInk
-                            val iconSize = if (degraded && !active) 22 else 19
+                            // مقاس الأيقونة من الثيم (`SkinIcons.sizeDp`)، والافتراضي ١٩.
+                            val iconSize = if (degraded && !active) 22
+                            else LocalSkin.current.icons.sizeDp
                             if (active && pillColor != null) {
                                 // الكبسولة: ٦٠×٣٦ بوحدات التصميم (الموك-أب ٦٠×٥٧ في شريط أطول
                                 // من شريطنا)، نصف قطرها نص ارتفاعها، تعبئة + حد 1px.

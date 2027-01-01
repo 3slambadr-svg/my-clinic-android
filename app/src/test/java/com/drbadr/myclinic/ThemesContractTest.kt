@@ -351,22 +351,19 @@ class ThemesContractTest {
         Skins.ALL.forEach { assertThemeIsSound(it) }
     }
 
-    /** الستة اللي اتسلّموا لسه موجودين — بالمعرّف، مش بالعدد، فالسابع مايكسرش حاجة. */
+    /**
+     * السبعة اللي الدكتور طلبهم (١/١): أساسي وذهبي ملكي + الخمسة الجداد.
+     * الأربعة القديمة (clinical_blue · daylight · bold_ink · liquid_glass) اتشالوا بقراره،
+     * فالتست بيتأكد إنهم **خرجوا** وإن السبعة موجودين — بالمعرّف مش بالعدد.
+     */
     @Test
-    fun theSixShippedThemesAreStillInTheCatalog() {
-        val shipped = listOf(
-            "default",
-            "royal_gold",
-            "clinical_blue",
-            "daylight",
-            "bold_ink",
-            "liquid_glass"
-        )
+    fun theSevenRequestedThemesAreInTheCatalogAndTheOldFourAreOut() {
+        val wanted = listOf("default", "royal_gold", "glass", "bubbly", "neon", "minimal", "brutal")
+        val gone = listOf("clinical_blue", "daylight", "bold_ink", "liquid_glass")
         val ids = Skins.ALL.map { it.id }.toSet()
-        shipped.forEach { id ->
-            assertTrue("الثيم «$id» اتشال من القايمة", id in ids)
-        }
-        assertTrue("القايمة أقل من الستة", Skins.ALL.size >= shipped.size)
+        wanted.forEach { id -> assertTrue("الثيم «$id» ناقص من القايمة", id in ids) }
+        gone.forEach { id -> assertTrue("الثيم «$id» لسه في القايمة", id !in ids) }
+        assertEquals("عدد الثيمات", 7, Skins.ALL.size)
     }
 
     // ---------------------------------------------------------------------------------

@@ -112,6 +112,11 @@ data class SkinBarColors(
     val activePill: Color? = null,
     /** حبر الأيقونة جوه الكبسولة المليانة. `null` = نفس حبر التاب النشط الحالي. */
     val activePillInk: Color? = null,
+    /** تعبئة حباية الشريط. `null` = `E4E7E3` نهارًا و`1C2126` ليلًا بالحرف. */
+    val pillFill: Color? = null,
+    val pillFillDark: Color? = null,
+    /** خط قاع الشريط. `null` = الذهبي القديم `7A5C15` بالحرف. */
+    val footLine: Color? = null,
     /** حد الكبسولة (1px من الموك-أب). `null` = مفيش حد. */
     val activePillBorder: Color? = null,
     val activePillBorderDark: Color? = null,
@@ -219,7 +224,12 @@ object Skins {
      */
     val ALL: List<Skin> = listOf(
         DefaultSkin,
-        RoyalGoldSkin
+        RoyalGoldSkin,
+        GlassSkin,
+        BubblySkin,
+        NeonSkin,
+        MinimalSkin,
+        BrutalSkin
     )
 
     /** أي معرّف مش معروف بيرجع للافتراضي — مش شاشة فاضية ولا كراش. */
