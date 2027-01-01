@@ -109,7 +109,7 @@ SKINS = discover_skins()
 
 LOG = []
 STATE = {"pkg": "", "mode": "", "files": {}, "hashes": {}, "fail": [], "video": True,
-         "mode_failed": False}
+         "mode_failed": False, "icons": {}}
 
 
 def log(msg):
@@ -588,6 +588,151 @@ def position_theme_card():
     return bool(find_node(last))
 
 
+TABS = [
+    ("الرئيسية", "home"),
+    ("الحجوزات", "bookings"),
+    ("المرضى", "patients"),
+    ("التقارير", "reports"),
+    ("المزيد", "more"),
+]
+
+
+def icon_boxes():
+    """صندوق كل أيقونة تاب من شجرة الواجهة نفسها — مش تخمين مكان.
+
+    الأيقونة والمكتوب عليها نفس التسمية في الشجرة، فبناخد أقرب صندوق لمربع
+    (الأيقونة مربعة، والنص عريض وقصير). لو مفيش، بنشتق الصندوق من النص: مربع
+    فوقه، لأنه مرسوم فوق المكتوب.
+    """
+    w, h = size()
+    ns = [n for n in nodes(ui()) if on_screen(n, w, h)]
+    out = {}
+    for label, key in TABS:
+        cands = [n for n in ns if n["label"] == label]
+        if not cands:
+            continue
+        def dims(n):
+            return n["x2"] - n["x1"], n["y2"] - n["y1"]
+        sq = [n for n in cands
+              if 16 <= dims(n)[0] <= 220 and 16 <= dims(n)[1] <= 220
+              and abs(dims(n)[0] - dims(n)[1]) <= max(6, 0.30 * min(dims(n)))]
+        if sq:
+            b = min(sq, key=lambda n: dims(n)[0] * dims(n)[1])
+            out[key] = (b["x1"], b["y1"], b["x2"], b["y2"])
+            continue
+        # احتياطي: مربع فوق النص، متمركز عليه
+        t = max(cands, key=lambda n: dims(n)[0])
+        tw, th = dims(t)
+        side = max(28, int(2.6 * th))
+        cx = t["cx"]
+        bottom = t["y1"] - 2
+        out[key] = (cx - side // 2, bottom - side, cx + side // 2, bottom)
+    return out
+
+
+def capture_icons(skin_id):
+    """يقص أيقونات التابات من صورة الرئيسية نفسها ويحفظها."""
+    src = os.path.join(OUT, "skin-%s-home-%s.png" % (skin_id, STATE["mode"]))
+    if not os.path.exists(src):
+        log("icons: no home frame for %s" % skin_id)
+        return
+    boxes = icon_boxes()
+    if not boxes:
+        log("icons: no tab icons found for %s" % skin_id)
+        return
+    try:
+        from PIL import Image
+    except Exception as e:
+        log("icons: PIL is missing (%s)" % e)
+        return
+    im = Image.open(src).convert("RGB")
+    saved = {}
+    for key, (x1, y1, x2, y2) in boxes.items():
+        m = 2
+        box = (max(0, x1 - m), max(0, y1 - m), min(im.width, x2 + m), min(im.height, y2 + m))
+        if box[2] - box[0] < 8 or box[3] - box[1] < 8:
+            continue
+        name = "icon-%s-%s.png" % (skin_id, key)
+        im.crop(box).save(os.path.join(OUT, name))
+        saved[key] = name
+    STATE["icons"][skin_id] = saved
+    log("icons[%s]: %d crops %s" % (skin_id, len(saved), ",".join(sorted(saved))))
+
+
+def _mask(path, n=48):
+    """بصمة شكل الأيقونة: خريطة حبر بعد تكبيرها لمقاس واحد (اللون والمقاس بيتشالوا)."""
+    from PIL import Image
+    im = Image.open(path).convert("L").resize((n, n), Image.LANCZOS)
+    px = list(im.getdata())
+    med = sorted(px)[len(px) // 2]
+    return [1 if abs(v - med) > 26 else 0 for v in px], n
+
+
+def _dilate(m, n):
+    out = [0] * (n * n)
+    for y in range(n):
+        for x in range(n):
+            if m[y * n + x]:
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        yy, xx = y + dy, x + dx
+                        if 0 <= yy < n and 0 <= xx < n:
+                            out[yy * n + xx] = 1
+    return out
+
+
+def _match(a, b, n):
+    """قد إيه الشكلين متطابقين — بتسامح بكسل، عشان المقاس والسُمك بيتغيروا بين الثيمات."""
+    da, db = _dilate(a, n), _dilate(b, n)
+    na, nb = sum(a), sum(b)
+    if not na or not nb:
+        return 0.0
+    ca = sum(1 for i in range(n * n) if a[i] and db[i]) / na
+    cb = sum(1 for i in range(n * n) if b[i] and da[i]) / nb
+    return min(ca, cb)
+
+
+def compare_icons():
+    """هل الثيمات بترسم نفس شكل الأيقونة؟ ده اللي الدكتور بيقيسه مش بعينه."""
+    res = {"measured": False, "per_tab": {}, "icons_identical": None, "reason": ""}
+    skins = [k for k, v in STATE["icons"].items() if v]
+    if len(skins) < 2:
+        res["reason"] = "less than two themes produced icon crops"
+        return res
+    for _, key in TABS:
+        masks = {}
+        for skin in skins:
+            path = os.path.join(OUT, STATE["icons"][skin].get(key, ""))
+            if not STATE["icons"][skin].get(key) or not os.path.exists(path):
+                continue
+            m, n = _mask(path)
+            ink = sum(m) / float(n * n)
+            if ink < 0.03:
+                res["reason"] = "icon crop is empty for %s/%s — the box is wrong" % (skin, key)
+                return res
+            if ink > 0.45:
+                # قص واسع لدرجة إن الخلفية بقت هي «الحبر» — القياس مش موثوق
+                res["reason"] = "icon crop is mostly ink for %s/%s (%.0f%%) — the box is too tight" % (skin, key, ink * 100)
+                return res
+            masks[skin] = (m, n)
+        if len(masks) < 2:
+            continue
+        worst = 1.0
+        names = sorted(masks)
+        for i in range(len(names)):
+            for j in range(i + 1, len(names)):
+                a, n = masks[names[i]]
+                b, _ = masks[names[j]]
+                worst = min(worst, _match(a, b, n))
+        res["per_tab"][key] = round(worst, 3)
+    if not res["per_tab"]:
+        res["reason"] = "no tab icon could be compared"
+        return res
+    res["measured"] = True
+    res["icons_identical"] = all(v >= 0.93 for v in res["per_tab"].values())
+    return res
+
+
 def pick_skin(label, skin_id):
     """يختار الثيم ويشوف المحفوظ على الجهاز — دليل مش تخمين."""
     for i in range(8):
@@ -732,6 +877,7 @@ def main():
             time.sleep(1.4)
             settled()
             shot("skin-%s-home-%s.png" % (skin_id, mode))
+            capture_icons(skin_id)
 
             if mi == 0 and STATE["video"]:
                 record("skin-%s-motion" % skin_id, motion_tour, VIDEO_S)
@@ -794,6 +940,15 @@ def finish(ok, why):
     seen = [h for h in homes if h]
     identical = len(set(seen)) < len(seen)
 
+    icons = compare_icons()
+    STATE["icons_result"] = icons
+    if not icons["measured"]:
+        ok = False
+        why = why or "the tab icons could not be measured: %s" % icons["reason"]
+    elif icons["icons_identical"]:
+        ok = False
+        why = why or ("every theme draws the same icon shape — worst per-tab match %s "
+                      "(طلب ١/١: الشكل لازم يختلف، وده فشل مش تحذير)" % icons["per_tab"])
     if STATE["mode_failed"]:
         ok = False
         why = why or "the %s mode was never confirmed — the frames may be in the other mode" % MODE
@@ -823,6 +978,7 @@ def _write(ok, why, diag=None):
         "missing": missing,
         "too_small": too_small,
         "identical_homes": identical,
+        "icons": STATE.get("icons_result", {}),
         "failures": STATE["fail"],
         "pass": bool(ok),
         "why": why,
