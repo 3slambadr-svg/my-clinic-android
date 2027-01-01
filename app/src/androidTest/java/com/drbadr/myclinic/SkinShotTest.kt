@@ -1,0 +1,69 @@
+package com.drbadr.myclinic
+
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.MyClinicApp
+import com.drbadr.myclinic.ui.skins.Skins
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.io.FileOutputStream
+
+/**
+ * **صورة لكل ثيم** (الدكتور ١/١ ٦:٢٨ ص): الرئيسية + الإعدادات وكارت الثيم، ستة ثيمات،
+ * على نفس الجهاز ونفس الإعدادات عشان الفرق بينهم يبان حقيقي مش صور متطابقة.
+ *
+ * بيترسم `MyClinicApp` كامل (ديمو + بيانات) — مش كارت الثيم لوحده — لأن المطلوب
+ * «الشكل اللي الدكتور هيشوفه»، ومكتوب في `filesDir` عشان اللينة تسحبها بـ`run-as`.
+ */
+@RunWith(AndroidJUnit4::class)
+class SkinShotTest {
+
+    @get:Rule
+    val rule = createComposeRule()
+
+    private fun doctor(): AppState = AppState(demo = true).apply {
+        identity = IdentityState.Ready("u-doctor", "doctor@clinic.test", Role.ADMIN, emptyMap())
+    }
+
+    private fun shot(name: String) {
+        runCatching {
+            val inst = InstrumentationRegistry.getInstrumentation()
+            val bmp = inst.uiAutomation.takeScreenshot() ?: return
+            val dir = inst.targetContext.filesDir
+            FileOutputStream(File(dir, "$name.png")).use {
+                bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+            File(dir, "$name.status.txt").writeText("ok ${bmp.width}x${bmp.height}")
+        }.onFailure { e ->
+            val dir = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
+            File(dir, "$name.status.txt").writeText("failed: ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }
+
+    @Test
+    fun everySkinShootsHomeAndSettings() {
+        val skins = Skins.ALL
+        assertTrue("مفيش ثيمات", skins.isNotEmpty())
+        for (skin in skins) {
+            val state = doctor().apply { this.skinId = skin.id }
+            rule.setContent { MyClinicApp(state) }
+            rule.waitForIdle()
+            shot("skin-" + skin.id + "-home")
+            // الإعدادات: فيها كارت الثيم
+            state.open(com.drbadr.myclinic.core.Route.Settings)
+            rule.waitForIdle()
+            shot("skin-" + skin.id + "-settings")
+            rule.setContent { }
+            rule.waitForIdle()
+        }
+    }
+
+}

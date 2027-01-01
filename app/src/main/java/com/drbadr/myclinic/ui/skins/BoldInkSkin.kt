@@ -26,11 +26,14 @@ val BoldInkSkin = Skin(
     accent = Color(0xFF4C3BFF),
     accentWeak = Color(0xFFE7E4FF),
     accentLine = Color(0xFFC6C0FF),
-    danger = Color(0xFFE5231B),
+    // أغمق شوية: على `dangerWeak` كان ٣٫٦٠:١ والمطلوب ٤٫٥
+    danger = Color(0xFFC11A13),
     dangerWeak = Color(0xFFFDE8E7),
-    warn = Color(0xFFB26A00),
+    // ٣٫٩٨:١ على `warnWeak`
+    warn = Color(0xFF8A5200),
     warnWeak = Color(0xFFFFF2D6),
-    ok = Color(0xFF0E8A3C),
+    // ٣٫٧ على `okWeak`
+    ok = Color(0xFF0A6B2E),
     okWeak = Color(0xFFE4F7E8),
     info = Color(0xFF4C3BFF),
     infoWeak = Color(0xFFE7E4FF),
@@ -65,7 +68,9 @@ val BoldInkSkin = Skin(
     infoWeak = Color(0xFF1B1830),
     onFill = Color(0xFF0B0B0B),
     glassVeil = Color(0xFF16161A),
-    iconInk = Color(0xFF0B0B0B),
+    // **كان `0B0B0B` على خلفية `16161A` = تباين ١٫٠٩:١** (مراجعة الثيمات ١/١ ٦:٢٧ ص):
+    // أيقونات التابات غير النشطة كانت مش بتتشاف خالص. فاتح على الغامق = ١٣:١.
+    iconInk = Color(0xFFE8E8E0),
     glassSheen = Color(0xFFFFFFFF),
     glassEdge = Color(0xFFFFFFFF),
     glassFoot = Color(0xFFFFFFFF),
