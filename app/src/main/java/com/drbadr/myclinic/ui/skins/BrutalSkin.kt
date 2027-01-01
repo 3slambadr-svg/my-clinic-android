@@ -5,164 +5,86 @@ import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.ui.Palette
 
 /**
- * ثيم «جريء» (brutal) — نيو-بروتاليزم.
+ * ثيم «جريء» (brutal).
  *
- * الفكرة: ورق فاتح، حدود سودا تقيلة، ظل صلب بإزاحة (مش تمويه)، وزوايا حادة.
- * الكارت هنا `CardStyle.HARD` — الشل بيرسم وراه مستطيل بلون `p.line` بإزاحة 4dp
- * من غير أي blur، فحد الكارت وظلّه بيجوا من نفس اللون: أسود نهارًا، أبيض ليلًا.
- *
- * نهار: ورق كريمي + حبر أسود + برتقالي محروق (primary) + أزرق كهربي (accent).
- * ليل: أسود + حبر كريمي + برتقالي فاتح + أزرق فاتح، والنص فوق أي تعبئة **أسود**
- * (`onFill`) لأن كل تعبئات الليل فاتحة — ودي علامة الستايل نفسه.
- *
- * الحركة: الضغط بينزل لتحت 4dp (DIP مش SCALE)، والشاشة بتظهر في 200ms من غير
- * انزلاق (slideDp = 0)، ونابض التاب damping 0.34/stiffness 1600 عشان المؤشر
- * يتردّد (اهتزاز) بدل ما يستقر بهدوء.
- *
- * **الزجاج اتقفل**: sheenMs = 0 وshadowDp = 0 وcardSheen = false — أي لمعة أو
- * ظل ناعم بيكسر الشكل الجريء. الـFrostedPanel بيفضل مقروء لأن `strength = 1.35`
- * بيرفع الـveil لأقصاه (0.86) فيبقى سطح مصمت تقريبًا.
- *
- * التباين: كل أزواج S22 محسوبة على البالِتين (نص/خلفية ≥ 4.5، أيقونة/كبسولة ≥ 3).
- * أقل رقم نهارًا 4.77:1 (primary على primaryWeak)، وأقل رقم ليلًا 6.32:1
- * (danger على surface2). تفاصيل الأرقام في تقرير المهمة.
+ * **مولّد من مواصفة التصميم** (`theme-design-spec.md`، الملحق JSON) — مش مكتوب بالإيد.
+ * كل قيمة هنا مأخوذة من التوكن اللي نفس الاسم؛ اللي مش في المواصفة (أخضر التحذير،
+ * سطح الزجاج) متحسوب من توكن موجود، ومكتوب جنبه إنه محسوب.
  */
 val BrutalSkin = Skin(
     id = "brutal",
     label = "جريء",
     light = Palette(
-        bg = Color(0xFFF2EFE6),
-        surface = Color(0xFFFFFFFF),
-        surface2 = Color(0xFFE7E2D4),
-        text = Color(0xFF0A0A0A),
-        muted = Color(0xFF4A4437),
-        line = Color(0xFF0A0A0A),
-        primary = Color(0xFFBC330A),
-        primaryDark = Color(0xFF8A2405),
-        primaryWeak = Color(0xFFFFE3D8),
-        accent = Color(0xFF1F3BD8),
-        accentWeak = Color(0xFFE2E7FF),
-        accentLine = Color(0xFF0A0A0A),
-        danger = Color(0xFFB42318),
-        dangerWeak = Color(0xFFFFE1DE),
-        warn = Color(0xFF8A4B00),
-        warnWeak = Color(0xFFFFF0C2),
-        ok = Color(0xFF12663A),
-        okWeak = Color(0xFFDDF5E4),
-        info = Color(0xFF1D4ED8),
-        infoWeak = Color(0xFFE0EBFF),
-        onFill = Color(0xFFFFFFFF),
-        glassVeil = Color(0xFFFFFFFF),
-        iconInk = Color(0xFF0A0A0A),
-        glassSheen = Color(0xFFFFFFFF),
-        glassEdge = Color(0xFF0A0A0A),
-        glassFoot = Color(0xFF0A0A0A),
-        glassShadow = Color(0xFF0A0A0A)
+        bg = Color(0xFFFFFDF5), surface = Color(0xFFFFFFFF), surface2 = Color(0xFFF4F1E4),
+        text = Color(0xFF0F0F0F), muted = Color(0xFF3D3D3D), line = Color(0xFF0F0F0F),
+        primary = Color(0xFFFF4D2E), primaryDark = Color(0xFFD13F26), primaryWeak = Color(0xFFFFE4D9),
+        accent = Color(0xFFFF4D2E), accentWeak = Color(0xFFFFEBE1), accentLine = Color(0xFF7B2B1D),
+        danger = Color(0xFFE11D48), dangerWeak = Color(0xFFFBDEDD),
+        warn = Color(0xFFF5B54A), warnWeak = Color(0xFFFEF3DD),
+        ok = Color(0xFF16A34A), okWeak = Color(0xFFDEF0DD),
+        info = Color(0xFF2D5BFF), infoWeak = Color(0xFFE2E6F6),
+        onFill = Color(0xFF0F0F0F), glassVeil = Color(0xFFFFFFFF), iconInk = Color(0xFF0F0F0F),
+        glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
+        glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
     dark = Palette(
-        bg = Color(0xFF0B0B0B),
-        surface = Color(0xFF161616),
-        surface2 = Color(0xFF212121),
-        text = Color(0xFFF6F2E7),
-        muted = Color(0xFFADA697),
-        line = Color(0xFFEDE6D3),
-        primary = Color(0xFFFFB020),
-        primaryDark = Color(0xFFFFC96B),
-        primaryWeak = Color(0xFF33220A),
-        accent = Color(0xFF93ACFF),
-        accentWeak = Color(0xFF101A38),
-        accentLine = Color(0xFF2E4A8F),
-        danger = Color(0xFFFF7A6B),
-        dangerWeak = Color(0xFF331A18),
-        warn = Color(0xFFFFC53D),
-        warnWeak = Color(0xFF2F2513),
-        ok = Color(0xFF4ADE80),
-        okWeak = Color(0xFF12261A),
-        info = Color(0xFF8AB6E8),
-        infoWeak = Color(0xFF13202E),
-        onFill = Color(0xFF0B0B0B),
-        glassVeil = Color(0xFF1C1C1C),
-        iconInk = Color(0xFFF6F2E7),
-        glassSheen = Color(0xFFFFFFFF),
-        glassEdge = Color(0xFFEDE6D3),
-        glassFoot = Color(0xFFEDE6D3),
-        glassShadow = Color(0xFF000000)
+        bg = Color(0xFF141414), surface = Color(0xFF1C1C1C), surface2 = Color(0xFF171717),
+        text = Color(0xFFF7F5EC), muted = Color(0xFFC9C6BA), line = Color(0xFFF7F5EC),
+        primary = Color(0xFFFF4D2E), primaryDark = Color(0xFFD13F26), primaryWeak = Color(0xFF351C18),
+        accent = Color(0xFFFF4D2E), accentWeak = Color(0xFF2C1A17), accentLine = Color(0xFFFBA996),
+        danger = Color(0xFFE11D48), dangerWeak = Color(0xFF31151B),
+        warn = Color(0xFFF5B54A), warnWeak = Color(0xFF342B1C),
+        ok = Color(0xFF16A34A), okWeak = Color(0xFF14281C),
+        info = Color(0xFF2D5BFF), infoWeak = Color(0xFF181E35),
+        onFill = Color(0xFF0F0F0F), glassVeil = Color(0xFF1C1C1C), iconInk = Color(0xFFF7F5EC),
+        glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
+        glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
     shapes = SkinShapes(
-        // حاد مش صفر: التست بيشترط نصف قطر موجب، والشكل الحاد بيتحقق بـ2dp.
-        card = 2.dp,
-        chip = 4.dp,
-        bar = 4.dp,
-        barItem = 4.dp,
-        borderWidth = 2.dp,
-        cardPadding = 14.dp,
-        hairline = Color(0xFF0A0A0A),
-        hairlineDark = Color(0xFFEDE6D3)
+        card = 4.dp, button = 2.dp, chip = 2.dp,
+        bar = 2.dp, barItem = 4.dp,
+        borderWidth = 1.dp, cardPadding = 16.dp,
+        hairline = Color(0xFFFBA996)
     ),
-    cardStyle = CardStyle.HARD,
+    cardStyle = CardStyle.GLASS,
     motion = SkinMotion(
-        screenMs = 200,
-        slideDp = 0,
-        cardScale = 0.98f,
-        press = PressStyle.DIP,
-        pressScale = 0.98f,
-        dipDp = 4,
-        tabSpringDamping = 0.34f,
-        tabSpringStiffness = 1600f
+        screenMs = 320, slideDp = 30, cardScale = 0.94f,
+        press = PressStyle.SCALE, pressScale = 0.97f, dipDp = 0,
+        tabSpringDamping = 0.72f, tabSpringStiffness = 1100f
     ),
     glass = SkinGlass(
-        strength = 1.2f,
-        sheenMs = 0,
-        sheenAlpha = 0f,
-        edgeAlphaLight = 0.90f,
-        edgeAlphaDark = 0.55f,
-        shadowDp = 0,
-        shadowAlpha = 0f,
-        liquid = false,
-        cardSheen = false
+        strength = 1f, sheenMs = 200, sheenAlpha = 0.16f,
+        edgeAlphaLight = 0.45f, edgeAlphaDark = 0.28f,
+        shadowDp = 5, shadowAlpha = 0.26f, cardSheen = true
     ),
     bar = SkinBarColors(
-        pill = Color(0xFF0A0A0A),
-        iconInkLight = Color(0xFF0A0A0A),
-        iconInkDark = Color(0xFFF6F2E7),
-        labelInkLight = Color(0xFF0A0A0A),
-        labelInkDark = Color(0xFF0A0A0A),
-        activePill = Color(0xFFFFC400),
-        activePillInk = Color(0xFF0A0A0A),
-        activePillBorder = Color(0xFF0A0A0A),
-        activePillBorderDark = Color(0xFF0A0A0A),
-        activePillDark = Color(0xFFFFC400),
-        activePillInkDark = Color(0xFF0A0A0A)
+        activePill = Color(0xFF2C1A17), activePillInk = Color(0xFFFF4D2E),
+        activePillBorder = Color(0xFFFF4D2E), pillFill = Color(0xFF1C1C1C), pillFillDark = Color(0xFF1C1C1C)
     ),
     hero = SkinHero(
-        start = Color(0xFFFFC400),
-        end = Color(0xFFFF8A00),
-        onHero = Color(0xFF0A0A0A),
-        dateInk = Color(0xFF0A0A0A),
-        sheenAlpha = 0f,
-        sheenCenterPct = 0.52f,
-        sheenWidthDp = 0,
-        radiusDp = 0,
-        shadow = Color(0xFF0A0A0A)
+        start = Color(0xFFFFD400), mid = null, end = Color(0xFFFFD400),
+        onHero = Color(0xFF0F0F0F),
+        dateInk = Color(0xFF0F0F0F),
+        angleDeg = 135.0f, sheenAlpha = 0.18f, radiusDp = 4,
+        shadow = Color(0xD9000000)
     ),
     heroDark = SkinHero(
-        start = Color(0xFFFFB020),
-        end = Color(0xFFFF7A00),
-        onHero = Color(0xFF0A0A0A),
-        dateInk = Color(0xFF0A0A0A),
-        sheenAlpha = 0f,
-        sheenCenterPct = 0.52f,
-        sheenWidthDp = 0,
-        radiusDp = 0,
-        shadow = Color(0xFF000000)
+        start = Color(0xFFFFD400), mid = null, end = Color(0xFFFFD400),
+        onHero = Color(0xFF0F0F0F),
+        dateInk = Color(0xFF0F0F0F),
+        angleDeg = 135.0f, sheenAlpha = 0.18f, radiusDp = 4,
+        shadow = Color(0xD9000000)
     ),
-    // المجموعة الوحيدة اللي ليها فيكترول فعلي في `res/drawable` هي الخط
-    // (`ic_*.xml`، stroke 1.7-1.8 وfill فاضي) — مفيش نسخة FILLED ولا TWO_TONE.
-    // فالمختار OUTLINE، والمقاس أكبر شوية (22) عشان الشكل الجريء.
-    icons = SkinIcons(
-        set = IconSet.FILLED,
-        sizeDp = 22,
-        selectedRotationDeg = -4f
+    heroButton = SkinButton(
+        bg = Color(0xFF0F0F0F),
+        ink = Color(0xFFFFD400),
+        border = null, shadow = Color(0xD9000000)
     ),
-    fontKey = "default"
+    cardShadow = SkinShadow(5, Color(0xFF0F0F0F)),
+    bgGlow = null,
+    barBg = Color(0xFF141414), barBgDark = Color(0xFF1C1C1C),
+    easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
+    icons = SkinIcons(set = IconSet.OUTLINE, selectedRotationDeg = -4f),
+    fontKey = "changa"
 )
+

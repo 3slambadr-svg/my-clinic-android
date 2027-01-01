@@ -7,177 +7,84 @@ import com.drbadr.myclinic.ui.Palette
 /**
  * ثيم «نيون» (neon).
  *
- * أسود مع سماوي وفوشيا: أيقونات مفرّغة بخط نور، زوايا ٦، ونهار وليل كل واحد كامل.
- * الملف ده لوحده كفاية — مفيش أي تعديل في شاشة ولا في \`Skin.kt\`. التسجيل سطر واحد
- * في \`Skins.ALL\` (شغل الليد، مش هنا).
- *
- * **الأرقام اللي اتظبطت عليها:**
- * - نهار: نص/خلفية ١٧٫٤٦، ثانوي/خلفية ٦٫٥٦، أساسي/سطح ٥٫٣٦، فوشيا/سطح ٦٫٣٢.
- * - ليل: نص/خلفية ١٨٫٣٧، ثانوي/خلفية ٨٫٥٦، سماوي/سطح ١٠٫٥٦، فوشيا/سطح ٧٫٧٥.
- * - أيقونة التاب/حباية الشريط: ١٠٫٨٢ نهارًا و٧٫٢١ ليلًا (الحد ٣:١).
- * - حبر الكبسولة/الكبسولة: ١٢٫٦٩ نهارًا و٩٫٢٦ ليلًا (الحد ٣:١).
- * - الهيرو: النص على أسوأ طرف في التدرّج ٥٫٣٦ نهارًا و٧٫٧١ ليلًا.
- *
- * **الأيقونات:** المجموعة الموجودة في \`res/drawable\` دلوقتي مفرّغة واحدة
- * (٣٥ ملف \`ic_*.xml\`، مفيش \`_filled\` ولا \`_two_tone\`)، فالثيم بيقول
- * [IconSet.OUTLINE] — نفس المجموعة بس بخط أتخن (١٫٩) عشان يقرا «خط نور» مش خط رفيع.
- * التلاتة التانية محتاجة رسم فيكترول جديد لكل أيقونة قبل ما تتستخدم.
+ * **مولّد من مواصفة التصميم** (`theme-design-spec.md`، الملحق JSON) — مش مكتوب بالإيد.
+ * كل قيمة هنا مأخوذة من التوكن اللي نفس الاسم؛ اللي مش في المواصفة (أخضر التحذير،
+ * سطح الزجاج) متحسوب من توكن موجود، ومكتوب جنبه إنه محسوب.
  */
 val NeonSkin = Skin(
     id = "neon",
     label = "نيون",
-
-    // ---- نهار: سماوي غامق وفوشيا غامق على ورق بارد ----
     light = Palette(
-        bg = Color(0xFFF4F7FA),
-        surface = Color(0xFFFFFFFF),
-        surface2 = Color(0xFFE7F0F5),
-        text = Color(0xFF08131A),
-        muted = Color(0xFF4A5B66),
-        line = Color(0xFFCFE0E8),
-        primary = Color(0xFF0E7490),
-        primaryDark = Color(0xFF0B5668),
-        primaryWeak = Color(0xFFDCF3F9),
-        accent = Color(0xFFA21CAF),
-        accentWeak = Color(0xFFFBE7FE),
-        accentLine = Color(0xFFE9B8F2),
-        danger = Color(0xFFB42318),
-        dangerWeak = Color(0xFFFDECEA),
-        warn = Color(0xFF8F4207),
-        warnWeak = Color(0xFFFEF3C7),
-        ok = Color(0xFF0F6B32),
-        okWeak = Color(0xFFE8F6EE),
-        info = Color(0xFF2563A8),
-        infoWeak = Color(0xFFE9F1FB),
-        onFill = Color(0xFFFFFFFF),
-        glassVeil = Color(0xFFFFFFFF),
-        iconInk = Color(0xFF22303C),
-        glassSheen = Color(0xFFFFFFFF),
-        // حرف الزجاج سماوي: ده اللي بيقرا «نيون» نهارًا بدل حد أبيض مالهوش لون.
-        glassEdge = Color(0xFF0E7490),
-        glassFoot = Color(0xFF0A1017),
-        glassShadow = Color(0xFF000000)
+        bg = Color(0xFFF4F6FF), surface = Color(0xFFFFFFFF), surface2 = Color(0xFFF2F5FF),
+        text = Color(0xFF0A0D1C), muted = Color(0xFF4C5A7A), line = Color(0x471478C8),
+        primary = Color(0xFF22E1FF), primaryDark = Color(0xFF1CB8D1), primaryWeak = Color(0xFFD7F3FF),
+        accent = Color(0xFF22E1FF), accentWeak = Color(0xFFDFF4FF), accentLine = Color(0x9A1AA7E1),
+        danger = Color(0xFFFF4D6D), dangerWeak = Color(0xFFF6DEEB),
+        warn = Color(0xFFF5B54A), warnWeak = Color(0xFFF4EDE6),
+        ok = Color(0xFF2BFF9E), okWeak = Color(0xFFD8F7F1),
+        info = Color(0xFFFF3DCB), infoWeak = Color(0xFFF6DCF8),
+        onFill = Color(0xFF0A0D1C), glassVeil = Color(0xFFFFFFFF), iconInk = Color(0xFF0A0D1C),
+        glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
+        glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
-
-    // ---- ليل: أسود مزرق، والنور نفسه هو اللون ----
     dark = Palette(
-        bg = Color(0xFF05070A),
-        surface = Color(0xFF0B1017),
-        surface2 = Color(0xFF111923),
-        text = Color(0xFFE8F7FB),
-        muted = Color(0xFF97ACB9),
-        line = Color(0xFF1B2733),
-        primary = Color(0xFF22D3EE),
-        primaryDark = Color(0xFF67E8F9),
-        primaryWeak = Color(0xFF06262E),
-        accent = Color(0xFFE879F9),
-        accentWeak = Color(0xFF2A0B33),
-        accentLine = Color(0xFF7E22CE),
-        danger = Color(0xFFFF7A6B),
-        dangerWeak = Color(0xFF331A18),
-        warn = Color(0xFFF5B54A),
-        warnWeak = Color(0xFF2F2513),
-        ok = Color(0xFF4ADE80),
-        okWeak = Color(0xFF12281A),
-        info = Color(0xFF7DD3FC),
-        infoWeak = Color(0xFF0B2830),
-        onFill = Color(0xFF04121A),
-        glassVeil = Color(0xFF0D141B),
-        iconInk = Color(0xFF9BB0BD),
-        glassSheen = Color(0xFFFFFFFF),
-        glassEdge = Color(0xFF22D3EE),
-        glassFoot = Color(0xFFE8F7FB),
-        glassShadow = Color(0xFF000000)
+        bg = Color(0xFF06060A), surface = Color(0xFF0D0D14), surface2 = Color(0xFF090910),
+        text = Color(0xFFEAFBFF), muted = Color(0xFF9FB4C4), line = Color(0x4722E1FF),
+        primary = Color(0xFF22E1FF), primaryDark = Color(0xFF1CB8D1), primaryWeak = Color(0xFF0A252C),
+        accent = Color(0xFF22E1FF), accentWeak = Color(0xFF091C22), accentLine = Color(0x9A22E1FF),
+        danger = Color(0xFFFF4D6D), dangerWeak = Color(0xFF291018),
+        warn = Color(0xFFF5B54A), warnWeak = Color(0xFF271F13),
+        ok = Color(0xFF2BFF9E), okWeak = Color(0xFF0B291F),
+        info = Color(0xFFFF3DCB), infoWeak = Color(0xFF290E25),
+        onFill = Color(0x1F22E1FF), glassVeil = Color(0xFF0D0D14), iconInk = Color(0xFFEAFBFF),
+        glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
+        glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
-
-    // ---- زوايا ٦ في كل حاجة: كارت وشيب وشريط ----
     shapes = SkinShapes(
-        card = 6.dp,
-        chip = 6.dp,
-        bar = 6.dp,
-        barItem = 6.dp,
-        borderWidth = 1.dp,
-        cardPadding = 16.dp,
-        hairline = Color(0xFF0E7490),
-        hairlineDark = Color(0xFF22D3EE)
+        card = 6.dp, button = 6.dp, chip = 4.dp,
+        bar = 4.dp, barItem = 4.dp,
+        borderWidth = 1.dp, cardPadding = 16.dp,
+        hairline = Color(0x9A22E1FF)
     ),
-
-    // ---- الحركة: سريعة، والنابض بيوطّى عشان التاب «ينبض» مش يزحف ----
-    motion = SkinMotion(
-        screenMs = 260,
-        slideDp = 14,
-        cardScale = 0.96f,
-        press = PressStyle.SCALE,
-        pressScale = 0.94f,
-        dipDp = 0,
-        tabSpringDamping = 0.45f,
-        tabSpringStiffness = 1100f
-    ),
-
-    // ---- الزجاج: شفافية أكتر ولمعة أقوى، وحد لامع (liquid) ----
-    glass = SkinGlass(
-        strength = 0.85f,
-        sheenMs = 240,
-        sheenAlpha = 0.30f,
-        edgeAlphaLight = 0.60f,
-        edgeAlphaDark = 0.46f,
-        shadowDp = 18,
-        shadowAlpha = 0.34f,
-        liquid = true,
-        cardSheen = true
-    ),
-
     cardStyle = CardStyle.GLASS,
-
-    // ---- الشريط السفلي ----
-    // البلاطة اللي بتتحرك تحت التاب المفتوح: سماوي بـ٠٫٢٠ نهارًا و٠٫٣٩ ليلًا.
-    // الكبسولة النشطة نهارًا غامقة وحبرها سماوي فاتح (١٢٫٦٩:١)، وليلًا كبسولة
-    // سماوية غامقة بحد سماوي ساطع وحبر سماوي (٩٫٢٦:١).
+    motion = SkinMotion(
+        screenMs = 320, slideDp = 30, cardScale = 0.94f,
+        press = PressStyle.SCALE, pressScale = 0.97f, dipDp = 0,
+        tabSpringDamping = 0.72f, tabSpringStiffness = 1100f
+    ),
+    glass = SkinGlass(
+        strength = 1f, sheenMs = 200, sheenAlpha = 0.16f,
+        edgeAlphaLight = 0.45f, edgeAlphaDark = 0.28f,
+        shadowDp = 30, shadowAlpha = 0.26f, cardSheen = true
+    ),
     bar = SkinBarColors(
-        pill = Color(0xFF0E7490),
-        iconInkLight = Color(0xFF22303C),
-        // null = فوشيا اللوحة في الليل (البوابة S23 بتشترط حبر التاب ليلًا من البالِت)
-        iconInkDark = null,
-        labelInkLight = Color(0xFF17323D),
-        labelInkDark = null,
-        activePill = Color(0xFF07161D),
-        activePillInk = Color(0xFF67E8F9),
-        activePillBorder = Color(0xFF0E7490),
-        activePillDark = Color(0xFF03212A),
-        activePillInkDark = Color(0xFF22D3EE),
-        activePillBorderDark = Color(0xFF22D3EE)
+        activePill = Color(0xFF091C22), activePillInk = Color(0xFF22E1FF),
+        activePillBorder = Color(0xFF22E1FF), pillFill = Color(0xFF0D0D14), pillFillDark = Color(0xFF0D0D14)
     ),
-
-    // ---- الهيرو نهارًا: تدرّج سماوي غامق ← فوشيا غامق، بحبر أبيض ----
     hero = SkinHero(
-        start = Color(0xFF0E7490),
-        end = Color(0xFFA21CAF),
-        onHero = Color(0xFFFFFFFF),
-        dateInk = Color(0xFFCFFAFE),
-        sheenAlpha = 0.24f,
-        sheenCenterPct = 0.52f,
-        sheenWidthDp = 120,
-        radiusDp = 6,
-        shadow = Color(0xFF9FD9E6),
-        shadowDark = Color(0xFF0A2E36)
+        start = Color(0xFF000000), mid = null, end = Color(0xFF000000),
+        onHero = Color(0xFFEAFBFF),
+        dateInk = Color(0xFFEAFBFF),
+        angleDeg = 120.0f, sheenAlpha = 0.18f, radiusDp = 6,
+        shadow = Color(0x2422E1FF)
     ),
-
-    // ---- الهيرو ليلًا: لوح نيون مضيء (سماوي ← فوشيا) بحبر غامق ----
     heroDark = SkinHero(
-        start = Color(0xFF22D3EE),
-        end = Color(0xFFE879F9),
-        onHero = Color(0xFF04121A),
-        dateInk = Color(0xFF0A2530),
-        sheenAlpha = 0.30f,
-        sheenCenterPct = 0.52f,
-        sheenWidthDp = 120,
-        radiusDp = 6,
-        shadow = Color(0xFF0B3A44),
-        shadowDark = Color(0xFF0B3A44)
+        start = Color(0xFF000000), mid = null, end = Color(0xFF000000),
+        onHero = Color(0xFFEAFBFF),
+        dateInk = Color(0xFFEAFBFF),
+        angleDeg = 120.0f, sheenAlpha = 0.18f, radiusDp = 6,
+        shadow = Color(0x2422E1FF)
     ),
-
-    // المجموعة المتاحة في الكود هي المفرّغة، وبسُمك أعلى = «خط نور».
-    icons = SkinIcons(set = IconSet.TWO_TONE, sizeDp = 19, selectedRotationDeg = 12f),
-
-    fontKey = "default"
+    heroButton = SkinButton(
+        bg = Color(0x1F22E1FF),
+        ink = Color(0xFF22E1FF),
+        border = null, shadow = Color(0x2422E1FF)
+    ),
+    cardShadow = SkinShadow(12, Color(0x241478C8)),
+    bgGlow = SkinGlow(colorLight = Color(0x3822BEFF), colorDark = Color(0x2922E1FF)),
+    barBg = Color(0xE606060A), barBgDark = Color(0xF0090910),
+    easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
+    icons = SkinIcons(set = IconSet.OUTLINE, selectedRotationDeg = 12f),
+    fontKey = "ibmplexsansarabic"
 )
+
