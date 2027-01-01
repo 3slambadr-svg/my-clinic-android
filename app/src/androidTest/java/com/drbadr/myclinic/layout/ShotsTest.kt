@@ -285,6 +285,13 @@ class ShotsTest : LayoutTestBase() {
      */
     @Test
     fun toastFrame() {
+        // حوار «فيه نسخة جديدة» بيفتح عند الإقلاع وبيغطي الشاشة كلها — من غيره
+        // التوست بيتصوّر وراه ومابيبانش.
+        runCatching {
+            rule.onNodeWithText("بعدين", substring = true).performClick()
+            rule.waitForIdle()
+            Thread.sleep(300)
+        }.onFailure { log("SHOTS update dialog not present: ${it.message}") }
         rule.activity.runOnUiThread {
             com.drbadr.myclinic.ui.FloatToast.show(rule.activity, "اتنسخ")
         }
