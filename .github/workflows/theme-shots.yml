@@ -16,8 +16,8 @@ name: theme-shots
 #                            شاشة الدخول، والسكربت بيرجع NEEDS_LOGIN بدل ما يصور
 #                            شاشة الدخول ويسميها «الرئيسية».
 #
-# المخرجات: artifact دايمًا، وRelease عام **لو النسخة ديمو** (بيانات مخترعة) —
-# عشان الصور تبقى بلينك أبعته. نسخة فيها بيانات العيادة الحقيقية مابتنشرش.
+# **المخرجات artifact جوه الرن بس — مفيش Release ومفيش لينك عام** (قرار ١/١):
+# ولا حتى للنسخة الديمو. اللي بيسحب النواتج محتاج توكن بصلاحية Actions:read.
 on:
   workflow_dispatch:
     inputs:
@@ -37,10 +37,6 @@ on:
         description: 'طول فيديو كل ثيم بالثواني'
         required: false
         default: '14'
-      publish:
-        description: 'انشر النواتج في Release عام (ديمو بس)'
-        required: false
-        default: 'true'
   push:
     branches: [ 'shots/**' ]
 
@@ -154,33 +150,6 @@ jobs:
           path: theme-shots
           if-no-files-found: warn
           retention-days: 14
-
-      # Release عام للصور **بس لو النسخة ديمو** (بيانات مخترعة). نسخة العيادة
-      # الحقيقية بتفضل artifact — أسماء المرضى مش حاجة تتحط على لينك عام.
-      - name: Publish the frames (demo builds only)
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PUBLISH: ${{ inputs.publish || 'true' }}
-        run: |
-          set -uo pipefail
-          [ -f theme-shots/manifest.json ] || { echo "no manifest — nothing to publish"; exit 0; }
-          PKG=$(jq -r '.package // ""' theme-shots/manifest.json)
-          echo "package: $PKG"
-          if [ "$PUBLISH" != "true" ]; then echo "publish off"; exit 0; fi
-          case "$PKG" in
-            *.demo) : ;;
-            *) echo "not a demo build — artifacts only (real patient data is not published)"; exit 0 ;;
-          esac
-          TAG="shots-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" theme-shots/*.png theme-shots/*.mp4 theme-shots/manifest.json \
-            --title "صور الثيمات — تشغيل $TAG" \
-            --notes "صور وفيديو لكل ثيم من نسخة ديمو على api30 (بيانات مخترعة). $TAG" \
-            --latest=false || { echo "::error::release failed"; exit 1; }
-          echo "=== links ==="
-          for f in theme-shots/*.png theme-shots/*.mp4; do
-            echo "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/$(basename "$f")"
-          done
 
       # الفشل لازم يطلع أحمر: الأكشن بياكل كود الخروج، فالحكم من الملف.
       - name: Fail when the frames are not there
