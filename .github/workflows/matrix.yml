@@ -1,0 +1,80 @@
+name: matrix
+
+# **قياس التعليق: بيانات فاضية × ١٠٠ مريض × الثمانية ثيمات** (٢/١).
+#
+# الدكتور: «التطبيق معله إلا بيانات ١٠٠ عميل سنين». يعني المشكلة مش «تاريخ كبير»،
+# فالقياس بيفصل بين تلات احتمالات: الرسم/الثيم، البيانات، أو الاتنين.
+# جهاز ضعيف زي measure: نواة واحدة، ١٫٥ جيجا، GPU برمجي، api30.
+on:
+  push:
+    branches: [ 'one/matrix*' ]
+  workflow_dispatch:
+
+jobs:
+  matrix:
+    name: empty vs 100 patients vs 8 skins
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+
+      - name: Build the demo APK
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo --no-daemon > /tmp/build.log 2>&1 || { tail -n 60 /tmp/build.log; exit 1; }
+          ls -l app/build/outputs/apk/demo/
+
+      - name: "Weak emulator: the three cases"
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 1
+          ram-size: 1536M
+          emulator-boot-timeout: 1200
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: >-
+            adb install -r app/build/outputs/apk/demo/*.apk && bash .github/matrix/run.sh
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: matrix-${{ github.sha }}
+          path: /tmp/matrix
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Print the numbers in the log too
+        if: always()
+        run: cat /tmp/matrix/numbers.txt || echo "no numbers.txt — nothing was measured"

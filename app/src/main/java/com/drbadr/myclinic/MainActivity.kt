@@ -110,7 +110,11 @@ class MainActivity : FragmentActivity() {
         // مفيش مستودع سحابي قبل الهوية: جلسة Firebase مش دليل عضوية، وحساب اتوقف
         // لسه جلسة جهازه شغالة. المستودع الحقيقي بيتعمل في `restoreSession`/`onSignedIn`
         // لما الهوية تطلع `Ready` بس — يعني بعد ما مستند العضوية يتقرا ويلاقيه مفعّل.
-        val repo: ClinicRepo = DemoRepo(canBrowsePatients = true)
+        // **قياس بس** (٢/١): في البناء التجريبي وحده، `-e demoSeed 100` بيزرع مرضى
+        // و`-e skin glass` بيفتح بثيم معيّن — عشان القياس على المحاكي ما يحتاجش حساب
+        // الدكتور. في البناء الحقيقي الاتنين بيتجاهلوا تمامًا.
+        val demoSeed = if (BuildConfig.DEMO_MODE) intent.getIntExtra("demoSeed", 0) else 0
+        val repo: ClinicRepo = DemoRepo(canBrowsePatients = true, seedPatients = demoSeed)
 
         // تسجيل الجهاز للتنبيهات + التنضيف عند الخروج. المراقب بيلقط الحالتين،
         // فالخروج من أي شاشة بينضّف التوكن والسجل.
@@ -147,6 +151,7 @@ class MainActivity : FragmentActivity() {
 
         val state = AppState(demo = BuildConfig.DEMO_MODE, initialRepo = repo, appContext = applicationContext)
         appState = state
+        if (BuildConfig.DEMO_MODE) intent.getStringExtra("skin")?.let { state.skinId = it }
 
         // فتح التطبيق من إشعار: الشاشة المطلوبة تتحدد قبل الرسم.
         openFromNotification(intent)

@@ -842,7 +842,13 @@ internal fun reprice(v: Visit, price: Double, discount: Double): Visit {
 class DemoRepo(
     private val today: LocalDate = LocalDate.now(),
     // آمن بالعكس: اللي بينسى يمرّرها بياخد منع، مش صلاحية.
-    override val canBrowsePatients: Boolean = false
+    override val canBrowsePatients: Boolean = false,
+    /**
+     * **بيانات القياس بس** (٢/١): عدد مرضى يتزرعوا بزياراتهم ودفعاتهم ومتابعاتهم، عشان
+     * نقيس التطبيق على محاكي ببيانات زي بتاعة الدكتور **من غير حسابه**. الافتراضي صفر،
+     * فالنسخة التجريبية العادية زي ما هي بالحرف.
+     */
+    seedPatients: Int = 0
 ) : ClinicRepo, ClinicInfo {
 
     private val states = java.util.concurrent.ConcurrentHashMap<String, WriteState>()
@@ -915,6 +921,27 @@ class DemoRepo(
             listOf(RxLine("Augmentin 1g", "قرص كل 12 ساعة لمدة 5 أيام", 1), RxLine("Brufen 600", "قرص عند اللزوم", 1))
         )
     )
+
+    init {
+        if (seedPatients > 0) seedForMeasurement(seedPatients)
+    }
+
+    /** مرضى القياس: كل واحد ٦ زيارات و٤ دفعات ومتابعة، على سنين مختلفة. */
+    private fun seedForMeasurement(n: Int) {
+        for (i in 1..n) {
+            val id = "sp$i"
+            patientList.add(Patient(id, "مريض قياس $i", "0100" + (1000000 + i), "دمنهور", ""))
+            for (k in 0 until 6) {
+                val at = Instant.now().minusSeconds(86400L * (i % 700) + 3600L * k)
+                visitList.add(Visit("v-$id-$k", id, at, listOf(VisitLine("s2", "حشو", 400.0))))
+            }
+            for (k in 0 until 4) {
+                val at = Instant.now().minusSeconds(86400L * (i % 500) + 7200L * k)
+                paymentList.add(Payment("pay-$id-$k", id, 150.0, PayMethod.CASH, at, "د. محمود"))
+            }
+            followUpList.add(FollowUp("f-$id", id, "مريض قياس $i", today.minusDays((i % 60).toLong()), "متابعة"))
+        }
+    }
 
     override fun patients(): List<Patient> =
         if (canBrowsePatients) patientList.toList() else emptyList()
