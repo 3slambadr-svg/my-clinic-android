@@ -58,7 +58,7 @@ class SkinShotTest {
             rule.waitForIdle()
             shot("skin-" + skin.id + "-home")
             // الإعدادات: فيها كارت الثيم
-            state.open(com.drbadr.myclinic.core.Route.Settings)
+            state.open(com.drbadr.myclinic.ui.Route.Settings)
             rule.waitForIdle()
             shot("skin-" + skin.id + "-settings")
             rule.setContent { }
