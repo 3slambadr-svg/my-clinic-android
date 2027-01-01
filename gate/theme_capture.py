@@ -168,8 +168,25 @@ def start_app(limit=40):
     return False
 
 
+def clear_update():
+    """حوار «فيه نسخة جديدة من التطبيق» بيقف على أول شاشة في نسخة الديمو.
+
+    نسخة الديمو versionCode = 1 والمنشور 1839، فالحوار بيطلع كل مرة، وأي ضغطة
+    بعده بتضيع على الحوار مش على الشاشة. (اتشاف في التشغيل ٤: «MISS tap: القائمة».)
+    """
+    for label in ("بعدين", "لاحقًا", "لاحقا", "تخطي"):
+        n = find_node(label)
+        if n:
+            sh("input", "tap", str(n["cx"]), str(n["cy"]))
+            time.sleep(1.4)
+            log("dismissed the update dialog (%s)" % label)
+            return True
+    return False
+
+
 def ensure_app():
     if app_in_front():
+        clear_update()
         return True
     return start_app()
 
@@ -446,6 +463,7 @@ def set_mode(dark):
 
 
 def open_settings():
+    clear_update()
     if not open_drawer():
         return False
     if not tap_label("الإعدادات"):
@@ -587,6 +605,7 @@ def main():
         return finish(False, "the app never came to the foreground")
 
     time.sleep(2.0)
+    clear_update()
     diag("after-launch")
     if login_screen():
         return finish(False, "NEEDS_LOGIN: %s stops at the sign-in screen" % STATE["pkg"])
