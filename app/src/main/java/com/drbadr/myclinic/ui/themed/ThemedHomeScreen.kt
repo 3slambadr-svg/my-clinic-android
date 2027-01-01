@@ -35,6 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -294,6 +297,37 @@ private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
             size = Size(size.width, size.height),
             cornerRadius = CornerRadius(th.cardRadius.toPx(), th.cardRadius.toPx())
         )
+    }
+    // **الكارت الشفاف مابيشوفش ظلّه من جوّه.** `shadow(clip = false)` بيرسم الظل تحت
+    // الكارت، والكارت الزجاجي ٦٢٪ أبيض (`--surface: rgba(255,255,255,.62)`) فالنيلية
+    // بتتشاف **من جواه**: أقوى عند الحواف وأضعف في النص، والكارت بيقرا «بلاطة فاتحة
+    // حوالين الرقم في كارت أغمق» — وده اللي الدكتور شافه في الزجاجي.
+    // قياس ١/١ على لقطة الزجاجي (الفرق بين الكارت والصفحة على نفس السطر):
+    //   سطر الرقم +20 (ده الصح: ٠٫٦٢ × (٢٥٥−٢٢٣)) · سطر التسمية +9 · سطر الملاحظة +10.
+    // في CSS ظل الصندوق مابيرسمش تحت خلفية العنصر نفسه، فبنقصّه على برّا الشكل.
+    // الأساسي كروته معتمة (ألفا ١) فبيمشي على `shadow` العادي زي ما كان بالحرف.
+    if (th.cardFill.alpha < 0.999f) return drawBehind {
+        val r = th.cardRadius.toPx()
+        val blur = sh.dp.dp.toPx().coerceAtLeast(1f)
+        val native = android.graphics.Paint().apply {
+            isAntiAlias = true
+            color = sh.color.toArgb()
+            maskFilter = android.graphics.BlurMaskFilter(
+                blur, android.graphics.BlurMaskFilter.Blur.NORMAL
+            )
+        }
+        drawIntoCanvas { canvas ->
+            val outline = android.graphics.Path().apply {
+                addRoundRect(
+                    0f, 0f, size.width, size.height, r, r,
+                    android.graphics.Path.Direction.CW
+                )
+            }
+            canvas.save()
+            canvas.clipPath(outline, androidx.compose.ui.graphics.ClipOp.Difference)
+            canvas.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, r, r, native)
+            canvas.restore()
+        }
     }
     return shadow(
         elevation = sh.dp.dp,
