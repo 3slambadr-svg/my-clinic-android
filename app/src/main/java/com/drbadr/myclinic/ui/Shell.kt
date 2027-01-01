@@ -161,7 +161,7 @@ fun ClinicCard(
                 )
                 .clip(shape)
                 .background(color ?: p.surface)
-                .then(if (skin.glass.cardSheen) Modifier.drawBehind { cardSheenBand() } else Modifier)
+                .then(if (skin.glass.cardTopLine != null) Modifier.drawBehind { cardTopLine(skin.glass.cardTopLine!!) } else Modifier)
                 .then(
                     // **حد الشعرة من الثيم** على الكارت المصمت كمان، مش على الزجاج بس.
                     // `null` = نفس الحد القديم (`p.line`).
@@ -242,9 +242,9 @@ fun ClinicCard(
                     end = Offset(size.width, size.height - 1.dp.toPx()),
                     strokeWidth = 1.dp.toPx()
                 )
-                // ٤) لمعة قطرية على الكارت (`SkinGlass.cardSheen`) — شريط بميل، زي لمعة
-                // الهيرو، مش تدرّج على الكارت كله. `false` = مفيش، زي دلوقتي.
-                if (skin.glass.cardSheen) cardSheenBand()
+                // ٤) خط الإضاءة الثابت أعلى الكارت (`SkinGlass.cardTopLine`) — `inset 0 1px 0`
+                // في البروتوتايب، مش لمعان متحرك.
+                skin.glass.cardTopLine?.let { cardTopLine(it) }
             }
             .drawWithContent {
                 drawContent()
@@ -262,21 +262,17 @@ fun ClinicCard(
 }
 
 /**
- * لمعة قطرية على الكارت — شريط مضيء بميل، بيترسم جوه حدود الكارت المقصوصة.
+ * خط الإضاءة الثابت أعلى الكارت (`SkinGlass.cardTopLine`).
  *
- * `SkinGlass.cardSheen` هو اللي بيطلبها. الشريط من غير تدرّج على الكارت كله: التدرّج
- * الكامل بيقرا كـ«الكارت لونه فاتح» مش كلمعة، وده اللي بيميّز الزجاج في الموك-أب.
+ * البروتوتايب بيرسمه `inset 0 1px 0` — سطر واحد رفيع على الحرف العلوي، مش لمعان على
+ * الكارت. بيترسم فوق الكارت المقصوص، فالحواف المدوّرة بتقصّه لوحدها.
  */
-private fun DrawScope.cardSheenBand() {
-    val w = size.width
-    val h = size.height
-    drawRect(
-        brush = Brush.linearGradient(
-            colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.10f), Color.Transparent),
-            start = Offset(w * 0.28f, 0f),
-            end = Offset(w * 0.28f + h * 0.45f, h)
-        ),
-        size = size
+private fun DrawScope.cardTopLine(color: Color) {
+    drawLine(
+        color = color,
+        start = Offset(0f, 0.5.dp.toPx()),
+        end = Offset(size.width, 0.5.dp.toPx()),
+        strokeWidth = 1.dp.toPx()
     )
 }
 

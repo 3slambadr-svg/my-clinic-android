@@ -55,7 +55,7 @@ val RoyalGoldSkin = Skin(
     glass = SkinGlass(
         strength = 1f, sheenMs = 200, sheenAlpha = 0.16f,
         edgeAlphaLight = 0.45f, edgeAlphaDark = 0.28f,
-        shadowDp = 22, shadowAlpha = 0.26f, cardSheen = true
+        shadowDp = 22, shadowAlpha = 0.26f, cardTopLine = Color(0x0FFFFFFF)
     ),
     bar = SkinBarColors(
         activePill = Color(0xFF1F1B14), activePillInk = Color(0xFFE0B85C),

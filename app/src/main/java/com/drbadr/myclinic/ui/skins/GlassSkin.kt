@@ -55,7 +55,7 @@ val GlassSkin = Skin(
     glass = SkinGlass(
         strength = 1f, sheenMs = 200, sheenAlpha = 0.16f,
         edgeAlphaLight = 0.45f, edgeAlphaDark = 0.28f,
-        shadowDp = 20, shadowAlpha = 0.26f, cardSheen = true
+        shadowDp = 20, shadowAlpha = 0.26f, cardTopLine = Color(0x40FFFFFF)
     ),
     bar = SkinBarColors(
         activePill = Color(0xFF1D284E), activePillInk = Color(0xFF8FA8FF),

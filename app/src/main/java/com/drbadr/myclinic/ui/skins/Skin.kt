@@ -65,7 +65,20 @@ data class SkinGlow(
     /** مركز التوهج كنسبة من العرض/الارتفاع. */
     val centerXPct: Float = 0.5f,
     val centerYPct: Float = 0.12f,
-    val radiusPct: Float = 0.7f
+    /** نصف قطر التوهج كنسبة من العرض (`rx`) والارتفاع (`ry`) — CSS بياخد الاتنين. */
+    val radiusPct: Float = 0.7f,
+    val radiusYPct: Float = radiusPct,
+    /**
+     * التوهج التاني. البروتوتايب فيه اتنين في **نيون غامق بس**:
+     * `60% 40% at 80% 0%` سماوي و`50% 35% at 10% 100%` بمبي.
+     * `null` = مفيش طبقة تانية، وده حال الخمسة التانية ونيون فاتح.
+     */
+    val secondLight: Color? = null,
+    val secondDark: Color? = null,
+    val secondXPct: Float = 0.10f,
+    val secondYPct: Float = 1.00f,
+    val secondRadiusPct: Float = 0.50f,
+    val secondRadiusYPct: Float = 0.35f
 )
 
 /** زرار: تعبئة وحبر وحد وظل. */
@@ -252,9 +265,14 @@ data class SkinGlass(
     val shadowAlpha: Float = 0.28f,
     val liquid: Boolean = false,
     /**
-     * لمعة بتمشي على **كروت الشاشة**، مش على `FrostedPanel` بس. `false` = زي دلوقتي.
+     * خط الإضاءة الثابت أعلى الكارت — البروتوتايب بيرسمه كـ`inset 0 1px 0`:
+     * `.t-glass .card` عنده `rgba(255,255,255,0.25)` و`.t-gold .card` عنده `0.06`،
+     * والباقي مالوش خط خالص. `null` = مفيش خط، وده حال الثيم الافتراضي.
+     *
+     * **مش حركة.** كان فيه هنا `cardSheen` بولياني رسم لمعة قطرية، والبروتوتايب مافيهوش
+     * أي لمعان متحرك على الكارت — الحركة كانت زيادة من عندنا.
      */
-    val cardSheen: Boolean = false
+    val cardTopLine: Color? = null
 )
 
 /** تعبئة حباية الشريط الافتراضية — نفس اللونين اللي التطبيق عليه، في مكان واحد. */

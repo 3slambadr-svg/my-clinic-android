@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -183,20 +185,31 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
     // يفضل زي ما هو بالبكسل (قرار الدكتور المتكرر).
     val isDefault = skinNow.id == com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID
     val ownBg = if (isDefault) null else p.bg
-    val glowColor = glow?.let { if (darkNow) it.colorDark else it.colorLight }
-    val base = ownBg ?: p.bg
-    val top = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(base, it, 0.55f) }
-        ?: ownBg?.let { com.drbadr.myclinic.ui.skins.mixToward(it, p.surface, 0.35f) }
+    // **التوهج طبقة فوق الخلفية، مش متدموج في التدرّج.** البروتوتايب بيعمل كده:
+    // `--bg` تدرّج، وبعده `--bg-glow` طبقة `radial-gradient` فوقه. الخلط القديم كان
+    // بيدوّب التوهج في التدرّج الرأسي، فمكانه وشكله (قطع ناقص) كانوا ضايعين.
+    val top = ownBg?.let { com.drbadr.myclinic.ui.skins.mixToward(it, p.surface, 0.35f) }
         ?: (if (darkNow) Color(0xFF070C11) else Color(0xFFD9CFC0))
-    val mid = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(base, it, 0.25f) }
-        ?: ownBg?.let { com.drbadr.myclinic.ui.skins.mixToward(it, p.surface, 0.18f) }
+    val mid = ownBg?.let { com.drbadr.myclinic.ui.skins.mixToward(it, p.surface, 0.18f) }
         ?: (if (darkNow) Color(0xFF141E27) else Color(0xFFF0E8DC))
-    val bot = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(base, it, 0.10f) }
-        ?: ownBg?.let { it }
+    val bot = ownBg
         ?: (if (darkNow) Color(0xFF0A1218) else Color(0xFFC9DCD8))
     Box(
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, mid, bot)))
     ) {
+        // التوهج (أو التوهجين) — نسب المركز والأنصاف من البروتوتايب بالحرف.
+        if (!isDefault) glow?.let { g ->
+            val first = if (darkNow) g.colorDark else g.colorLight
+            val second = if (darkNow) (g.secondDark ?: g.secondLight) else (g.secondLight ?: g.secondDark)
+            Box(
+                Modifier.fillMaxSize().drawBehind {
+                    drawGlow(first, g.centerXPct, g.centerYPct, g.radiusPct, g.radiusYPct)
+                    second?.let {
+                        drawGlow(it, g.secondXPct, g.secondYPct, g.secondRadiusPct, g.secondRadiusYPct)
+                    }
+                }
+            )
+        }
         // البقعتين: بيدّوا اللوح الشفاف حاجة يبان من وراها. من غيرهم الشفافية بتقرا
         // كلون مسطح ومش زجاج.
         // الليل مش نهار مقلوب: على الغامق البقع بتبقى دخانية دافية (عنبري) وعلى الفاتح
@@ -246,6 +259,32 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
 }
 
 /** لوح زجاج: تدرّج شفاف + حد شعري. نصف القطر والحد بيتحكموا من برّه. */
+/**
+ * طبقة توهج واحدة، بنسب CSS: `radial-gradient(<rx> <ry> at <x> <y>, color, transparent)`.
+ *
+ * `Brush.radialGradient` بيرسم دايرة، والـCSS بيرسم قطع ناقص — فبنمدّ المحور الرأسي
+ * بالنسبة بين النصفين حوالين نفس المركز. من غير كده توهج البروتوتايب (`60% 40%`)
+ * بيطلع دايرة كبيرة بتغطي الشاشة.
+ */
+private fun DrawScope.drawGlow(color: Color, cxPct: Float, cyPct: Float, rxPct: Float, ryPct: Float) {
+    val cx = size.width * cxPct
+    val cy = size.height * cyPct
+    val rx = size.width * rxPct
+    val ry = size.height * ryPct
+    if (rx <= 0f || ry <= 0f) return
+    scale(scaleX = 1f, scaleY = ry / rx, pivot = Offset(cx, cy)) {
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(color, Color.Transparent),
+                center = Offset(cx, cy),
+                radius = rx
+            ),
+            topLeft = Offset(cx - rx, cy - rx),
+            size = Size(rx * 2f, rx * 2f)
+        )
+    }
+}
+
 @Composable
 fun GlassPanel(
     modifier: Modifier = Modifier,

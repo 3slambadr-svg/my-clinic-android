@@ -55,7 +55,7 @@ val BrutalSkin = Skin(
     glass = SkinGlass(
         strength = 1f, sheenMs = 200, sheenAlpha = 0.16f,
         edgeAlphaLight = 0.45f, edgeAlphaDark = 0.28f,
-        shadowDp = 5, shadowAlpha = 0.26f, cardSheen = true
+        shadowDp = 5, shadowAlpha = 0.26f
     ),
     bar = SkinBarColors(
         activePill = Color(0xFF2C1A17), activePillInk = Color(0xFFFF4D2E),

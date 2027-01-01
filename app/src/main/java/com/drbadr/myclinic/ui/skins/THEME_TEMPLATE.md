@@ -53,7 +53,7 @@ val GlassSkin = Skin(
     glass = SkinGlass(
         strength = 0.95f, sheenMs = 260, sheenAlpha = 0.22f,
         edgeAlphaLight = 0.55f, edgeAlphaDark = 0.35f,
-        shadowDp = 26, shadowAlpha = 0.30f, liquid = true, cardSheen = true
+        shadowDp = 26, shadowAlpha = 0.30f, liquid = true, cardTopLine = Color(0x40FFFFFF)
     ),
 
     // ---- الشريط السفلي ----

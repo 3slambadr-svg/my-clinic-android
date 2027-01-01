@@ -55,7 +55,7 @@ val NeonSkin = Skin(
     glass = SkinGlass(
         strength = 1f, sheenMs = 200, sheenAlpha = 0.16f,
         edgeAlphaLight = 0.45f, edgeAlphaDark = 0.28f,
-        shadowDp = 30, shadowAlpha = 0.26f, cardSheen = true
+        shadowDp = 30, shadowAlpha = 0.26f
     ),
     bar = SkinBarColors(
         activePill = Color(0xFF091C22), activePillInk = Color(0xFF22E1FF),
@@ -81,7 +81,15 @@ val NeonSkin = Skin(
         border = null, shadow = Color(0x2422E1FF)
     ),
     cardShadow = SkinShadow(12, Color(0x241478C8)),
-    bgGlow = SkinGlow(colorLight = Color(0x3822BEFF), colorDark = Color(0x2922E1FF)),
+    // التوهج التاني من البروتوتايب (نيون غامق بس): `50% 35% at 10% 100%` بمبي `#FF3DCB`
+    // بشفافية ٠٫١٤. الفاتح عنده توهج واحد، فـ`secondLight` فاضي.
+    bgGlow = SkinGlow(
+        colorLight = Color(0x3822BEFF), colorDark = Color(0x2922E1FF),
+        centerXPct = 0.80f, centerYPct = 0.00f, radiusPct = 0.60f, radiusYPct = 0.40f,
+        secondDark = Color(0x24FF3DCB),
+        secondXPct = 0.10f, secondYPct = 1.00f,
+        secondRadiusPct = 0.50f, secondRadiusYPct = 0.35f
+    ),
     barBg = Color(0xE606060A), barBgDark = Color(0xF0090910),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
     icons = SkinIcons(set = IconSet.OUTLINE, selectedRotationDeg = 12f),
