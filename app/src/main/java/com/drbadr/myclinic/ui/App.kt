@@ -1990,6 +1990,15 @@ internal fun screenKindOf(r: Route): ScreenKind = when (r) {
 @Composable
 fun Box2(state: AppState, instantMotion: Boolean = false) {
     val r = state.route
+    // **حالة الشاشات بتتحفظ بين التنقلات** (١/١، شكوى التقطيع): `AnimatedContent`
+    // بيتبني بـ`contentKey = route.id`، فكل تنقلة **بتفك الشاشة القديمة وتبني الجديدة
+    // من الصفر** — كل `rememberSaveable` (الفلاتر، التاب المفتوح، نص البحث، موضع
+    // التمرير المحفوظ) بيرجع لأوله، والقراية من المخزن بتتعاد. `SaveableStateHolder`
+    // بيرجّع حالة كل مسار زي ما كانت، زي `NavHost` بالظبط.
+    //
+    // **مش بيمنع إعادة البناء** — بيمنع ضياع الحالة. تقليل الشغل نفسه بييجي من
+    // تقليل القراءات والمستمعين، وده شغل منفصل.
+    val screenStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     // مسافة الانزلاق بالبكسل مرة واحدة، مش جوه الحركة: `transitionSpec` مش composable
     // فمابيقراش الكثافة.
     // مسافة الانزلاق من الثيم: ثيم «جريء» بيمشي على صفر (ظهور بدون انزلاق)،
@@ -2066,6 +2075,7 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
         label = "screen"
     ) { target ->
         ScreenHost(target.id, state) {
+          screenStates.SaveableStateProvider(target.id) {
             // **بوابة واحدة لكل الشاشات المتثيمة**: الثيم الافتراضي بيروح للشاشات القديمة
             // بالحرف، وأي ثيم تاني بيروح للنسخة المتثيمة. مفيش شاشة بتعرف نفسها بالاسم.
             val themed = com.drbadr.myclinic.ui.skins.LocalSkin.current.id !=
@@ -2118,6 +2128,7 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 Route.Notifications -> NotificationsPage(state)
                 Route.DiagnosticsScreen -> DiagnosticsPage(state)
             }
+          }
         }
     }
 }
