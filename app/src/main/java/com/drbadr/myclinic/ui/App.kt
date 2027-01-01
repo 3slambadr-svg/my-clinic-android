@@ -1994,28 +1994,44 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
         label = "screen"
     ) { target ->
         ScreenHost(target.id, state) {
+            // **بوابة واحدة لكل الشاشات المتثيمة**: الثيم الافتراضي بيروح للشاشات القديمة
+            // بالحرف، وأي ثيم تاني بيروح للنسخة المتثيمة. مفيش شاشة بتعرف نفسها بالاسم.
+            val themed = com.drbadr.myclinic.ui.skins.LocalSkin.current.id !=
+                com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID
             when (target) {
                 // **الرئيسية المتثيمة** لما فيه ثيم مختار. الافتراضي بيروح للشاشة القديمة
                 // بالحرف — نفس بوابة كل الشاشات المتثيمة التانية (`skin.id != DEFAULT_ID`).
                 Route.Home ->
-                    if (com.drbadr.myclinic.ui.skins.LocalSkin.current.id ==
-                        com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID
-                    ) HomeScreen(state)
-                    else com.drbadr.myclinic.ui.themed.ThemedHomeScreen(state)
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedHomeScreen(state)
+                    else HomeScreen(state)
                 Route.Bookings -> BookingsScreen(state)
-                Route.Patients -> PatientsScreen(state)
-                is Route.PatientFile -> PatientScreen(state, target.patientId)
+                Route.Patients ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPatientsScreen(state)
+                    else PatientsScreen(state)
+                is Route.PatientFile ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPatientFileScreen(state, target.patientId)
+                    else PatientScreen(state, target.patientId)
                 Route.Accounts -> AccountsScreen(state)
                 Route.AccountsToday -> AccountsScreen(state, todayMode = true)
                 Route.Payments -> PaymentsScreen(state)
                 Route.Expenses -> ExpensesTab(state)
                 // الشاشة المبنية (استورات، رصيد كل استور، الطلب والوصول، رسالة الواتساب،
                 // دفعات الاستور بمصروفها) هي اللي بتفتح — كانت ميتة والقايمة القديمة هي اللي بتظهر.
-                Route.Supplies -> SuppliesTab(state)
-                Route.Prescriptions -> PrescriptionsTab(state)
-                is Route.PrescriptionsFor -> PrescriptionsTab(state)
-                Route.Reports -> ReportsScreen(state)
-                Route.Settings -> SettingsPage(state)
+                Route.Supplies ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedSuppliesScreen(state)
+                    else SuppliesTab(state)
+                Route.Prescriptions ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPrescriptionScreen(state)
+                    else PrescriptionsTab(state)
+                is Route.PrescriptionsFor ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPrescriptionScreen(state)
+                    else PrescriptionsTab(state)
+                Route.Reports ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedReportsScreen(state)
+                    else ReportsScreen(state)
+                Route.Settings ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedSettingsScreen(state)
+                    else SettingsPage(state)
                 Route.QrDownload -> QrDownloadPage(state)
                 Route.Notifications -> NotificationsPage(state)
                 Route.DiagnosticsScreen -> DiagnosticsPage(state)
