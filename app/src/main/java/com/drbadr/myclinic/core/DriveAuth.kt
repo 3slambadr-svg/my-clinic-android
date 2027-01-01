@@ -81,7 +81,7 @@ class DriveAuth(private val ctx: Context) : TokenSource {
          * التوكن، ومعاه ترقية لمرة واحدة: لو فيه قيمة نصية قديمة في `drive-connection`
          * بتتشفر وتتشال من هناك في أول قراية.
          */
-        fun tokenOf(c: Context): String? {
+        fun rawToken(c: Context): String? {
             SecretVault.get(c, K_TOKEN)?.let { return it }
             val legacy = prefs(c).getString(K_TOKEN, null) ?: return null
             if (SecretVault.put(c, K_TOKEN, legacy)) {
@@ -90,7 +90,7 @@ class DriveAuth(private val ctx: Context) : TokenSource {
             return legacy
         }
 
-        fun connected(c: Context): Boolean = tokenOf(c) != null
+        fun connected(c: Context): Boolean = rawToken(c) != null
 
         fun lastRefresh(c: Context): Long = prefs(c).getLong(K_LAST_OK, 0L)
 
@@ -112,13 +112,13 @@ class DriveAuth(private val ctx: Context) : TokenSource {
         /** الصلاحية انتهت ومحتاجة توكن جديد (بياخده `renew` من غير شاشة). */
         fun expired(c: Context): Boolean {
             val p = prefs(c)
-            tokenOf(c) ?: return false
+            rawToken(c) ?: return false
             return p.getLong(K_EXPIRES, 0L) in 1..System.currentTimeMillis()
         }
 
         fun state(c: Context): State {
             val p = prefs(c)
-            val tok = tokenOf(c)
+            val tok = rawToken(c)
             val exp = p.getLong(K_EXPIRES, 0L)
             if (tok != null) {
                 return if (exp > System.currentTimeMillis()) State.CONNECTED else State.EXPIRED
@@ -152,7 +152,7 @@ class DriveAuth(private val ctx: Context) : TokenSource {
 
         private fun tokenOf(c: Context): String? {
             val p = prefs(c)
-            val tok = tokenOf(c) ?: return null
+            val tok = rawToken(c) ?: return null
             val exp = p.getLong(K_EXPIRES, 0L)
             if (exp in 1..System.currentTimeMillis()) return null   // انتهت — محتاجة تجديد
             return tok
@@ -199,7 +199,7 @@ class DriveAuth(private val ctx: Context) : TokenSource {
          */
         suspend fun renew(c: Context): Boolean = withContext(Dispatchers.IO) {
             if (!granted(c)) return@withContext false
-            if (tokenOf(c) != null) return@withContext true
+            if (rawToken(c) != null) return@withContext true
             // خدمات جوجل بلاي متقفلة أو محتاجة تحديث: التجديد الصامت هيفشل بكود 8
             // ويقول «خطأ مؤقت» — والسبب الحقيقي مش مؤقت. بنقوله صح من الأول.
             val ps = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(c)
