@@ -183,7 +183,7 @@ private fun ThemeCardRow(
     val soft = cardShadow != null && !hard
     val shadowColor = cardShadow?.color ?: p.glassShadow
     val hardShadow = cardShadow?.color ?: p.line
-    val hardOff = (cardShadow?.dp ?: 0).dp
+    val hardOff = (cardShadow?.offsetY ?: 0).dp
 
     Box(
         Modifier
@@ -213,7 +213,7 @@ private fun ThemeCardRow(
             }
             .then(
                 if (soft && cardShadow != null) Modifier.shadow(
-                    elevation = cardShadow.dp.dp,
+                    elevation = cardShadow.blur.dp,
                     shape = shape,
                     clip = false,
                     ambientColor = shadowColor,

@@ -81,7 +81,9 @@ val GlassSkin = Skin(
         ink = Color(0xFF1A1B3A),
         border = null, shadow = Color(0xE6080A28)
     ),
-    cardShadow = SkinShadow(18, Color(0xB23C468C)),
+    // النموذج: `--card-shadow` للنهار و`[data-mode=dark]` لليل — الأرقام منقولة بالحرف.
+    cardShadow = SkinShadow(18, 34, -30, Color(0xB33C468C)),
+    cardShadowDark = SkinShadow(20, 40, -32, Color(0xE6080A28)),
     button = SkinButton(bg = Color(0xFF8FA8FF), ink = Color(0xFF161A3C), border = Color(0x73FFFFFF), shadow = null, shadowKind = ButtonShadowKind.NONE, shadowDp = 0),
     cardFillAlpha = 1f,
     ghostButton = SkinButton(bg = Color(0x1F8FA8FF), ink = Color(0xFF161A3C), border = Color(0x4D8FA8FF), shadow = null),

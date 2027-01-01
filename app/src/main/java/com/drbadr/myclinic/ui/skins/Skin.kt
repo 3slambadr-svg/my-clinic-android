@@ -57,6 +57,11 @@ data class Skin(
      */
     val cardShadow: SkinShadow? = null,
     /**
+     * ظل الكارت في الوضع الليلي لما يختلف عن النهاري — النموذج بيدّي رقمين لكل ثيم.
+     * `null` = نفس [cardShadow].
+     */
+    val cardShadowDark: SkinShadow? = null,
+    /**
      * زرار الشاشات العادي — البروتوتايب `.btn`: `--accent` + `--accent-ink` +
      * `--btn-border` + `--btn-shadow`. `null` = لون التطبيق الحالي (`p.accent` وحبره).
      *
@@ -154,8 +159,24 @@ data class SkinButton(
     val shadowDp: Int = 0
 )
 
-/** ظل: ارتفاعه ولونه. */
-data class SkinShadow(val dp: Int, val color: Color)
+/**
+ * ظل الكارت بالأرقام الأربعة اللي في النموذج: `x y blur spread color` (النموذج بيستخدم
+ * نفس الرقم للـx والـy، فالتوكن بيحتفظ بـ`offsetY` وبس).
+ *
+ * **مفيش رقم هنا من دماغي**: كل قيمة في `*Skin.kt` منقولة من `--card-shadow` بتاع
+ * البروتوتايب (`clinic-themes-prototype-145d7769.html`)، نهارًا وليلًا.
+ *
+ * [ring] هي الطبقة الأولى `0 0 0 1px` اللي النموذج بيحطها قبل الظل في الذهبي الغامق
+ * والنيون (الاتنين)، ومَرِح بيحط بدالها طبقة مسطحة `0 6px 0 -2px`.
+ */
+data class SkinShadow(
+    val offsetY: Int,
+    val blur: Int,
+    val spread: Int,
+    val color: Color,
+    /** طبقة الحد `0 0 0 1px` — `null` = مفيش. */
+    val ring: Color? = null,
+)
 
 /**
  * منحنى الحركة. القيم هي اللي في المواصفة (cubic-bezier)، وبتتحوّل لـ

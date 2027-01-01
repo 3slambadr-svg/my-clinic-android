@@ -237,7 +237,7 @@ private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
      * ظل الكارت من الثيم نفسه (`Skin.cardShadow`)، مش جدول هنا.
      * `null` (هادي) = مفيش ظل · `cardStyle == HARD` (جريء) = ظل صلب بإزاحة.
      */
-    val cardShadow: SkinShadow? = skin.cardShadow
+    val cardShadow: SkinShadow? = if (dark) skin.cardShadowDark ?: skin.cardShadow else skin.cardShadow
     val hardShadow: Boolean = skin.cardStyle == CardStyle.HARD
 
 
@@ -296,14 +296,16 @@ private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
 private object CardShadow {
     private val cache = LinkedHashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
 
-    fun pad(blur: Float): Int = (blur * 2f).toInt().coerceAtLeast(1)
+    /** هامش اللقطة حول الكارت: التمويه + الامتداد السالب + الإزاحة. */
+    fun pad(blur: Float, spread: Float, offsetY: Float): Int =
+        (blur * 2f + kotlin.math.abs(spread) + kotlin.math.abs(offsetY)).toInt().coerceAtLeast(1)
 
     fun of(
-        w: Int, h: Int, radius: Float, blur: Float, color: Int
+        w: Int, h: Int, radius: Float, blur: Float, spread: Float, offsetY: Float, color: Int
     ): androidx.compose.ui.graphics.ImageBitmap {
-        val key = "$w|$h|${radius.toInt()}|${blur.toInt()}|$color"
+        val key = "$w|$h|${radius.toInt()}|${blur.toInt()}|${spread.toInt()}|${offsetY.toInt()}|$color"
         cache[key]?.let { return it }
-        val pad = pad(blur)
+        val pad = pad(blur, spread, offsetY)
         val bmp = android.graphics.Bitmap.createBitmap(
             w + pad * 2, h + pad * 2, android.graphics.Bitmap.Config.ARGB_8888
         )
@@ -312,12 +314,13 @@ private object CardShadow {
             this.color = color
             isAntiAlias = true
             maskFilter = android.graphics.BlurMaskFilter(
-                blur, android.graphics.BlurMaskFilter.Blur.NORMAL
+                blur.coerceAtLeast(0.1f), android.graphics.BlurMaskFilter.Blur.NORMAL
             )
         }
+        // `spread` بيوسّع المستطيل (سالب بيضيّقه)، و`offsetY` بيزحلقه لتحت — زي CSS.
         canvas.drawRoundRect(
-            pad.toFloat(), pad.toFloat(),
-            (pad + w).toFloat(), (pad + h).toFloat(),
+            pad - spread, pad - spread + offsetY,
+            pad + w + spread, pad + h + spread + offsetY,
             radius, radius, paint
         )
         val img = bmp.asImageBitmap()
@@ -330,37 +333,18 @@ private object CardShadow {
 /** ظل الكارت: جريء مستطيل صلب بإزاحة (`.card-shadow: 5px 5px 0`)، وهادي بلا ظل. */
 private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
     val sh = th.cardShadow ?: return this
-    // «جريء» ظله صلب بإزاحة بدون تمويه (`.card-shadow: 5px 5px 0`) — بيتحسب بالرسم.
-    if (th.hardShadow) return drawBehind {
-        val off = sh.dp.dp.toPx()
-        drawRoundRect(
-            color = sh.color,
-            topLeft = Offset(off, off),
-            size = Size(size.width, size.height),
-            cornerRadius = CornerRadius(th.cardRadius.toPx(), th.cardRadius.toPx())
-        )
-    }
-    // **الكارت الشفاف مابيشوفش ظلّه من جوّه.** `shadow(clip = false)` بيرسم الظل تحت
-    // الكارت، والكارت الزجاجي ٦٢٪ أبيض (`--surface: rgba(255,255,255,.62)`) فالنيلية
-    // بتتشاف **من جواه**: أقوى عند الحواف وأضعف في النص، والكارت بيقرا «بلاطة فاتحة
-    // حوالين الرقم في كارت أغمق» — وده اللي الدكتور شافه في الزجاجي.
-    // قياس ١/١ على لقطة الزجاجي (الفرق بين الكارت والصفحة على نفس السطر):
-    //   سطر الرقم +20 (ده الصح: ٠٫٦٢ × (٢٥٥−٢٢٣)) · سطر التسمية +9 · سطر الملاحظة +10.
-    // في CSS ظل الصندوق مابيرسمش تحت خلفية العنصر نفسه، فبنقصّه على برّا الشكل.
-    // الأساسي كروته معتمة (ألفا ١) فبيمشي على `shadow` العادي زي ما كان بالحرف.
-    if (th.cardFill.alpha < 0.999f) return drawBehind {
+    // **الأرقام من النموذج:** `x y blur spread color` — النموذج بيستخدم نفس الرقم للـx
+    // والـy، فالتوكن بيحمل `offsetY` وبس.
+    return drawBehind {
         val w = size.width.toInt()
         val h = size.height.toInt()
         if (w <= 0 || h <= 0) return@drawBehind
         val r = th.cardRadius.toPx()
-        val blur = sh.dp.dp.toPx().coerceAtLeast(1f)
-        // **الظل المموّه على bitmap بـsoftware canvas.** `BlurMaskFilter` مش مدعوم على
-        // canvas مسرّع (جدول أندرويد للـhardware acceleration)، والرسم المسرّع كان
-        // هيدّي **حلقة صلبة** بلون الظل بدل تمويه — أسوأ من البلاطة اللي بنصلّحها.
-        // فالظل بيترسم مرة واحدة على bitmap، ويتخزن، وبعدها بيتلصق.
-        val img = CardShadow.of(w, h, r, blur, sh.color.toArgb())
-        val pad = CardShadow.pad(blur)
-        val dy = (blur * 0.5f).toInt()   // CSS: `0 20px 40px -34px` — الظل بيتزحلق لتحت
+        val blur = sh.blur.dp.toPx()
+        val spread = sh.spread.dp.toPx()
+        val dy = sh.offsetY.dp.toPx()
+        val pad = CardShadow.pad(blur, spread, dy)
+        val img = CardShadow.of(w, h, r, blur, spread, dy, sh.color.toArgb())
         drawIntoCanvas { canvas ->
             val outline = androidx.compose.ui.graphics.Path().apply {
                 addRoundRect(
@@ -370,18 +354,21 @@ private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
                 )
             }
             canvas.save()
+            // الظل مابيرسمش تحت الكارت نفسه (CSS كده): الفرق بيقصّ الداخل.
             canvas.clipPath(outline, androidx.compose.ui.graphics.ClipOp.Difference)
-            drawImage(img, dstOffset = androidx.compose.ui.unit.IntOffset(-pad, -pad + dy))
+            drawImage(img, dstOffset = androidx.compose.ui.unit.IntOffset(-pad, -pad))
             canvas.restore()
+            // طبقة الحد `0 0 0 1px` (ذهبي غامق ونيون).
+            val ring = sh.ring
+            if (ring != null) {
+                drawPath(
+                    outline,
+                    color = ring,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx())
+                )
+            }
         }
     }
-    return shadow(
-        elevation = sh.dp.dp,
-        shape = shape,
-        clip = false,
-        ambientColor = sh.color,
-        spotColor = sh.color
-    )
 }
 
 /**
