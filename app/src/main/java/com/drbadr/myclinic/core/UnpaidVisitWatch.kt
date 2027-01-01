@@ -320,9 +320,11 @@ class SweepWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
 
     private fun me(): String = runCatching { Cloud.auth().currentUser?.uid.orEmpty() }.getOrDefault("")
 
+    // **مفيش قراءة لمستند حد تاني** (القواعد الجديدة ١/١ ٦:٠٢ ص): الاسم من الجلسة لو
+    // ده أنا، وإلا فاضي. قبل كده كانت بتقرا مستند الدكتور → permission-denied للمساعد.
     private suspend fun userName(ctx: Context, uid: String): String = try {
-        Cloud.db().document(Cloud.CLINIC_PATH).collection("users").document(uid)
-            .get().await().getString("name").orEmpty()
+        val mine = Cloud.auth().currentUser
+        if (mine != null && mine.uid == uid) (mine.displayName ?: "").trim() else ""
     } catch (e: Exception) {
         ""
     }
