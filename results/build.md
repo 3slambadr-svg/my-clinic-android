@@ -1,8 +1,8 @@
 # Build
 
-- commit: ba04afbc79f5fd0e8e5d5a49d123d8df655a38c3
-- run: 53140218635
-- at: 2027-01-01T12:48:15Z
+- commit: e25e8ecd8510bfb2140cb5d5d56004fed062cd9c
+- run: 53140496814
+- at: 2027-01-01T12:52:05Z
 - result: success
 
 ```
@@ -51,8 +51,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 
 > Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
-> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:bundleDemoClassesToCompileJar
+> Task :app:bundleDemoClassesToRuntimeJar
 
 > Task :app:compileDemoUnitTestKotlin
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/test/java/com/drbadr/myclinic/BookingDocOracleTest.kt:114:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
@@ -67,9 +67,9 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidT
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 21, with a result file: 21
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798807478723.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798807745848.json
 
-BUILD SUCCESSFUL in 1m 51s
+BUILD SUCCESSFUL in 1m 31s
 38 actionable tasks: 20 executed, 18 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -135,17 +135,17 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
-> Task :app:compileReadonlyKotlin
 > Task :app:dexBuilderDemo
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
+> Task :app:compileReadonlyKotlin
 > Task :app:mergeDemoJniLibFolders
 > Task :app:mergeDemoNativeLibs
+> Task :app:checkDemoDuplicateClasses
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:checkDemoDuplicateClasses
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:validateSigningDemo
@@ -172,8 +172,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798807589057.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798807835926.json
 
-BUILD SUCCESSFUL in 1m 46s
+BUILD SUCCESSFUL in 1m 26s
 74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
