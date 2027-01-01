@@ -2140,9 +2140,12 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 Route.AccountsToday ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedAccountsScreen(state, todayMode = true)
                     else AccountsScreen(state, todayMode = true)
-                Route.Payments ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPaymentsScreen(state)
-                    else PaymentsScreen(state)
+                // **الشاشة القديمة هي اللي بتشتغل** (قرار الدكتور ٢/١): «طالما قلت
+                // هي نسخة جديدة من الشاشة دي فرجّع له النسخة القديمة». الشاشة
+                // المتثيمة الجديدة (`ThemedPaymentsScreen`) بتقع على بياناته
+                // الحقيقية، والقديمة شغالة عنده من شهور. الملف **مش متمسوح** —
+                // بيتصلّح لما يبقى معانا الـtrace، وساعتها التوجيه يرجع.
+                Route.Payments -> PaymentsScreen(state)
                 Route.Expenses ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedExpensesScreen(state)
                     else ExpensesTab(state)
