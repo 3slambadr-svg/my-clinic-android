@@ -1,0 +1,132 @@
+# مسار واحد، جهاز واحد، للتحقيق بس.
+#
+# ليه الملف ده موجود: `paths` بيقع على api29/api30 وبيعدّي على api34.
+# التحقيق بالرن الكامل (٩ أجهزة + بناء) بياخد حوالي ٦٠ دقيقة لكل تجربة،
+# والتجربة اللي بتتعلم حاجة واحدة ماتستحقّش. الملف ده بيشغّل
+# **نفس السواق** (`gate/drive.py`) على **نفس الـAPK** اللي القبول بناه، على
+# جهاز واحد ومسار واحد. مفيش بناء ومفيش تغيير في أي توقع.
+#
+# الإطلاق: ادفع فرع `probe/paths*` (التوكن مالوش `actions:write`،
+# فالـworkflow_dispatch مش متاح — الدفع هو الطريق).
+#
+# الـAPK بيتنزّل من آخر رن قبول ناجح على `main`، فالـprobe بيقيس **نفس اللي
+# البوابة بتقيسه** من غير بناء جديد، وبيخلص في \u~١٥ دقيقة.
+name: probe-paths
+
+on:
+  push:
+    branches:
+      - 'probe/paths*'
+
+permissions:
+  contents: read
+  actions: read     # تنزيل artifact الـAPK من رن تاني في نفس المستودع
+
+jobs:
+  probe:
+    name: paths · api${{ matrix.api }} · one emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: probe-paths-${{ matrix.api }}-${{ github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      # **جهازين بالكتير.** الغرض من الملف ده إن الجهاز يبقى مرتاح،
+      # والرن اللي فيه تسعة أجهزة مابيديش نتيجة موثوقة (سجّل بنفسه:
+      # "Pixel Launcher isn't responding").
+      max-parallel: 2
+      matrix:
+        api: [30, 29]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/sources \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Take the APK the acceptance gate built
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # **أي رن قبول، مش الناجح بس.** الرن اللي فيه مسار واقع لسه بيبني APK سليم،
+          # والـprobe بيعيد قياس نفس المسار على جهاز واحد. أول رن فيه `demo-apk` هو اللي بيتاخد.
+          rm -rf apk && mkdir -p apk
+          for RID in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow acceptance.yml \
+                         --branch main --limit 6 --json databaseId -q '.[].databaseId'); do
+            echo "trying acceptance run $RID"
+            if gh run download "$RID" --repo "$GITHUB_REPOSITORY" -n demo-apk -D apk 2>/dev/null; then
+              echo "took demo-apk from run $RID"
+              break
+            fi
+          done
+          if [ ! -f apk/app-demo.apk ]; then
+            echo "::error::no demo-apk artifact in the last 6 acceptance runs on main"
+            exit 1
+          fi
+          ls -l apk
+
+      - name: Boot the emulator and drive the app
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          TRACE_APK: ${{ github.workspace }}/apk/app-demo.apk
+          TRACE_OUT: ${{ github.workspace }}/results
+          TRACE_ONLY: paths,round2
+          TRACE_API: ${{ matrix.api }}
+          TRACE_PROFILE: pixel_5
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          avd-name: clinic-probe-api${{ matrix.api }}-paths
+          force-avd-creation: true
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            adb wait-for-device
+            mkdir -p results
+            adb logcat -G 16M
+            adb logcat -c
+            set +e
+            python3 gate/drive.py > results/driver.log 2>&1
+            rc=$?
+            set -e
+            cat results/driver.log
+            [ -f results/summary.md ] || echo "the driver wrote no summary.md, see driver.log" > results/summary.md
+            exit $rc
+
+      - name: Publish the summary
+        if: always()
+        run: |
+          if [ -f results/summary.md ]; then
+            cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "no summary.md was written" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-paths-${{ github.sha }}-api${{ matrix.api }}
+          path: results/
+          if-no-files-found: warn
+          retention-days: 7

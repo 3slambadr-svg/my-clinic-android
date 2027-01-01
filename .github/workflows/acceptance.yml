@@ -598,6 +598,11 @@ jobs:
       cancel-in-progress: false
     strategy:
       fail-fast: false
+      # **جهازين في المرة، مش تسعة.** كل وظيفة على runner لوحدها، بس التسعة مع بعض
+      # بيخلّوا الجهاز نفسه مضغوط: رن 53101245242 سجّل بنفسه
+      # «Pixel Launcher isn't responding» على api34. جهاز مضغوط بيدي نتيجة كاذبة،
+      # والنتيجة الكاذبة أسوأ من مفيش نتيجة.
+      max-parallel: 2
       matrix:
         api: [34, 30, 29]
         shard:
