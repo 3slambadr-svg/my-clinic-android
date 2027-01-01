@@ -2363,12 +2363,20 @@ def run_lock():
             check(cfg["id"], "lock_holds_without_password", "FAIL",
                   "a tap in the middle of the locked screen left the locked state; the screen "
                   "now says: %s" % " | ".join(after_tap[:12]), d)
+        # **السؤال مفتوح للدكتور، والفحص مش مقاس — ومش بيحمرّ الرن.**
+        # البار مش على شاشة القفل، فالفرضية اللي C12b/C12c/C12d بيقيسوا عليها (تاب تحت
+        # القفل، ودوسة عليه، وباسورد صح بيفتح الشاشة اللي اتلمست) مش موجودة في البناء ده.
+        # الحلين الوحيدين: نضيف بار على شاشة القفل من دماغنا (قرار تصميم مش بتاعنا)،
+        # أو نشيل الفحص (بنسيب الفحص ونقول إنه مش مقاس). عشان كده `env=True`: بيظهر
+        # بالاسم في التقرير، ومابيمنعش التسليم، والسطر بيقول السؤال بالحرف.
         for cid2, nm in ((cfg["id"] + "b", "biometric_prompt"),
                          (cfg["id"] + "c", "wrong_password_stays_locked"),
                          (cfg["id"] + "d", "right_password_opens_tapped_screen")):
             check(cid2, nm, "NOT-TESTED",
                   "the bar is not on the lock screen, so the tapped-screen premise does not "
-                  "exist in this build", d)
+                  "exist in this build. OPEN QUESTION FOR THE DOCTOR: should the bottom bar "
+                  "show on the lock screen at all? Until he answers, this check is not "
+                  "measured — it is not a pass and it is not a failure", d, env=True)
         return
     if not hits:
         # تاب تحت القفل مش في الشجرة = مفيش دوسة. بعدها C12 بينجح لأنه «مادوسش حاجة
