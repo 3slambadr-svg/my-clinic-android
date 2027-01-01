@@ -38,7 +38,6 @@ object SkinFonts {
         }
     }
 
-    /** خط النص، وخط العناوين لو الثيم بيفرّق (وإلا هو هو). */
+    /** خط الثيم. خط واحد بيمشي على النص والعناوين — زي المواصفة. */
     fun text(skin: Skin): FontFamily? = family(skin.fontKey)
-    fun display(skin: Skin): FontFamily? = family(skin.fontDisplayKey ?: skin.fontKey)
 }
