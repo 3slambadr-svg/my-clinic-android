@@ -136,7 +136,7 @@ object Outbox {
     fun init(context: Context) {
         ctx = context.applicationContext
         // المفتاح بيتركّب مع أول لمسة للتخزين: الطابور والكاش بيتشفروا بنفس المفتاح.
-        EncryptedPrefs.KeystoreSealer.install(ctx)
+        EncryptedPrefs.KeystoreSealer.install(context.applicationContext)
         // السبب بيتقرا من القرص مع الإقلاع: التطبيق اللي اتقفل والسحابة مقفولة لازم
         // يقول الحقيقة لما يفتح تاني، مش يرجع لـ«النت واقف» لمجرد إن العملية جديدة.
         loadLastFailure()
