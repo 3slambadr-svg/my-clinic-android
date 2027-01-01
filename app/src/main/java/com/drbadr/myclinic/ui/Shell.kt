@@ -57,6 +57,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -923,12 +924,23 @@ fun ClinicBottomBar(
             val barSkin = LocalSkin.current.bar
             // **خلفية الشريط من الثيم** (`barBg`/`barBgDark`) — أو تعبئة الحباية لو
             // الثيم ماحددش. `null` في الاتنين = اللونين القديمين بالحرف.
-            val pillFill = when {
+            // **التعبئة بتترسم معتمة فوق لون الصفحة** (١/١): كل الثيمات بتحط تعبئة
+            // شبه معتمة (royal_gold 0xF0، نيون 0xE6، بابلِي 0xEB، مينيمال 0xF5،
+            // الأساسي 0xF0، جلاس 0x99) — يعني ~٦٪ من اللي وراها بيبان. الكروت بتعدي
+            // من تحت الشريط (ده التصميم)، فصف المريض اللي بعده كان بيطلّ من جوه
+            // الحباية: «وصل» والاسم وأيقونة الحذف باينين فوق التابات. اتشاف في
+            // لقطات ١/١ على جلاس/نيون/بابلِي/مينيمال/royal_gold.
+            //
+            // `compositeOver(p.bg)` بيدّي **نفس اللون اللي العين شايفاه دلوقتي** على
+            // صفحة فاضية، بس معتم — فاللون ماراحش، والمحتوى اللي ورا اختفى. الافتراضي
+            // تعبئته معتمة أصلاً، فمابيتغيّرش ولا بكسل.
+            val pillFillRaw = when {
                 dark -> barSkin.pillFillDark ?: LocalSkin.current.barBgDark
                     ?: com.drbadr.myclinic.ui.skins.DEFAULT_PILL_FILL_DARK
                 else -> barSkin.pillFill ?: LocalSkin.current.barBg
                     ?: com.drbadr.myclinic.ui.skins.DEFAULT_PILL_FILL
             }
+            val pillFill = pillFillRaw.compositeOver(p.bg)
             // **الشريط بيقيس نفسه، مش الصفحة.** ستة ثيمات عندهم شريط غامق في الوضع
             // النهاري كمان (`barBg` أسود/غامق على صفحة فاتحة). الحبر كان بيتاخد من
             // `dark` = سواد **الصفحة**، فالتابات الغير نشطة كانت بتطلع بحبر غامق على
