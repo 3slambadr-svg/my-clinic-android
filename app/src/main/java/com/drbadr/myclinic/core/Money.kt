@@ -437,7 +437,6 @@ class Money(private val repo: ClinicRepo) {
     // ممكن يتغيّر في نفس الرسمة (كتابة، تحديث من السحابة). الأداء بيتحسّن من مكان
     // تاني (خريطة المرضى في الشاشات)، مش من كاش على بيانات بتتغيّر.
     fun rows(today: LocalDate = LocalDate.now()): List<AccountRow> {
-        cachedRows?.let { (d, r) -> if (d == today) return r }
         val out = mutableListOf<AccountRow>()
         for (p in repo.patients()) {
             val visits = repo.visitsOf(p.id)
