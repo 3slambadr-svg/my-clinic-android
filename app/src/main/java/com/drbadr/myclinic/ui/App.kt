@@ -748,6 +748,20 @@ class AppState(
     internal fun restoreRoute() {
         if (route != Route.Home) return
         val saved = prefs()?.getString("last_route", null) ?: return
+        // **حارس دورة الموت** (١/١): الدكتور كان التطبيق بيفتح على «المدفوعات»،
+        // والشاشة دي كانت بتوقف التطبيق قبل أول فريم — فكل فتحة كانت بتموت في
+        // نفس المكان، والتطبيق بقى **مش قابل للاستخدام خالص** لحد ما يمسح البيانات.
+        //
+        // العلامة `route_pending` بتتكتب مع كل تنقلة وبتتمسح لما التطبيق يستقر
+        // (شوف `markRouteSettled`). لو لقيناها **موجودة** وقت الفتح، معناها إن
+        // الفتحة اللي فاتت ماتت وهي على الشاشة دي → بنفتح على الرئيسية بدل ما
+        // نكرّر نفس الموت. الشاشة نفسها لسه متاحة من «المزيد» — اللي بيتغيّر هو
+        // إن التطبيق مايقفلش نهائي على شاشة واحدة.
+        val pending = prefs()?.getString("route_pending", null)
+        if (pending != null && pending == saved) {
+            prefs()?.edit()?.remove("route_pending")?.remove("last_route")?.apply()
+            return
+        }
         val owner = saved.substringBefore('|')
         val key = saved.substringAfter('|', "")
         if (owner != session.uid) {
@@ -761,6 +775,17 @@ class AppState(
             return
         }
         open(target)
+    }
+
+    /**
+     * التطبيق استقر على الشاشة دي — امسح علامة الحارس.
+     *
+     * بيتنادى بعد ما أول فريم يترسم والشاشة تفضل واقفة (تأخير قصير)، مش عند
+     * التنقل نفسه: العطل بيحصل **قبل** الاستقرار، فلو مسحنا العلامة بدري
+     * الحارس مايقدرش يفرّق.
+     */
+    fun markRouteSettled() {
+        prefs()?.edit()?.remove("route_pending")?.apply()
     }
 
     /** المريض اللي الروشتات مفتوحة عليه — `null` يعني الشاشة بتعرض الكل. */
@@ -1006,10 +1031,10 @@ class AppState(
                 val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready, appContext = appContext)
                 repo = r
                 r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
-        // نفس السبب: `expenseCats` بيتغيّر من جهاز تاني، والمستند ماكانش ليه مستمع.
-        r.watchClinic { bumpRevision() }
-                // إعدادات العيادة (أنواع المصروفات وغيرها) بتتحدّث لحظياً كمان: الحقل
-                // بيتغيّر من جهاز تاني، والمستند ماكانش ليه مستمع.
+                // **مستمع واحد لمستند العيادة، مش اتنين** (١/١): كان السطر ده مكرر
+                // حرفيًا — مستمع Firestore زيادة على `clinic`، يعني قراية زيادة على
+                // كل تغيير وإعادة رسم كاملة. المستند بيتغيّر من الأجهزة التانية
+                // (أنواع المصروفات وغيرها) فالمستمع لازم يفضل — بس واحد.
                 r.watchClinic { bumpRevision() }
             }
             watchMembership()
@@ -1211,6 +1236,8 @@ class AppState(
         route = target
         lastGood = LastGoodState(session.uid, target.id)
         saveRoute(target)
+        // علامة «فاتح على الشاشة دي» — الحارس بيقراها في الفتحة الجاية.
+        prefs()?.edit()?.putString("route_pending", "${session.uid}|${target.id}")?.apply()
     }
 
     /**
@@ -1922,6 +1949,14 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     }
     // برّه `MyClinicTheme` عن قصد: بترسم لقطة قديمة، مش بتقرا لوحة.
     ThemeRevealOverlay(themeReveal)
+
+    // **علامة الحارس بتتمسح لما الشاشة تستقر** (١/١): لو التطبيق قفل وهو لسه
+    // واقف على شاشة، العلامة بتفضل مكتوبة والفتحة الجاية تبدأ من الرئيسية.
+    // التأخير مقصود: العطل بيحصل قبل الاستقرار.
+    LaunchedEffect(state.route) {
+        kotlinx.coroutines.delay(2500)
+        state.markRouteSettled()
+    }
     }
     }
 }

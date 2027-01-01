@@ -116,6 +116,20 @@ class FirestoreRepo(
     val deniedCollections = mutableSetOf<String>()
 
     private val patientList = mutableListOf<Patient>()
+
+    /**
+     * **فهرس المرضى** (١/١، عطل «المدفوعات» اللي قفل التطبيق عند الفتح):
+     * `patient(id)` كانت `firstOrNull` — لفة على كل المرضى لكل نداء، وبتتنادى
+     * لكل صف في المدفوعات والرئيسية والتقارير **جوه الرسمة**. مع بيانات سنين ده
+     * O(الصفوف × المرضى) على الـmain thread = التطبيق بيقف قبل أول فريم.
+     *
+     * الفهرس بيتبني أول طلب وبس، وبيتلغى (null) عند أي تعديل على القايمة —
+     * الإلغاء رخيص، وإعادة البناء مرة واحدة بعد كده.
+     */
+    private var patientIndex: Map<String, Patient>? = null
+
+    /** بيتنادى بعد أي تعديل على `patientList` — الفهرس بيتبني تاني عند أول قراية. */
+    private fun invalidatePatientIndex() { patientIndex = null }
     private val bookingList = mutableListOf<Booking>()
     private val visitList = mutableListOf<Visit>()
     private val paymentList = mutableListOf<Payment>()
@@ -280,7 +294,7 @@ class FirestoreRepo(
             }
             "prescriptions" -> rxList.removeAll { it.id !in ids && it.at >= fromInstant }
             "expenses" -> expenseList.removeAll { it.id !in ids && it.at >= fromInstant }
-            "patients" -> patientList.removeAll { it.id !in ids && it.createdAt >= fromInstant }
+            "patients" -> { patientList.removeAll { it.id !in ids && it.createdAt >= fromInstant }; invalidatePatientIndex() }
         }
     }
 
@@ -874,7 +888,7 @@ class FirestoreRepo(
     /** المرآة بتتصفّر للمجموعة اللي جاية من السحابة، قبل ما تتعبى. */
     private fun clearRows(name: String) {
         when (name) {
-            "patients" -> patientList.clear()
+            "patients" -> { patientList.clear(); invalidatePatientIndex() }
             "bookings", BOOKING_BRIEF -> bookingList.clear()
             "visits" -> visitList.clear()
             "payments" -> paymentList.clear()
@@ -894,7 +908,7 @@ class FirestoreRepo(
     private fun removeRows(name: String, ids: Set<String>) {
         if (ids.isEmpty()) return
         when (name) {
-            "patients" -> patientList.removeAll { it.id in ids }
+            "patients" -> { patientList.removeAll { it.id in ids }; invalidatePatientIndex() }
             "bookings", BOOKING_BRIEF -> bookingList.removeAll { it.id in ids }
             "visits" -> visitList.removeAll { it.id in ids }
             "payments" -> paymentList.removeAll { it.id in ids }
@@ -951,7 +965,7 @@ class FirestoreRepo(
      */
     private fun mergeRow(name: String, row: Any) {
         when (name) {
-            "patients" -> { val r = row as Patient; patientList.removeAll { it.id == r.id }; patientList.add(r) }
+            "patients" -> { val r = row as Patient; patientList.removeAll { it.id == r.id }; patientList.add(r); invalidatePatientIndex() }
             "bookings", BOOKING_BRIEF -> { val r = row as Booking; bookingList.removeAll { it.id == r.id }; bookingList.add(r) }
             "visits" -> { val r = row as Visit; visitList.removeAll { it.id == r.id }; visitList.add(r) }
             "payments" -> { val r = row as Payment; paymentList.removeAll { it.id == r.id }; paymentList.add(r) }
@@ -1014,7 +1028,10 @@ class FirestoreRepo(
         if (canBrowsePatients) patientList.toList() else emptyList()
 
     override fun patientsForLookup(): List<Patient> = patientList.toList()
-    override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
+    override fun patient(id: String): Patient? {
+        val idx = patientIndex ?: patientList.associateBy { it.id }.also { patientIndex = it }
+        return idx[id]
+    }
     override fun bookingsOn(date: LocalDate): List<Booking> = bookingList.filter { it.date == date }
     override fun bookings(): List<Booking> = bookingList.toList()
     override fun followUps(): List<FollowUp> =
@@ -1247,7 +1264,7 @@ class FirestoreRepo(
 
     /** بيمسح المرآة والطابور — الحساب اللي خرج مابيسيبش كتاباته لحساب تاني. */
     fun reset() {
-        patientList.clear(); bookingList.clear(); visitList.clear(); paymentList.clear()
+        patientList.clear(); bookingList.clear(); visitList.clear(); paymentList.clear(); invalidatePatientIndex()
         followUpList.clear(); serviceList.clear(); expenseList.clear(); supplyList.clear()
         rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
         pendingWrites.clear(); writeStates.clear(); loadedIds.clear()
@@ -1264,6 +1281,7 @@ class FirestoreRepo(
         refuseWrite("إضافة مريض")
         patientList.removeAll { it.id == p.id }
         patientList.add(p)
+        invalidatePatientIndex()
         write("patients", p.id, mapOf(
             // الصفحة بتقرا `notes` — `note` لوحدها ملاحظة طبية بتضيع على الطرفين.
             "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
@@ -1285,11 +1303,12 @@ class FirestoreRepo(
         val idx = patientList.indexOfFirst { it.id == p.id }
         if (idx < 0) return WriteReceipt("patients", p.id, WriteState.FAILED)
         patientList[idx] = p
+        invalidatePatientIndex()
         // `update()` زي الحجز: مريض اتمسح من الصفحة مايرجعش ملف فاضي باسم ورقم تليفون بس.
         val receipt = patchExisting("patients", p.id, mapOf(
             "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        )) { patientList.removeAll { it.id == p.id } }
+        )) { patientList.removeAll { it.id == p.id }; invalidatePatientIndex() }
         InstantPoll.ping("patient-edit")
         return receipt
     }
@@ -2374,6 +2393,7 @@ class FirestoreRepo(
             "followups" to followUpList.filter { it.patientId == id }.map { it.id }
         )
         patientList.removeAll { it.id == id }
+        invalidatePatientIndex()
         visitList.removeAll { it.patientId == id }
         paymentList.removeAll { it.patientId == id }
         bookingList.removeAll { it.patientId == id }
