@@ -45,10 +45,13 @@ object JankProbe {
         Log.i(TAG, "PROBE|attached")
     }
 
+    private var vaultAtBegin = 0L
+
     fun begin(name: String) {
         synchronized(lock) {
             durations.clear()
             phase = name
+            vaultAtBegin = com.drbadr.myclinic.core.SecretVault.opens.get()
         }
     }
 
@@ -72,7 +75,8 @@ object JankProbe {
             String.format(Locale.US, "%.1f", sorted[((sorted.size - 1) * p).toInt()] / 1_000_000.0)
         Log.i(
             TAG,
-            "JANK|phase=$name|frames=${copy.size}|janky=$janky|p50=${pct(0.50)}|p95=${pct(0.95)}|p99=${pct(0.99)}"
+            "JANK|phase=$name|frames=${copy.size}|janky=$janky|p50=${pct(0.50)}|p95=${pct(0.95)}|p99=${pct(0.99)}" +
+                "|vault=" + (com.drbadr.myclinic.core.SecretVault.opens.get() - vaultAtBegin)
         )
     }
 }
