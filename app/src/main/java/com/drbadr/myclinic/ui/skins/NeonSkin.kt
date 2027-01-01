@@ -82,8 +82,9 @@ val NeonSkin = Skin(
         border = null, shadow = Color(0x2422E1FF)
     ),
     cardShadow = SkinShadow(12, Color(0x241478C8)),
-    button = SkinButton(bg = Color(0xFF22E1FF), ink = Color(0xFF04121A), border = Color(0xFF22E1FF), shadow = Color(0x9922E1FF)),
-    cardFillAlpha = 1f,
+    button = SkinButton(bg = Color(0xFF22E1FF), ink = Color(0xFF04121A), border = Color(0xFF22E1FF), shadow = Color(0x9922E1FF), shadowKind = ButtonShadowKind.GLOW, shadowDp = 16),
+    cardFillAlpha = 1f, cardFillMixAccent = 0.08f,
+    ghostButton = SkinButton(bg = Color(0x1F22E1FF), ink = Color(0xFF04121A), border = Color(0x4D22E1FF), shadow = null),
     // التوهج التاني من البروتوتايب (نيون غامق بس): `50% 35% at 10% 100%` بمبي `#FF3DCB`
     // بشفافية ٠٫١٤. الفاتح عنده توهج واحد، فـ`secondLight` فاضي.
     bgGlow = SkinGlow(

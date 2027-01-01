@@ -65,10 +65,21 @@ data class Skin(
      */
     val button: SkinButton? = null,
     /**
+     * الزرار الشبح — `.btn-ghost` قاعدة تانية في البروتوتايب: تعبئة `accent 12%`،
+     * حد `accent 30%`، حبر أكسنت. `null` = البالِت زي اليوم.
+     */
+    val ghostButton: SkinButton? = null,
+    /**
      * شفافية سطح الكارت في الوضع الليلي — ٠٫٣٠ = شكل التطبيق الحالي بالبكسل.
      * الستة بيحطوا ١ (سطح صريح) عشان كروت الليل عندهم متبقاش أشف من كروت النهار.
      */
     val cardFillAlpha: Float = 0.30f,
+    /**
+     * نسبة أكسنت بتتدموج في سطح الكارت. البروتوتايب: `.t-neon .card` =
+     * `color-mix(in srgb, var(--surface) 92%, var(--accent))` — يعني ٠٫٠٨ لنيون،
+     * وصفر للباقي (سطح صريح).
+     */
+    val cardFillMixAccent: Float = 0f,
     /** خلفية الشريط وخطه السفلي. `null` = زي التطبيق الحالي. */
     val barBg: Color? = null,
     val barBgDark: Color? = null,
@@ -99,12 +110,27 @@ data class SkinGlow(
     val secondRadiusYPct: Float = 0.35f
 )
 
+/** شكل ظل الزرار — البروتوتايب بيفرّق بينهم في `.btn` نفسه. */
+enum class ButtonShadowKind {
+    /** مفيش ظل. */
+    NONE,
+    /** توهج بلون الزرار: ذهبي `0 0 22px -10px`، نيون `0 0 16px -6px`. */
+    GLOW,
+    /** شفة صلبة لتحت: بابلّي `0 4px 0 -1px`. */
+    LIP,
+    /** إزاحة صلبة: جريء `3px 3px 0`. */
+    OFFSET
+}
+
 /** زرار: تعبئة وحبر وحد وظل. */
 data class SkinButton(
     val bg: Color,
     val ink: Color,
     val border: Color? = null,
-    val shadow: Color? = null
+    val shadow: Color? = null,
+    /** **هندسة الظل** — اللون لوحده مايوصفهاش: ٣px إزاحة مش زي توهج ٢٢. */
+    val shadowKind: ButtonShadowKind = ButtonShadowKind.NONE,
+    val shadowDp: Int = 0
 )
 
 /** ظل: ارتفاعه ولونه. */

@@ -82,8 +82,9 @@ val MinimalSkin = Skin(
         border = null, shadow = null
     ),
     cardShadow = null,
-    button = SkinButton(bg = Color(0xFF7A8B4F), ink = Color(0xFFFFFFFF), border = null, shadow = null),
+    button = SkinButton(bg = Color(0xFF7A8B4F), ink = Color(0xFFFFFFFF), border = null, shadow = null, shadowKind = ButtonShadowKind.NONE, shadowDp = 0),
     cardFillAlpha = 1f,
+    ghostButton = SkinButton(bg = Color(0x1F7A8B4F), ink = Color(0xFFFFFFFF), border = Color(0x4D7A8B4F), shadow = null),
     bgGlow = null,
     barBg = Color(0xF517170F), barBgDark = Color(0xFF1E1E16),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),

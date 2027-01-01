@@ -197,7 +197,13 @@ fun ClinicCard(
             // **مضروبة في شفافية السطح الأصلية، مش مستبدلة بيها**: سطح الزجاج الغامق
             // `0x17FFFFFF` أصلًا شفاف، و`copy(alpha = 1f)` عليه كان بيطلّع كارت أبيض
             // مصمت في الليل.
-            color = (color ?: p.surface).copy(alpha = p.surface.alpha * skin.cardFillAlpha),
+            // سطح الكارت: لو الثيم بيدموج أكسنت في السطح (`cardFillMixAccent`، نيون ٨٪)
+            // بيدموجه هنا — بدل ما كل شاشة تعمل المزج بنفسها أو تفرّع على المعرّف.
+            color = (
+                color ?: com.drbadr.myclinic.ui.skins.mixToward(
+                    p.surface, p.accent, skin.cardFillMixAccent
+                )
+            ).copy(alpha = p.surface.alpha * skin.cardFillAlpha),
             // المحتوى جوّه الكارت بيتلوّن من هنا. من غير السطر ده Surface بيسيب
             // LocalContentColor على الأسود الافتراضي، فأي Text مش بيحدد لونه
             // بيطلع أسود على كارت غامق — ودي أول ملاحظة في الوضع الليلي.

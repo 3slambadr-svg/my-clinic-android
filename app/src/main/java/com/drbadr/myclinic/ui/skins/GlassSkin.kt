@@ -82,8 +82,9 @@ val GlassSkin = Skin(
         border = null, shadow = Color(0xE6080A28)
     ),
     cardShadow = SkinShadow(18, Color(0xB23C468C)),
-    button = SkinButton(bg = Color(0xFF8FA8FF), ink = Color(0xFF161A3C), border = Color(0x73FFFFFF), shadow = null),
+    button = SkinButton(bg = Color(0xFF8FA8FF), ink = Color(0xFF161A3C), border = Color(0x73FFFFFF), shadow = null, shadowKind = ButtonShadowKind.NONE, shadowDp = 0),
     cardFillAlpha = 1f,
+    ghostButton = SkinButton(bg = Color(0x1F8FA8FF), ink = Color(0xFF161A3C), border = Color(0x4D8FA8FF), shadow = null),
     bgGlow = SkinGlow(colorLight = Color(0x407896FF), colorDark = Color(0x597896FF)),
     barBg = Color(0x0FFFFFFF), barBgDark = Color(0x1AFFFFFF),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),

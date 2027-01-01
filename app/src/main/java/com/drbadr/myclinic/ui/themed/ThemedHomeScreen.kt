@@ -146,15 +146,17 @@ import java.time.LocalDate
 // ============================================================
 
 /**
- * جسم الشاشة: §1 — 12/14/20 وفرق 12، و«هادي» 16/16/22 وفرق 16.
- *
- * ده حشو تخطيط، مش توكن في `SkinShapes`، فمكانه هنا.
+ * جسم الشاشة من الثيم (`SkinShapes.bodyTop/bodySide/bodyBottom/bodyGap`):
+ * 12/14/20 وفرق 12، و«هادي» 16/16/22 وفرق 16 — الأرقام في السكين مش هنا.
  */
 private class ThBody(val top: Dp, val side: Dp, val bottom: Dp, val gap: Dp)
 
-private fun bodyOf(skin: Skin): ThBody =
-    if (skin.id == "minimal") ThBody(16.dp, 16.dp, 22.dp, 16.dp)
-    else ThBody(12.dp, 14.dp, 20.dp, 12.dp)
+private fun bodyOf(skin: Skin): ThBody = ThBody(
+    top = skin.shapes.bodyTop,
+    side = skin.shapes.bodySide,
+    bottom = skin.shapes.bodyBottom,
+    gap = skin.shapes.bodyGap
+)
 
 /**
  * مقاسات الخط — **dp مش sp** (قاعدة العقد + §7.10). الرقم بيتقسم على `fontScale`
@@ -214,7 +216,8 @@ private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
     val accent = p.primary
     val accent2 = p.primaryDark
     val hero = if (dark) (skin.heroDark ?: skin.hero) else skin.hero
-    val cardFill = p.surface
+    /** تعبئة الكارت: `p.surface`، وشفافيتها ليلًا من `Skin.cardFillAlpha` (١ للستة). */
+    val cardFill: Color = if (dark) p.surface.copy(alpha = skin.cardFillAlpha) else p.surface
 
     /** حد الكارت من الثيم: `SkinShapes.borderWidth` ولون حد الشعر (وإلا `p.line`). */
     val cardBorderWidth: Dp = skin.shapes.borderWidth
@@ -312,7 +315,7 @@ private fun Modifier.thSheen(th: Th): Modifier {
     }
 }
 
-/** كارت: حشو 13، حافة `--r-card`، حد وظل الثيم (`.card` في النموذج). */
+/** كارت: حشو الثيم (`SkinShapes.cardPadding` = 13)، حافة `--r-card`، حد وظل الثيم (`.card`). */
 @Composable
 private fun ThCard(
     th: Th,
@@ -331,7 +334,7 @@ private fun ThCard(
             .thSheen(th)
             .border(borderWidth, borderColor, shape)
     ) {
-        Column(Modifier.padding(13.dp), content = content)
+        Column(Modifier.padding(th.skin.shapes.cardPadding), content = content)
     }
 }
 
@@ -376,12 +379,38 @@ private fun ThMini(
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(th.chipRadius)
-    val fill = if (filled) th.role(tone) else th.chipFill(tone)
-    val ink = if (filled) th.p.onFill else th.chipInk(tone)
-    val edge = if (filled) th.role(tone) else th.chipLine(tone)
+    // **زرار الثيم** (`Skin.button` = `.btn` في النموذج) للدور الأكسنت: تعبئة الأكسنت
+    // وحبره وحدّه وظلّه. أدوار الحالة (أخضر «حضر»/أحمر «لم يحضر») بتفضل من البالِت —
+    // دي حالة، مش لون الثيم.
+    val btn = th.skin.button
+    val themeFilled = filled && tone == Tone.ACCENT && btn != null
+    val fill = when {
+        themeFilled -> btn!!.bg
+        filled -> th.role(tone)
+        else -> th.chipFill(tone)
+    }
+    val ink = when {
+        themeFilled -> btn!!.ink
+        filled -> th.p.onFill
+        else -> th.chipInk(tone)
+    }
+    val edge = when {
+        themeFilled -> btn!!.border ?: th.role(tone)
+        filled -> th.role(tone)
+        else -> th.chipLine(tone)
+    }
     Box(
         modifier
             .heightIn(min = 44.dp)
+            .then(
+                if (themeFilled && btn?.shadow != null) Modifier.shadow(
+                    elevation = 6.dp,
+                    shape = shape,
+                    clip = false,
+                    ambientColor = btn.shadow,
+                    spotColor = btn.shadow
+                ) else Modifier
+            )
             .clip(shape)
             .background(if (enabled) fill else fill.copy(alpha = 0.35f))
             .border(th.chipBorderWidth, if (enabled) edge else edge.copy(alpha = 0.35f), shape)

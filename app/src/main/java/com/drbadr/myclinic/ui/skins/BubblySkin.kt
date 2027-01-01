@@ -82,8 +82,9 @@ val BubblySkin = Skin(
         border = null, shadow = Color(0x40000000)
     ),
     cardShadow = SkinShadow(14, Color(0x1FFF6B57)),
-    button = SkinButton(bg = Color(0xFFFF6B57), ink = Color(0xFFFFFFFF), border = null, shadow = Color(0x99B33C30)),
+    button = SkinButton(bg = Color(0xFFFF6B57), ink = Color(0xFFFFFFFF), border = null, shadow = Color(0x99B33C30), shadowKind = ButtonShadowKind.LIP, shadowDp = 4),
     cardFillAlpha = 1f,
+    ghostButton = SkinButton(bg = Color(0x1FFF6B57), ink = Color(0xFFFFFFFF), border = Color(0x4DFF6B57), shadow = null),
     bgGlow = SkinGlow(colorLight = Color(0x66FFC94A), colorDark = Color(0x2EFFC94A)),
     barBg = Color(0xEB221627), barBgDark = Color(0xFF2B1C32),
     easing = SkinEasing(0.34f, 1.56f, 0.64f, 1f),
