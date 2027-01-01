@@ -50,6 +50,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -74,6 +75,7 @@ import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.ui.skins.skinClickable
 import com.drbadr.myclinic.core.couldNotRead
+import com.drbadr.myclinic.core.coversRange
 import com.drbadr.myclinic.core.isReady
 import com.drbadr.myclinic.core.loadError
 import com.drbadr.myclinic.core.can
@@ -1475,11 +1477,23 @@ fun ReportsScreen(state: AppState) {
     val ready = state.repo.isReady()
     val couldNotRead = state.repo.couldNotRead()
     val loadFailed = state.repo.loadError()
-    val dataOk = ready && !couldNotRead && loadFailed == null
+    // **الفترة المطلوبة بتيجي بالطلب.** الفتح العادي بيقرا الشهر الحالي بس، فتقرير
+    // مارس أو فترة مخصصة قديمة مش محمّل. القراية دي بتجيب الفترة المختارة بس (بمدى
+    // تاريخ، مش المجموعة كلها)، والشاشة تحت بتقول «بيتحمّل» لحد ما توصل.
+    // رقم محسوب على فترة مش محمّلة بيطلع صفر، والصفر في تقرير فلوس معناه «مفيش
+    // شغل» — والحقيقة إن الشاشة ماقرأتش (SPEC 4.5 و5.7).
+    LaunchedEffect(state.repo, range) {
+        val r = range ?: return@LaunchedEffect
+        (state.repo as? FirestoreRepo)?.ensureRange(r.first, r.second) { state.bumpRevision() }
+    }
     // كل رقم من `Money` — الشاشة بتعرض ومابتجمعش (SPEC 5.1 و5.7). «قيمة الخدمات»
     // رقم تاني غير الدخل: اللي **اتعمل** في الفترة، مش اللي اتدفع (SPEC 4.10).
     // المفاتيح دي كمان هي اللي بتخلي أي كتابة أو ضغطة «تحديث» ترجّع الأرقام تتحسب.
     val revision = state.revision
+    val covered = remember(state.repo, revision, range) {
+        range == null || state.repo.coversRange(range.first, range.second)
+    }
+    val dataOk = ready && !couldNotRead && loadFailed == null && covered
     var refreshTick by remember { mutableStateOf(0) }
     // «شوف كل N دفعة» بترجع مقفولة لما الفترة تتغير — قايمة مفتوحة من فترة تانية
     // بتخلي الشاشة تفتح على 98 سطر بدل ملخص.
@@ -1504,8 +1518,15 @@ fun ReportsScreen(state: AppState) {
     val daily = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.dailySeries(range.first, range.second) else null
     }
+    // جدول آخر ١٠ شهور: الشهر اللي بياناته مش محمّلة بيتعلّم «بيتحمّل» في سطره،
+    // والشهر بيتقري لما الدكتور يختاره من المنتقي فوق (`range` بتبقى الشهر ده).
     val months = remember(state.repo, revision, refreshTick, dataOk, monthEnd) {
-        if (dataOk) money.monthSeries(today = monthEnd.atDay(1)) else emptyList()
+        if (!dataOk) emptyList()
+        else money.monthSeries(today = monthEnd.atDay(1)).map { m ->
+            m.copy(
+                loaded = state.repo.coversRange(m.month.atDay(1), m.month.atEndOfMonth())
+            )
+        }
     }
     val patientTable = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.periodPatientTable(range.first, range.second) else null
@@ -1616,6 +1637,10 @@ fun ReportsScreen(state: AppState) {
             // لسه بيقرا: مفيش فشل ولا كاش-بس، بس البيانات ماجتش.
             !ready && loadFailed == null -> CardBox {
                 Text("بيتحمّل…", style = MaterialTheme.typography.bodyMedium)
+            }
+            // الفترة نفسها لسه بتوصل: مفيش فشل ومفيش رقم — «بيتحمّل»، مش صفر.
+            !covered -> CardBox {
+                Text("بيتحمّل بيانات الفترة…", style = MaterialTheme.typography.bodyMedium)
             }
             !dataOk -> CardBox {
                 // نص SPEC 5.7 بالحرف.

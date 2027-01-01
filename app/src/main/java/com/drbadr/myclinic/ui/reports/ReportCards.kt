@@ -465,6 +465,9 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
                         strokeWidth = 1.dp.toPx()
                     )
                     rows.forEachIndexed { i, m ->
+                        // شهر مش محمّل مابيرسمش عمود بصفر — العمود الصفري في رسمة
+                        // فلوس معناه «مفيش شغل»، والحقيقة إن الشهر ماتقراش.
+                        if (!m.loaded) return@forEachIndexed
                         val x = i * slotPx + slotPx * 0.10f
                         val revH = (m.collected.toFloat() / maxValue.toFloat()) * size.height
                         val expH = (m.expenses.toFloat() / maxValue.toFloat()) * size.height
@@ -500,6 +503,12 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
             }
         }
     }
+    val missing = rows.count { !it.loaded }
+    if (missing > 0) Text(
+        "$missing شهر مش محمّل — اختار الشهر من فوق عشان يتقري، والأرقام مش أصفار",
+        style = TextStyle(fontSize = TS.meta, color = p.muted),
+        modifier = Modifier.padding(top = 4.dp)
+    )
     Spacer(Modifier.height(4.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         LegendSquare("إيراد", p.primary)

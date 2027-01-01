@@ -210,9 +210,13 @@ class FirestoreRepo(
         }
     }
 
+    /** بداية نافذة المستمع: أول الشهر لو النافذة شهرية، وإلا «النهاردة − الأيام». */
+    private fun windowStart(w: LiveWindow): LocalDate? =
+        if (w.fromMonthStart) openStart(w.name) else w.days?.let { LocalDate.now().minusDays(it) }
+
     /** الاستعلام اللي بيتفتح للمجموعة: النافذة لو لها تاريخ، وكله لو المجموعة صغيرة. */
     private fun liveQuery(w: LiveWindow): Query {
-        val from = w.days?.let { LocalDate.now().minusDays(it).toString() }
+        val from = windowStart(w)?.toString()
         return if (w.field != null && from != null) {
             clinic.collection(w.name).whereGreaterThanOrEqualTo(w.field, from).limit(2000)
         } else {
@@ -260,7 +264,7 @@ class FirestoreRepo(
      * على صف تاريخه بصيغة تانية (ده بيتقرا ١٩٧٠ ويفضل بره النافذة، ومابيتلمسش).
      */
     private fun pruneWindow(w: LiveWindow, ids: Set<String>) {
-        val from = w.days?.let { LocalDate.now().minusDays(it) } ?: return
+        val from = windowStart(w) ?: return
         val fromInstant = from.atStartOfDay(ZoneId.systemDefault()).toInstant()
         when (w.name) {
             "bookings", BOOKING_BRIEF -> bookingList.removeAll { it.id !in ids && it.date >= from }
@@ -437,7 +441,36 @@ class FirestoreRepo(
             }
     }
 
-    fun loadAll(onDone: (Boolean, String?) -> Unit) {
+    /**
+     * الفتح العادي: **الشهر الحالي بس** من الجداول اللي ليها تاريخ.
+     *
+     * الدكتور ٣١/١٢: حصة فايرستور خلصت والإشعارات وقفت. الحساب اللي كان بيحصل:
+     * كل فتحة كانت بتقرا كل مجموعة لحد ٢٠٠٠ مستند — ١١ مجموعة = لحد ٢٢٠٠٠ قراية
+     * في الفتحة، والسقف المجاني ٥٠٠٠٠ في اليوم للتطبيق والصفحة مع بعض. الشاشات
+     * اللي بتشتغل على النهاردة مش محتاجة ٢٠٢٥ عشان ترسم النهاردة.
+     *
+     * اللي بيتقرا هنا: المرضى (سجل المرضى كامل — هو فهرس البحث والأسماء وكل رقم)،
+     * والشهر الحالي من الحجوزات والزيارات والدفعات والخصومات والمصروفات والروشتات،
+     * والمتابعات بنافذتها، والخدمات والأدوية والمستلزمات (مجموعات صغيرة).
+     *
+     * اللي **مش** هنا وبيتقري بالطلب: تقرير فترة قديمة ([ensureRange])، وملف مريض
+     * قديم ([ensurePatientHistory]). و[loadFull] للعمال اللي بيبنوا حاجة من كل التاريخ.
+     *
+     * والزيارات والدفعات والخصومات بتفضل كاملة: الرصيد والمديونية بيتحسبوا من كل
+     * التاريخ، مش من الشهر ([MONTH_SCOPED_FIELDS] فيه السبب).
+     */
+    fun loadAll(onDone: (Boolean, String?) -> Unit) = load(full = false, onDone = onDone)
+
+    /**
+     * القراية الكاملة لكل المجموعات — **للعمال بس** (النسخة الاحتياطية والتذكيرات).
+     *
+     * ليه مش للفتح: نسخة احتياطية من الشهر الحالي بس بتمسح تاريخ العيادة عند
+     * الاسترجاع، ومديونية محسوبة من شهر واحد بتقول رقم أقل من الحقيقة في صمت.
+     * الاتنين أسوأ من قراية غالية.
+     */
+    fun loadFull(onDone: (Boolean, String?) -> Unit) = load(full = true, onDone = onDone)
+
+    private fun load(full: Boolean, onDone: (Boolean, String?) -> Unit) {
         unreadableDates = 0
         deniedCollections.clear()
         cacheRowsByName.clear()
@@ -458,7 +491,7 @@ class FirestoreRepo(
             reported = true
         }
         for (name in collections) {
-            clinic.collection(name).limit(2000).get(Source.CACHE)
+            loadQuery(name, full).get(Source.CACHE)
                 .addOnSuccessListener { snap ->
                     cacheRows += snap.documents.size
                     cacheRowsByName[name] = snap.documents.size
@@ -475,7 +508,7 @@ class FirestoreRepo(
                         onDone(true, null)
                         reported = true
                         // ---- ٢) والسحابة في الخلفية، من غير أي مؤشر ظاهر.
-                        loadFromServer(collections, cacheRows)
+                        loadFromServer(collections, cacheRows, full)
                     }
                 }
         }
@@ -487,7 +520,7 @@ class FirestoreRepo(
      * مابتناديش `onDone` تاني: الشاشة جاهزة خلاص، واللي بيحصل هنا إن القوايم بتتملّى
      * والـrevision بيزيد، فالشاشة تتحدّث لوحدها من غير ما ترجع لأصفار ولا تعرض «بيحمّل».
      */
-    private fun loadFromServer(collections: List<String>, rowsBefore: Int) {
+    private fun loadFromServer(collections: List<String>, rowsBefore: Int, full: Boolean) {
         // **المجموعة اللي ليها مستمع مابتتقراش تاني من السيرفر.**
         //
         // الدكتور ٣٠/١٢: حصة فايرستور خلصت ٠٩:٠٠. السبب الأكبر إن كل فتحة كانت بتقرا
@@ -509,14 +542,20 @@ class FirestoreRepo(
         var rows = rowsBefore
         for (name in collections) {
             if (name in skip) {
+                // المستمع شايلها: اللي على الجهاز هو اللي عندنا، وبنعلّمه بنفس النطاق.
+                markLoaded(name, if (full) null else openStart(name))
                 remaining--
                 continue
             }
-            clinic.collection(name).limit(2000).get()
+            loadQuery(name, full).get()
                 .addOnSuccessListener { snap ->
                     if (!snap.metadata.isFromCache) anyFromServer = true
                     rows += snap.documents.size
                     fill(name, snap.documents, snap.metadata.isFromCache)
+                    // **النطاق اللي اتقرا هو اللي بيتعلّم محمّل.** القراية الكاملة
+                    // بتغطي كل التاريخ؛ قراية الشهر بتغطي من أول الشهر لآخره بس،
+                    // فأي طلب لتاريخ أقدم بيروح للسحابة (شوف `ensureRange`).
+                    markLoaded(name, if (full) null else openStart(name))
                 }
                 .addOnFailureListener { e ->
                     val denied = (e as? FirebaseFirestoreException)?.code ==
@@ -541,6 +580,226 @@ class FirestoreRepo(
                     }
                 }
         }
+    }
+
+    // ---------- النطاق: إيه اللي محمّل، وإيه اللي بيتقري بالطلب ----------
+
+    /** أول يوم في الشهر الحالي — بداية نافذة الفتح العادي. */
+    private fun monthStart(): LocalDate = LocalDate.now().withDayOfMonth(1)
+
+    /**
+     * بداية النطاق لمجموعة: أول الشهر، أو أبعد منه لو المجموعة ليها شغل بيعدّي
+     * حدود الشهر ([MONTH_SCOPED_LOOKBACK]).
+     */
+    private fun openStart(name: String): LocalDate {
+        val days = MONTH_SCOPED_LOOKBACK[name] ?: 0L
+        val earlier = LocalDate.now().minusDays(days)
+        val m = monthStart()
+        return if (earlier.isBefore(m)) earlier else m
+    }
+
+    /**
+     * استعلام القراية لمجموعة: الشهر الحالي، أو كله.
+     *
+     * المجموعات اللي مالهاش تاريخ (`patients` و`services` و`drugs` و`supplies`)
+     * بتتقري كاملة في الحالتين: المرضى هو فهرس البحث والأسماء، ومحاولة تقصيره على
+     * الشهر كانت هتخلي البحث عن مريض قديم مايلاقيهوش، وكل رقم فلوس بيتحسب على
+     * ملفاته يبقى أقل من الحقيقة.
+     */
+    private fun loadQuery(name: String, full: Boolean): Query {
+        val base = clinic.collection(name)
+        val field = MONTH_SCOPED_FIELDS[name]
+        if (full || field == null) return base.limit(LOAD_LIMIT)
+        return base.whereGreaterThanOrEqualTo(field, openStart(name).toString()).limit(LOAD_LIMIT)
+    }
+
+    /**
+     * النطاقات اللي اتقرت من السحابة فعلًا، لكل مجموعة — بداية ونهاية.
+     *
+     * الغرض واحد: الشاشة تسأل «الفترة دي محمّلة؟» قبل ما تعرض رقم. رقم محسوب على
+     * شهر مش محمّل بيطلع صفر، والصفر في تقرير فلوس معناه «العيادة ماعملتش حاجة» —
+     * والحقيقة إن الشاشة ماقرأتش (SPEC 4.5 و5.7).
+     */
+    private val loadedRanges = mutableMapOf<String, MutableList<Pair<LocalDate, LocalDate>>>()
+
+    /** مجموعات بيتقري لها تاريخ دلوقتي — الشاشة بتقول «بيتحمّل» وهي مش فاضية. */
+    private val historyPending = mutableSetOf<String>()
+
+    /** آخر سبب فشل في قراية تاريخ بالطلب. `null` = مفيش فشل. */
+    @Volatile
+    var historyError: String? = null
+        private set
+
+    /** فيه قراية تاريخ شغالة دلوقتي؟ */
+    fun historyLoading(): Boolean = synchronized(loadedRanges) { historyPending.isNotEmpty() }
+
+    /** علّم إن [name] اتقرا من [from] (أو كل التاريخ لو `null`) لآخر الزمن. */
+    private fun markLoaded(name: String, from: LocalDate?) {
+        val lo = from ?: LocalDate.MIN
+        synchronized(loadedRanges) {
+            val list = loadedRanges.getOrPut(name) { mutableListOf() }
+            list.add(lo to LocalDate.MAX)
+            // دمج المتجاورين: (شهر) + (من ١/١ لآخر الشهر) = مدى واحد، والطلب التالي
+            // مايقراش تاني حاجة اتقرت.
+            val merged = mutableListOf<Pair<LocalDate, LocalDate>>()
+            for (r in list.sortedBy { it.first }) {
+                val last = merged.lastOrNull()
+                val lastEnd = last?.second
+                val nextDay = if (lastEnd == null || lastEnd == LocalDate.MAX) lastEnd else lastEnd.plusDays(1)
+                if (last != null && nextDay != null && !r.first.isAfter(nextDay)) {
+                    merged[merged.lastIndex] = last.first to maxOf(last.second, r.second)
+                } else merged.add(r)
+            }
+            loadedRanges[name] = merged
+        }
+    }
+
+    /** [name] مغطّي للفترة [from]..[to] بالكامل؟ */
+    private fun covers(name: String, from: LocalDate, to: LocalDate): Boolean {
+        if (name !in readableCollections()) return true
+        if (MONTH_SCOPED_FIELDS[name] == null) return true
+        val list = synchronized(loadedRanges) { loadedRanges[name].orEmpty().toList() }
+        return list.any { !it.first.isAfter(from) && !it.second.isBefore(to) }
+    }
+
+    /**
+     * الفترة دي محمّلة من السحابة؟ الشاشة بتسأل قبل ما تعرض رقم.
+     * `false` معناها «بيتحمّل»، مش «صفر».
+     */
+    fun coversRange(from: LocalDate, to: LocalDate): Boolean =
+        MONTH_SCOPED_FIELDS.keys.all { covers(it, from, to) }
+
+    /**
+     * تاريخ فترة قديمة — بالطلب.
+     *
+     * بيقرا **الفترة المطلوبة بس** من كل مجموعة ليها تاريخ، وبيحطها في المرآة من غير
+     * ما يمسح الشهر المحمّل. الاستعلام بمدى تاريخ مش بقراية المجموعة كلها: تقرير
+     * مارس بيقرا مارس، مش ٢٠٢٤ و٢٠٢٥ و٢٠٢٦.
+     *
+     * ولو الفترة متغطية خلاص، بيرجع فورًا من غير أي قراية.
+     */
+    fun ensureRange(from: LocalDate, to: LocalDate, onDone: (Boolean) -> Unit = {}) {
+        if (!loaded || to.isBefore(from)) { onDone(false); return }
+        val names = MONTH_SCOPED_FIELDS.keys.filter { it in readableCollections() }
+        var left = names.size
+        if (left == 0) { onDone(true); return }
+        var failed = false
+        for (name in names) {
+            ensureRangeFor(name, from, to) { ok ->
+                if (!ok) failed = true
+                left--
+                if (left == 0) onDone(!failed)
+            }
+        }
+    }
+
+    /**
+     * تاريخ فترة مجموعة واحدة — بالطلب.
+     *
+     * فيه استخدام بيسأل عن مجموعة واحدة: البحث في الحجوزات محتاج حجوزات كل الأيام،
+     * ومش محتاج مصروفات ولا روشتات. قراية الأربعة مع بعض كانت بتقرا تاريخ مالوش
+     * لازمة في اللحظة دي.
+     */
+    fun ensureRangeFor(
+        collection: String,
+        from: LocalDate,
+        to: LocalDate,
+        onDone: (Boolean) -> Unit = {}
+    ) {
+        if (!loaded || to.isBefore(from) || collection !in readableCollections()) { onDone(false); return }
+        if (covers(collection, from, to)) { onDone(true); return }
+        val field = MONTH_SCOPED_FIELDS[collection] ?: run { onDone(true); return }
+        historyError = null
+        var ok = false
+        synchronized(loadedRanges) { historyPending.add(collection) }
+        clinic.collection(collection)
+            .whereGreaterThanOrEqualTo(field, from.toString())
+            .whereLessThan(field, to.plusDays(1).toString())
+            .limit(LOAD_LIMIT)
+            .get()
+            .addOnSuccessListener { snap ->
+                fillHistory(collection, snap.documents)
+                markLoaded(collection, from)
+                ok = true
+            }
+            .addOnFailureListener { e ->
+                historyError = "$collection: ${e.message}"
+            }
+            .addOnCompleteListener {
+                synchronized(loadedRanges) { historyPending.remove(collection) }
+                onLiveChange?.invoke()
+                onDone(ok)
+            }
+    }
+
+    /** مجموعة واحدة مغطّية للفترة دي؟ (البحث بيسأل عن الحجوزات لوحدها.) */
+    fun coversCollection(collection: String, from: LocalDate, to: LocalDate): Boolean =
+        covers(collection, from, to)
+
+    /**
+     * ملف مريض قديم — بالطلب.
+     *
+     * المرضى عندهم تاريخ: مريض اتسجل سنة ٢٠٢٤ زيارة ٢٠٢٦ ليه ملف، وزياراته ودفعاته
+     * القديمة مش محمّلة. من غير السطر ده، ملفه بيفتح ويقول «مفيش زيارات» — وهو عنده.
+     * القراية على `patientId` بترجّع كل سجلاته بغض النظر عن تاريخها.
+     */
+    fun ensurePatientHistory(patientId: String, onDone: (Boolean) -> Unit = {}) {
+        if (!loaded || patientId.isBlank()) { onDone(false); return }
+        if (synchronized(loadedRanges) { patientId in patientHistory }) { onDone(true); return }
+        val names = PATIENT_HISTORY_COLLECTIONS.filter { it in readableCollections() }
+        var left = names.size + 1
+        var failed = false
+        fun done() {
+            left--
+            if (left == 0) {
+                if (!failed) synchronized(loadedRanges) { patientHistory.add(patientId) }
+                onLiveChange?.invoke()
+                onDone(!failed)
+            }
+        }
+        clinic.collection("patients").document(patientId).get()
+            .addOnSuccessListener { d ->
+                if (d.exists()) rowOf("patients", patientId, DocFields(d))?.let { mergeRow("patients", it) }
+            }
+            .addOnFailureListener { failed = true }
+            .addOnCompleteListener { done() }
+        for (name in names) {
+            clinic.collection(name).whereEqualTo("patientId", patientId).limit(LOAD_LIMIT).get()
+                .addOnSuccessListener { snap -> fillHistory(name, snap.documents) }
+                .addOnFailureListener { failed = true }
+                .addOnCompleteListener { done() }
+        }
+    }
+
+    /** ملفات المرضى اللي اتقريت بالطلب — عشان مايتقريش مرتين. */
+    private val patientHistory = mutableSetOf<String>()
+
+    /** ملف المريض ده اتقري كامل؟ (الشاشة بتسأل قبل ما تقول «مفيش زيارات».) */
+    fun patientHistoryReady(patientId: String): Boolean {
+        if (patientId in patientHistory) return true
+        // المريض الجديد (اتسجل بعد أول الشهر) زيارة كلها محمّلة أصلًا من الفتح.
+        val p = patient(patientId) ?: return false
+        return !p.createdAt.isBefore(monthStartInstant())
+    }
+
+    private fun monthStartInstant(): Instant =
+        monthStart().atStartOfDay(ZoneId.systemDefault()).toInstant()
+
+    /**
+     * صفوف تاريخ جاية بالطلب: بتتحط في المرآة من غير ما تمسح حاجة.
+     *
+     * `fill` بيمسح المجموعة قبل التعبئة لأن السحابة هي اللي بتحكم على النطاق اللي
+     * اتقرا. هنا النطاق هو الطلب نفسه، والمسح كان هيمسح الشهر المحمّل وكل تاريخ
+     * اتقرا قبل كده — فالتعبئة إضافة وتحديث بس.
+     */
+    private fun fillHistory(name: String, docs: List<DocumentSnapshot>) {
+        docs.forEach { d ->
+            cloudPending["$name/${d.id}"] = d.metadata.hasPendingWrites()
+            rowOf(name, d.id, DocFields(d), onUnreadableDate = { unreadableDates++ })
+                ?.let { mergeRow(name, it) }
+            loadedIds[name]?.add(d.id)
+        }
+        overlayPending(name)
     }
 
     /**
@@ -929,6 +1188,14 @@ class FirestoreRepo(
     }
 
     /** خصومات المريض بترتيب الصفحة: التاريخ، وبعده وقت الإنشاء. */
+    /** كل الزيارات اللي على الجهاز — التقارير بتجمع منها مش من قايمة المرضى. */
+    override fun visits(): List<Visit> = visitList.toList()
+
+    /** كل الخصومات اللي على الجهاز — نفس السبب. */
+    override fun discounts(): List<Discount> = discountList
+        .sortedWith(compareBy({ it.date }, { it.createdAt }))
+        .map { Discount(it.id, it.patientId, it.amount, it.date, it.note, it.createdAt) }
+
     override fun discountsOf(patientId: String): List<Discount> =
         discountList.filter { it.patientId == patientId }
             .sortedWith(compareBy({ it.date }, { it.createdAt }))
@@ -2320,7 +2587,19 @@ class FirestoreRepo(
  * `field = null` معناها المجموعة كلها — للمجموعات الصغيرة اللي بتتعدل نادراً
  * (خدمات، أدوية، مستلزمات).
  */
-internal data class LiveWindow(val name: String, val field: String?, val days: Long?)
+internal data class LiveWindow(
+    val name: String,
+    val field: String?,
+    val days: Long?,
+    /**
+     * النافذة بتبدأ من أول الشهر الحالي بدل «النهاردة − [days]».
+     *
+     * الفتح العادي بيقرا الشهر الحالي، فالمستمع لازم يغطي نفس النطاق بالظبط: نافذة
+     * أضيق منه بتسيب صفوف محمّلة من غير تحديث، ونافذة أوسع منه بتقرا تاريخ مش
+     * محمّل في كل لقطة. والاتنين في الشهر نفسه.
+     */
+    val fromMonthStart: Boolean = false
+)
 
 /**
  * اللي بيتابع لحظياً والتطبيق في المقدمة — **بنوافذ، مش مجموعات كاملة**.
@@ -2352,18 +2631,69 @@ internal const val SERVICE_BRIEF = "serviceBrief"
 internal const val DRUG_BRIEF = "drugBrief"
 
 internal val LIVE_WINDOWS = listOf(
-    LiveWindow("bookings", "date", 7),
+    // النوافذ الشهرية = نفس نطاق الفتح العادي بالحرف (`MONTH_SCOPED_FIELDS`)، عشان
+    // المستمع يغطي اللي محمّل: أوسع منه بيقرا تاريخ مش محمّل في كل لقطة، وأضيق منه
+    // بيسيب صفوف محمّلة من غير تحديث.
+    LiveWindow("bookings", "date", 7, fromMonthStart = true),
     LiveWindow("followups", "date", 60),
+    // الزيارات والدفعات والخصومات: الرصيد بيتحسب من كل التاريخ، فالنافذة ٧ أيام
+    // زي ما كانت، والتاريخ القديم بيتحدّث في القراية الكاملة.
     LiveWindow("visits", "date", 7),
     LiveWindow("payments", "date", 7),
     LiveWindow("discounts", "date", 7),
-    LiveWindow("prescriptions", "date", 7),
-    LiveWindow("expenses", "date", 40),
+    LiveWindow("prescriptions", "date", 7, fromMonthStart = true),
+    LiveWindow("expenses", "date", 40, fromMonthStart = true),
     LiveWindow("patients", "createdAt", 14),
     LiveWindow("services", null, null),
     LiveWindow("drugs", null, null),
     LiveWindow("supplies", null, null)
 )
+
+/**
+ * المجموعات اللي الفتح العادي بيقرا منها **الشهر الحالي بس**، والحقل اللي النطاق
+ * بيتقاس بيه، وكام يوم قبل الشهر لازم تفضل داخل النطاق.
+ *
+ * ليه دول بالتحديد: كل واحدة فيهم «سجل يوميات» — بتتعرض أو بتتحسب على فترة (يوم،
+ * شهر، فترة مخصصة)، فمش لازم تاريخ العيادة كله عند الفتح. واللي بيطلب فترة قديمة
+ * بياخدها بالطلب (`ensureRange`).
+ *
+ * واللي **مش** هنا (بالقصد):
+ *  - `visits` و`payments` و`discounts`: دول الرصيد. الرصيد = كل الزيارات − كل
+ *    الدفعات − كل الخصومات، مفيش جزء منه «الشهر الحالي». لو اتقروا على شهر، كل
+ *    مريض دفع السنة اللي فاتت يظهر مديون، والمديونية الكلية تطلع أكبر من الحقيقة —
+ *    وده رقم أقل/أكبر من الحقيقة في صمت، وهو أسوأ من أي رقم.
+ *  - `patients`: سجل المرضى كامل — هو فهرس البحث والأسماء، ومريض قديم بيتفتح ملفه
+ *    بالطلب (`ensurePatientHistory`) لكن **البحث عنه** لازم يلاقيه من غير ما
+ *    يطلب حاجة.
+ *  - `services` و`drugs` و`supplies`: مجموعات صغيرة وبتتعدل نادراً.
+ */
+internal val MONTH_SCOPED_FIELDS = mapOf(
+    "bookings" to "date",
+    "followups" to "date",
+    "prescriptions" to "date",
+    "expenses" to "date"
+)
+
+/**
+ * كام يوم قبل أول الشهر يفضل محمّل لكل مجموعة.
+ *
+ * `bookings` مش صفر بالقصد: الحجز اللي فات يومه ولسه مأخدش قرار بيتحوّل للنهاردة
+ * (rollover)، وأول يوم في الشهر لازم يشوف آخر الشهر اللي فات — وإلا حجوزات ليلة
+ * رأس السنة تفضل مركونة في يومها القديم من غير ما حد يعرف. والمتابعة ٦٠ يوم لأن
+ * المتأخرة بتفضل باينة.
+ */
+internal val MONTH_SCOPED_LOOKBACK = mapOf(
+    "bookings" to 45L,
+    "followups" to 60L,
+    "prescriptions" to 0L,
+    "expenses" to 0L
+)
+
+/** المجموعات اللي ملف المريض القديم بيتقري منها بالطلب (الباقي محمّل أصلًا). */
+internal val PATIENT_HISTORY_COLLECTIONS = listOf("prescriptions", "bookings")
+
+/** سقف القراية في الاستعلام الواحد — نفس السقف اللي كان في كل قراية قبل كده. */
+internal const val LOAD_LIMIT = 2000L
 
 internal val PENDING_COLLECTIONS = listOf(
     "patients", "bookings", "visits", "payments", "followups", "discounts",

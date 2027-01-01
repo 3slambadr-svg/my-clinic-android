@@ -105,7 +105,12 @@ data class MonthMovement(
     val month: YearMonth,
     val collected: Long,
     val expenses: Long,
-    val patients: Int
+    val patients: Int,
+    /**
+     * بيانات الشهر دي محمّلة؟ `false` معناها «بيتحمّل» — والرقم اللي في السطور
+     * التانية أصفار مش لأن الشهر مافيهوش فلوس، لأن الشهر ماتقراش.
+     */
+    val loaded: Boolean = true
 ) {
     val profit: Long get() = collected - expenses
 }
@@ -527,20 +532,18 @@ class Money(private val repo: ClinicRepo) {
         val attended = attendedPatients(from, to)
         var visits = 0
         val seen = HashSet<String>()
-        for (p in repo.patients()) {
-            for (v in repo.visitsOf(p.id)) {
-                val d = v.at.atZone(zone).toLocalDate()
-                if (d.isBefore(from) || d.isAfter(to)) continue
-                visits++
-                seen.add(p.id)
-            }
-            for (d in repo.discountsOf(p.id)) {
-                val day = discountDay(d) ?: continue
-                if (day.isBefore(from) || day.isAfter(to)) continue
-                seen.add(p.id)
-            }
-            if (p.id in attended) seen.add(p.id)
+        for (v in repo.visits()) {
+            val d = v.at.atZone(zone).toLocalDate()
+            if (d.isBefore(from) || d.isAfter(to)) continue
+            visits++
+            seen.add(v.patientId)
         }
+        for (d in repo.discounts()) {
+            val day = discountDay(d) ?: continue
+            if (day.isBefore(from) || day.isAfter(to)) continue
+            seen.add(d.patientId)
+        }
+        for (id in attended) seen.add(id)
         return PeriodPatients(seen.size, visits)
     }
 
@@ -598,7 +601,14 @@ class Money(private val repo: ClinicRepo) {
             // «مريض مختلف» (اللي بيزوّد الخصومات والمتابعات). الصفحة بتعرض الرقمين
             // في نفس الشاشة (77 فوق و78 في الجدول لشهر واحد)، والتطبيق بيطابق
             // كل رقم بتعريفه بدل ما يوحّدهم ويخالف الصفحة.
-            out.add(MonthMovement(ym, t.collected, t.expenses, visitPatients(start, end)))
+            // الشهر اللي بياناته مش محمّلة بيتعلّم كده بدل ما يطلع صفر: الجدول
+            // بيعرض «بيتحمّل» في سطره، والشهر بيتقري لما الدكتور يطلبه بالمنتقي.
+            out.add(
+                MonthMovement(
+                    ym, t.collected, t.expenses, visitPatients(start, end),
+                    loaded = repo.coversRange(start, end)
+                )
+            )
         }
         return out
     }
@@ -626,11 +636,9 @@ class Money(private val repo: ClinicRepo) {
             val d = e.at.atZone(zone).toLocalDate()
             if (!d.isBefore(from) && !d.isAfter(to)) expenses++
         }
-        for (p in repo.patients()) {
-            for (d in repo.discountsOf(p.id)) {
-                val day = discountDay(d) ?: continue
-                if (!day.isBefore(from) && !day.isAfter(to)) discounts++
-            }
+        for (d in repo.discounts()) {
+            val day = discountDay(d) ?: continue
+            if (!day.isBefore(from) && !day.isAfter(to)) discounts++
         }
         return PeriodMovements(visits, payments, expenses, discounts)
     }
@@ -711,13 +719,10 @@ class Money(private val repo: ClinicRepo) {
     /** عدد المرضى اللي عندهم زيارة في الفترة — عمود «مرضى» في جدول الشهور. */
     private fun visitPatients(from: LocalDate, to: LocalDate): Int {
         val seen = HashSet<String>()
-        for (p in repo.patients()) {
-            for (v in repo.visitsOf(p.id)) {
-                val d = v.at.atZone(zone).toLocalDate()
-                if (d.isBefore(from) || d.isAfter(to)) continue
-                seen.add(p.id)
-                break
-            }
+        for (v in repo.visits()) {
+            val d = v.at.atZone(zone).toLocalDate()
+            if (d.isBefore(from) || d.isAfter(to)) continue
+            seen.add(v.patientId)
         }
         return seen.size
     }
@@ -1050,6 +1055,24 @@ fun ClinicRepo.isReady(): Boolean = when (this) {
 fun ClinicRepo.loadError(): String? = (this as? FirestoreRepo)?.lastError
 
 /**
+ * الفترة دي محمّلة من السحابة؟ (`false` = «بيتحمّل»، مش صفر).
+ *
+ * المستودعات اللي مش Firestore (التستات والنسخة التجريبية) كلها محمّلة.
+ */
+fun ClinicRepo.coversRange(from: LocalDate, to: LocalDate): Boolean =
+    (this as? FirestoreRepo)?.coversRange(from, to) ?: true
+
+/** فيه قراية تاريخ شغالة دلوقتي — الشاشة بتقول «بيتحمّل» وهي مش فاضية. */
+fun ClinicRepo.historyLoading(): Boolean = (this as? FirestoreRepo)?.historyLoading() ?: false
+
+/** آخر سبب فشل في قراية تاريخ بالطلب. */
+fun ClinicRepo.historyError(): String? = (this as? FirestoreRepo)?.historyError
+
+/** ملف المريض ده اتقري كامل (زياراته ودفعاته القديمة كمان)؟ */
+fun ClinicRepo.patientHistoryReady(patientId: String): Boolean =
+    (this as? FirestoreRepo)?.patientHistoryReady(patientId) ?: true
+
+/**
  * «مش قادر أقرا» — وده مش نفس «مفيش بيانات».
  *
  * لما كل القراية تيجي من الكاش المحلي **ومافيش ولا صف**، الشاشة اللي بتعرض قايمة
@@ -1091,11 +1114,14 @@ internal fun discountInstant(d: Discount): Instant? {
 /** تاريخ الخصم جاهز للعرض بـ`dd/MM/yyyy` مهما كانت الصيغة اللي اتخزن بيها. */
 fun discountDateText(d: Discount): String = discountInstant(d)?.let { Fmt.date(it) } ?: d.date
 
-private fun ClinicRepo.visitsOfEveryPatient(): List<Visit> {
-    val out = mutableListOf<Visit>()
-    for (p in patients()) out.addAll(visitsOf(p.id))
-    return out
-}
+/**
+ * كل الزيارات — من قايمة الزيارات نفسها، **مش** من قايمة المرضى.
+ *
+ * `patients().flatMap { visitsOf(it.id) }` كان بيسيب زيارة مريض مش في القايمة بره
+ * كل مجموع في التطبيق، من غير ما حد يعرف. دلوقتي المصدر هو اللي محمّل فعلًا،
+ * والفترة اللي مش محمّلة الشاشة بتقول عليها «بيتحمّل» بدل ما تطبع صفر.
+ */
+private fun ClinicRepo.visitsOfEveryPatient(): List<Visit> = visits()
 
 /** يوم سطر الخصم — نفس قراية `discountInstant`، بس لليوم اللي بيتفلتر بيه. */
 private fun discountDay(d: Discount): LocalDate? =

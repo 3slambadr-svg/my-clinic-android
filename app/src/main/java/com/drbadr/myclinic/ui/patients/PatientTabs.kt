@@ -14,8 +14,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.drbadr.myclinic.ui.GlassBackdrop
+import com.drbadr.myclinic.core.patientHistoryReady
 import com.drbadr.myclinic.ui.screenBottomInset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.rememberScrollState
@@ -71,9 +73,16 @@ fun PatientTabs(
     val discs = remember(state.revision, patient.id) { repo.discountsOf(patient.id) }
     val fus = remember(state.revision, patient.id) { repo.followUps().filter { it.patientId == patient.id } }
     val rxs = remember(state.revision, patient.id) { repo.prescriptions().filter { it.patientId == patient.id } }
+    // **مريض قديم: تاريخه بيتقري بالطلب.** الفتح العادي بيقرا الشهر الحالي بس،
+    // فمريض اتسجل سنة ٢٠٢٥ روشتاته وحجوزاته القديمة مش محمّلة. الفلوس (زيارات
+    // ودفعات وخصومات) محمّلة دايمًا، فالرصيد صح من أول لحظة؛ اللي بيوصل هنا
+    // الروشتات والحجوزات. قبل ما توصل، التاب بيقول «بيتحمّل» مش «مفيش روشتات».
+    LaunchedEffect(repo, patient.id) {
+        (repo as? FirestoreRepo)?.ensurePatientHistory(patient.id) { state.bumpRevision() }
+    }
     // الروشتات بتتقرا من السحابة زي باقي الحاجات: قايمة فاضية قبل ما القراية تخلص
     // معناها «لسه ماجتش»، مش «مفيش روشتات» — وملف المريض مش مكان نقول فيه كلام غلط.
-    val rxsLoaded = repo !is FirestoreRepo || repo.isLoaded()
+    val rxsLoaded = repo !is FirestoreRepo || (repo.isLoaded() && repo.patientHistoryReady(patient.id))
     val pal = LocalPalette.current
     // فلوس التابات: المدفوعات والخصومات دفاتر فلوس («الحسابات»)، وأسعار الزيارات
     // قراية (الحسابات أو «شوف الأسعار والأرصدة»). غير كده مفيش رقم فلوس في التاب.

@@ -262,6 +262,19 @@ fun MonthTable(rows: List<MonthMovement>, currentMonth: YearMonth) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1.15f)
             )
+            // **الشهر اللي بياناته مش محمّلة مابيعرضش أصفار.** الفتح العادي بيقرا
+            // الشهر الحالي بس، و«0 / 0 / 0» في شهر قديم معناها «العيادة ماعملتش
+            // حاجة» وهي في الحقيقة ماتقرتش. السطر بيقول «بيتحمّل» لحد ما الدكتور
+            // يختار الشهر من المنتقي فوق، وساعتها الشهر بيتقري بالطلب.
+            if (!m.loaded) {
+                Text(
+                    "بيتحمّل…",
+                    style = TextStyle(fontSize = TS.secondary, color = p.muted),
+                    maxLines = 1,
+                    modifier = Modifier.weight(3.9f)
+                )
+                return@forEachIndexed
+            }
             NumCell(Money.numOf(m.collected), 1f)
             NumCell(Money.numOf(m.expenses), 1f)
             // الربح **رقم بلونه، من غير كلمة** (طلبه ٢٩/١٢: «شيل ربح دي أصلاً»). الأخضر

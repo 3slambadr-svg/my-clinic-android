@@ -88,17 +88,27 @@ object FakeServer {
         prefix: String,
         field: String? = null,
         min: Any? = null,
+        max: Any? = null,
+        eqField: String? = null,
+        eqValue: Any? = null,
         fromCache: Boolean = false
     ): QuerySnapshot = QuerySnapshot(
         map.filterKeys { it.startsWith("$prefix/") }
-            .filter { (_, d) -> inRange(d, field, min) }
+            .filter { (_, d) -> inRange(d, field, min, max) && matches(d, eqField, eqValue) }
             .map { (p, d) -> DocumentSnapshot(p.substringAfterLast('/'), d, DocumentReference(p)) },
         fromCache
     )
 
-    fun snapshot(prefix: String, field: String? = null, min: Any? = null): QuerySnapshot = QuerySnapshot(
+    fun snapshot(
+        prefix: String,
+        field: String? = null,
+        min: Any? = null,
+        max: Any? = null,
+        eqField: String? = null,
+        eqValue: Any? = null
+    ): QuerySnapshot = QuerySnapshot(
         docs.filterKeys { it.startsWith("$prefix/") }
-            .filter { (_, d) -> inRange(d, field, min) }
+            .filter { (_, d) -> inRange(d, field, min, max) && matches(d, eqField, eqValue) }
             .map { (p, d) -> DocumentSnapshot(p.substringAfterLast('/'), d, DocumentReference(p)) }
     )
 
@@ -107,10 +117,22 @@ object FakeServer {
      * من غير السطر ده، المستمع على نافذة بيرجع المجموعة كلها في الهارنس، والفحص
      * بيقول «النافذة شغالة» وهو ماقاسهاش.
      */
-    private fun inRange(d: Map<String, Any?>, field: String?, min: Any?): Boolean {
-        if (field == null || min == null) return true
+    private fun inRange(d: Map<String, Any?>, field: String?, min: Any?, max: Any? = null): Boolean {
+        if (field == null) return true
+        if (min == null && max == null) return true
         val v = d[field] ?: return false
-        return v.toString() >= min.toString()
+        if (min != null && v.toString() < min.toString()) return false
+        // الحد الأعلى **حصري** زي `whereLessThan`: آخر يوم في الفترة بيتقرا بـ
+        // `date < (آخر يوم + ١)`.
+        if (max != null && v.toString() >= max.toString()) return false
+        return true
+    }
+
+    /** `whereEqualTo` — المستند اللي مالوش الحقل مش مطابق، زي فايرستور. */
+    private fun matches(d: Map<String, Any?>, eqField: String?, eqValue: Any?): Boolean {
+        if (eqField == null) return true
+        val v = d[eqField] ?: return false
+        return v.toString() == eqValue.toString()
     }
 
     private fun check(v: Any?) {
@@ -222,21 +244,34 @@ object FakeServer {
         return t
     }
 
-    fun query(prefix: String, field: String? = null, min: Any? = null, source: Source = Source.DEFAULT): Task<QuerySnapshot> {
+    fun query(
+        prefix: String,
+        field: String? = null,
+        min: Any? = null,
+        max: Any? = null,
+        eqField: String? = null,
+        eqValue: Any? = null,
+        source: Source = Source.DEFAULT
+    ): Task<QuerySnapshot> {
         val t = Task<QuerySnapshot>()
         // الكاش الأول: بيرد في أي وضع شبكة، ومابيسجّلش قراية سيرفر في اللوج.
         if (source == Source.CACHE) {
             log.add("CACHE-Q $prefix")
-            t.succeed(snapshotFrom(cache, prefix, field, min, fromCache = true))
+            t.succeed(snapshotFrom(cache, prefix, field, min, max, eqField, eqValue, fromCache = true))
             return t
         }
         when (mode) {
             Mode.PENDING -> {}
             Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
             Mode.ONLINE -> {
-                log.add("Q $prefix" + if (field != null && min != null) " where $field >= $min" else "")
+                log.add(
+                    "Q $prefix" +
+                        (if (field != null && min != null) " where $field >= $min" else "") +
+                        (if (field != null && max != null) " and $field < $max" else "") +
+                        (if (eqField != null) " where $eqField == $eqValue" else "")
+                )
                 docs.forEach { (p, _) -> remember(p) }
-                t.succeed(snapshot(prefix, field, min))
+                t.succeed(snapshot(prefix, field, min, max, eqField, eqValue))
             }
         }
         return t
@@ -299,17 +334,36 @@ class CollectionReference(val path: String) {
     fun limit(n: Long): Query = Query(path)
     fun get(): Task<QuerySnapshot> = FakeServer.query(path)
     fun get(source: Source): Task<QuerySnapshot> = FakeServer.query(path, source = source)
-    fun whereEqualTo(field: String, value: Any?): Query = Query(path, field)
+    /**
+     * `whereEqualTo` — الفيك كان بيهمل القيمة خالص، فالاستعلام بيرجع المجموعة كلها
+     * والفحص يعدّي وهو ماقاسش الفلترة. اتصلّح مع قراية ملف المريض بالطلب
+     * (`ensurePatientHistory`): لو الفلتر مش شغال، ملف مريض بياخد سجلات مرضى تانيين.
+     */
+    fun whereEqualTo(field: String, value: Any?): Query = Query(path, eqField = field, eqValue = value)
 }
 
-class Query(val path: String, val field: String? = null, val min: Any? = null) {
+class Query(
+    val path: String,
+    val field: String? = null,
+    val min: Any? = null,
+    /** الحد الأعلى (`whereLessThan`) — مدى تاريخ ليه طرفين، زي `ensureRange`. */
+    val max: Any? = null,
+    val eqField: String? = null,
+    val eqValue: Any? = null
+) {
     enum class Direction { ASCENDING, DESCENDING }
-    fun whereGreaterThan(field: String, value: Any?): Query = Query(path, field, value)
-    fun whereGreaterThanOrEqualTo(field: String, value: Any?): Query = Query(path, field, value)
+    fun whereGreaterThan(field: String, value: Any?): Query = Query(path, field, value, max, eqField, eqValue)
+    fun whereGreaterThanOrEqualTo(field: String, value: Any?): Query = Query(path, field, value, max, eqField, eqValue)
+    /**
+     * `whereLessThan` — فايرستور بيسمح بشرطين عدم مساواة على **نفس الحقل**، وده
+     * اللي التطبيق بيستخدمه لقراية فترة (`date >= من` و`date < آخر يوم + ١`).
+     */
+    fun whereLessThan(field: String, value: Any?): Query = Query(path, field, min, value, eqField, eqValue)
+    fun whereEqualTo(field: String, value: Any?): Query = Query(path, field, min, max, field, value)
     fun orderBy(field: String, direction: Direction): Query = this
-    fun limit(n: Long): Query = Query(path, field, min)
-    fun get(): Task<QuerySnapshot> = FakeServer.query(path, field, min)
-    fun get(source: Source): Task<QuerySnapshot> = FakeServer.query(path, field, min, source)
+    fun limit(n: Long): Query = this
+    fun get(): Task<QuerySnapshot> = FakeServer.query(path, field, min, max, eqField, eqValue)
+    fun get(source: Source): Task<QuerySnapshot> = FakeServer.query(path, field, min, max, eqField, eqValue, source)
     /**
      * زي الـ SDK بالحرف: بيسجّل، **وبيبعت الحالة الحالية على طول** (مش يستنى تغيير)،
      * وبعدها كل تغيير بيوصل بـ `FakeServer.notify`. النسخة القديمة كانت بتسجّل بس

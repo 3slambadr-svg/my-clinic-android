@@ -219,6 +219,26 @@ fun BookingsPage(state: AppState) {
         state.repo.bookingsOn(day).sortedBy { it.at }
     }
     val searching = query.trim().isNotEmpty()
+    // **البحث واليوم القديم بيتقروا بالطلب.** الفتح العادي بيقرا الشهر الحالي
+    // (واللي قبله ٤٥ يوم للحجز، عشان الـrollover)، فحجز من سنة مش محمّل — والبحث
+    // كان هيرجع «مفيش نتايج» وهو موجود. القراية دي بمدى تاريخ على `bookings` لوحدها،
+    // ومرة واحدة: بعدها `coversCollection` بتمنع أي قراية تانية.
+    val searchFloor = remember { LocalDate.of(2020, 1, 1) }
+    LaunchedEffect(state.repo, searching) {
+        if (searching) (state.repo as? com.drbadr.myclinic.core.FirestoreRepo)
+            ?.ensureRangeFor("bookings", searchFloor, LocalDate.now()) { state.bumpRevision() }
+    }
+    // اليوم المعروض ممكن يكون أقدم من النافذة (التنقّل بين الأيام).
+    LaunchedEffect(state.repo, day) {
+        (state.repo as? com.drbadr.myclinic.core.FirestoreRepo)
+            ?.ensureRangeFor("bookings", day, day) { state.bumpRevision() }
+    }
+    val bookingsLoaded = remember(state.repo, state.revision, searching, day) {
+        val fs = state.repo as? com.drbadr.myclinic.core.FirestoreRepo
+        if (fs == null) true
+        else if (searching) fs.coversCollection("bookings", searchFloor, LocalDate.now())
+        else fs.coversCollection("bookings", day, day)
+    }
     // البحث في كل الأيام زي الصفحة، مش في اليوم المعروض بس.
     val found = remember(state.revision, refresh, query) {
         val q = query.trim()
@@ -375,7 +395,14 @@ fun BookingsPage(state: AppState) {
 
         ClinicCard {
             val rows = if (searching) found else dayList
-            if (rows.isEmpty()) {
+            if (rows.isEmpty() && !bookingsLoaded) {
+                // اليوم/البحث لسه بيتقرا: «مفيش حجوزات» هنا كذب، والصفر مش إجابة.
+                Text(
+                    "بيتحمّل…",
+                    Modifier.fillMaxWidth().padding(vertical = 18.dp),
+                    style = TextStyle(fontSize = TS.body, color = p.muted)
+                )
+            } else if (rows.isEmpty()) {
                 Text(
                     if (searching) "مفيش حجز بالاسم أو الرقم ده." else "مفيش حجوزات في اليوم ده",
                     Modifier.fillMaxWidth().padding(vertical = 18.dp),
