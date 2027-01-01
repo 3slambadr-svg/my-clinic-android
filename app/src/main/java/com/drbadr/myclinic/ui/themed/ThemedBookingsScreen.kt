@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -47,6 +48,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -671,7 +674,7 @@ private fun BkBookingRow(
  * `ThemedBookingsScreen(state)` من `App.kt` عند الليدر، والافتراضي `LocalSkin.current`
  * فمفيش تمرير مطلوب.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun ThemedBookingsScreen(state: AppState, skin: Skin = LocalSkin.current) {
     val p = LocalPalette.current
@@ -722,6 +725,29 @@ fun ThemedBookingsScreen(state: AppState, skin: Skin = LocalSkin.current) {
         state.repo.bookingsOn(day).sortedBy { it.at }
     }
     val searching = query.trim().isNotEmpty()
+    // **البحث واليوم القديم بيتقروا بالطلب** — نفس الشاشة الحالية بالحرف. الفتح
+    // العادي بيقرا الشهر الحالي (واللي قبله ٤٥ يوم للحجز)، فحجز من سنة مش محمّل:
+    // البحث كان هيرجع «مفيش نتايج» وهو موجود، والتنقّل ليوم قديم كان هيقول
+    // «مفيش حجوزات في اليوم ده» وهو فيه. القراية دي بمدى تاريخ على `bookings`
+    // لوحدها (مش الأربع مجموعات)، ومرة واحدة — بعدها `coversCollection` بتمنع
+    // أي قراية تانية.
+    val searchFloor = remember { LocalDate.of(2020, 1, 1) }
+    LaunchedEffect(state.repo, searching) {
+        if (searching) (state.repo as? com.drbadr.myclinic.core.FirestoreRepo)
+            ?.ensureRangeFor("bookings", searchFloor, LocalDate.now()) { state.bumpRevision() }
+    }
+    // اليوم المعروض ممكن يكون أقدم من النافذة (التنقّل بين الأيام).
+    LaunchedEffect(state.repo, day) {
+        (state.repo as? com.drbadr.myclinic.core.FirestoreRepo)
+            ?.ensureRangeFor("bookings", day, day) { state.bumpRevision() }
+    }
+    // اليوم/البحث لسه بيتقرا؟ ساعتها «مفيش حجوزات» كذب، والصفر مش إجابة.
+    val bookingsLoaded = remember(state.repo, rev, searching, day) {
+        val fs = state.repo as? com.drbadr.myclinic.core.FirestoreRepo
+        if (fs == null) true
+        else if (searching) fs.coversCollection("bookings", searchFloor, LocalDate.now())
+        else fs.coversCollection("bookings", day, day)
+    }
     // البحث في كل الأيام زي الصفحة، مش في اليوم المعروض بس — بنفس مطابقة البحث
     // (`patientMatches`: الهمزة والتاء المربوطة و«ال» والأرقام العربية).
     val found = remember(rev, refresh, query) {
@@ -771,6 +797,7 @@ fun ThemedBookingsScreen(state: AppState, skin: Skin = LocalSkin.current) {
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberKeptScroll("themed:bookings:1"))
+                .semantics { testTagsAsResourceId = true }
                 .screenBottomInset()
                 .padding(
                     start = bk.bodySide,
@@ -908,7 +935,9 @@ fun ThemedBookingsScreen(state: AppState, skin: Skin = LocalSkin.current) {
 
             // ---- القايمة
             val rows = if (searching) found else dayList
-            if (rows.isEmpty()) {
+            if (rows.isEmpty() && !bookingsLoaded) {
+                BkEmpty(bk, t, "بيتحمّل…")
+            } else if (rows.isEmpty()) {
                 BkEmpty(
                     bk, t,
                     if (searching) "مفيش حجز بالاسم أو الرقم ده." else "مفيش حجوزات في اليوم ده"
