@@ -16,7 +16,12 @@
 set -uo pipefail
 
 PKG=com.drbadr.myclinic.demo
-ACT="$PKG/.MainActivity"
+# **الاكتيفيتي بيتحل من الجهاز نفسه** (٢/١): `$PKG/.MainActivity` غلط هنا —
+# `applicationIdSuffix = ".demo"` بيخلّي الباكدج `com.drbadr.myclinic.demo`، لكن
+# الـmanifest بيعرّف `.MainActivity` نسبةً لباكدج الـmanifest `com.drbadr.myclinic`،
+# فالصح `com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity`. الشكل الغلط
+# خلّى `am start` يرجع فاضي (الخطأ بيروح على stderr)، فكل رقم طلع «not measured».
+ACT="$PKG/com.drbadr.myclinic.MainActivity"
 OUT=/tmp/matrix
 mkdir -p "$OUT"
 NUM="$OUT/numbers.txt"
@@ -30,7 +35,13 @@ adb wait-for-device
 # root عشان `/data/anr` (المحاكي بيسمح). من غيره مفيش ستاك وقت التعليق.
 adb root >/dev/null 2>&1 || true
 adb wait-for-device
+PKG=$(adb shell pm list packages 2>/dev/null | tr -d '\r' | sed 's/package://' | grep 'myclinic' | grep -E '\.demo$' | head -1)
+[ -n "${PKG:-}" ] || PKG=com.drbadr.myclinic.demo
+RESOLVED=$(adb shell cmd package resolve-activity --brief "$PKG" 2>/dev/null | tr -d '\r' | tail -1)
+[ -n "${RESOLVED:-}" ] && ACT="$RESOLVED"
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 say "device: api $(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r') · cores $(adb shell cat /proc/cpuinfo 2>/dev/null | grep -c processor) · $(adb shell cat /proc/meminfo 2>/dev/null | head -1 | tr -d '\r')"
+say "package: $PKG  activity: $ACT"
 say ""
 
 # $1 label · $2 seed · $3 skin · $4 runs · $5 cold(0)/warm(1)
@@ -47,8 +58,13 @@ starts() {
       sleep 1
     fi
     local t
-    t=$(adb shell am start -W -n "$ACT" -e demoSeed "$seed" -e skin "$skin" 2>/dev/null \
-        | tr -d '\r' | sed -n 's/^TotalTime: //p')
+    # **إكسترا بأ نوعها** (٢/١): `-e` بتبعت String، و`getIntExtra` بيقرا int —
+    # يعني `-e demoSeed 100` كانت بتوصل صفر. `--ei` للـint و`--ez` للـboolean.
+    t=$(adb shell am start -W -n "$ACT" --ei demoSeed "$seed" -e skin "$skin" 2>>"$OUT/am-$label.log" \
+        | tr -d '\r' | sed -n 's/^TotalTime: //p' | head -1)
+    if [ -z "$t" ]; then
+      say "  am said: $(tail -2 "$OUT/am-$label.log" 2>/dev/null | tr '\n' ' ')"
+    fi
     [ -n "$t" ] && echo "$t" >> "$tmp"
     # **ستاك وقت التعليق** (٢/١): فتحة بطيئة أو فاشلة = بنسحب ستاك المين ثريد
     # بالظبط. `kill -3` بيكتب ترييس كل الثريدات، والملف الأحدث في `/data/anr` هو
@@ -88,7 +104,7 @@ tour() {
   adb logcat -c >/dev/null 2>&1
   adb shell am force-stop "$PKG" >/dev/null 2>&1
   sleep 1
-  adb shell am start -W -n "$ACT" -e demoSeed "$seed" -e skin default -e tour true >/dev/null 2>&1
+  adb shell am start -W -n "$ACT" --ei demoSeed "$seed" -e skin default --ez tour true >/dev/null 2>&1
   sleep 70
   local lines
   lines=$(adb logcat -d 2>/dev/null | grep -E "JANK\|" | sed 's/^.*JANK|/JANK|/' | sort -u)
@@ -124,7 +140,7 @@ adb shell ls -t /data/anr/ 2>/dev/null | head -5 | tee -a "$NUM"
 
 say "== صورة =="
 adb shell am force-stop "$PKG" >/dev/null 2>&1
-adb shell am start -W -n "$ACT" -e demoSeed 100 -e skin default >/dev/null 2>&1
+adb shell am start -W -n "$ACT" --ei demoSeed 100 -e skin default >/dev/null 2>&1
 sleep 6
 adb exec-out screencap -p > "$OUT/home-100-default.png" 2>/dev/null
 say "home-100-default.png: $(stat -c%s "$OUT/home-100-default.png" 2>/dev/null || echo missing) bytes"
