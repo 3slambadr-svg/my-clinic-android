@@ -70,7 +70,7 @@ private fun newId(prefix: String): String = com.drbadr.myclinic.core.newId(prefi
  * في مكانه، مش في الشاشة»). اللي عنده «الحسابات» بيكمّل، وغيره بيشوف السبب.
  */
 @Composable
-private fun MoneyRefusal(onClose: () -> Unit) {
+internal fun MoneyRefusal(onClose: () -> Unit) {
     GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("محتاج حاجة كمان") },

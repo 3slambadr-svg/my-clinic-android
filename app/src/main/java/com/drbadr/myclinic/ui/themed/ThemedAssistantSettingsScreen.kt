@@ -651,7 +651,7 @@ private fun AccountCard(
 
 /** المزامنة السحابية — نفس `SyncCard`: نفس المصادر ونفس الاستدعاءات. */
 @Composable
-private fun SyncCard(
+internal fun SyncCard(
     state: AppState,
     ctx: Context,
     p: Palette,
@@ -958,7 +958,7 @@ private fun ThemeMini(item: Skin, dark: Boolean) {
 
 /** كلمة السر — نفس `PasswordCard`: نفس التحقق ونفس نداءات `SettingsStore`. */
 @Composable
-private fun PasswordCard(
+internal fun PasswordCard(
     state: AppState,
     ctx: Context,
     p: Palette,
@@ -1020,7 +1020,7 @@ private fun PasswordCard(
 
 /** الأمان — نفس `SecurityCard`: بصمة الصباع والوش والقفل التلقائي و«اقفل الآن». */
 @Composable
-private fun SecurityCard(
+internal fun SecurityCard(
     state: AppState,
     ctx: Context,
     p: Palette,
@@ -1234,7 +1234,7 @@ private fun DangerCard(
 
 /** رمز التحميل — نفس `QrCard`: نفس الرمز ونفس اللينك ونفس فتح المتصفح. */
 @Composable
-private fun QrCard(
+internal fun QrCard(
     ctx: Context,
     p: Palette,
     n: ThmNumbers,

@@ -636,7 +636,7 @@ private fun LinkIcon(skin: Skin, radii: Radii, outline: Int, filled: Int, twoTon
 }
 
 /** مجموعة الأيقونات من الثيم: مفرّغة / مليانة / خطّين. */
-private fun iconFor(skin: Skin, outline: Int, filled: Int, twoTone: Int): Int = when (skin.icons.set) {
+internal fun iconFor(skin: Skin, outline: Int, filled: Int, twoTone: Int): Int = when (skin.icons.set) {
     IconSet.OUTLINE -> outline
     IconSet.FILLED -> filled
     IconSet.TWO_TONE -> twoTone
