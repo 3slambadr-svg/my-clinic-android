@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.ui.auth
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
@@ -63,7 +65,10 @@ fun NewPasswordScreen(
     // بيضا فاضية، مش شكل التطبيق». الخلفية بتتغطى بسحابة خفيفة، واللوح نفسه
     // `FrostedPanel` — نفس الزجاج اللي الشريط السفلي والقوايم والحوارات شغالة بيه.
     Box(
-        Modifier.fillMaxSize().background(p.bg),
+        Modifier.fillMaxSize().background(p.bg)
+            // **بتبلع الدوس**: الأوفرلاي بقى فوق التطبيق الحقيقي، والتطبيق اللي تحته
+            // لازم مايتدعش عليه وهو لسه ماعملش الباسورد.
+            .pointerInput(Unit) { detectTapGestures { } },
         contentAlignment = Alignment.Center
     ) {
         // سحابة خفيفة: بتقول «فوق المحتوى» من غير ما تبقى صفحة سودا.
