@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -285,6 +286,47 @@ private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
 // ٢) المكوّنات
 // ============================================================
 
+/**
+ * ظل مموّه **جاهز** على bitmap، مخزّن بالمقاس واللون.
+ *
+ * ليه مش `BlurMaskFilter` على canvas الكومبوز: الفلتر ده مش مدعوم في الرسم المسرّع،
+ * فكان هيترسم مستطيل صلب بلون الظل حوالين الكارت بدل تمويه. الرسم على bitmap
+ * بـ`android.graphics.Canvas` (software) مدعوم دايمًا، وبيتعمل مرة واحدة لكل مقاس.
+ */
+private object CardShadow {
+    private val cache = LinkedHashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
+
+    fun pad(blur: Float): Int = (blur * 2f).toInt().coerceAtLeast(1)
+
+    fun of(
+        w: Int, h: Int, radius: Float, blur: Float, color: Int
+    ): androidx.compose.ui.graphics.ImageBitmap {
+        val key = "$w|$h|${radius.toInt()}|${blur.toInt()}|$color"
+        cache[key]?.let { return it }
+        val pad = pad(blur)
+        val bmp = android.graphics.Bitmap.createBitmap(
+            w + pad * 2, h + pad * 2, android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val canvas = android.graphics.Canvas(bmp)
+        val paint = android.graphics.Paint().apply {
+            this.color = color
+            isAntiAlias = true
+            maskFilter = android.graphics.BlurMaskFilter(
+                blur, android.graphics.BlurMaskFilter.Blur.NORMAL
+            )
+        }
+        canvas.drawRoundRect(
+            pad.toFloat(), pad.toFloat(),
+            (pad + w).toFloat(), (pad + h).toFloat(),
+            radius, radius, paint
+        )
+        val img = bmp.asImageBitmap()
+        if (cache.size > 24) cache.clear()
+        cache[key] = img
+        return img
+    }
+}
+
 /** ظل الكارت: جريء مستطيل صلب بإزاحة (`.card-shadow: 5px 5px 0`)، وهادي بلا ظل. */
 private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
     val sh = th.cardShadow ?: return this
@@ -307,25 +349,29 @@ private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
     // في CSS ظل الصندوق مابيرسمش تحت خلفية العنصر نفسه، فبنقصّه على برّا الشكل.
     // الأساسي كروته معتمة (ألفا ١) فبيمشي على `shadow` العادي زي ما كان بالحرف.
     if (th.cardFill.alpha < 0.999f) return drawBehind {
+        val w = size.width.toInt()
+        val h = size.height.toInt()
+        if (w <= 0 || h <= 0) return@drawBehind
         val r = th.cardRadius.toPx()
         val blur = sh.dp.dp.toPx().coerceAtLeast(1f)
-        val native = android.graphics.Paint().apply {
-            isAntiAlias = true
-            color = sh.color.toArgb()
-            maskFilter = android.graphics.BlurMaskFilter(
-                blur, android.graphics.BlurMaskFilter.Blur.NORMAL
-            )
-        }
+        // **الظل المموّه على bitmap بـsoftware canvas.** `BlurMaskFilter` مش مدعوم على
+        // canvas مسرّع (جدول أندرويد للـhardware acceleration)، والرسم المسرّع كان
+        // هيدّي **حلقة صلبة** بلون الظل بدل تمويه — أسوأ من البلاطة اللي بنصلّحها.
+        // فالظل بيترسم مرة واحدة على bitmap، ويتخزن، وبعدها بيتلصق.
+        val img = CardShadow.of(w, h, r, blur, sh.color.toArgb())
+        val pad = CardShadow.pad(blur)
+        val dy = (blur * 0.5f).toInt()   // CSS: `0 20px 40px -34px` — الظل بيتزحلق لتحت
         drawIntoCanvas { canvas ->
-            val outline = android.graphics.Path().apply {
+            val outline = androidx.compose.ui.graphics.Path().apply {
                 addRoundRect(
-                    0f, 0f, size.width, size.height, r, r,
-                    android.graphics.Path.Direction.CW
+                    androidx.compose.ui.geometry.RoundRect(
+                        0f, 0f, size.width, size.height, r, r
+                    )
                 )
             }
             canvas.save()
             canvas.clipPath(outline, androidx.compose.ui.graphics.ClipOp.Difference)
-            canvas.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, r, r, native)
+            drawImage(img, dstOffset = androidx.compose.ui.unit.IntOffset(-pad, -pad + dy))
             canvas.restore()
         }
     }
