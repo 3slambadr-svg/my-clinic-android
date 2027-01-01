@@ -76,8 +76,10 @@ val BoldInkSkin = Skin(
     glassFoot = Color(0xFFFFFFFF),
     glassShadow = Color(0xFF000000)
 ),
-    shapes = SkinShapes(card = 12.dp, chip = 8.dp, bar = 16.dp, barItem = 10.dp, borderWidth = 2.dp),
+    shapes = SkinShapes(card = 12.dp, chip = 8.dp, bar = 16.dp, barItem = 10.dp, borderWidth = 2.dp, hairline = Color(0xFF4C3BFF)),
     motion = SkinMotion(screenMs = 120, slideDp = 0, cardScale = 0.99f, press = PressStyle.DIP, pressScale = 1f, dipDp = 3, tabSpringDamping = 1f, tabSpringStiffness = 10000f),
-    glass = SkinGlass(strength = 1f, sheenMs = 0, sheenAlpha = 0f),
-    cardStyle = CardStyle.HARD
+    glass = SkinGlass(strength = 1f, sheenMs = 0, sheenAlpha = 0f, cardSheen = true),
+    cardStyle = CardStyle.HARD,
+    bar = SkinBarColors(activePill = Color(0xFF4C3BFF), activePillInk = Color.White),
+    hero = SkinHero(start = Color(0xFF0B0B0B), end = Color(0xFF262626), onHero = Color.White, dateInk = Color(0xFFB9B9B9))
 )

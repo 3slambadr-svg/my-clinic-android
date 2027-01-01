@@ -185,8 +185,16 @@ fun ClinicCard(
     val base = color ?: p.surface
     val veil = GlassSpec.CARD_VEIL_LIGHT
     val shadowColor = p.glassShadow.copy(alpha = GlassSpec.CARD_SHADOW_ALPHA)
-    val edge = borderColor ?: p.glassEdge
-    val edgeAlpha = if (borderColor != null) GlassSpec.CARD_EDGE_TINTED else GlassSpec.CARD_EDGE_LIGHT
+    // **حد الشعرة من الثيم** (`SkinShapes.hairline`) — وبيطبّق على مسار الزجاج كمان،
+    // مش على الكارت المصمت بس. `null` = نفس الحد القديم بالحرف.
+    val hair = shapes.hairline
+    val edge = borderColor ?: hair ?: p.glassEdge
+    val edgeAlpha = when {
+        borderColor != null -> GlassSpec.CARD_EDGE_TINTED
+        hair != null -> 1f
+        else -> GlassSpec.CARD_EDGE_LIGHT
+    }
+    val edgeWidth = if (hair != null) shapes.borderWidth else 1.dp
     Box(
         modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)
             .shadow(
@@ -227,7 +235,7 @@ fun ClinicCard(
                 drawOutline(
                     outline = shape.createOutline(size, layoutDirection, this),
                     color = edge.copy(alpha = edgeAlpha),
-                    style = Stroke(width = 1.dp.toPx())
+                    style = Stroke(width = edgeWidth.toPx())
                 )
             }
     ) {
@@ -996,15 +1004,31 @@ fun ClinicBottomBar(
                             // الذهبي الغامق A67F26 على الكبسولة البيضاء: 3.24:1
                             // على أسوأ قياس، والحد للرسومات 3:1. الذهبي الفاتح
                             // E8C77A على الأبيض بيسقط لـ1.9، فمينفعش هنا.
-                            LineIcon(
+                            // **كبسولة مليانة حوالين التاب النشط** (الثيم اللي بيطلبها):
+                            // الموك-أب فيها دائرة ذهبية مليانة، والمنفّذ كان بيلوّن الأيقونة بس.
+                            val pillColor = LocalSkin.current.bar.activePill
+                            val pillInk = LocalSkin.current.bar.activePillInk
+                            val ink = if (active) (pillInk ?: (if (dark) (LocalSkin.current.bar.iconInkDark ?: p.accent) else LocalSkin.current.bar.iconInkLight))
+                            else p.iconInk
+                            val iconSize = if (degraded && !active) 22 else 19
+                            if (active && pillColor != null) {
+                                Box(
+                                    Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                                        .background(pillColor, RoundedCornerShape(50)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    LineIcon(icon, iconSize, ink, label)
+                                }
+                            } else {
+                                LineIcon(
                                 // أيقونة لوحدها من غير كلمة بتكبر شوية عشان تفضل مقاس إصبع
-                                icon, if (degraded && !active) 22 else 19,
+                                icon, iconSize,
                                 // والذهبي الغامق على كبسولة الليل = 4.65:1 للأيقونة، والتسمية
                                 // 2.96:1 — تحت حد القراية. ففي الليل بياخد ذهبي اللوحة.
-                                if (active) (if (dark) (LocalSkin.current.bar.iconInkDark ?: p.accent) else LocalSkin.current.bar.iconInkLight)
-                                else p.iconInk,
+                                ink,
                                 label
                             )
+                            }
                             // **التسمية بتترسم لكل التابات، على كل مقاس خط** (طلبه ٢٩/١٢:
                             // «أيقونة من غير كلمة مش عارف أنا فين»). قبل كده كان
                             // `if (!degraded || active)` — في الوضع المصغّر التسمية

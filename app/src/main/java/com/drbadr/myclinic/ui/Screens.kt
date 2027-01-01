@@ -359,10 +359,13 @@ fun HomeScreen(state: AppState) {
             shape = RoundedCornerShape(20.dp),
             color = androidx.compose.ui.graphics.Color.Transparent
         ) {
+            // **الهيرو بيقرا من الثيم** (`Skin.hero`): التدرّج وحبره. الافتراضي هو نفس
+            // الأخضر المكتوب هنا قبل كده بالحرف (0F766E → 0B6B63)، فمفيش تغيير بصري.
+            val hero = com.drbadr.myclinic.ui.skins.LocalSkin.current.hero
             Box(
                 Modifier.background(
                     androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(androidx.compose.ui.graphics.Color(0xFF0F766E), androidx.compose.ui.graphics.Color(0xFF0B6B63))
+                        listOf(hero.start, hero.end)
                     )
                 )
             ) {
@@ -373,11 +376,11 @@ fun HomeScreen(state: AppState) {
                     // وonFill بيقلب غامق في الليل — فالتحية كانت 2.70 على آخر التدرّج.
                     // أبيض = 5.47 عند أول التدرّج و6.37 عند آخره.
                     style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.ExtraBold,
-                        color = androidx.compose.ui.graphics.Color.White)
+                        color = hero.onHero)
                 )
                 Text(
                     Fmt.date(today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()),
-                    style = TextStyle(fontSize = TS.heroDate, color = androidx.compose.ui.graphics.Color(0xFFD7F4F0))
+                    style = TextStyle(fontSize = TS.heroDate, color = hero.dateInk)
                 )
                 Spacer(Modifier.height(10.dp))
                 Surface(

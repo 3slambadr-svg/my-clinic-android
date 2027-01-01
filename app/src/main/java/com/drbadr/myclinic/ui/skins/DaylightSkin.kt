@@ -73,8 +73,10 @@ val DaylightSkin = Skin(
     glassFoot = Color(0xFFFFFFFF),
     glassShadow = Color(0xFF000000)
 ),
-    shapes = SkinShapes(card = 24.dp, chip = 99.dp, bar = 28.dp, barItem = 20.dp, borderWidth = 1.dp),
+    shapes = SkinShapes(card = 24.dp, chip = 99.dp, bar = 28.dp, barItem = 20.dp, borderWidth = 1.dp, hairline = Color(0xFF0E7C5A)),
     motion = SkinMotion(screenMs = 220, slideDp = 12, cardScale = 0.96f, pressScale = 0.97f, tabSpringDamping = 0.62f, tabSpringStiffness = 800f),
-    glass = SkinGlass(strength = 1f, sheenMs = 200, sheenAlpha = 0.14f),
-    cardStyle = CardStyle.SOFT
+    glass = SkinGlass(strength = 1f, sheenMs = 200, sheenAlpha = 0.14f, cardSheen = true),
+    cardStyle = CardStyle.SOFT,
+    bar = SkinBarColors(activePill = Color(0xFF0E7C5A), activePillInk = Color.White),
+    hero = SkinHero(start = Color(0xFF0E7C5A), end = Color(0xFF0A5C43), onHero = Color.White, dateInk = Color(0xFFD8F0E4))
 )

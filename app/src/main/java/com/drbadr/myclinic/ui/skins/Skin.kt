@@ -31,7 +31,24 @@ data class Skin(
     val motion: SkinMotion = SkinMotion(),
     val glass: SkinGlass = SkinGlass(),
     val cardStyle: CardStyle = CardStyle.GLASS,
-    val bar: SkinBarColors = SkinBarColors()
+    val bar: SkinBarColors = SkinBarColors(),
+    val hero: SkinHero = SkinHero()
+)
+
+/**
+ * الهيرو (كارت الترحيب): التدرّج وحبره.
+ *
+ * الافتراضي = **نفس الأرقام المكتوبة بالإيد في `Screens.kt` بالحرف** (0F766E → 0B6B63،
+ * أبيض، وتاريخ D7F4F0) — فمين ما يختارش ثيم مابيشوفش أي فرق.
+ *
+ * [onHero] هو اللي بيحل حجّة التباين القديمة بدل ما يلغيها: في الموك-أب الذهبي النص
+ * غامق على الذهبي، فالثيم بيقول حبره بدل ما نفترض أبيض.
+ */
+data class SkinHero(
+    val start: Color = Color(0xFF0F766E),
+    val end: Color = Color(0xFF0B6B63),
+    val onHero: Color = Color.White,
+    val dateInk: Color = Color(0xFFD7F4F0)
 )
 
 /**
@@ -46,7 +63,14 @@ data class SkinBarColors(
     // بتشترط إن حبر التاب في الليل ييجي من البالِت.
     val iconInkDark: Color? = null,
     val labelInkLight: Color = Color(0xFF7F6119),
-    val labelInkDark: Color? = null
+    val labelInkDark: Color? = null,
+    /**
+     * كبسولة مليانة حوالين أيقونة التاب النشط. `null` = **زي دلوقتي بالحرف**:
+     * الأيقونة بس بتتلوّن ومفيش كبسولة.
+     */
+    val activePill: Color? = null,
+    /** حبر الأيقونة جوه الكبسولة المليانة. `null` = نفس حبر التاب النشط الحالي. */
+    val activePillInk: Color? = null
 )
 
 /** الحواف والحدود. أرقام الافتراضي هي نفس أرقام التطبيق الحالية بالحرف. */
@@ -56,7 +80,12 @@ data class SkinShapes(
     val bar: Dp = 25.dp,
     val barItem: Dp = 22.dp,
     val borderWidth: Dp = 1.dp,
-    val cardPadding: Dp = 16.dp
+    val cardPadding: Dp = 16.dp,
+    /**
+     * لون حد الشعرة على الكروت — **ومسار الزجاج كمان**. `null` = مفيش حد من الثيم،
+     * ومسار الزجاج بيرجع لحده القديم بالحرف.
+     */
+    val hairline: Color? = null
 )
 
 /**
@@ -114,7 +143,11 @@ data class SkinGlass(
     val edgeAlphaDark: Float = 0.28f,
     val shadowDp: Int = 22,
     val shadowAlpha: Float = 0.28f,
-    val liquid: Boolean = false
+    val liquid: Boolean = false,
+    /**
+     * لمعة بتمشي على **كروت الشاشة**، مش على `FrostedPanel` بس. `false` = زي دلوقتي.
+     */
+    val cardSheen: Boolean = false
 )
 
 /** معرّف الثيم الافتراضي. نص واحد، ومكان واحد. */

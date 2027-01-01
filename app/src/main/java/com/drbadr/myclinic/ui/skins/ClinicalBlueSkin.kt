@@ -71,8 +71,10 @@ val ClinicalBlueSkin = Skin(
     glassFoot = Color(0xFFFFFFFF),
     glassShadow = Color(0xFF000000)
 ),
-    shapes = SkinShapes(card = 16.dp, chip = 10.dp, bar = 20.dp, barItem = 14.dp, borderWidth = 1.dp),
+    shapes = SkinShapes(card = 16.dp, chip = 10.dp, bar = 20.dp, barItem = 14.dp, borderWidth = 1.dp, hairline = Color(0xFF1D5FA8)),
     motion = SkinMotion(screenMs = 240, slideDp = 8, cardScale = 0.98f, pressScale = 0.98f, tabSpringDamping = 0.90f, tabSpringStiffness = 1500f),
-    glass = SkinGlass(strength = 1f, sheenMs = 140, sheenAlpha = 0.10f, edgeAlphaLight = 0.40f, edgeAlphaDark = 0.26f),
-    cardStyle = CardStyle.FLAT
+    glass = SkinGlass(strength = 1f, sheenMs = 140, sheenAlpha = 0.10f, edgeAlphaLight = 0.40f, edgeAlphaDark = 0.26f, cardSheen = true),
+    cardStyle = CardStyle.FLAT,
+    bar = SkinBarColors(activePill = Color(0xFF1D5FA8), activePillInk = Color.White),
+    hero = SkinHero(start = Color(0xFF1D5FA8), end = Color(0xFF164A85), onHero = Color.White, dateInk = Color(0xFFD6E6F8))
 )
