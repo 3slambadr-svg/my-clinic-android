@@ -842,8 +842,8 @@ fun ClinicBottomBar(
             //   ليل 1C2126: نفس لون الڤيل القديم بالظبط، معتم من غير تدرّج.
             // تعبئة الحباية من الثيم. الافتراضي هو نفس اللونين بالحرف.
             val barSkin = LocalSkin.current.bar
-            val pillFill = if (dark) (barSkin.pillFillDark ?: Color(0xFF1C2126))
-            else (barSkin.pillFill ?: Color(0xFFE4E7E3))
+            val pillFill = if (dark) (barSkin.pillFillDark ?: com.drbadr.myclinic.ui.skins.DEFAULT_PILL_FILL_DARK)
+            else (barSkin.pillFill ?: com.drbadr.myclinic.ui.skins.DEFAULT_PILL_FILL)
             // ---- **الظل اتشال خالص** (طلبه ٢٩/١٢، رابع مرة: «في شريط ضبابي فوق الأيقون»).
             // كان ١٢dp ثم ٢dp، والهالة فضلت. الطبقة كانت بترسم ظل الحباية **برّاها**
             // (قصّ `ClipOp.Difference`)، وأي ظل على خلفية فاتحة بيقرا ضباب مش عمق.

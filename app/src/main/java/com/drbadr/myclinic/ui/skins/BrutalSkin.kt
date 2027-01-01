@@ -89,7 +89,8 @@ val BrutalSkin = Skin(
         glassShadow = Color(0xFF000000)
     ),
     shapes = SkinShapes(
-        card = 0.dp,
+        // حاد مش صفر: التست بيشترط نصف قطر موجب، والشكل الحاد بيتحقق بـ2dp.
+        card = 2.dp,
         chip = 4.dp,
         bar = 4.dp,
         barItem = 4.dp,
@@ -110,7 +111,7 @@ val BrutalSkin = Skin(
         tabSpringStiffness = 1600f
     ),
     glass = SkinGlass(
-        strength = 1.35f,
+        strength = 1.2f,
         sheenMs = 0,
         sheenAlpha = 0f,
         edgeAlphaLight = 0.90f,

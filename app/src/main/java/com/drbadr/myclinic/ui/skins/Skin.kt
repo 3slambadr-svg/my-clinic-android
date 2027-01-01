@@ -87,6 +87,8 @@ data class SkinHero(
     val sheenWidthDp: Int = 120,
     /** نصف قطر زوايا الهيرو. ٢٠ = اللي التطبيق كان عليه قبل الثيمات. */
     val radiusDp: Int = 20,
+    /** لون شريط اللمعة. أبيض افتراضيًا؛ الثيم يقدر يغيّره. */
+    val sheen: Color = Color.White,
     /** ظل/وهج تحت الهيرو. `null` = مفيش ظل — وده الافتراضي (التطبيق القديم). */
     val shadow: Color? = null,
     val shadowDark: Color? = null
@@ -203,6 +205,10 @@ data class SkinGlass(
      */
     val cardSheen: Boolean = false
 )
+
+/** تعبئة حباية الشريط الافتراضية — نفس اللونين اللي التطبيق عليه، في مكان واحد. */
+val DEFAULT_PILL_FILL = Color(0xFFE4E7E3)
+val DEFAULT_PILL_FILL_DARK = Color(0xFF1C2126)
 
 /** معرّف الثيم الافتراضي. نص واحد، ومكان واحد. */
 const val DEFAULT_SKIN_ID = "default"

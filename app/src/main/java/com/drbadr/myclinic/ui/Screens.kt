@@ -396,7 +396,7 @@ fun HomeScreen(state: AppState) {
                                 brush = androidx.compose.ui.graphics.Brush.linearGradient(
                                     listOf(
                                         androidx.compose.ui.graphics.Color.Transparent,
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = hero.sheenAlpha),
+                                        hero.sheen.copy(alpha = hero.sheenAlpha),
                                         androidx.compose.ui.graphics.Color.Transparent
                                     ),
                                     start = androidx.compose.ui.geometry.Offset(cx - bandW, 0f),
