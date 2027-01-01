@@ -439,20 +439,31 @@ fun HomeScreen(state: AppState) {
                     style = TextStyle(fontSize = TS.heroDate, color = hero.dateInk)
                 )
                 Spacer(Modifier.height(10.dp))
+                // **زرار الهيرو من الثيم** (`Skin.heroButton`): تعبئته وحبره وحده وظله.
+                // `null` = نفس الزرار اللي الدكتور شايفه دلوقتي (`onFill` وحبر `primaryDark`).
+                val hb = skinNow.heroButton
+                val hbShape = RoundedCornerShape(50)
                 Surface(
-                    shape = RoundedCornerShape(50),
-                    color = p.onFill,
-                    modifier = Modifier.clickable { state.openNewBooking() }
+                    shape = hbShape,
+                    color = hb?.bg ?: p.onFill,
+                    border = hb?.border?.let { BorderStroke(1.dp, it) },
+                    modifier = Modifier
+                        .then(
+                            hb?.shadow?.let {
+                                Modifier.shadow(4.dp, hbShape, ambientColor = it, spotColor = it)
+                            } ?: Modifier
+                        )
+                        .clickable { state.openNewBooking() }
                 ) {
                     Row(
                         Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        LineIcon(R.drawable.ic_bookings, 16, p.primaryDark)
+                        LineIcon(R.drawable.ic_bookings, 16, hb?.ink ?: p.primaryDark)
                         Text(
                             "حجز جديد",
-                            style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.ExtraBold, color = p.primaryDark)
+                            style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.ExtraBold, color = hb?.ink ?: p.primaryDark)
                         )
                     }
                 }

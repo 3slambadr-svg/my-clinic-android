@@ -1599,8 +1599,11 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                 // يخلص دخول، والتسميات كانت بتستنى كمان (تأخير ١٣٠ms).
                 val open = drawerState.targetValue == DrawerValue.Open
                 val dm = Motion.drawer(instant = !motionOn)
+                // منحنى الحركة من الثيم (`Skin.easing`). `null` = منحنى اليوم بالحرف.
+                val skinEase = com.drbadr.myclinic.ui.skins.LocalSkin.current.easing
                 val drawerEase = androidx.compose.animation.core.CubicBezierEasing(
-                    Motion.BEZIER_X1, Motion.BEZIER_Y1, Motion.BEZIER_X2, Motion.BEZIER_Y2
+                    skinEase?.x1 ?: Motion.BEZIER_X1, skinEase?.y1 ?: Motion.BEZIER_Y1,
+                    skinEase?.x2 ?: Motion.BEZIER_X2, skinEase?.y2 ?: Motion.BEZIER_Y2
                 )
                 val maxW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
                 val sheetW = minOf(320.dp, maxW * 0.86f)
@@ -1923,8 +1926,11 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
     val slidePx = with(androidx.compose.ui.platform.LocalDensity.current) {
         skinMotion.slideDp.dp.roundToPx()
     }
+    // منحنى الحركة من الثيم (`Skin.easing`) — نفس اللي في الدرج.
+    val skinEase = com.drbadr.myclinic.ui.skins.LocalSkin.current.easing
     val ease = androidx.compose.animation.core.CubicBezierEasing(
-        Motion.BEZIER_X1, Motion.BEZIER_Y1, Motion.BEZIER_X2, Motion.BEZIER_Y2
+        skinEase?.x1 ?: Motion.BEZIER_X1, skinEase?.y1 ?: Motion.BEZIER_Y1,
+        skinEase?.x2 ?: Motion.BEZIER_X2, skinEase?.y2 ?: Motion.BEZIER_Y2
     )
     // الشاشات بتدخل بدل ما تظهر فجأة.
     //

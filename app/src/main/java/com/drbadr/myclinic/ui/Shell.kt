@@ -61,6 +61,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
@@ -148,14 +149,18 @@ fun ClinicCard(
                     }
                 }
                 .shadow(
-                    elevation = if (skin.cardStyle == CardStyle.SOFT) 8.dp else 0.dp,
+                    // **ظل الكارت من الثيم** (`Skin.cardShadow`): ارتفاعه ولونه.
+                    // `null` = نفس ظل اليوم (٨ لعريض، صفر لغيره).
+                    elevation = skin.cardShadow?.dp?.dp
+                        ?: if (skin.cardStyle == CardStyle.SOFT) 8.dp else 0.dp,
                     shape = shape,
                     clip = false,
-                    ambientColor = p.glassShadow.copy(alpha = 0.10f),
-                    spotColor = p.glassShadow.copy(alpha = 0.10f)
+                    ambientColor = skin.cardShadow?.color ?: p.glassShadow.copy(alpha = 0.10f),
+                    spotColor = skin.cardShadow?.color ?: p.glassShadow.copy(alpha = 0.10f)
                 )
                 .clip(shape)
                 .background(color ?: p.surface)
+                .then(if (skin.glass.cardSheen) Modifier.drawBehind { cardSheenBand() } else Modifier)
                 .then(
                     // **حد الشعرة من الثيم** على الكارت المصمت كمان، مش على الزجاج بس.
                     // `null` = نفس الحد القديم (`p.line`).
@@ -206,11 +211,12 @@ fun ClinicCard(
     Box(
         modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)
             .shadow(
-                elevation = GlassSpec.CARD_SHADOW_DP.dp,
+                // ظل الكارت من الثيم لو حدده (`Skin.cardShadow`)، وإلا ظل الزجاج.
+                elevation = skin.cardShadow?.dp?.dp ?: GlassSpec.CARD_SHADOW_DP.dp,
                 shape = shape,
                 clip = false,
-                ambientColor = shadowColor,
-                spotColor = shadowColor
+                ambientColor = skin.cardShadow?.color ?: shadowColor,
+                spotColor = skin.cardShadow?.color ?: shadowColor
             )
             .clip(shape)
             .drawBehind {
@@ -235,6 +241,9 @@ fun ClinicCard(
                     end = Offset(size.width, size.height - 1.dp.toPx()),
                     strokeWidth = 1.dp.toPx()
                 )
+                // ٤) لمعة قطرية على الكارت (`SkinGlass.cardSheen`) — شريط بميل، زي لمعة
+                // الهيرو، مش تدرّج على الكارت كله. `false` = مفيش، زي دلوقتي.
+                if (skin.glass.cardSheen) cardSheenBand()
             }
             .drawWithContent {
                 drawContent()
@@ -249,6 +258,25 @@ fun ClinicCard(
     ) {
         Column(Modifier.padding(16.dp)) { content() }
     }
+}
+
+/**
+ * لمعة قطرية على الكارت — شريط مضيء بميل، بيترسم جوه حدود الكارت المقصوصة.
+ *
+ * `SkinGlass.cardSheen` هو اللي بيطلبها. الشريط من غير تدرّج على الكارت كله: التدرّج
+ * الكامل بيقرا كـ«الكارت لونه فاتح» مش كلمعة، وده اللي بيميّز الزجاج في الموك-أب.
+ */
+private fun DrawScope.cardSheenBand() {
+    val w = size.width
+    val h = size.height
+    drawRect(
+        brush = Brush.linearGradient(
+            colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.10f), Color.Transparent),
+            start = Offset(w * 0.28f, 0f),
+            end = Offset(w * 0.28f + h * 0.45f, h)
+        ),
+        size = size
+    )
 }
 
 /**
