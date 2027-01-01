@@ -36,8 +36,21 @@ class HomeQueueWiringTest {
 
     private fun bookings(): String = source("src/main/java/com/drbadr/myclinic/ui/bookings/BookingsScreen.kt")
 
+    /**
+     * جسم دالة بالاسم، **بأي ظهور**: `private` أو `internal`.
+     *
+     * الشاشات المثيمة بتنادي مكوّنات الرئيسية والحوارات، فبقوا `internal` (١/١). التست
+     * كان بيدوّر على النص `private fun X(` حرفيًا، فوقع على تغيير ظهور مش تغيير سلوك.
+     * اللي بيتقاس هنا **السلوك**، والظهور مش جزء منه.
+     */
     private fun bodyOf(src: String, signature: String): String {
-        val start = src.indexOf(signature)
+        val bare = signature
+            .replace("private fun ", "")
+            .replace("internal fun ", "")
+            .replace("public fun ", "")
+        val start = listOf("private fun ", "internal fun ", "public fun ", "")
+            .map { src.indexOf(it + bare) }
+            .firstOrNull { it >= 0 } ?: -1
         assertTrue("مفيش دالة بالشكل ده: $signature", start >= 0)
         val open = src.indexOf('{', start)
         assertTrue("مفيش جسم للدالة: $signature", open >= 0)
