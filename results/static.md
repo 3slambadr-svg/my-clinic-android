@@ -1,4 +1,4 @@
-GATE S01 single_refusal_path PASS  0 direct Refusal( constructions outside Identity.kt, 416 files scanned
+GATE S01 single_refusal_path PASS  0 direct Refusal( constructions outside Identity.kt, 418 files scanned
 GATE S02 no_mutable_global_identity PASS  no mutable var on an object in identity files
 GATE S03 no_raw_threads_or_schedulers PASS  none found
 GATE S04 dependencies_from_catalog PASS  every dependency comes from gradle/libs.versions.toml
@@ -12,17 +12,17 @@ GATE S11 test_apk_isolated PASS  clinic-app-8a117 is not in any entry of the APK
 GATE S13 rtl_not_from_device_locale PASS  LocalLayoutDirection is provided with LayoutDirection.Rtl, so an English device still lays out Arabic right to left
 GATE S12 notification_text_has_no_patient_data PASS  9 notification file(s): the payload contributes only body and by and eventId and kind and title and uid, and the visible text comes only from the builder
 GATE S14 no_api34_only_time_calls PASS  no java.time call that needs API 34; the app's floor is minSdk 26
-GATE S15 no_locale_or_digit_traps PASS  no digit or locale trap in 416 files
+GATE S15 no_locale_or_digit_traps PASS  no digit or locale trap in 418 files
 GATE S16 first_read_waits_for_identity PASS  no clinic read or listener starts from a session alone, and every door calls the gate
 GATE S17 assistant_reach_is_gated PASS  the patient file and the shared-data settings cards ask for a permission
-GATE S18 braces_balanced PASS  369 kotlin file(s), every brace and paren closes
+GATE S18 braces_balanced PASS  371 kotlin file(s), every brace and paren closes
 GATE S19 dark_mode_can_follow_the_phone PASS  the root reads the phone's night setting, and Settings offers it as a third choice
 GATE S20 header_search_uses_the_patient_matcher PASS  the header search is the app's one folded patient matcher, not a raw contains()
 GATE S21 no_fixed_colour_ignores_the_dark_palette PASS  every surface and ink in 68 ui file(s) is read from the palette or gated by darkness (translucent highlights and the reviewed hero aside)
 GATE S22 dark_palette_is_legible PASS  34 ink/fill pairs used by the screens; the gold accent on the dark capsule is 8.09:1, and the darkest ink on it is 5.58:1
 GATE S23 dark_tab_ink_is_the_palette_gold PASS  the open tab's icon and label both read the palette's gold in dark mode (2 use(s))
 GATE S24 screen_outside_the_shell_paints_its_background PASS  the sign-in screen and the lock screen paint the palette's own background
-GATE S25 no_twenty_four_hour_clock_in_the_ui PASS  198 UI file(s): every clock is built in Fmt.kt, and Fmt.kt still prints ص/م
+GATE S25 no_twenty_four_hour_clock_in_the_ui PASS  199 UI file(s): every clock is built in Fmt.kt, and Fmt.kt still prints ص/م
 GATE S27 dialogs_and_error_log_take_the_palette PASS  6 custom dialog(s) open onto a Surface, and the error log reads the palette
 GATE S29 glass_is_real_frost PASS  the panel paints a quarter-scale box-blurred capture of our own window under the tint, with a 22dp shadow, a 180ms sheen and a solid fallback
 GATE S28 signing_pin_guards_the_apk PASS  the APK is signed by the pinned certificate (5885dbc0939070ff…)
