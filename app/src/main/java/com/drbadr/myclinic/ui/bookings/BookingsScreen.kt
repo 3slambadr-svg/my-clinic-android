@@ -1293,7 +1293,7 @@ internal fun CheckoutDialog(
                                     money.owed(after),
                                     style = TextStyle(
                                         fontSize = 28.sp,
-                                        fontWeight = FontWeight.ExtraBold,
+                                        fontWeight = FontWeight.Bold,
                                         color = if (after > 0) p.danger else p.ok
                                     ),
                                     modifier = Modifier.testTag("checkout_after")

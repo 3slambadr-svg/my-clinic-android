@@ -32,11 +32,17 @@ private val VARIANTS: Map<Int, Triple<Int, Int, Int>> = mapOf(
     R.drawable.ic_wallet to Triple(R.drawable.ic_out_wallet, R.drawable.ic_fill_wallet, R.drawable.ic_two_wallet),
 )
 
-/** أيقونة الثيم: النسخة المطلوبة لو موجودة، وإلا الأصلية. */
-fun iconFor(base: Int, set: IconSet): Int {
+/**
+ * أيقونة الثيم: النسخة المطلوبة لو موجودة، وإلا الأصلية.
+ *
+ * [fillWhenSelected] بيخصّ المجموعة المفرّغة: النموذج في مينيمال بيفتح تعبئة
+ * `.ic-fill` للتاب المفتوح بس (`.t-minimal .tab.is-on .ic-fill`). باقي المجموعات
+ * مابتتغيّرش بالاختيار.
+ */
+fun iconFor(base: Int, set: IconSet, selected: Boolean = false, fillWhenSelected: Boolean = false): Int {
     val v = VARIANTS[base] ?: return base
     return when (set) {
-        IconSet.OUTLINE -> v.first
+        IconSet.OUTLINE -> if (selected && fillWhenSelected) v.second else v.first
         IconSet.FILLED -> v.second
         IconSet.TWO_TONE -> v.third
     }

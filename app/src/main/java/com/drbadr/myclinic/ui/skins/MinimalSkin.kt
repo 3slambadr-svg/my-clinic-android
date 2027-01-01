@@ -96,7 +96,7 @@ val MinimalSkin = Skin(
     bgGlow = null,
     barBg = Color(0xF517170F), barBgDark = Color(0xFF1E1E16),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
-    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 0f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 0f, fillWhenSelected = true),
     fontKey = "alexandria"
 )
 

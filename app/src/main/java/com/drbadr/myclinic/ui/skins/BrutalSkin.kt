@@ -95,7 +95,7 @@ val BrutalSkin = Skin(
     bgGlow = null,
     barBg = Color(0xFF141414), barBgDark = Color(0xFF1C1C1C),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
-    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = -4f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.FILLED, selectedRotationDeg = -4f),
     fontKey = "changa"
 )
 

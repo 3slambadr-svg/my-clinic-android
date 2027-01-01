@@ -4,6 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.drbadr.myclinic.ui.skins.ProtoType
 
 /**
  * لوحة التطبيق القديم (Skin.java) بالهيكس، نهار وليل.
@@ -142,32 +143,41 @@ val DarkPalette = Palette(
 val LocalPalette = staticCompositionLocalOf { LightPalette }
 
 /**
- * مقاسات الخط من التطبيق القديم بالحرف: العنوان 17.6، المتن 14، الثانوي 12،
- * الميتا 11. SPEC §2.3 كان بيقول «مفيش حاجة تحت 16» — ده اتغيّر بقراره: الشكل
- * القديم هو المرجع.
+ * مقاسات الخط اللي الشاشات بتقراها — **الأرقام من النموذج، مش من التطبيق القديم**.
+ *
+ * كانت 17.6 / 16 / 14 / 12 / 11 (التطبيق القديم). النموذج بيقول أرقام تانية، وكل
+ * رقم ومصدره (اسم الـselector) في [ProtoType]. الاسم هنا للشاشة، والرقم هناك.
+ *
+ * **[fieldLabel] مالهاش مقابل في النموذج** — النموذج مفيهوش فورمات ولا labels خالص،
+ * ففضلت على رقمها القديم 12.5 بدل ما نخترع لها selector.
  */
 object TS {
-    val pageTitle = 17.6.sp
-    val h2 = 16.sp
-    val cardHeading = 16.sp
-    val hero = 19.sp
-    val heroDate = 12.5.sp
-    val statValue = 16.sp
-    val bigMoney = 20.sp
-    val statLabel = 10.5.sp
-    val body = 14.sp
-    val secondary = 12.sp
-    val meta = 11.sp
+    val pageTitle = ProtoType.pageTitle
+    /** عنوان قسم جوه كارت — `.card-head h2` في النموذج. */
+    val h2 = ProtoType.cardHeading
+    val cardHeading = ProtoType.cardHeading
+    val hero = ProtoType.hero
+    val heroDate = ProtoType.heroDate
+    val statValue = ProtoType.statValue
+    val bigMoney = ProtoType.bigMoney
+    val statLabel = ProtoType.statLabel
+    val body = ProtoType.body
+    val secondary = ProtoType.secondary
+    val meta = ProtoType.meta
     val fieldLabel = 12.5.sp
-    val input = 15.sp
-    val button = 14.5.sp
-    val pill = 12.sp
-    val navLabel = 10.2.sp
-    val brand = 15.6.sp
-    val brandFloor = 11.5.sp
-    val drawerItem = 16.5.sp
+    val input = ProtoType.input
+    val button = ProtoType.button
+    val pill = ProtoType.pill
+    val navLabel = ProtoType.navLabel
+    val brand = ProtoType.brand
+    val brandFloor = ProtoType.brandFloor
+    val drawerItem = ProtoType.drawerItem
 }
 
 val WeightBold = FontWeight.Bold
 val WeightSemi = FontWeight.SemiBold
-val WeightExtra = FontWeight.ExtraBold
+/**
+ * أقصى وزن في النموذج ٧٠٠ — مفيش أي selector بيطلب ٨٠٠. الاسم فضل زي ما هو عشان
+ * مايتغيّرش استخدامه، والقيمة بقت ٧٠٠.
+ */
+val WeightExtra = FontWeight.Bold

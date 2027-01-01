@@ -217,7 +217,14 @@ data class SkinIcons(
     // يغيّره وقت التشغيل. الحقل كان موجود وقيمته مش بتعمل حاجة — إعداد ميت بيوهم إنه
     // شغال أسوأ من مفيش إعداد. اللي بيغيّر الإحساس: المجموعة (٥٤ فيكتور) + المقاس + الزاوية.
     /** دوران ثابت للأيقونة المختارة بالدرجات (صفر = مفيش). */
-    val selectedRotationDeg: Float = 0f
+    val selectedRotationDeg: Float = 0f,
+    /**
+     * الأيقونة **المختارة بس** تبقى مليانة، والباقي مفرّغ.
+     *
+     * من النموذج: `.t-minimal .tab.is-on .ic-fill { fill: currentColor; stroke: none }`
+     * — مينيمال `--icon-fill: none` في كل حاجة، وبيفتح التعبئة للتاب المفتوح لوحده.
+     */
+    val fillWhenSelected: Boolean = false
 )
 
 /**

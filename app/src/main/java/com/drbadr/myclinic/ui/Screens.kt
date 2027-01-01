@@ -224,7 +224,9 @@ internal fun DueBadge(due: LocalDate, today: LocalDate, modifier: Modifier = Mod
             text = if (isToday) "النهاردة" else Fmt.dayAndDate(due, today),
             style = TextStyle(
                 fontSize = if (isToday) TS.h2 else TS.secondary,
-                fontWeight = if (isToday) FontWeight.ExtraBold else FontWeight.Bold,
+                // الوزن ٧٠٠ في الحالتين: النموذج مالوش وزن أعلى من ٧٠٠، والتقيل
+                // الزيادة للنهاردة بقى في المقاس (`TS.h2`) مش في الوزن.
+                fontWeight = FontWeight.Bold,
                 color = ink
             ),
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -441,7 +443,7 @@ fun HomeScreen(state: AppState) {
                     // أبيض في الوضعين، مش onFill: الهيرو تدرّجه ثابت غامق في النهار والليل،
                     // وonFill بيقلب غامق في الليل — فالتحية كانت 2.70 على آخر التدرّج.
                     // أبيض = 5.47 عند أول التدرّج و6.37 عند آخره.
-                    style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.ExtraBold,
+                    style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.Bold,
                         color = hero.onHero)
                 )
                 Text(
@@ -473,7 +475,7 @@ fun HomeScreen(state: AppState) {
                         LineIcon(R.drawable.ic_bookings, 16, hb?.ink ?: p.primaryDark)
                         Text(
                             "حجز جديد",
-                            style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.ExtraBold, color = hb?.ink ?: p.primaryDark)
+                            style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = hb?.ink ?: p.primaryDark)
                         )
                     }
                 }
@@ -520,7 +522,7 @@ fun HomeScreen(state: AppState) {
         // ---- كارت الدهبي: مديونيات المتابعات
         if (canSeeMoney && followUpDebt > 0L) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
             Text("إجمالي مديونيات المتابعات", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = p.text))
-            Text(money.text(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
+            Text(money.text(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.Bold, color = p.text))
             // السطر اللي تحت («٢ مرضى في المتابعة · بتتحسب…») اتشال بطلب الدكتور:
             // «شيلها ملهاش لزمة». الإجمالي نفسه فضل زي ما هو.
         }
@@ -1111,7 +1113,7 @@ internal fun HomeTile(
     ) {
         Column(Modifier.padding(12.dp)) {
             Text(label, style = TextStyle(fontSize = TS.statLabel, color = p.muted))
-            Text(value, style = TextStyle(fontSize = TS.statValue, fontWeight = FontWeight.ExtraBold, color = p.text))
+            Text(value, style = TextStyle(fontSize = TS.statValue, fontWeight = FontWeight.Bold, color = p.text))
             if (hint != null) Text(hint, style = TextStyle(fontSize = TS.statLabel, color = p.muted))
         }
     }
