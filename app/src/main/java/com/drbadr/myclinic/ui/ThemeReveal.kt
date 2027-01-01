@@ -75,9 +75,17 @@ class ThemeRevealState {
         val w = view.width
         val h = view.height
         if (w <= 0 || h <= 0) return false
+        // **نص المقاس** (١/١، نفس قرار كاش الظل): صورة بحجم الشاشة الكامل = ~١٠ ميجا
+        // على 1080×2280، والحركة دائرة بتكبر — التمويه/التكبير بيغطي فرق الحدة،
+        // والذاكرة بتنزل ٤ أضعاف. الحركة نفسها ماتغيّرتش.
+        val half = 0.5f
+        val bw = (w * half).toInt().coerceAtLeast(1)
+        val bh = (h * half).toInt().coerceAtLeast(1)
         val bmp = try {
-            Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
-                view.draw(AndroidCanvas(it))
+            Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888).also {
+                val c = AndroidCanvas(it)
+                c.scale(half, half)
+                view.draw(c)
             }
         } catch (e: Throwable) {
             // ذاكرة مش كفاية (جهاز قديم) — الحركة تتفوّت، والتبديل مايتفوّتش.

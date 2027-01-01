@@ -300,7 +300,13 @@ private object CardShadow {
      */
     private const val SCALE = 0.5f
 
-    private val cache = LinkedHashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
+    // **الصور بقت تتقفل فعليًا** (١/١، عطل «المدفوعات»): `cache.clear()` كان بيرمي
+    // المرجع بس، والـBitmap ذاكرته **أصلية** مش محسوبة في heap الـJVM — فشارت
+    // ٢٤ صورة × كل مقاس كارت على ٩ شاشات = ضغط ذاكرة بيوقف الـmain thread.
+    //
+    // السقف نزل ٢٤ → ٦، والمفتاح بقى مقرّب لـ٤px فالمقاسات المتقاربة تتشارك صورة.
+    // وبنحتفظ بالـBitmap الأصلي جنب الـImageBitmap عشان نقدر نعمل `recycle`.
+    private val cache = LinkedHashMap<String, Pair<android.graphics.Bitmap, androidx.compose.ui.graphics.ImageBitmap>>()
 
     /** هامش اللقطة حول الكارت: التمويه + الامتداد السالب + الإزاحة (على المحورين). */
     fun pad(blur: Float, spread: Float, dx: Float, dy: Float): Int =
@@ -311,9 +317,12 @@ private object CardShadow {
         w: Int, h: Int, radius: Float, blur: Float, spread: Float,
         dx: Float, dy: Float, color: Int
     ): androidx.compose.ui.graphics.ImageBitmap {
-        val key = "$w|$h|${radius.toInt()}|${blur.toInt()}|${spread.toInt()}|" +
+        // **٤px تقريب في المفتاح**: الكروت بتختلف بكسلات، وكل فرق بكسل كان بيولّد
+        // صورة ظل جديدة. التقريب بيرجّع المتقارب لنفس الصورة.
+        fun r(v: Int) = (v / 4) * 4
+        val key = "${r(w)}|${r(h)}|${r(radius.toInt())}|${blur.toInt()}|${r(spread.toInt())}|" +
             "${dx.toInt()}|${dy.toInt()}|$color"
-        cache[key]?.let { return it }
+        cache[key]?.let { return it.second }
         val pad = pad(blur, spread, dx, dy)
         val bw = ((w + pad * 2) * SCALE).toInt().coerceAtLeast(1)
         val bh = ((h + pad * 2) * SCALE).toInt().coerceAtLeast(1)
@@ -335,9 +344,24 @@ private object CardShadow {
         val b = (pad + h + spread + dy) * SCALE
         canvas.drawRoundRect(l, t, r, b, radius * SCALE, radius * SCALE, paint)
         val img = bmp.asImageBitmap()
-        if (cache.size > 24) cache.clear()
-        cache[key] = img
+        // **السقف ٦**، والقديم بيتشال من الكاش بس (من غير `recycle` هنا: ممكن يكون
+        // لسه بيتـرسم على كارت في نفس الفريم، والـrecycle وقتها بترمي استثناء).
+        // الـrecycle الحقيقي في `releaseAll` لما الشاشة تسيب.
+        while (cache.size >= 6) {
+            val first = cache.keys.firstOrNull() ?: break
+            cache.remove(first)
+        }
+        cache[key] = bmp to img
         return img
+    }
+
+    /**
+     * بينادى لما الشاشة تسيب. هنا مفيش رسم شغّال، فالـ`recycle` آمنة.
+     * من غيرها الصور بتفضل محجوزة لحد ما الـGC يقرر — والضغط بيوصل قبل القرار.
+     */
+    fun releaseAll() {
+        for ((_, pair) in cache) runCatching { pair.first.recycle() }
+        cache.clear()
     }
 }
 
