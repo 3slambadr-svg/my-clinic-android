@@ -1730,7 +1730,7 @@ fun ReportsScreen(state: AppState) {
                         daysWord(days),
                         style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.primary),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(com.drbadr.myclinic.ui.skins.LocalShapes.current.chip))
                             .background(LocalPalette.current.primaryWeak)
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     )
@@ -1859,7 +1859,7 @@ fun ReportsScreen(state: AppState) {
                                 money.text(t.charged),
                                 style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.primary),
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(com.drbadr.myclinic.ui.skins.LocalShapes.current.chip))
                                     .background(LocalPalette.current.primaryWeak)
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             )

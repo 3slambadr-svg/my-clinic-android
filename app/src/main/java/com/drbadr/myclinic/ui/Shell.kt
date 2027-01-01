@@ -500,7 +500,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                     } else {
                         GlassPanel(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 42.dp),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(com.drbadr.myclinic.ui.skins.LocalShapes.current.chip),
                             tint = p.surface2,
                             topAlpha = 0.55f,
                             bottomAlpha = 0.40f
@@ -693,7 +693,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
         if (results.isNotEmpty()) {
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(com.drbadr.myclinic.ui.skins.LocalShapes.current.card),
                 color = p.surface,
                 border = BorderStroke(1.dp, p.line),
                 shadowElevation = 6.dp
@@ -733,7 +733,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
             }
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(com.drbadr.myclinic.ui.skins.LocalShapes.current.card),
                 color = p.surface,
                 border = BorderStroke(1.dp, p.line),
                 shadowElevation = 6.dp
@@ -918,7 +918,7 @@ fun ClinicBottomBar(
                 .border(
                     1.2.dp,
                     androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.30f else 0.28f),
-                    RoundedCornerShape(26.dp)
+                    RoundedCornerShape(LocalShapes.current.bar)
                 )
         ) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp).testTag("bottom-bar")) {
@@ -1181,6 +1181,8 @@ fun DrawerRow(
     labelsAlpha: Float = 1f
 ) {
     val p = LocalPalette.current
+    // نصف قطر الصف من الثيم — كان ١٢ مثبّت.
+    val chip = com.drbadr.myclinic.ui.skins.LocalShapes.current.chip
     val active = state.route.id == route.id
     Row(
         Modifier.fillMaxWidth()
@@ -1189,11 +1191,11 @@ fun DrawerRow(
             .background(
                 if (active) p.primaryWeak.copy(alpha = 0.85f)
                 else androidx.compose.ui.graphics.Color.Transparent,
-                RoundedCornerShape(12.dp)
+                RoundedCornerShape(chip)
             )
             .then(
                 if (active) Modifier.border(
-                    0.8.dp, p.primary.copy(alpha = 0.35f), RoundedCornerShape(12.dp)
+                    0.8.dp, p.primary.copy(alpha = 0.35f), RoundedCornerShape(chip)
                 ) else Modifier
             )
             .clickable { onPick(route) }
