@@ -1,6 +1,6 @@
-# gate — dd0373d51b5306221d0d0873a10d105fcdc8db18
+# gate — 4932a99f24603aa0c444837595f26aa339089e39
 
-RUN 53209074353  commit dd0373d51b53  written 2027-01-01T22:34:17Z
+RUN 53209228337  commit 4932a99f2460  written 2027-01-01T22:34:27Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
@@ -11,7 +11,7 @@ If those numbers are not the run and the commit you are reading about, this file
 
 ## red
 
-- S17 assistant_reach_is_gated — SettingsPage.kt:197 MedicinesCard is composed for every account
+- S17 assistant_reach_is_gated — SettingsPage.kt:196 MedicinesCard is composed for every account
 - S35 cross_file_visibility_is_sound — 1 an internal declaration exposing a private type
 - unit com.drbadr.myclinic.MembershipSnapshotTest.a_perm_turned_on_in_the_snapshot_unlocks_the_screen_now
 - unit com.drbadr.myclinic.MoneyRulesTest.an_open_follow_up_is_not_a_debt_and_closing_it_makes_one
