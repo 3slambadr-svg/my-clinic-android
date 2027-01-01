@@ -67,7 +67,7 @@ jobs:
       - name: Build the demo APK and the test APK
         run: |
           set -euo pipefail
-          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon -PupdateManifest=
 
       # One line on purpose: this action runs each line of `script` as its own `sh -c`, so `RC=$?`
       # on a separate line would be empty by the time `exit $RC` ran.
@@ -91,7 +91,7 @@ jobs:
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
           script: >-
-            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; echo "=== every PNG written in the last 20 minutes ==="; adb shell 'find /data/user/0 /data/data /sdcard/Android/data /storage/emulated/0 -name "*.png" -newermt "-20 minutes" 2>/dev/null | head -50'; echo "=== wherever layout-evidence actually is ==="; adb shell 'find / -type d -name "layout-evidence" 2>/dev/null | head -20'; echo "=== is the app still installed? ==="; adb shell pm path com.drbadr.myclinic.demo; mkdir -p /tmp/shots; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/shots/layout-evidence; mkdir -p /tmp/shots; adb shell am force-stop com.drbadr.myclinic.demo; adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity; sleep 0.5; adb exec-out screencap -p > /tmp/shots/splash-05.png; sleep 0.3; adb exec-out screencap -p > /tmp/shots/splash-08.png; sleep 0.4; adb exec-out screencap -p > /tmp/shots/splash-12.png; sleep 0.4; adb exec-out screencap -p > /tmp/shots/splash-16.png; sleep 0.4; adb exec-out screencap -p > /tmp/shots/splash-20.png; sleep 0.4; adb exec-out screencap -p > /tmp/shots/splash-24.png; find /tmp/shots -type f | sed -n '1,60p'; exit $RC
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; echo "=== every PNG written in the last 20 minutes ==="; adb shell 'find /data/user/0 /data/data /sdcard/Android/data /storage/emulated/0 -name "*.png" -newermt "-20 minutes" 2>/dev/null | head -50'; echo "=== wherever layout-evidence actually is ==="; adb shell 'find / -type d -name "layout-evidence" 2>/dev/null | head -20'; echo "=== is the app still installed? ==="; adb shell pm path com.drbadr.myclinic.demo; mkdir -p /tmp/shots; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/shots/layout-evidence; mkdir -p /tmp/shots; adb shell am force-stop com.drbadr.myclinic.demo; adb shell am start -n com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity; sleep 1.4; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb exec-out screencap -p > /tmp/shots/splash-$i.png; sleep 0.2; done; find /tmp/shots -type f | sed -n '1,60p'; exit $RC
 
       - name: Count the frames
         if: always()
