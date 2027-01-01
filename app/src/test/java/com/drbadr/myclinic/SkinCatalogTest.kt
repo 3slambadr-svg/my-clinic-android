@@ -23,9 +23,16 @@ import org.junit.Test
  */
 class SkinCatalogTest {
 
+    /**
+     * القايمة فيها الستة اللي اتسلّموا على الأقل.
+     *
+     * العدد كان مثبّت على ٦، وده بالظبط اللي بيكسر أي اختبار أول ما ثيم سابع يتضاف
+     * للسايدة. القاعدة اللي بتحمي الستة (بالمعرّف) في `ThemesContractTest`، والعدد
+     * هنا حد أدنى مش سقف.
+     */
     @Test
-    fun sixSkins() {
-        assertEquals(6, Skins.ALL.size)
+    fun atLeastTheShippedSix() {
+        assertTrue("القايمة رجعت أقل من الستة: " + Skins.ALL.size, Skins.ALL.size >= 6)
     }
 
     @Test
