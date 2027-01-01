@@ -261,6 +261,14 @@ class AppState(
     var revision by mutableStateOf(0)
         private set
 
+    /**
+     * سكوب للحاجات اللي مالهاش علاقة بعمر الشاشة — زي مسح كاش السحابة وقت الخروج
+     * (`Cloud.wipeLocalCache` suspend). مش `GlobalScope` ومش Thread خام.
+     */
+    private val appScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+    )
+
     init {
         // **الطابور بيعرف الشاشة لما القرص يرفض.** من غير الربط ده، `lastPersistFailed`
         // بيتغيّر والصفوف بتفضل تقول «هيتبعت لما النت يرجع» — ده اللي اتقاس على
@@ -1192,7 +1200,7 @@ class AppState(
             // **كاش السحابة بيتشال مع الخروج** (جرد الخصوصية ١/١ ٥:٠٥ ص): من غيره
             // بيانات العيادة تفضل على الجهاز بعد ما الدكتور يخرج. بيتنادى في الـscope
             // لأن المسح suspend، والخروج نفسه مابيتعلّقش عليه.
-            scope.launch { runCatching { com.drbadr.myclinic.core.Cloud.wipeLocalCache() } }
+            appScope.launch { runCatching { com.drbadr.myclinic.core.Cloud.wipeLocalCache() } }
             runCatching { BackupSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء النسخ الاحتياطي فشل", it.message.orEmpty()) }
         }
