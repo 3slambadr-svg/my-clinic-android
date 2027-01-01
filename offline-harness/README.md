@@ -68,3 +68,18 @@ that did not run is not a pass.
 `real/Money.kt` is the fifth file in `real/`; the workflow's refresh loop copies four. The
 block's first assertion fails if that copy is not byte-identical to `core/Money.kt`, so the
 harness can never measure yesterday's arithmetic.
+
+## الكتابة المتزامنة (src/concurrency.kt)
+
+`harness.concurrency.ConcurrencyKt` بيدوس على نفس الكود الحقيقي من زاوية تانية: **جهازين
+على نفس المستند**. السيناريوهات R1..R5 (الترحيل) وP1..P3 (الدفعة) بتطبع سطور
+`CONC|name|got|want|PASS`، وأي FAIL بيوقّف الـCI.
+
+    kotlinc -cp json-20240303.jar:kotlinx-coroutines-core-jvm-1.8.1.jar -d conc.jar \
+        stubs/*.kt real/*.kt src/concurrency.kt
+    java -cp conc.jar:json-20240303.jar:kotlinx-coroutines-core-jvm-1.8.1.jar:kotlinc/lib/kotlin-stdlib.jar \
+        harness.concurrency.ConcurrencyKt
+
+الفيك بيقرا الحالة الحقيقية وقت الـtransaction وبيكتب بعد البلوك، فالجهاز التاني بيقرا
+اللي الأول كتبه — وده الوضع اللي حارس «قارن-ثم-اكتب» لازم ينجح فيه. التعارض اللحظي
+(كتابتين في نفس المللي ثانية) مش ممثّل هنا؛ اللي بيمنعه هو الـtransaction نفسه في فايرستور.

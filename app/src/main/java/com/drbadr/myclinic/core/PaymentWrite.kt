@@ -24,6 +24,31 @@ import com.google.firebase.firestore.Transaction
  */
 internal enum class PaymentOutcome { WROTE, ALREADY, CONFLICT }
 
+/**
+ * قرار الحارس على مستند دفعة واحد — **قاعدة بس، من غير Firebase**.
+ *
+ * ليه دالة لوحدها: القاعدة اللي بتمنع دفعتين متزامنتين هي السطور التلاتة اللي تحت،
+ * ولازم تتحاكم في تست عادي من غير جهاز ولا سحابة. [paymentTransaction] بتقرا المستند
+ * وتنادي الدالة دي وتنفّذ اللي ترجّعه، فاللي بيتقاس هنا هو اللي بيشتغل فعلًا.
+ *
+ * - المستند مش موجود → كتابة.
+ * - موجود بنفس المبلغ ونفس اللي سجّله → خلص خلاص (إعادة محاولة، مش دفعة تانية).
+ * - غير كده → **تعارض**: مفيش أي مبلغ بيتغيّر في المستند الأصلي.
+ *
+ * ومفيش حالة رابعة بتكتب فوق مبلغ موجود — ده اللي كان بيخلي ٣٠٠ جنيه تختفي.
+ */
+internal fun paymentStep(
+    exists: Boolean,
+    storedAmount: Double,
+    storedBy: String,
+    incomingAmount: Double,
+    incomingBy: String
+): PaymentOutcome = when {
+    !exists -> PaymentOutcome.WROTE
+    storedAmount == incomingAmount && storedBy == incomingBy -> PaymentOutcome.ALREADY
+    else -> PaymentOutcome.CONFLICT
+}
+
 /** المبلغ بالقرش: التطبيق بيحسب بالقرش، والسحابة بتخزّن بالجنيه. */
 internal fun piasters(amount: Double): Long = Math.round(amount * 100.0)
 
@@ -37,14 +62,21 @@ internal fun paymentTransaction(
     val incomingBy = map["by"] as? String ?: ""
 
     val snap = tx.get(ref)
-    if (!snap.exists()) {
-        tx.set(ref, map)
-        return PaymentOutcome.WROTE to null
-    }
     val stored = (snap.get("amount") as? Number)?.toDouble() ?: 0.0
     val storedBy = snap.getString("by") ?: ""
-    if (stored == incoming && storedBy == incomingBy) return PaymentOutcome.ALREADY to null
-    val conflictId = id + "-conflict-" + System.currentTimeMillis()
+    when (paymentStep(snap.exists(), stored, storedBy, incoming, incomingBy)) {
+        PaymentOutcome.WROTE -> {
+            tx.set(ref, map)
+            return PaymentOutcome.WROTE to null
+        }
+        PaymentOutcome.ALREADY -> return PaymentOutcome.ALREADY to null
+        PaymentOutcome.CONFLICT -> Unit
+    }
+    // المعرّف فيه جزء عشوائي مش الوقت بس: جهازين بيسجّلوا تعارضين على نفس الدفعة في نفس
+    // المللي ثانية كانوا بيكتبوا نفس المستند، وواحد منهم كان بيمسح التاني — يعني سؤال
+    // ضايع من غير ما حد يعرف. (نفس سبب `newId` في `Ids.kt`.)
+    val conflictId = id + "-conflict-" + System.currentTimeMillis().toString(36) + "-" +
+        java.util.UUID.randomUUID().toString().replace("-", "").take(8)
     tx.set(
         ref.parent.document(conflictId),
         mapOf(

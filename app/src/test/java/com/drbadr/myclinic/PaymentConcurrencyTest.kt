@@ -1,0 +1,81 @@
+package com.drbadr.myclinic
+
+import com.drbadr.myclinic.core.PaymentOutcome
+import com.drbadr.myclinic.core.paymentStep
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/**
+ * الدفعة المتزامنة: نفس المستند بيتكتب من جهازين في نفس اللحظة.
+ *
+ * القاعدة ([paymentStep]) هي نفسها اللي `paymentTransaction` بتنفّذها جوه الـtransaction
+ * الحقيقي، واللي الطابور بيستعملها وهو بيفرّغ (`OutboxWorker` → `writePaymentOnce`).
+ * الملف ده بيحكم على القاعدة نفسها؛ الحارس على Firestore الحقيقي بيتقاس في
+ * `offline-harness` (سيناريو P1/P2) على `FirestoreRepo.addPayment` بنسختين من المستودع
+ * = جهازين.
+ *
+ * اللي ممنوع يحصل، وكل تست هنا بيثبّت واحد منه:
+ * - مبلغ يتكتب فوق مبلغ تاني في صمت (فلوس تختفي).
+ * - نفس الدفعة تتسجل مرتين (فلوس تتضاعف).
+ * - تعارض يعدّي من غير سجل (محدش يسأل الدكتور).
+ */
+class PaymentConcurrencyTest {
+
+    @Test
+    fun `an empty document is written`() {
+        assertEquals(
+            PaymentOutcome.WROTE,
+            paymentStep(exists = false, storedAmount = 0.0, storedBy = "", incomingAmount = 200.0, incomingBy = "د/إسلام")
+        )
+    }
+
+    @Test
+    fun `the same payment arriving twice is written once`() {
+        // إعادة محاولة من نفس الجهاز، أو نفس الدفعة من نفس اللي سجّلها.
+        assertEquals(
+            PaymentOutcome.ALREADY,
+            paymentStep(exists = true, storedAmount = 200.0, storedBy = "د/إسلام", incomingAmount = 200.0, incomingBy = "د/إسلام")
+        )
+    }
+
+    @Test
+    fun `a second amount on the same document is a conflict, never an overwrite`() {
+        assertEquals(
+            PaymentOutcome.CONFLICT,
+            paymentStep(exists = true, storedAmount = 200.0, storedBy = "د/إسلام", incomingAmount = 300.0, incomingBy = "د/إسلام")
+        )
+    }
+
+    @Test
+    fun `the same amount from a different recorder is still a conflict`() {
+        // مفيش «قريب كفاية»: المبلغ واحد بس اللي سجّله مختلف — القرار للدكتور، مش للتطبيق.
+        assertEquals(
+            PaymentOutcome.CONFLICT,
+            paymentStep(exists = true, storedAmount = 200.0, storedBy = "د/إسلام", incomingAmount = 200.0, incomingBy = "مساعد")
+        )
+    }
+
+    @Test
+    fun `an amount coming back as a different number of piasters is a conflict`() {
+        assertEquals(
+            PaymentOutcome.CONFLICT,
+            paymentStep(exists = true, storedAmount = 200.0, storedBy = "د/إسلام", incomingAmount = 200.5, incomingBy = "د/إسلام")
+        )
+    }
+
+    @Test
+    fun `nothing in the guard can write over an existing amount`() {
+        // كل الحالات اللي المستند فيها موجود: مفيش ولا واحدة اسمها «اكتب المبلغ الجديد».
+        val existing = listOf(
+            paymentStep(exists = true, storedAmount = 200.0, storedBy = "أ", incomingAmount = 200.0, incomingBy = "أ"),
+            paymentStep(exists = true, storedAmount = 200.0, storedBy = "أ", incomingAmount = 300.0, incomingBy = "أ"),
+            paymentStep(exists = true, storedAmount = 200.0, storedBy = "أ", incomingAmount = 200.0, incomingBy = "ب"),
+            paymentStep(exists = true, storedAmount = 0.0, storedBy = "", incomingAmount = 200.0, incomingBy = "أ")
+        )
+        assertEquals(
+            "الحالات كلها لازم تكون ALREADY أو CONFLICT",
+            listOf(PaymentOutcome.ALREADY, PaymentOutcome.CONFLICT, PaymentOutcome.CONFLICT, PaymentOutcome.CONFLICT),
+            existing
+        )
+    }
+}

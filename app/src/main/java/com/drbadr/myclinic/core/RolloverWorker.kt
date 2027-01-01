@@ -86,5 +86,17 @@ object RolloverSchedule {
         prefs(ctx).edit().putString(K_DONE, today).apply()
     }
 
+    /**
+     * الكتابة فشلت بعد ما العلامة اتكتبت: العلامة بتتشال، والجولة الجاية (كل ساعة)
+     * بتحسب من جديد من السحابة.
+     *
+     * من غيرها الفشل (نت واقف وقت فتحة واحدة) كان بيقفل اليوم كله على الجهاز ده:
+     * `rolloverNow` بتحسب الكتابة ناجحة وهي لسه مابعتتش، فتعلّم اليوم «اترحّل» —
+     * والحجز يفضل على تاريخ إمبارح لحد بكرة.
+     */
+    fun clearDone(ctx: Context) {
+        prefs(ctx).edit().remove(K_DONE).apply()
+    }
+
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

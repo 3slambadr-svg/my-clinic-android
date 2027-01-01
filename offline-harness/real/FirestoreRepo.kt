@@ -1171,55 +1171,208 @@ class FirestoreRepo(
     }
 
     /**
-     * نقل حجز للنهاردة (rollover) — **الحقول اللي النقل بيغيّرها بس**.
+     * نقل حجز للنهاردة (rollover) — **حقول النقلة بس، وبحارس قارن-ثم-اكتب**.
      *
      * ليه مش [addBooking]: الكتابة الكاملة بتبعت المستند كله، فأي دفعة أو تعديل حد
      * تاني كتبه على نفس الحجز في نفس اللحظة بيتمسح. والـrollover بيلف كل يوم لوحده،
      * فده مش احتمال نادر — ده مسح صامت لفلوس بيتكرر كل ليلة.
+     *
+     * وليه transaction مش `update` زي الأول (٢٩/١٢، «حجوزات بتقفز»): كل جهاز بيرحّل
+     * لوحده بعلامة محلية، والـ`update` كان بيكتب تاريخ محسوب على **مرآة الجهاز** من
+     * غير ما يبص على السحابة. جهازين على نفس الحجز = كتابتين على نفس المستند: واحد
+     * بيرجّع العدّاد وصاحبه بيقدّم التاريخ يوم زيادة. دلوقتي القرار بيتاخد من المستند
+     * نفسه جوه الـtransaction ([bookingRollFields])، والكتابة بتقع بس لو المستند لسه
+     * محتاجها — فالتاني بيطلع «مفيش حاجة تتكتب» بدل ما يكتب فوق الأول.
      */
     override fun rollBooking(b: Booking): WriteReceipt {
         refuseWrite("نقل حجز")
         val idx = bookingList.indexOfFirst { it.id == b.id }
         if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
+        val before = bookingList[idx]
         bookingList[idx] = b
-        val receipt = patchExisting("bookings", b.id, mapOf(
-            "date" to b.date.toString(),
-            "origDate" to (b.origDate?.toString() ?: ""),
-            "rollFrom" to (b.rollFrom?.toString() ?: ""),
-            "rollCount" to b.rollCount,
-            "rolledAt" to (b.rolledAt?.toString() ?: ""),
-            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        )) { bookingList.removeAll { it.id == b.id } }
-        patchExisting(BOOKING_BRIEF, b.id, mapOf(
-            "date" to b.date.toString(),
-            "time" to hhmm(b.at), "at" to b.at.toString(),
-            "origDate" to (b.origDate?.toString() ?: ""),
-            "rollFrom" to (b.rollFrom?.toString() ?: ""),
-            "updatedAt" to Instant.now().toString()
-        )) { }
-        InstantPoll.ping("rollover-booking")
-        return receipt
+        return rollGuarded(
+            collection = "bookings",
+            id = b.id,
+            ping = "rollover-booking",
+            decide = { snap ->
+                bookingRollFields(
+                    storedDate = localDate(snap.getString("date") ?: ""),
+                    storedOrigDate = localDate(snap.getString("origDate") ?: ""),
+                    storedRollCount = (snap.get("rollCount") as? Number)?.toInt() ?: 0,
+                    storedStatus = snap.getString("status"),
+                    today = b.date,
+                    at = Instant.now()
+                )
+            },
+            onCloudState = { snap ->
+                // جهاز تاني سبقنا: المرآة بتاخد اللي في السحابة، مش تخمين الجهاز.
+                val i = bookingList.indexOfFirst { it.id == b.id }
+                if (i >= 0) {
+                    val cur = bookingList[i]
+                    bookingList[i] = cur.copy(
+                        date = localDate(snap.getString("date") ?: "") ?: cur.date,
+                        origDate = localDate(snap.getString("origDate") ?: "") ?: cur.origDate,
+                        rollFrom = localDate(snap.getString("rollFrom") ?: "") ?: cur.rollFrom,
+                        rollCount = (snap.get("rollCount") as? Number)?.toInt() ?: cur.rollCount,
+                        rolledAt = instant(snap.getString("rolledAt") ?: "") ?: cur.rolledAt
+                    )
+                }
+            },
+            onWrote = {
+                // نسخة المساعد بلا فلوس: الاسم والميعاد بس، زي الأول بالحرف.
+                val moved = bookingList.firstOrNull { it.id == b.id } ?: b
+                patchExisting(BOOKING_BRIEF, b.id, mapOf(
+                    "date" to moved.date.toString(),
+                    "time" to hhmm(moved.at), "at" to moved.at.toString(),
+                    "origDate" to (moved.origDate?.toString() ?: ""),
+                    "rollFrom" to (moved.rollFrom?.toString() ?: ""),
+                    "updatedAt" to Instant.now().toString()
+                )) { }
+            },
+            onMissing = { bookingList.removeAll { it.id == b.id } },
+            onFail = { bookingList[idx] = before }
+        )
     }
 
     /**
-     * نقل متابعة للنهاردة — نفس سبب [rollBooking]: الكتابة الكاملة (`addFollowUp`)
-     * بتبعت المستند كله فبتمسح أي تعديل حد تاني كتبه على المتابعة. هنا الحقول الخمسة بس.
+     * نقل متابعة — نفس سبب وحارس [rollBooking]، بس القاعدة هنا **يوم واحد** من تاريخ
+     * السحابة ومرة واحدة في اليوم ([followUpRollFields])، مش «للنهاردة».
+     *
+     * «النهاردة» بتتاخد من وقت النقلة اللي حسبة `rolloverDue` كتبته في `rolledAt`، مش
+     * من ساعة الجهاز وقت الكتابة: الاتنين لازم يكونوا نفس اليوم، وإلا متابعة اتحسبت
+     * ١١:٥٩ بالليل واتكتبت ١٢:٠١ تتكتب مرتين.
      */
     override fun rollFollowUp(f: FollowUp): WriteReceipt {
         refuseWrite("نقل متابعة")
         val idx = followUpList.indexOfFirst { it.id == f.id }
         if (idx < 0) return WriteReceipt("followups", f.id, WriteState.FAILED)
+        val before = followUpList[idx]
         followUpList[idx] = f
-        val receipt = patchExisting("followups", f.id, mapOf(
-            "date" to f.due.toString(),
-            "origDate" to (f.origDate?.toString() ?: ""),
-            "rollFrom" to (f.rollFrom?.toString() ?: ""),
-            "rollCount" to f.rollCount,
-            "rolledAt" to (f.rolledAt?.toString() ?: ""),
-            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        )) { followUpList.removeAll { it.id == f.id } }
-        InstantPoll.ping("rollover-followup")
-        return receipt
+        val zone = ZoneId.systemDefault()
+        val at = f.rolledAt ?: Instant.now()
+        val today = at.atZone(zone).toLocalDate()
+        return rollGuarded(
+            collection = "followups",
+            id = f.id,
+            ping = "rollover-followup",
+            decide = { snap ->
+                followUpRollFields(
+                    storedDue = localDate(snap.getString("date") ?: ""),
+                    storedOrigDate = localDate(snap.getString("origDate") ?: ""),
+                    storedRollCount = (snap.get("rollCount") as? Number)?.toInt() ?: 0,
+                    storedRolledAt = instant(snap.getString("rolledAt") ?: ""),
+                    storedDone = snap.getBoolean("done") == true,
+                    storedCancelled = snap.getBoolean("cancelled") == true,
+                    today = today,
+                    at = at,
+                    zone = zone
+                )
+            },
+            onCloudState = { snap ->
+                val i = followUpList.indexOfFirst { it.id == f.id }
+                if (i >= 0) {
+                    val cur = followUpList[i]
+                    followUpList[i] = cur.copy(
+                        due = localDate(snap.getString("date") ?: "") ?: cur.due,
+                        origDate = localDate(snap.getString("origDate") ?: "") ?: cur.origDate,
+                        rollFrom = localDate(snap.getString("rollFrom") ?: "") ?: cur.rollFrom,
+                        rollCount = (snap.get("rollCount") as? Number)?.toInt() ?: cur.rollCount,
+                        rolledAt = instant(snap.getString("rolledAt") ?: "") ?: cur.rolledAt
+                    )
+                }
+            },
+            onMissing = { followUpList.removeAll { it.id == f.id } },
+            onFail = { followUpList[idx] = before },
+            onWrote = { }
+        )
+    }
+
+    /**
+     * كتابة نقل واحدة تحت حارس **قارن-ثم-اكتب**.
+     *
+     * الشكل: transaction بتقرا المستند، [decide] بيقول الحقول اللي تتكتب أو `null`،
+     * والكتابة بتقع جوه نفس الـtransaction — فلو جهاز تاني كتب بين القراية والكتابة،
+     * فايرستور بيعيد البلوك، و[decide] بيشوف اللي اتكتب ويطلّع `null`. يعني مفيش كتابة
+     * بتعتمد على مرآة الجهاز وهي بتتكتب.
+     *
+     * **الفشل مايتحطّش في الطابور.** بند النقل في الطابور بيشيل تاريخ محسوب على مرآة
+     * الجهاز، وده بالظبط اللي بيعمل القفزة؛ النقلة مش إدخال من الدكتور، فهي بتتحسب من
+     * جديد من السحابة في الجولة الجاية (`RolloverWorker` بيعيد كل ربع ساعة، و
+     * `rolloverWith` بترجّع `false` عشان مايتعلّمش اليوم كأنه خلص).
+     */
+    private fun rollGuarded(
+        collection: String,
+        id: String,
+        ping: String,
+        decide: (DocumentSnapshot) -> Map<String, Any?>?,
+        onCloudState: (DocumentSnapshot) -> Unit,
+        onMissing: () -> Unit,
+        onFail: () -> Unit,
+        // بعد النجاح: نسخة المساعد للحجز، ومفيش للمتابعة.
+        onWrote: () -> Unit
+    ): WriteReceipt {
+        val key = "$collection/$id"
+        pendingWrites.add(key)
+        writeStates[key] = WriteState.QUEUED
+        val ref = clinic.collection(collection).document(id)
+        var seen: DocumentSnapshot? = null
+        db.runTransaction { tx ->
+            val snap = tx.get(ref)
+            seen = snap
+            when {
+                !snap.exists() ->
+                    // الإنشاء نفسه لسه في الطابور: تاريخه بيتكتب مع الإنشاء.
+                    if (Outbox.pendingIds(collection).contains(id)) RollOutcome.PENDING_CREATE
+                    else RollOutcome.MISSING
+                else -> {
+                    val fields = decide(snap)
+                    if (fields == null) RollOutcome.ALREADY
+                    else {
+                        @Suppress("UNCHECKED_CAST")
+                        tx.update(ref, fields.filterValues { it != null } as Map<String, Any>)
+                        RollOutcome.WROTE
+                    }
+                }
+            }
+        }
+            .addOnSuccessListener { outcome ->
+                pendingWrites.remove(key)
+                when (outcome) {
+                    RollOutcome.WROTE -> {
+                        writeStates[key] = WriteState.ACKED
+                        onWrote()
+                        InstantPoll.ping(ping)
+                    }
+                    RollOutcome.ALREADY -> {
+                        // النقلة حصلت خلاص — على الجهاز ده أو على غيره. المرآة بتتظبط على
+                        // اللي في السحابة عشان الشاشة ماتفضلش تقول تاريخ تاني.
+                        seen?.let(onCloudState)
+                        writeStates[key] = WriteState.ACKED
+                        InstantPoll.ping(ping)
+                    }
+                    RollOutcome.PENDING_CREATE -> {
+                        // مفيش كتابة: الإنشاء لسه مابعتش، والنقلة بتتحسب من جديد بعد ما يوصل.
+                        onFail()
+                        writeStates[key] = WriteState.QUEUED
+                        appContext?.let { RolloverSchedule.clearDone(it) }
+                    }
+                    RollOutcome.MISSING -> {
+                        writeStates[key] = WriteState.FAILED
+                        lastError = "$collection/$id مش موجود في السحابة — اتشال من الشاشة"
+                        onMissing()
+                    }
+                }
+            }
+            .addOnFailureListener { e ->
+                pendingWrites.remove(key)
+                writeStates[key] = WriteState.FAILED
+                lastError = "نقل $collection/$id فشل — الجولة الجاية بتحسب من السحابة: ${e.message}"
+                onFail()
+                // الفشل مايتحطّش في الطابور (تاريخ محسوب على المرآة = القفزة نفسها)،
+                // فبدله بنشيل علامة «اترحّل النهاردة» عشان الجولة الجاية تعيد.
+                appContext?.let { RolloverSchedule.clearDone(it) }
+            }
+        return WriteReceipt(collection, id, writeState(collection, id))
     }
 
     /**
@@ -1721,6 +1874,7 @@ class FirestoreRepo(
         val supplyFields = mapOf(
             "name" to s.name, "qty" to s.qty, "minQty" to s.minQty, "storeId" to s.storeId,
             "status" to s.status, "orderedAt" to s.orderedAt, "note" to s.note,
+            "movedFrom" to s.movedFrom, "movedAt" to s.movedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
         return if (idx >= 0) patchExisting("supplies", s.id, supplyFields) { supplyList.removeAll { it.id == s.id } }
@@ -1800,11 +1954,17 @@ class FirestoreRepo(
         refuseWrite("نقل مستلزمات")
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
-        supplyList[idx] = supplyList[idx].copy(storeId = storeId)
-        return patchExisting("supplies", itemId, mapOf(
-            "storeId" to storeId,
+        // النقل مش تغيير استور وبس: الحالة بترجع «مطلوب»، وتاريخ الإرسال بيتفضّى
+        // (تاريخ قديم على صنف «مطلوب» بيتقرا غلط)، والاستور اللي اتساب بيتسجل.
+        // الحكم كله في `SupplyMove` عشان المسارين مايفترقوش.
+        val at = Instant.now().toString()
+        val from = supplyList[idx].storeId
+        supplyList[idx] = SupplyMove.applied(supplyList[idx], storeId, at)
+        // `updatedBy` / `updatedAt` مع كل كتابة زي باقي المستودع — `patchExisting` مابيضيفهمش.
+        val fields = SupplyMove.fields(storeId, from, at) + mapOf(
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        )) { supplyList.removeAll { it.id == itemId } }
+        )
+        return patchExisting("supplies", itemId, fields) { supplyList.removeAll { it.id == itemId } }
     }
 
     override fun setSupplyStatus(itemId: String, status: String): WriteReceipt {
@@ -2178,6 +2338,16 @@ private fun itemRows(v: Any?): List<*> = when (v) {
 }
 
 /**
+ * نتيجة كتابة النقل جوه الـtransaction ([FirestoreRepo.rollGuarded]).
+ *
+ * - `WROTE`: المستند كان محتاج النقلة، واتكتبت.
+ * - `ALREADY`: السحابة فيها النقلة خلاص (جهاز تاني سبق، أو نفس الجهاز تاني مرة).
+ * - `PENDING_CREATE`: المستند مش في السحابة لسه لأن إنشاؤه نفسه في الطابور.
+ * - `MISSING`: مش في السحابة ومش في الطابور — يعني اتمسح من مكان تاني.
+ */
+private enum class RollOutcome { WROTE, ALREADY, PENDING_CREATE, MISSING }
+
+/**
  * تاريخ، أو null لو النص مش تاريخ.
  *
  * قبل كده كان بيرجع تاريخ النهاردة لما النص مايتقراش: سجل قديم كان بيظهر النهاردة،
@@ -2418,7 +2588,9 @@ internal fun rowOf(
         if (f.has("minQty")) f.num("minQty").toInt() else 0,
         f.str("storeId"), Reminders.supplyStatusOf(f.str("status")), f.str("orderedAt"),
         // الاسم زي الصفحة: `note` (app.js:5635). صف قديم مالوش الحقل بيقرا فاضي، مش بيرمي.
-        note = f.str("note")
+        note = f.str("note"),
+        // حركة النقل (app.js:5461) — صف قديم مالوش الحقلين بيقرا فاضي زي `note`.
+        movedFrom = f.str("movedFrom"), movedAt = f.str("movedAt")
     )
     "prescriptions" -> {
         // البنود والملاحظات بتيجي مع الروشتة — روشتة فاضية بتطبع ورقة بيضة.

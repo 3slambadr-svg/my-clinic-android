@@ -103,6 +103,20 @@ jobs:
           java -cp "$CP" harness.MainKt 2>&1 | tee harness-out.log
           echo "---- lines: $(wc -l < harness-out.log)"
 
+      # سيناريوهات **الكتابة المتزامنة** (R1..R5 وP1..P3): جهازين على نفس المستند.
+      # الحارس اللي فيها (transaction قارن-ثم-اكتب للنقل، وحارس الدفعة) هو اللي بيمنع
+      # «حجوزات بتقفز» و«دفعة بتتمسح». كل سطر CONC| فيه PASS/FAIL، وأي FAIL بيوقّف الشغل.
+      - name: Compile and run the concurrency scenarios
+        run: |
+          set -euo pipefail
+          CP=json-20240303.jar:kotlinx-coroutines-core-jvm-1.8.1.jar
+          JAVA_OPTS=-Xmx640m kotlinc/bin/kotlinc -nowarn -cp "$CP" \
+            -d conc.jar offline-harness/stubs/*.kt offline-harness/real/*.kt \
+            offline-harness/src/concurrency.kt
+          java -cp "conc.jar:$CP:kotlinc/lib/kotlin-stdlib.jar" harness.concurrency.ConcurrencyKt \
+            2>&1 | tee concurrency-out.log
+          echo "---- concurrency lines: $(wc -l < concurrency-out.log)"
+
       - name: Every scenario A..N must have printed
         run: |
           set -euo pipefail
@@ -149,5 +163,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: offline-harness-out
-          path: harness-out.log
+          path: |
+            harness-out.log
+            concurrency-out.log
           if-no-files-found: warn

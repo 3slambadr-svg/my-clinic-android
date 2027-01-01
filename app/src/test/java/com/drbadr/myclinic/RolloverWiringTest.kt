@@ -158,14 +158,29 @@ class RolloverWiringTest {
     }
 
     @Test
-    fun rolloverWritesThePageFieldsOnly() {
+    fun rolloverWritesThePageFieldsOnlyUnderACompareAndSet() {
+        // الفحص كان بيتأكد إن النقلة بتمشي على `patchExisting` (تعديل جزئي مش كتابة
+        // كاملة). من ٢٩/١٢ المسار بقى `rollGuarded`: نفس التعديل الجزئي، **بس جوه
+        // transaction** — لأن الكتابة على مرآة الجهاز من غير قراية السحابة هي اللي
+        // كانت بتخلّي جهازين يقدّموا الحجز يومين. الشرطين بيتقاسوا هنا.
         val booking = flat(bodyOf(source(repo), "override fun rollBooking(b: Booking): WriteReceipt"))
-        assertTrue("التحويل بيكتب بـupdate() مش كتابة كاملة", booking.contains("patchExisting("))
+        assertTrue("الحجز بيمشي على الحارس", booking.contains("rollGuarded("))
+        assertTrue("والقرار من المستند مش من المرآة", booking.contains("bookingRollFields("))
         assertFalse("الكتابة الكاملة بترجّع حجز متمسوح وبتمسح createdAt", booking.contains("write(\"bookings\""))
 
         val followUp = flat(bodyOf(source(repo), "override fun rollFollowUp(f: FollowUp): WriteReceipt"))
-        assertTrue("نفس المسار للمتابعة", followUp.contains("patchExisting("))
+        assertTrue("نفس المسار للمتابعة", followUp.contains("rollGuarded("))
+        assertTrue("وقرارها من المستند", followUp.contains("followUpRollFields("))
         assertFalse("ونفس السبب", followUp.contains("write(\"followups\""))
+
+        // الحارس نفسه: قراية جوه transaction، وكتابة **جزئية** بـupdate() — مش set()
+        // اللي بيمسح أي حقل حد تاني كتبه على نفس المستند.
+        val guard = flat(bodyOf(flat(source(repo)), "private fun rollGuarded("))
+        assertTrue("الحارس transaction", guard.contains("db.runTransaction"))
+        assertTrue("وبيقرا المستند جوه الـtransaction", guard.contains("tx.get(ref)"))
+        assertTrue("وبيكتب جزئي", guard.contains("tx.update(ref,"))
+        assertFalse("مفيش set جوه الحارس", guard.contains("tx.set("))
+        assertFalse("والفشل مايتحطّش في الطابور بتاريخ محسوب على الجهاز", guard.contains("Outbox.enqueue("))
     }
 
     @Test

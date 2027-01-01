@@ -215,8 +215,15 @@ object FakeServer {
             Mode.ONLINE -> {
                 val tx = Transaction()
                 val out = block(tx)
-                tx.commit()
-                t.succeed(out)
+                // كتابة فاشلة جوه الـtransaction = Task فاشلة، زي الـSDK: من غير الـcatch
+                // دي الاستثناء بيطلع من `runTransaction` نفسها، والكود اللي مستني
+                // `addOnFailureListener` ماكانش هيتنادى خالص.
+                try {
+                    tx.commit()
+                    t.succeed(out)
+                } catch (e: Exception) {
+                    t.fail(e)
+                }
             }
         }
         return t
@@ -394,12 +401,27 @@ class WriteBatch {
 /**
  * الـtransaction في الفيك: القراية من نفس الحالة اللي في الذاكرة، والكتابة بتتنفّذ
  * بعد ما البلوك يخلص. `FieldValue` هنا مجرد علامة — الفيك مابيمثّلش طوابع وقت.
+ *
+ * `update` (٢٩/١٢): النقل بقى قارن-ثم-اكتب جوه transaction — بيرجع يكتب حقول النقلة بس
+ * على مستند موجود. من غيرها الكود مابيكومپايلش، ومن غير إنها **ترفض** مستند مش
+ * موجود بنفس `NOT_FOUND` بتاع الـSDK، الحارس كان بيبان شغال وهو بيكتب في الفراغ.
  */
 class Transaction {
     private val pending = mutableListOf<() -> Unit>()
     fun get(ref: DocumentReference): DocumentSnapshot = FakeServer.documentSnapshot(ref.path)
     fun set(ref: DocumentReference, fields: Map<String, Any?>) {
         pending.add { FakeServer.set(ref.path, fields) }
+    }
+    fun update(ref: DocumentReference, fields: Map<String, Any>) {
+        pending.add {
+            if (!FakeServer.docs.containsKey(ref.path)) {
+                throw FirebaseFirestoreException(
+                    "NOT_FOUND: no entity to update: ${ref.path}",
+                    FirebaseFirestoreException.Code.NOT_FOUND
+                )
+            }
+            FakeServer.update(ref.path, fields)
+        }
     }
     internal fun commit() { pending.forEach { it() } }
 }
