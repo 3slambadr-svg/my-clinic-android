@@ -71,6 +71,18 @@ object NotifyReport {
         line("آخر إشعار خرج فعلاً: " + if (delivered == 0L) "مفيش" else Fmt.dateTime(Instant.ofEpochMilli(delivered)))
         line("")
 
+        // **الـpush من السيرفر** (١/١/٢٠٢٧): التقرير مكانش فيه ولا سطر عن إشعارات
+        // السيرفر، والشاشة كانت بتقول «محتاج إعداد» بالثابت — فالعطل كان مستحيل
+        // يتشاف من التطبيق. نفس الدالة اللي الشاشة بتقراها، فالرقمين مايختلفوش.
+        val pushAt = NotifyHealth.lastPushAt(ctx)
+        val pushDrop = NotifyHealth.lastPushDrop(ctx)
+        val pushDropAt = NotifyHealth.lastPushDropAt(ctx)
+        line("إشعارات السيرفر: " + NotifyHealth.serverLine(pushAt, pushDrop, pushDropAt, System.currentTimeMillis()))
+        line("  آخر push اتعرض: " + if (pushAt == 0L) "مفيش" else Fmt.dateTime(Instant.ofEpochMilli(pushAt)))
+        line("  آخر push اتشال: " + if (pushDropAt == 0L) "مفيش" else
+            Fmt.dateTime(Instant.ofEpochMilli(pushDropAt)) + (if (pushDrop.isBlank()) "" else " · " + pushDrop))
+        line("")
+
         line("استثناء البطارية: " + battery(ctx))
         line("")
 

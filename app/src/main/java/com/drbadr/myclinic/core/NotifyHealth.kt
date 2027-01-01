@@ -91,6 +91,52 @@ object NotifyHealth {
         return at == 0L || System.currentTimeMillis() - at > STALE_MS
     }
 
+    /**
+     * نص حالة الـpush في سطر واحد — **دالة نقية**، بتتفحص باختبار وحدة.
+     *
+     * ليه موجودة: التطبيق كان بيسجّل [pushReceived] و[pushDropped] و**محدش بيقراهم** —
+     * لا الشاشة ولا [NotifyReport]. والسطر اللي اسمه «إشعارات السيرفر» في الشاشة كان
+     * نص ثابت («محتاج إعداد») مابيتغيّرش أبدًا، فالدكتور قرا كدبة على شاشته والتنبيهات
+     * واقفة من أسابيع (١/١/٢٠٢٧). القرار هنا، والعرض في الشاشة والتقرير — مصدر واحد.
+     *
+     * الحالتين ممكن يكونوا موجودين (وصل push، وبعده اتشال واحد): الأحدث هو اللي بيتقال،
+     * والتاني بيتسجل بتوقيته في التقرير.
+     */
+    fun serverLine(lastPushAt: Long, drop: String, dropAt: Long, now: Long): String {
+        if (serverOk(lastPushAt, dropAt)) return "واصل · آخر مرة " + ago(now - lastPushAt)
+        if (drop.isNotBlank() && dropAt > 0L) {
+            return "آخر push اتشال: " + dropText(drop) + " · " + ago(now - dropAt)
+        }
+        if (lastPushAt > 0L) return "واصل · آخر مرة " + ago(now - lastPushAt)
+        return "لسه ما وصلش أي push"
+    }
+
+    /** آخر إشارة: وصل ولا اتشال؟ نفس ترتيب [serverLine] عشان اللون مايخالفش النص. */
+    fun serverOk(lastPushAt: Long, dropAt: Long): Boolean =
+        lastPushAt > 0L && (dropAt == 0L || lastPushAt >= dropAt)
+
+    /** سبب الشيل بعربي مفهوم. السبب اللي مش معروف بيتقال بالحرف — مش بيتخبى. */
+    fun dropText(reason: String): String = when (reason) {
+        PushPayload.DROP_NOT_SIGNED_IN -> "مفيش حساب داخل على الجهاز"
+        PushPayload.DROP_OTHER_ACCOUNT -> "الرسالة كانت لحساب تاني"
+        PushPayload.DROP_DUPLICATE -> "الحدث كان اتقال قبل كده"
+        PushPayload.DROP_EMPTY -> "الرسالة جت من غير نص"
+        "lost" -> "فايربيز قال إن رسايل ضاعت"
+        else -> reason
+    }
+
+    /** «دلوقتي / قبل 3 دقايق / قبل ساعتين / قبل 3 أيام» — من [now] اللي بيدخل، مش من ساعة الجهاز. */
+    private fun ago(ms: Long): String {
+        if (ms < 60_000L) return "دلوقتي"
+        val minutes = ms / 60_000L
+        if (minutes < 60L) return "قبل " + Ar.minutes(minutes.toInt())
+        val hours = minutes / 60L
+        if (hours < 24L) {
+            return "قبل " + Ar.count(hours.toInt(), "ساعة", "ساعة", "ساعتين", "ساعات", "ساعة")
+        }
+        return "قبل " + Ar.days((hours / 24L).toInt())
+    }
+
     fun clear(ctx: Context) {
         prefs(ctx).edit().clear().apply()
     }

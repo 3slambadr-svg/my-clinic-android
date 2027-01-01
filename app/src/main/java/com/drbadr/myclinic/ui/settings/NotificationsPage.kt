@@ -259,17 +259,30 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
                 )
             }
         }
+        // السيرفر: اللي بيبعت هو سكريبت جوجل، والتطبيق بيسجّل آخر push وصل وآخر سبب
+        // اتشال ([NotifyHealth]) — والسطر ده بيقراهم بدل النص الثابت اللي كان بيقول
+        // «محتاج إعداد» حتى وهو شغال (١/١/٢٠٢٧).
+        val pushAt = remember(rev) { NotifyHealth.lastPushAt(ctx) }
+        val pushDrop = remember(rev) { NotifyHealth.lastPushDrop(ctx) }
+        val pushDropAt = remember(rev) { NotifyHealth.lastPushDropAt(ctx) }
+        val pushOk = NotifyHealth.serverOk(pushAt, pushDropAt)
         RowDivider()
-        // السيرفر: بيتبني لما السكربت يتظبط. المفتاح بيقول الحقيقة بدل ما يبان شغال.
         Row(
             Modifier.fillMaxWidth().padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
                 Text("إشعارات السيرفر", style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
-                CardHint("محتاج إعداد: السكربت لازم يبعت لجهازك (مفتاح خدمة في جوجل كلاود). مش متظبط دلوقتي.")
+                CardHint(NotifyHealth.serverLine(pushAt, pushDrop, pushDropAt, System.currentTimeMillis()))
             }
-            Text("محتاج إعداد", style = TextStyle(fontSize = TS.meta, color = p.muted))
+            Text(
+                when {
+                    pushOk -> "واصل"
+                    pushAt <= 0L && pushDropAt <= 0L -> "لسه"
+                    else -> "واقف"
+                },
+                style = TextStyle(fontSize = TS.meta, color = if (pushOk) p.ok else p.danger)
+            )
         }
 
         if (perm == 1) {
