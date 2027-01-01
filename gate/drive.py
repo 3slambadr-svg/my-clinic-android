@@ -210,7 +210,7 @@ def parse(xml):
         # «selected» زيادة على الستة: الشاشة نفسها بتقول أي تاب مفعّل، بدل ما الفحص
         # يستنتجها من محتوى تاب تاني (وده اللي خلّى C21e يتهم تاب إنه مفتحش وهو مفتوح).
         d = {k: e.get(k, "") for k in
-             ("text", "content-desc", "class", "bounds", "clickable", "resource-id",
+             ("text", "content-desc", "class", "bounds", "clickable", "resource-id", "package",
               # selected is the app's own statement about which tab is active. Without it a
               # check has to infer the active tab from content, and content that is drawn above
               # the tabs stays in the tree whichever tab is open — which is exactly how C21e
@@ -796,6 +796,48 @@ def top_activity():
     return ""
 
 
+def front_package():
+    """اللي قدام الشاشة فعلًا: dumpsys + الشجرة. الشجرة هي اللي بتستقبل الدوسة."""
+    act = top_activity()
+    m = re.search(r"([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)/[A-Za-z0-9_.$]+", act or "")
+    resumed = m.group(1) if m else ""
+    nodes, _ = parse(ui())
+    tree = (nodes[0].get("package") or "") if nodes else ""
+    return resumed, tree
+
+
+def launcher_component():
+    out = sh("cmd", "package", "resolve-activity", "--brief", "-a",
+             "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", PKG)
+    comp = [l.strip() for l in out.splitlines() if "/" in l]
+    return comp[-1] if comp else (PKG + "/com.drbadr.myclinic.MainActivity")
+
+
+def ensure_app_foreground(why=""):
+    """التطبيق لازم يكون قدام قبل أي دوسة — ونتأكد، مش نفترض.
+
+    اللي حصل فعلًا على api29/api30 (تقرير 2d85a0d، أرتيفاكت api29-paths): الشجرة اللي
+    الفحص بيدوس عليها كانت `com.google.android.googlequicksearchbox` — تطبيق جوجل، مش
+    تطبيقنا — والصور بتورّي شاشة بحث جوجل والكيبورد مفتوح. السواق كمّل يدوس ويقول
+    «العنصر مش على الشاشة اللي وصلناها»، والفحص كان بيحسبها عيب في التطبيق. قبل كل
+    فحص وقبل كل تاب: نتأكد مين قدام، ونرجّع التطبيق بـ`am start`، ونتأكد تاني.
+    """
+    resumed, tree = front_package()
+    if resumed == PKG and (not tree or tree == PKG):
+        return True, "in front"
+    first = resumed or tree or "unknown"
+    note("the app is not in front (%s) %s — bringing it back" % (first, why))
+    for attempt in range(3):
+        sh("am", "start", "-n", launcher_component())
+        time.sleep(2.5)
+        resumed, tree = front_package()
+        if resumed == PKG and (not tree or tree == PKG):
+            print("FRONT restored=%s try=%d was=%s" % (PKG, attempt + 1, first), flush=True)
+            return True, "brought back to the front (was %s)" % first
+    return False, ("the app is not in the foreground and did not come back: dumpsys says %s, "
+                   "the tree says %s — %s" % (resumed or "?", tree or "?", why))
+
+
 PID_RE = re.compile(r"^\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+\s+(\d+)\s+\d+")
 
 
@@ -1157,17 +1199,52 @@ def dismiss_system_dialogs():
     return True
 
 
-TAB_INSET_FRAC = 0.0729   # 56px من 768 = 28dp، مقيسة من dump الشريط
+TAB_INSET_FRAC = 0.0729   # الشريط القديم الممتد: 56px من 768 = 28dp
+# ---- هندسة الحباية الحقيقية (Shell.kt:869-905) --------------------------------
+# الشريط عندنا مش ممتد على الشاشة: **حباية عايمة** عرضها `min(عرض الشاشة − ٢٨dp, ٣٤٠dp)`
+# ومتمركزة، ارتفاعها ٦٠dp، جوه صندوق ١٠٤dp في آخر النافذة، وتحتها ٨dp هامش. الحساب
+# القديم كان بيفترض شريط بعرض الشاشة كله، فمراكز التابات بتطلع بره الحباية على أي
+# شاشة أوسع من ~٣٩٠dp — والدوسة بتقع في المحتوى.
+PILL_SIDE_DP = 14.0
+PILL_MAX_DP = 340.0
+PILL_HEIGHT_DP = 60.0
+PILL_BOTTOM_DP = 8.0
+
+
+def _tab_cells(label):
+    """(مراكز التابات بالبكسل من اليمين لليسار، ومركز الحباية رأسياً) — أو None لو مش تاب."""
+    spec = CFG.get("bottomNavSpec") or []
+    if label not in spec:
+        return None
+    w = screen_width()
+    d = _density_dpi() / 160.0
+    pill = min(w - 2 * PILL_SIDE_DP * d, PILL_MAX_DP * d)
+    left = (w - pill) / 2.0
+    cell = pill / float(len(spec))
+    xs = [int(round(w - left - cell * (i + 0.5))) for i in range(len(spec))]
+    app_bottom = _LAST_ROOT.get("bottom") or visible_rect()[3]
+    cy = int(round(app_bottom - PILL_BOTTOM_DP * d - (PILL_HEIGHT_DP * d) / 2.0))
+    return xs, cy
 
 
 def tab_geometry(label):
-    """Where a bottom-nav tab sits, from the bar's own measured geometry.
+    """Where a bottom-nav tab sits, from the pill's own layout.
 
-    #201: four dumps in a row came back without the bar's labels while the dump written at the
-    verdict, one second later, had all five (centres 646/515/384/253/122 on 768x1280 — five equal
-    cells inside a 56px inset). The bar is drawn; the accessibility tree does not always expose
-    it, so the tap is computed from the bar's layout instead of from the tree.
+    الشجرة مش دايمًا بتعرض الشريط (أربع dumps ورا بعض رجعوا من غير التسميات، والـdump
+    اللي اتكتب بعدهم بثانية كان فيه الخمسة) — فالمكان بيتحسب من هندسة الحباية، **مش من
+    عرض الشاشة**. الرقم القديم (`TAB_INSET_FRAC` من 768px) كان صح على شريط ممتد، وده مش
+    اللي التطبيق بيرسمه.
     """
+    cells = _tab_cells(label)
+    if not cells:
+        return None
+    xs, cy = cells
+    spec = CFG.get("bottomNavSpec")
+    return (xs[spec.index(label)], cy)
+
+
+def tab_geometry_old(label):
+    """الحساب القديم (شريط بعرض الشاشة) — بيفضل كاحتمال أخير، مش كأساس."""
     spec = CFG.get("bottomNavSpec") or []
     if label not in spec:
         return None
@@ -1175,99 +1252,155 @@ def tab_geometry(label):
     w, hh = screen_width(), screen_height()
     inset = int(w * TAB_INSET_FRAC)
     cell = (w - 2 * inset) / float(n)
-    cx = int(w - inset - cell * (i + 0.5))   # RTL: the spec's first tab is the rightmost
+    cx = int(w - inset - cell * (i + 0.5))
     band = CFG.get("navBand") or [0.88, 0.97]
     cy = int(hh * (band[0] + band[1]) / 2.0)
     return (cx, cy)
 
 
-def go_tab(label, timeout=12.0):
-    """Tap a bottom-nav label, choosing the lowest match (the nav bar sits at the bottom).
+def tab_landed(label, want=None, xml=None):
+    """هل الضغطة فتحت التاب المطلوب فعلًا؟
 
-    The old version waited for the label to be on screen and called that success — but the label
-    is the nav bar itself, so it was true before the tap and after it. A tab that never changed
-    the screen came back as a clean pass and the next check failed on a screen it never reached.
-    Now the screen has to actually change, and a tap that changes nothing is a refusal that says
-    what was on screen.
+    ده قلب الإصلاح: `go_tab` القديمة كانت بتقول «التاب اتفتح» بمجرد إن الشاشة اتغيّرت
+    (`screen_key() != before`). دوسة وقعت على تاب تاني — أو على المحتوى — بتغيّر الشاشة
+    برضه، فالخطوة «بتنجح»، والفحص اللي بعدها بيدوّر على عنصره في شاشة غلط ويقول «مش
+    موجودة». على api34 الشريط ظاهر في الشجرة فالدوسة بتقع صح، وعلى api29/api30 لأ — وده
+    اللي خلّى **كل فحص بيبدأ بـ`pre: tab:`** أحمر هناك وكل اللي من غيرها أخضر.
+
+    الإثبات من الشاشة نفسها، مش من إن «حاجة اتغيّرت»:
+      ١. `selected="true"` على عقدة التاب — التطبيق نفسه بيقول أي تاب مفعّل (parse
+         بيقراها من الشجرة).
+      ٢. علامة الصفحة (`tabMarkers` في paths.json) — نص موجود في الصفحة دي بس.
+      ٣. العنصر اللي الفحص نفسه جاي يدوس عليه (`want`).
     """
-    if not find(ui(), label):
-        dismiss_system_dialogs()
-    hits = find(ui(), label)
-    tries = 0
-    while not hits and tries < 3:
-        tries += 1
+    xml = xml if xml is not None else ui()
+    nodes, _ = parse(xml)
+    for n in nodes:
+        if n.get("selected") == "true" and label in ((n.get("text") or "") + " " + (n.get("content-desc") or "")):
+            return True, "التطبيق معلّم على «%s» selected=true" % label
+    t = texts(xml)
+
+    def has(s):
+        return any(s in x for x in t)
+
+    for mk in ((CFG.get("tabMarkers") or {}).get(label) or []):
+        if has(mk):
+            return True, "علامة الصفحة «%s» موجودة" % mk
+    spec = CFG.get("bottomNavSpec") or []
+    if want and want not in spec and has(want):
+        return True, "«%s» اللي الفحص جاي يدوس عليه موجود" % want
+    return False, " | ".join(t[:12])[:240]
+
+
+def landed_tab(xml=None):
+    """أي تاب إحنا واقفين عليه فعلًا؟ من علامة الصفحة اللي على الشاشة."""
+    xml = xml if xml is not None else ui()
+    t = texts(xml)
+    for lab in (CFG.get("bottomNavSpec") or []):
+        for mk in ((CFG.get("tabMarkers") or {}).get(lab) or []):
+            if any(mk in x for x in t):
+                return lab
+    return None
+
+
+def go_tab(label, timeout=12.0, want=None):
+    """Tap a bottom-nav tab, and prove the tap opened **that** tab.
+
+    القديمة كانت بتوقف عند أول دوسة بتغيّر الشاشة وخلاص. على api29/api30 الشريط مش
+    ظاهر في الشجرة، فالدوسة بتتحسب بالحساب — ولما تقع على تاب تاني (أو على المحتوى)
+    الشاشة بتتغيّر و«التاب اتفتح» بتطلع كذبة، وكل فحص بيبدأ بـ`pre: tab:` بيفشل على
+    شاشة هو مش قاصدها. هنا كل نقطة بتتجرّب لازم تثبت نفسها (`tab_landed`)، ولو ما
+    أثبتتش بنكمّل على النقطة اللي بعدها، والرسالة الأخيرة بتقول كل نقطة اتضربت
+    والشاشة اللي كنا واقفين عليها.
+
+    `want` = العنصر اللي الفحص جاي يدوس عليه؛ وجوده على الشاشة دليل إن التاب صح.
+    """
+    spec = CFG.get("bottomNavSpec") or []
+    if label not in spec:
+        return False, "«%s» مش من تابات المواصفة (%s)" % (label, " · ".join(spec))
+
+    front, why_front = ensure_app_foreground("before tab «%s»" % label)
+    if not front:
+        return False, why_front
+
+    hits = []
+    for attempt in range(5):
+        hits = tappable(find(ui(), label))
+        if hits:
+            break
+        if attempt == 0:
+            dismiss_system_dialogs()
+        print("TAB-RETRY label=%s try=%d hits=%d" % (label, attempt + 1, len(hits)), flush=True)
         time.sleep(0.8)
-        hits = find(ui(), label)
-        print("TAB-RETRY label=%s try=%d hits=%d" % (label, tries, len(hits)), flush=True)
-    if not hits:
-        g = tab_geometry(label)
-        if not g:
-            return False, ("label %s not on screen after %d dumps, and it is not one of the "
-                           "spec's tabs so there is no geometry to tap" % (label, tries + 1))
-        print("TAB-NOT-IN-TREE label=%s dumps=%d — the bar is drawn but the accessibility tree "
-              "does not expose it; tapping its measured place instead" % (label, tries + 1),
-              flush=True)
-        print("TAB-GEOMETRY label=%s x=%d y=%d why=not-in-tree-after-%d-dumps"
-              % (label, g[0], g[1], tries + 1), flush=True)
-        hits = [{"tap": (g[0], g[1]), "synthetic": True, "text": label,
-                 "bounds": [g[0], g[1], g[0], g[1]]}]
-    before = screen_key()
-    h0 = max(tappable(find(ui(), label)) or tappable(hits), key=lambda x: x["tap"][1])
-    # شريط التنقل على API 30 بيرجع بحجم صفر، فالمكان بيتحسب بالحساب. لو المكان غلط،
-    # الضغطة بتروح على المحتوى والشاشة مبتتغيرش — والفحص كان بيقول "مش شغال" من غير
-    # ما يقول ضرب فين. دلوقتي بنجرّب سلم راسي حوالين المكان، وبنكتب كل نقطة اتضربت.
-    hh = screen_height()
-    # **السلم بقى جوّه الشريط مش حواليه**: على الشاشات الضيقة (768×1280) التاب اتضرب
-    # على y=1156 والنص نفسه عند [1160..1190] — الدوسة وقعت فوق الشريط بسنة بكسل،
-    # فالشاشة ماتغيّرتش والفحص قال «مش على الشاشة» والتطبيق سليم (53006680014:
-    # C10 وC25 على api29، C11 على api34-small/small-card/font2). فبنجرّب من أعمق
-    # نقطة في الشريط وطلوعًا، وأول نقطة بتغيّر الشاشة هي اللي بتتحسب.
-    _vb = visible_rect()
-    # أعمق نقطة = آخر نقطة التطبيق بيرسم فيها، مش آخر نقطة في الشاشة.
-    # `visible_rect()` بتفترض شريط نطام 24dp؛ على جهاز بزرار (الشريط 132px)
-    # الحد ده بيطلع 2258 — ومركز زرار Home 2263، فأول دوسة في السلم
-    # كانت بتطلع التطبيق للخلفية و`screen_key() != before` كان بيعتبرها «التاب اتداس».
-    _app_bottom = _LAST_ROOT.get("bottom") or _vb[3]
-    _deep = max(0, min(_vb[3], _app_bottom) - int(round(6 * _density_dpi() / 160.0)))
-    _step = int(round(12 * _density_dpi() / 160.0))
-    offsets = (0, -_step, -2 * _step, _step) if h0.get("synthetic") else (0, 0)
-    deep_ys = (_deep, _deep - _step, _deep - 2 * _step)
+
     ime_before = ime_shown()
     if ime_before:
         close_ime()
         time.sleep(0.6)
-    tried = []
-    candidates = [(None, y) for y in deep_ys]
-    for dy in offsets:
-        _th = tappable(find(ui(), label)) or tappable(hits)
-        if not _th:
-            return False, "NO-TAPPABLE-HIT «%s»" % label
-        h = max(_th, key=lambda x: x["tap"][1])
-        candidates.append((h["tap"][0], h["tap"][1] + dy))
-    seen = set()
-    for cx, cy in candidates:
-        _th = tappable(find(ui(), label)) or tappable(hits)
-        if not _th:
-            return False, "NO-TAPPABLE-HIT «%s»" % label
-        h = max(_th, key=lambda x: x["tap"][1])
-        x = h["tap"][0] if cx is None else cx
-        y = cy
+    before = screen_key()
+    d = _density_dpi() / 160.0
+    step = int(round(12 * d))
+
+    candidates = []
+    if hits:
+        h = max(hits, key=lambda x: x["tap"][1])
+        candidates.append((h["tap"][0], h["tap"][1], "label-node"))
+    cells = _tab_cells(label)
+    if cells:
+        xs, cy = cells
+        i = spec.index(label)
+        for dy in (0, -step, step, -2 * step, 2 * step):
+            candidates.append((xs[i], cy + dy, "pill"))
+        cell = int(round((xs[1] - xs[0]) if len(xs) > 1 else 0))
+        # الوضع المصغّر بيوسّع عمود التاب النشط، فمركز الخانة بيتزح — الجيران بيتجرّبوا
+        for dx in (-cell, cell, -cell // 2, cell // 2):
+            candidates.append((xs[i] + dx, cy, "pill-neighbour"))
+    old = tab_geometry_old(label)
+    if old:
+        for dy in (0, -step, step):
+            candidates.append((old[0], old[1] + dy, "old-geometry"))
+
+    tried, seen = [], set()
+    # `while` مش `for`: الدوسة الغلط بتضيف نقطة مصحَّحة على الطاير (learned-shift)،
+    # و`for` على نسخة مقطوعة كان بيقفل الباب على أي تصحيح بعد أول لفة.
+    qi = 0
+    while qi < len(candidates) and len(tried) < 14:
+        x, y, why = candidates[qi]
+        qi += 1
         if (x, y) in seen:
             continue
         seen.add((x, y))
-        tried.append((x, y))
+        tried.append((x, y, why))
         tap(x, y)
-        ok, ms, _ = wait_text([label], timeout)
-        time.sleep(0.9)
-        if screen_key() != before:
-            return True, "tab %s tapped at (%d,%d) in %d ms" % (label, x, y, ms)
-        dismiss_system_dialogs()
-    return False, ("tapping «%s» changed nothing at %s (keyboard up before the tap: %s, placed by "
-                   "arithmetic: %s) — a silent click, so the tab was never reached. On screen: %s"
-                   % (label, ", ".join("(%d,%d)" % t for t in tried[:5]),
-                      "yes" if ime_before else "no", "yes" if h0.get("synthetic") else "no",
-                      " | ".join(texts(ui())[:10])[:300]))
-
+        _ok, ms, _xml = wait_text([label], min(timeout, 6.0))
+        time.sleep(0.7)
+        landed, evidence = tab_landed(label, want)
+        print("TAB-AT label=%s at=(%d,%d) by=%s landed=%s evidence=%s"
+              % (label, x, y, why, landed, evidence), flush=True)
+        if landed:
+            return True, ("tab %s opened at (%d,%d) by %s in %d ms — %s"
+                          % (label, x, y, why, ms, evidence))
+        # وقعنا على تاب تاني؟ الشاشة بتقول أي تاب، فنعرف اتجاه الغلط ونصحّحه بنقلة واحدة
+        # بدل ما نجرّب نقاط على العميان (الشريط في الوضع المصغّر بيوسّع العمود النشط).
+        got = landed_tab()
+        if got and got in spec and cells:
+            want_i, got_i = spec.index(label), spec.index(got)
+            cell_px = int(round((xs[1] - xs[0]) if len(xs) > 1 else 0))
+            dx = (got_i - want_i) * cell_px
+            if dx:
+                candidates.append((x + dx, y, "learned-shift from %s" % got))
+        # دوسة في المحتوى ممكن تفتح شاشة تانية (ملف مريض، حجز) والشريط يختفي:
+        # رجوع واحد زي الإصبع، وبعدها نكمّل من نقطة تانية.
+        if not find(ui(), label):
+            sh("input", "keyevent", "KEYCODE_BACK")
+            time.sleep(0.8)
+    return False, ("tapping «%s» never opened it: %d point(s) tried (%s); the screen after the "
+                   "last one had: %s (keyboard up before the tap: %s, bar labels in the tree: %s)"
+                   % (label, len(tried),
+                      ", ".join("(%d,%d)/%s" % t for t in tried[:6]),
+                      " | ".join(texts(ui())[:10])[:240],
+                      "yes" if ime_before else "no",
+                      "yes" if hits else "no"))
 
 def open_app_from_launcher(label, tries=3):
     """Real tap on the app icon: home, then the app drawer, then the icon.
@@ -1623,9 +1756,16 @@ def run_path(cfg, phase, round_no):
         except Exception:
             pass
 
+    front, why_front = ensure_app_foreground("before %s" % cid)
+    if not front:
+        shot(os.path.join(d, "shot_not_in_front.png"))
+        finish()
+        check(cid, cfg["name"], "FAIL", why_front, d)
+        return
+
     for pre in cfg.get("pre", []):
         if pre.startswith("tab:"):
-            ok, why = go_tab(pre[4:])
+            ok, why = go_tab(pre[4:], want=cfg.get("tap"))
             if not ok:
                 finish()
                 check(cid, cfg["name"], "FAIL", "pre-step failed: %s" % why, d)
