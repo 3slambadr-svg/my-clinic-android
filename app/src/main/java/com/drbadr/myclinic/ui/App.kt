@@ -1714,11 +1714,15 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                             this@drawWithContent.drawContent()
                         }
                     },
-                    // ٠.٧٨ مش ٠.٩٠: اللوح كان أبيض مصمت — الزجاج لازم يبان اللي وراه
-                    // مصنفر مش شفاف: ٠.٩٧ — على ٠.٩ كان الكلام اللي ورا اللوح بيتقرا
-                    // («أهلاً د. محمود» كانت بتتقرا من جوه الدرج) وده مش زجاج، ده شباك.
-                    // اللون لسه بيبان من ورا، والكلام لأ.
-                    drawerContainerColor = LocalPalette.current.surface.compositeOver(LocalPalette.current.bg).copy(alpha = 0.97f),
+                    // **سطح الثيم زي ما هو، من غير أي استبدال للشفافية.**
+                    //
+                    // الدرج كان `surface.copy(alpha = 0.97f)` — و`copy(alpha=)` **بتستبدل**
+                    // الشفافية، وسطح الزجاجي الغامق أبيض ٩٪، فالقايمة كانت بتطلع **أبيض
+                    // مصمت** والنص عليها أبيض (صورة الدكتور). وبعد كده `compositeOver(bg)`
+                    // صلّحت القراية بس خلّت اللوح مصمت — والدكتور طلب القايمة تبقى **زجاج
+                    // زي التطبيق**. فالسطح دلوقتي هو سطح الثيم بشفافيته: الزجاجي بيبان
+                    // وراه مصنفر، والباقي (سطوحهم مصمتة أصلاً) زي ما هم.
+                    drawerContainerColor = LocalPalette.current.surface,
                     drawerShape = androidx.compose.foundation.shape.RoundedCornerShape(
                         topEnd = 26.dp, bottomEnd = 26.dp
                     )
