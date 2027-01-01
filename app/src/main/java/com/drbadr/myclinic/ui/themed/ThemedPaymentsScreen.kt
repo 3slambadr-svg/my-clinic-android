@@ -101,10 +101,7 @@ import com.drbadr.myclinic.ui.writeLabel
 import com.drbadr.myclinic.ui.writeStateOf
 import java.time.Instant
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-import com.drbadr.myclinic.core.PeriodTotals
 
 /**
  * «المدفوعات» بالشكل الجديد — ملف واحد، والشاشة الحالية مالمساهاش.
@@ -386,23 +383,10 @@ fun ThemedPaymentsScreen(
     val ready = state.repo.isReady()
     val failed = state.repo.loadError()
     val couldNotRead = state.repo.couldNotRead()
-    // **الحسبة الكبيرة بره الـmain thread** (٢/١، بعد ما «سجل الأخطاء» رجع فاضي فطلع
-    // إن العطل تعليق مش استثناء): `collectedOn` + `collectedThisMonth` كانوا بيلفّوا على
-    // كل زيارات ودفعات ومصروفات العيادة **مرتين** جوه الرسمة، و`piasters` بتعمل
-    // `BigDecimal` لكل مبلغ. دلوقتي: نسخة من القوائم على الـmain (رخيصة)، والحساب لفة
-    // واحدة على `Dispatchers.Default`. الشاشة تقول «…» لحد ما تجهز.
-    var totals by remember(state.revision, refresh) { mutableStateOf<Pair<PeriodTotals, PeriodTotals>?>(null) }
-    LaunchedEffect(state.revision, refresh, ready) {
-        if (!ready) return@LaunchedEffect
-        val visits = state.repo.visits()
-        val payments = state.repo.payments()
-        val expenses = state.repo.expenses()
-        totals = withContext(Dispatchers.Default) {
-            money.dayAndMonthTotals(visits, payments, expenses, today)
-        }
-    }
-    val todayTotals = totals?.first
-    val monthTotals = totals?.second
+    // **الأرقام من الملخص الواحد** (٢/١): نفس الحساب اللي الرئيسية والحسابات بيقراوه،
+    // محسوب مرة واحدة لكل تغيير بره الـmain thread. الشاشة تقول «…» لحد ما يجهز.
+    val todayTotals = state.moneySummary?.today
+    val monthTotals = state.moneySummary?.month
     // **خريطة مرضى مرة واحدة، مش بحث لكل دفعة** (١/١، عطل «المدفوعات»):
     // `repo.patient(id)` = `patientList.firstOrNull { it.id == id }` — **لفة كاملة على
     // كل المرضى لكل نداء**. الشاشة كانت بتناديها **مرة لكل دفعة**، يعني

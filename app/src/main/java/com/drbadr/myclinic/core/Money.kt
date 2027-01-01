@@ -840,6 +840,32 @@ class Money(private val repo: ClinicRepo) {
      * نفس قواعد [periodTotals] بالحرف: الملغاة مش فلوس، والصفر مش دفعة، والزيارة في
      * تاريخها والدفعة في تاريخها والمصروف في تاريخه.
      */
+    /**
+     * **ملخص واحد لكل أرقام الفلوس** (٢/١): صفوف الحسابات + إجمالي المديونيات +
+     * مديونيات المتابعات + تحصيل النهاردة والشهر + المتأخرين، في **لفة واحدة** على
+     * المرضى والزيارات والدفعات والمصروفات. كل حقل متساوي بالحرف مع الدالة القديمة
+     * اللي كان بيستخدمها (`rows` · `totalDebt` · `debtInFollowUp` · `collectedOn` ·
+     * `collectedThisMonth` · `overdueRows`) — و`MoneySummaryTest` بيقيس ده.
+     *
+     * بيتنادى على [SnapshotRepo] من `Dispatchers.Default`، مش على المستودع الحقيقي.
+     */
+    fun summary(today: LocalDate = LocalDate.now()): MoneySummary {
+        val rows = rows(today)
+        var debt = 0L
+        var inFollowUp = 0L
+        for (r in rows) {
+            debt += r.debt
+            if (r.openFollowUp && r.balance > 0L) inFollowUp += r.balance
+        }
+        val (day, month) = dayAndMonthTotals(
+            repo.visits(), repo.payments(), repo.expenses(), today
+        )
+        val limit = overdueThreshold()
+        val overdue = rows.filter { it.debt > 0L && it.overdueDays >= limit }
+            .sortedWith(compareByDescending<AccountRow> { it.debt }.thenBy { it.overdueDays })
+        return MoneySummary(rows, debt, inFollowUp, day, month, overdue)
+    }
+
     fun dayAndMonthTotals(
         visits: List<Visit>,
         payments: List<Payment>,

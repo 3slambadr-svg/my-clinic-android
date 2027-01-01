@@ -267,6 +267,32 @@ class AppState(
         private set
 
     /**
+     * **ملخص الفلوس: رقم واحد لكل الشاشات** (٢/١). بيتحسب في الخلفية على
+     * [com.drbadr.myclinic.core.SnapshotRepo] بمفتاح [revision] — يعني **مرة واحدة
+     * لكل تغيير**، مش أربع لفات جوه كل رسمة على الـmain thread. `null` = لسه بيتحسب،
+     * والشاشة بتقول «…».
+     */
+    var moneySummary by mutableStateOf<com.drbadr.myclinic.core.MoneySummary?>(null)
+        private set
+
+    /** آخر `revision` اتجاله ملخص — عشان شاشتين مايحسبوش نفس الحاجة في نفس اللحظة. */
+    private var summaryRevision = Int.MIN_VALUE
+
+    suspend fun loadMoneySummary(today: java.time.LocalDate) {
+        val rev = revision
+        if (rev == summaryRevision) return
+        summaryRevision = rev
+        // النسخة على الـmain: قوايم المستودع `mutableListOf` مش thread-safe، فقراءتها من
+        // ثريد تاني وسَط تحديث من السحابة كانت هتفتح عطل جديد. الحساب كله بعدها بره الـmain.
+        val snap = com.drbadr.myclinic.core.SnapshotRepo(repo)
+        val fresh = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            com.drbadr.myclinic.core.Money(snap).summary(today)
+        }
+        // لو حصل تغيير وهو بيحسب، النتيجة دي قديمة — سيبها للنداء الجاي.
+        if (rev == revision) moneySummary = fresh else summaryRevision = Int.MIN_VALUE
+    }
+
+    /**
      * سكوب للحاجات اللي مالهاش علاقة بعمر الشاشة — زي مسح كاش السحابة وقت الخروج
      * (`Cloud.wipeLocalCache` suspend). مش `GlobalScope` ومش Thread خام.
      */
@@ -1404,6 +1430,10 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     // الـComposition بتتبني تاني واللوحة بتتغيّر معاها — مش محتاج يقفله ويفتحه.
     val dark = state.darkFor(systemDark)
     SideEffect { state.systemDark = systemDark }
+    // **ملخص الفلوس مرة واحدة لكل تغيير، بره الـmain thread** (٢/١): الرئيسية والحسابات
+    // والمدفوعات كانوا بيلفّوا على كل تاريخ العيادة أربع مرات جوه الرسمة قبل أول فريم.
+    val moneyToday = rememberToday()
+    LaunchedEffect(state.revision, state.repo) { state.loadMoneySummary(moneyToday) }
     // أيقونات شريط الحالة والتنقل تتبع الوضع (نهار = غامقة، ليل = فاتحة) وبتتحدّث
     // مع تغييره والتطبيق مفتوح — على أندرويد 15 دي الحاجة الوحيدة اللي بتحدد إذا
     // كان الشريط مقروء، لأن ألوانه بقت متجاهلة.

@@ -92,12 +92,16 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
     val failed = state.repo.loadError()
     val couldNotRead = state.repo.couldNotRead()
     var deleteToday by remember { mutableStateOf<String?>(null) }
-    val rows = remember(state.revision, refresh, ready) { if (ready) money.rows(today) else emptyList() }
+    // **كل الأرقام من الملخص الواحد** (٢/١): `rows(today)` كانت بتلف على كل مريض وكل
+    // حركة لكل واحد جوه الرسمة، و`totalDebt` و`debtInFollowUp` بيعيدوا نفس اللفة كلها.
+    val summary = state.moneySummary
+    val rows = remember(summary, ready) { if (ready) summary?.rows ?: emptyList() else emptyList() }
     val debts = remember(rows) { rows.filter { it.debt > 0L } }
     val overdue = remember(rows) { rows.filter { it.debt > 0L && it.overdueDays >= money.overdueThreshold() } }
-    val totalDebt = remember(rows) { money.totalDebt(today) }
-    val inFollowUp = remember(rows) { money.debtInFollowUp(today) }
-    val todayTotal = remember(rows) { money.collectedOn(today) }
+    val inFollowUp = summary?.debtInFollowUp ?: 0L
+    val totalDebtText = summary?.let { amountPart(money, it.totalDebt) } ?: "…"
+    val todayCollectedText = summary?.let { amountPart(money, it.today.collected) } ?: "…"
+    val todayPaymentsText = summary?.let { Ar.payments(it.today.payments) } ?: "…"
     val todaysPayments = remember(state.revision, refresh) {
         state.repo.patients()
             .flatMap { p -> state.repo.paymentsOf(p.id).map { p to it } }
@@ -164,7 +168,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("إجمالي النهاردة:", style = MaterialTheme.typography.titleMedium)
-                        MoneyText(money, todayTotal.collected, MaterialTheme.colorScheme.primary)
+                        if (summary != null) MoneyText(money, summary.today.collected, MaterialTheme.colorScheme.primary) else Text("…", style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -195,7 +199,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                 ) {
                     StatTile(
                         label = "إجمالي المديونيات",
-                        value = amountPart(money, totalDebt),
+                        value = totalDebtText,
                         unit = " ج.م",
                         hint = Ar.debtors(debts.size) + (if (inFollowUp > 0L) " · ${money.text(inFollowUp)} في المتابعة" else ""),
                         tint = MaterialTheme.colorScheme.errorContainer,
@@ -215,9 +219,9 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                     )
                     StatTile(
                         label = "المحصل النهاردة",
-                        value = amountPart(money, todayTotal.collected),
+                        value = todayCollectedText,
                         unit = " ج.م",
-                        hint = Ar.payments(todayTotal.payments),
+                        hint = todayPaymentsText,
                         tint = MaterialTheme.colorScheme.primaryContainer,
                         ink = MaterialTheme.colorScheme.onPrimaryContainer,
                         border = MaterialTheme.colorScheme.primary,
@@ -231,7 +235,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                 ) {
                     StatTile(
                         label = "إجمالي المديونيات",
-                        value = amountPart(money, totalDebt),
+                        value = totalDebtText,
                         unit = " ج.م",
                         hint = Ar.debtors(debts.size) + (if (inFollowUp > 0L) " · ${money.text(inFollowUp)} في المتابعة" else ""),
                         tint = MaterialTheme.colorScheme.errorContainer,
@@ -255,9 +259,9 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                         // الرقم اللي الدكتور بيقراه كل يوم هو اللي اتقبض النهاردة، وشهر
                         // لسه في أوله بيقرا رقم غير اللي هو شايفه في إيده.
                         label = "المحصل النهاردة",
-                        value = amountPart(money, todayTotal.collected),
+                        value = todayCollectedText,
                         unit = " ج.م",
-                        hint = Ar.payments(todayTotal.payments),
+                        hint = todayPaymentsText,
                         tint = MaterialTheme.colorScheme.primaryContainer,
                         ink = MaterialTheme.colorScheme.onPrimaryContainer,
                         border = MaterialTheme.colorScheme.primary,

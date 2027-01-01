@@ -264,7 +264,9 @@ fun HomeScreen(state: AppState) {
     }
     // نفس رقم «إجمالي المديونيات» في الحسابات، من نفس الدالة.
     val money = Money(state.repo)
-    val debts = money.totalDebt()
+    // **الأرقام من الملخص الواحد** (٢/١): `totalDebt()` كانت بتلف على كل مريض وكل
+    // زيارة ودفعة لكل واحد جوه الرسمة، والرئيسية كانت بتعيد اللفة ٤ مرات.
+    val debts = state.moneySummary?.totalDebt
     // **مرة واحدة لكل تحديث، مش كل رسمة** (١/١): كانت بتلف على كل المرضى وتقرا
     // دفعات كل واحد في **كل recomposition** (مش جوه `remember`) — ودي كانت أغلى
     // حاجة في الرئيسية.
@@ -276,13 +278,13 @@ fun HomeScreen(state: AppState) {
     // التحصيل من `Money` (قروش) مش مجموع Double في الشاشة: ١٫٠٠٥ كانت بتتعرض «١ ج.م» هنا
     // و«١٫٠١ ج.م» في شاشة المدفوعات (SPEC 5.1).
     // نفس الدالة اللي شارة المحفظة في الهيدر بتنادي عليها — رقم واحد مش رقمين.
-    val income = money.collectedToday(today)
+    val income = state.moneySummary?.today?.collected
     // مديونيات المتابعات: أرصدة المرضى اللي لسه في متابعة — بتظهر هنا بس،
     // لأن المريض اللي في متابعة مش مديون لحد ما متابعته تتشال (قاعدة الصفحة).
     // مديونيات المتابعات من `Money.debtInFollowUp` — نفس الرقم اللي في شاشة الحسابات.
     // الحساب القديم كان `repo.balance` اللي بيرجّع صفر لأي مريض في متابعة، فالكارت
     // اللي الدكتور طلبه ماكانش بيظهر أبدًا.
-    val followUpDebt = money.debtInFollowUp(today)
+    val followUpDebt = state.moneySummary?.debtInFollowUp
     val p = LocalPalette.current
     // فلوس الرئيسية: «محصّل النهاردة» دخل، فبيفضل على «الحسابات» بس. الأرصدة
     // والمديونيات بتتعرض للي عنده «الحسابات» أو «شوف الأسعار والأرصدة».
@@ -501,7 +503,7 @@ fun HomeScreen(state: AppState) {
         if (canMoney || canSeeMoney) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             // محصّل النهاردة دايمًا OK_WEAK بإطار OK — حتى لو صفر — زي الصفحة.
             if (canMoney) HomeTile(
-                Modifier.weight(1f), "محصّل النهاردة", money.text(income),
+                Modifier.weight(1f), "محصّل النهاردة", income?.let { money.text(it) } ?: "…",
                 hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else Ar.payments(paymentsToday.size),
                 // **أكسنت الثيم مش أخضر الحالة** (قرار الأب ١/١): الكارت ده أبرز كارت في
                 // الرئيسية، ولما يفضل أخضر في كل ثيم بيخلّي الثيم يبان لون واحد. المعنى
@@ -509,18 +511,18 @@ fun HomeScreen(state: AppState) {
                 tint = p.primaryWeak, stroke = p.primary, onClick = { state.open(Route.AccountsToday) }
             )
             if (canSeeMoney) HomeTile(
-                Modifier.weight(1f), "إجمالي المديونيات", money.text(debts),
-                hint = if (debts > 0L) Ar.debtors(money.rows(today).count { it.debt > 0L }) else null,
-                tint = if (debts > 0L) p.dangerWeak else null,
-                stroke = if (debts > 0L) p.danger else p.line,
+                Modifier.weight(1f), "إجمالي المديونيات", debts?.let { money.text(it) } ?: "…",
+                hint = if ((debts ?: 0L) > 0L) Ar.debtors(state.moneySummary?.rows?.count { it.debt > 0L } ?: 0) else null,
+                tint = if ((debts ?: 0L) > 0L) p.dangerWeak else null,
+                stroke = if ((debts ?: 0L) > 0L) p.danger else p.line,
                 onClick = { state.open(Route.Accounts) }
             )
         }
 
         // ---- كارت الدهبي: مديونيات المتابعات
-        if (canSeeMoney && followUpDebt > 0L) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
+        if (canSeeMoney && (followUpDebt ?: 0L) > 0L) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
             Text("إجمالي مديونيات المتابعات", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = p.text))
-            Text(money.text(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
+            Text(followUpDebt?.let { money.text(it) } ?: "…", style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
             // السطر اللي تحت («٢ مرضى في المتابعة · بتتحسب…») اتشال بطلب الدكتور:
             // «شيلها ملهاش لزمة». الإجمالي نفسه فضل زي ما هو.
         }
@@ -906,7 +908,8 @@ fun HomeScreen(state: AppState) {
         // كان بيقول حاجة غير اللي تحته.
         val overdueLimit = money.overdueThreshold()
         val overdueRows = if (canSeeMoney) {
-            money.rows().filter { it.debt > 0L && it.overdueDays >= overdueLimit }
+            (state.moneySummary?.rows ?: emptyList())
+                .filter { it.debt > 0L && it.overdueDays >= overdueLimit }
                 .sortedByDescending { it.debt }
         } else emptyList()
         if (canSeeMoney && overdueRows.isNotEmpty()) ClinicCard {

@@ -160,12 +160,16 @@ private fun AccountsBody(state: AppState, look: Look, todayMode: Boolean, stacke
     val ready = state.repo.isReady()
     val failed = state.repo.loadError()
     val couldNotRead = state.repo.couldNotRead()
-    val rows = remember(state.revision, refresh, ready) { if (ready) money.rows(today) else emptyList() }
+    // **كل الأرقام من الملخص الواحد** (٢/١): `rows(today)` كانت بتلف على كل مريض وكل
+    // حركة لكل واحد جوه الرسمة، و`totalDebt` و`debtInFollowUp` بيعيدوا نفس اللفة كلها.
+    val summary = state.moneySummary
+    val rows = remember(summary, ready) { if (ready) summary?.rows ?: emptyList() else emptyList() }
     val debts = remember(rows) { rows.filter { it.debt > 0L } }
     val overdue = remember(rows) { rows.filter { it.debt > 0L && it.overdueDays >= money.overdueThreshold() } }
-    val totalDebt = remember(rows) { money.totalDebt(today) }
-    val inFollowUp = remember(rows) { money.debtInFollowUp(today) }
-    val todayTotal = remember(rows) { money.collectedOn(today) }
+    val inFollowUp = summary?.debtInFollowUp ?: 0L
+    val totalDebtText = summary?.let { amountPart(money, it.totalDebt) } ?: "…"
+    val todayCollectedText = summary?.let { amountPart(money, it.today.collected) } ?: "…"
+    val todayPaymentsText = summary?.let { Ar.payments(it.today.payments) } ?: "…"
     val todaysPayments = remember(state.revision, refresh) {
         state.repo.patients()
             .flatMap { patient -> state.repo.paymentsOf(patient.id).map { patient to it } }
@@ -251,7 +255,7 @@ private fun AccountsBody(state: AppState, look: Look, todayMode: Boolean, stacke
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("إجمالي النهاردة:", fontSize = T.title, fontWeight = FontWeight.Bold, color = look.p.text)
-                            Amount(look, money.text(todayTotal.collected), T.moneyBig, look.p.accent)
+                            Amount(look, summary?.let { money.text(it.today.collected) } ?: "…", T.moneyBig, look.p.accent)
                         }
                     }
                 }
@@ -270,7 +274,7 @@ private fun AccountsBody(state: AppState, look: Look, todayMode: Boolean, stacke
                     StatTile(
                         look,
                         label = "إجمالي المديونيات",
-                        value = amountPart(money, totalDebt),
+                        value = totalDebtText,
                         unit = " ج.م",
                         hint = debtHint,
                         tint = look.p.dangerWeak,
@@ -292,9 +296,9 @@ private fun AccountsBody(state: AppState, look: Look, todayMode: Boolean, stacke
                     StatTile(
                         look,
                         label = "المحصل النهاردة",
-                        value = amountPart(money, todayTotal.collected),
+                        value = todayCollectedText,
                         unit = " ج.م",
-                        hint = Ar.payments(todayTotal.payments),
+                        hint = todayPaymentsText,
                         tint = look.p.okWeak,
                         ink = look.p.ok,
                         line = look.p.ok.copy(alpha = 0.42f),
@@ -309,7 +313,7 @@ private fun AccountsBody(state: AppState, look: Look, todayMode: Boolean, stacke
                     StatTile(
                         look,
                         label = "إجمالي المديونيات",
-                        value = amountPart(money, totalDebt),
+                        value = totalDebtText,
                         unit = " ج.م",
                         hint = debtHint,
                         tint = look.p.dangerWeak,
@@ -331,9 +335,9 @@ private fun AccountsBody(state: AppState, look: Look, todayMode: Boolean, stacke
                     StatTile(
                         look,
                         label = "المحصل النهاردة",
-                        value = amountPart(money, todayTotal.collected),
+                        value = todayCollectedText,
                         unit = " ج.م",
-                        hint = Ar.payments(todayTotal.payments),
+                        hint = todayPaymentsText,
                         tint = look.p.okWeak,
                         ink = look.p.ok,
                         line = look.p.ok.copy(alpha = 0.42f),
