@@ -86,7 +86,6 @@ class SkinCatalogTest {
     fun shapesArePositive() {
         Skins.ALL.forEach { s ->
             assertTrue(s.id, s.shapes.card.value > 0f)
-            assertTrue(s.id, s.shapes.button.value > 0f)
             assertTrue(s.id, s.shapes.bar.value > 0f)
             assertTrue(s.id, s.shapes.borderWidth.value > 0f)
         }

@@ -64,10 +64,7 @@ class ThemesContractTest {
 
         // أرقام الشكل — نفس أرقام التطبيق الحالية.
         assertEquals("نصف قطر الكارت", 16f, d.shapes.card.value, 0.01f)
-        assertEquals("نصف قطر الزرار", 12f, d.shapes.button.value, 0.01f)
         assertEquals("نصف قطر الشيبس", 10f, d.shapes.chip.value, 0.01f)
-        assertEquals("نصف قطر الأيقونة", 10f, d.shapes.icon.value, 0.01f)
-        assertEquals("نصف قطر الحوار", 22f, d.shapes.sheet.value, 0.01f)
         assertEquals("نصف قطر الشريط", 25f, d.shapes.bar.value, 0.01f)
         assertEquals("نصف قطر علامة الشريط", 22f, d.shapes.barItem.value, 0.01f)
         assertEquals("سُمك الحد", 1f, d.shapes.borderWidth.value, 0.01f)
@@ -230,18 +227,42 @@ class ThemesContractTest {
     }
 
     /**
+     * كل ثيم بيمشي على قواعد الحركة نفسها اللي `MotionTest` بيقيسها.
+     *
+     * القاعدة هنا مش أرقام الثيم، القاعدة هي `Motion.violations` — يعني لو ثيم جديد
+     * طلب انزلاق على شاشة فيها فلوس، أو ألفا تحت حد الظهور، الاختبار ده هو اللي
+     * بيقولها بدل ما الحركة تعدّي وهي مكسورة.
+     */
+    @Test
+    fun everySkinRespectsTheMotionRules() {
+        val targets = listOf(
+            ScreenKind.HOME,
+            ScreenKind.PATIENT_FILE,
+            ScreenKind.ACCOUNTS,
+            ScreenKind.PAYMENTS,
+            ScreenKind.OTHER
+        )
+        Skins.ALL.forEach { s ->
+            targets.forEach { to ->
+                val m = Motion.plan(ScreenKind.HOME, to, motion = s.motion)
+                val bad = Motion.violations(m, to)
+                assertEquals("الثيم «${s.id}» → $to: " + bad.joinToString(" / "), emptyList<String>(), bad)
+            }
+        }
+    }
+
+    /**
      * كل مدة حركة الثيم بيعلنها — انتقال الشاشة ولمعة الزجاج — جوه السقف.
      *
      * السقف (٣٥٠ms) مش خاص بالانتقال: الدكتور طلبه على الحركة عمومًا. لمعة ٤٢٠ms
      * على «ذهبي ملكي» بتخالف القاعدة، والاختبار ده هو اللي بيقولها بدل ما تعدّي.
+     *
+     * `motion.sheenMs` اتشال من العقد (كان حقل ميت مش مقروء في أي مكان)، فالمدة
+     * المعلنة الباقية هي لمعة الزجاج في `glass.sheenMs` — وهي اللي بتتقاس هنا.
      */
     @Test
     fun everyDeclaredAnimationDurationStaysUnderTheCap() {
         Skins.ALL.forEach { s ->
-            assertTrue(
-                "الثيم «${s.id}»: لمعة الحركة ${s.motion.sheenMs}ms فوق السقف ${Motion.MAX_MS}ms",
-                s.motion.sheenMs in 0..Motion.MAX_MS
-            )
             assertTrue(
                 "الثيم «${s.id}»: لمعة الزجاج ${s.glass.sheenMs}ms فوق السقف ${Motion.MAX_MS}ms",
                 s.glass.sheenMs in 0..Motion.MAX_MS
@@ -265,7 +286,6 @@ class ThemesContractTest {
             assertTrue("الثيم «${s.id}»: تخميد التاب ${s.motion.tabSpringDamping}", s.motion.tabSpringDamping in 0.3f..1f)
             assertTrue("الثيم «${s.id}»: صلابة التاب ${s.motion.tabSpringStiffness}", s.motion.tabSpringStiffness > 0f)
             assertTrue("الثيم «${s.id}»: نصف قطر الكارت", s.shapes.card.value > 0f)
-            assertTrue("الثيم «${s.id}»: نصف قطر الزرار", s.shapes.button.value > 0f)
             assertTrue("الثيم «${s.id}»: نصف قطر الشريط", s.shapes.bar.value > 0f)
             assertTrue("الثيم «${s.id}»: سُمك الحد", s.shapes.borderWidth.value > 0f)
             assertTrue("الثيم «${s.id}»: حشو الكارت", s.shapes.cardPadding.value > 0f)
@@ -374,10 +394,6 @@ class ThemesContractTest {
         assertTrue(
             "$t: مدة الشاشة ${skin.motion.screenMs}ms فوق ${Motion.MAX_MS}ms",
             skin.motion.screenMs in 0..Motion.MAX_MS
-        )
-        assertTrue(
-            "$t: لمعة الحركة ${skin.motion.sheenMs}ms فوق ${Motion.MAX_MS}ms",
-            skin.motion.sheenMs in 0..Motion.MAX_MS
         )
         assertTrue(
             "$t: لمعة الزجاج ${skin.glass.sheenMs}ms فوق ${Motion.MAX_MS}ms",
