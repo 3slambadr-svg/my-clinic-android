@@ -540,29 +540,47 @@ private fun BkBookingRow(
     onTap: () -> Unit
 ) {
     val ctx = LocalContext.current
-    val dim = booking.status == BookingStatus.DONE || booking.status == BookingStatus.CANCELLED
+    // **الشغل اللي بيتكرر مع كل رسمة**: الحالة والنص المدمج وتنسيق الوقت والتاريخ
+    // ورقم الواتساب كانوا بيتحسبوا من الأول كل مرة الشاشة بتترسم (وأي تحديث حيّ
+    // بيزوّد `state.revision` بيرسمها). بيتحسبوا مرة واحدة للصف، ومفتاحهم كل حاجة
+    // بتدخل في النتيجة — فنفس القيم بالحرف، وشغل أقل.
     val phone = state.repo.patient(booking.patientId)?.phone ?: ""
-    val noShow = booking.status == BookingStatus.CANCELLED && booking.cancelKind == BookingStatus.NO_SHOW
-    val label = if (noShow) "لم يحضر" else BookingStatus.label(booking.status)
-    val tone = when {
-        noShow -> BkTone.BAD
-        BookingStatus.waiting(booking.status) -> BkTone.WARN
-        booking.status == BookingStatus.DONE -> BkTone.GOOD
-        booking.status == BookingStatus.CANCELLED -> BkTone.BAD
-        else -> BkTone.ACCENT
+    val dim = remember(booking) {
+        booking.status == BookingStatus.DONE || booking.status == BookingStatus.CANCELLED
     }
+    val noShow = remember(booking) {
+        booking.status == BookingStatus.CANCELLED && booking.cancelKind == BookingStatus.NO_SHOW
+    }
+    val label = remember(booking, noShow) {
+        if (noShow) "لم يحضر" else BookingStatus.label(booking.status)
+    }
+    val tone = remember(booking, noShow) {
+        when {
+            noShow -> BkTone.BAD
+            BookingStatus.waiting(booking.status) -> BkTone.WARN
+            booking.status == BookingStatus.DONE -> BkTone.GOOD
+            booking.status == BookingStatus.CANCELLED -> BkTone.BAD
+            else -> BkTone.ACCENT
+        }
+    }
+    val timeText = remember(booking.at) { Fmt.time(booking.at) }
+    val dateText = remember(booking.date) { Fmt.date(booking.date) }
     val shape = RoundedCornerShape(bk.cardRadius)
     val timeShape = RoundedCornerShape(bk.chipRadius)
-    val meta = buildList {
-        if (booking.serviceName.isNotBlank()) add(booking.serviceName)
-        if (booking.note.isNotBlank()) add(booking.note)
-        if (showDate) {
-            add(Fmt.date(booking.date))
-            if (phone.isNotBlank()) add(phone)
-        }
-        if (canMoney && booking.discount > 0.001) add("خصم " + Fmt.money(booking.discount))
-        if (noShow) add("لم يحضر")
-    }.joinToString(" · ")
+    val meta = remember(booking, showDate, canMoney, phone, noShow, dateText) {
+        buildList {
+            if (booking.serviceName.isNotBlank()) add(booking.serviceName)
+            if (booking.note.isNotBlank()) add(booking.note)
+            if (showDate) {
+                add(dateText)
+                if (phone.isNotBlank()) add(phone)
+            }
+            if (canMoney && booking.discount > 0.001) add("خصم " + Fmt.money(booking.discount))
+            if (noShow) add("لم يحضر")
+        }.joinToString(" · ")
+    }
+    // `Wa.number` بتمشي على النص وتنضّفه؛ النتيجة ثابتة للرقم نفسه.
+    val hasWa = remember(phone) { Wa.number(phone).isNotEmpty() }
 
     Box(
         Modifier
@@ -592,13 +610,13 @@ private fun BkBookingRow(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    Fmt.time(booking.at),
+                    timeText,
                     style = TextStyle(fontSize = t.time, fontWeight = FontWeight.Bold, color = bk.accent),
                     maxLines = 1,
                     softWrap = false
                 )
                 if (showDate) Text(
-                    Fmt.date(booking.date),
+                    dateText,
                     style = TextStyle(fontSize = t.dayWord, color = bk.accent2),
                     maxLines = 1,
                     softWrap = false
@@ -636,7 +654,7 @@ private fun BkBookingRow(
             }
 
             // واتساب على رقم المريض برسالة تذكير بالموعد — نفس قاعدة الصفحة (bookingWaText).
-            if (Wa.number(phone).isNotEmpty()) Box(
+            if (hasWa) Box(
                 Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .skinClickable {
@@ -739,15 +757,28 @@ fun ThemedBookingsScreen(state: AppState, skin: Skin = LocalSkin.current) {
             .sortedWith(compareByDescending<Booking> { it.date }.thenBy { it.at })
     }
 
-    val booked = dayList.count { it.status == BookingStatus.BOOKED }
-    val waiting = dayList.count { BookingStatus.waiting(it.status) }
-    val done = dayList.count { it.status == BookingStatus.DONE }
-    val noShow = dayList.count {
-        it.status == BookingStatus.CANCELLED && it.cancelKind == BookingStatus.NO_SHOW
+    // العدّادات الخمسة في لفة واحدة على اليوم بدل خمس لفات — نفس الشروط بالحرف
+    // (كل شرط بيتفحص لوحده، فلو حالة عدّت شرطين الاتنين بيتحسبوا زي الأول).
+    val counts = remember(dayList) {
+        var booked = 0
+        var waiting = 0
+        var done = 0
+        var noShow = 0
+        var cancelled = 0
+        for (b in dayList) {
+            if (b.status == BookingStatus.BOOKED) booked++
+            if (BookingStatus.waiting(b.status)) waiting++
+            if (b.status == BookingStatus.DONE) done++
+            if (b.status == BookingStatus.CANCELLED && b.cancelKind == BookingStatus.NO_SHOW) noShow++
+            if (b.status == BookingStatus.CANCELLED && b.cancelKind != BookingStatus.NO_SHOW) cancelled++
+        }
+        intArrayOf(booked, waiting, done, noShow, cancelled)
     }
-    val cancelled = dayList.count {
-        it.status == BookingStatus.CANCELLED && it.cancelKind != BookingStatus.NO_SHOW
-    }
+    val booked = counts[0]
+    val waiting = counts[1]
+    val done = counts[2]
+    val noShow = counts[3]
+    val cancelled = counts[4]
 
     fun afterWrite(text: String) {
         state.bumpRevision()
