@@ -64,6 +64,14 @@ object NewPasswordGate {
     private const val PREFS = "clinic_pwd_v2"
     private const val FIELD = "pwdv2"
 
+    /**
+     * **لقطة بس.** نسخة الديمو بتتخطى البوابة (مفيش حساب Firebase)، فالهارنس ماكانش
+     * يقدر يصوّر الشاشة فوق التطبيق الحقيقي. الاختبار بيشغّلها، وبيطفّيها في `finally`.
+     * مالهاش أي أثر برّه الديمو.
+     */
+    @Volatile
+    var forceForShot: Boolean = false
+
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     private fun doc(uid: String) = com.google.firebase.firestore.FirebaseFirestore.getInstance()
