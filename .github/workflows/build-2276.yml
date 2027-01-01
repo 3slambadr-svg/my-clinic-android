@@ -1,0 +1,76 @@
+name: build-2276
+
+# **نسخة 2276 = 2274 والشاشات المتثيمة مقفولة.** مش للنشر: مفيش خطوة بتلمس `/dl` ولا
+# الـrelease. artifact بس، والتسليم قرار بيتاخد بره.
+#
+# الكود = فرع `one/vault` عند الإصلاح (2274 + الخريطة لكل شاشة + كاش الطابور).
+# الرقم متثبت بـ`-Pvcode=2276` عشان يتركب فوق 2274 اللي على تليفونه.
+on:
+  push:
+    branches: [ 'build/2276*' ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: build 2276 (2274 with the themed screens off)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Sign with the one real key
+        env:
+          KS_B64: ${{ secrets.MYCLINIC_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.MYCLINIC_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.MYCLINIC_KEY_ALIAS }}
+          KS_KEYPASS: ${{ secrets.MYCLINIC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KS_B64:-}" ]; then
+            echo "::error::مفيش مفتاح توقيع في الأسرار — البناء بيتوقف."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/clinic-release.jks"
+          {
+            echo "MYCLINIC_KEYSTORE=$RUNNER_TEMP/clinic-release.jks"
+            echo "MYCLINIC_KEYSTORE_PASSWORD=$KS_PASS"
+            echo "MYCLINIC_KEY_ALIAS=$KS_ALIAS"
+            echo "MYCLINIC_KEY_PASSWORD=$KS_KEYPASS"
+          } >> "$GITHUB_ENV"
+
+      - name: Which commit is this
+        run: |
+          set -euo pipefail
+          echo "HEAD = $(git rev-parse HEAD)"
+          echo "count = $(git rev-list --count HEAD)"
+
+      - name: Build the clinic APK at 2275
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleClinic --no-daemon -Pvcode=2276 > /tmp/b2275.log 2>&1 || { tail -n 80 /tmp/b2275.log; exit 1; }
+          APK=$(ls app/build/outputs/apk/clinic/*.apk | head -1)
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT" dump badging "$APK" | head -1
+          md5sum "$APK"; stat -c 'size = %s' "$APK"
+          cp "$APK" /tmp/clinic-2276.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clinic-2276-fixed
+          path: /tmp/clinic-2276.apk
+          if-no-files-found: error
+          retention-days: 14
