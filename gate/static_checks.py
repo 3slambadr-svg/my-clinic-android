@@ -567,7 +567,11 @@ def main():
     # theme cannot change: the light choice stays on screen in dark mode, and the dark one
     # stays in the light. That is how a screen "has dark mode" everywhere except one bar.
     UI_DIR = "app/src/main/java/com/drbadr/myclinic/ui"
-    PALETTE_FILES = {"Tokens.kt", "Theme.kt"}  # the palette itself and the Material scheme
+    # **البالِتات نفسها**: `Tokens.kt` و`Theme.kt` وأي ملف في `ui/skins/` (الثيمات
+    # الجديدة كلها بالِتات: ألوان نهار وبالِت ليل في نفس الملف، فالسطر الخام فيها هو
+    # التعريف نفسه مش لون مثبّت بيكسر الوضع الليلي). الفحص بيفضل شغال على كل شاشة.
+    PALETTE_FILES = {"Tokens.kt", "Theme.kt"}
+    PALETTE_DIRS = ("ui/skins",)
 
     def ui_files():
         out = []
@@ -664,6 +668,9 @@ def main():
     for path in files:
         base = os.path.basename(path)
         if base in PALETTE_FILES:
+            continue
+        rel_dir = os.path.relpath(os.path.dirname(path), root).replace(os.sep, "/")
+        if any(rel_dir.endswith(d) or ("/" + d) in ("/" + rel_dir) for d in PALETTE_DIRS):
             continue
         text = strip_comments(read(path))
         rel = os.path.relpath(path, root)
