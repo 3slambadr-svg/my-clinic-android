@@ -47,7 +47,7 @@ object WorkerPost {
      * الباقي (clinic / readonly / demo) زي ما هو.
      */
     private val allowedHere: Boolean
-        get() = BuildConfig.FLAVOR != "probe"
+        get() = BuildConfig.BUILD_TYPE != "probe"
 
     /** المهلة الكاملة للطلب. الدكتور طلب ٣ ثواني بالحرف. */
     internal const val TIMEOUT_MS = 3000
