@@ -1467,14 +1467,13 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                 false -> !com.drbadr.myclinic.core.NewPasswordGate.localDone(gateCtx, r.uid)
             }
         }
-        // **الشاشة بقت أوفرلاي فوق التطبيق** (الدكتور ١/١ ٥:٣٥ ص: «زي شاشة تحميل/تحديث
-        // فوق المحتوى، مش صفحة كاملة»): المحتوى بيترسم عادي تحتها، والشاشة بتترسم في
-        // آخر الشجرة فوقه — فالزجاج بيضبّب التطبيق الحقيقي. الرجوع بيتقفل وهي ظاهرة.
-        // لقطة الهارنس: البوابة بتتفرض في الديمو، وبتتقفل بعد الحفظ زي الحقيقية.
-        var shotClosed by remember { mutableStateOf(false) }
-        val gateUp = readyNow != null && (if (BuildConfig.DEMO_MODE) (com.drbadr.myclinic.core.NewPasswordGate.forceForShot && !shotClosed) else pwdNeeded)
-        androidx.activity.compose.BackHandler(enabled = gateUp) {
-            // مفيش تخطّي بالرجوع: الشاشة إجبارية.
+        if (readyNow != null && !BuildConfig.DEMO_MODE && pwdNeeded) {
+            com.drbadr.myclinic.ui.auth.NewPasswordScreen(
+                email = readyNow.email,
+                uid = readyNow.uid,
+                onDone = { pwdTick++ }
+            )
+            return@MyClinicTheme
         }
 
         // كل انتقال بين الشاشات بيتقال: نبضة الحضور بتعرف الدكتور «هو فين دلوقتي»،
@@ -1803,15 +1802,6 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     if (!state.locked) {
         val who = state.identity
         if (who is IdentityState.Ready && who.name.isBlank()) NamePrompt(state, who)
-    }
-    // **أوفرلاي الباسورد فوق كل حاجة** — بعد المحتوى كله عشان يترسم فوقه، والزجاج
-    // بياخد لقطة التطبيق اللي تحته (Frost.kt) فيبان زجاج حقيقي مش كارت أبيض.
-    if (readyNow != null && ((!BuildConfig.DEMO_MODE && pwdNeeded) || (BuildConfig.DEMO_MODE && gateUp))) {
-        com.drbadr.myclinic.ui.auth.NewPasswordScreen(
-            email = readyNow.email,
-            uid = readyNow.uid,
-            onDone = { pwdTick++; shotClosed = true }
-        )
     }
     // برّه `MyClinicTheme` عن قصد: بترسم لقطة قديمة، مش بتقرا لوحة.
     ThemeRevealOverlay(themeReveal)
