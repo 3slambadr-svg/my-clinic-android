@@ -116,7 +116,7 @@ import kotlinx.coroutines.launch
 
 /** الكارت بقى كارت التطبيق القديم: نصف قطر 16، حد 1dp، حشو 16، ارتفاع 4. */
 /** «عليه» و«سدد» و«فاضل» بيتبنوا في سطر الميتا، والعلامة دي بتخلّي القارئ يعرفهم */
-private const val MONEY_MARK = "\u0001"
+internal const val MONEY_MARK = "\u0001"
 
 @Composable
 private fun CardBox(content: @Composable () -> Unit) {
@@ -131,7 +131,7 @@ private fun CardBox(content: @Composable () -> Unit) {
  * ومش بيتداسوا. الشكل هنا بيقرا كزرار من غير ما يغيّر الكلمة ولا الفعل اللي وراه.
  */
 @Composable
-private fun ActionChip(
+internal fun ActionChip(
     text: String,
     onClick: () -> Unit,
     ink: androidx.compose.ui.graphics.Color,
@@ -186,7 +186,7 @@ private fun ActionChip(
  * هو اللي بيضايق الدكتور على خط ×2.
  */
 @Composable
-private fun DueBadge(due: LocalDate, today: LocalDate, modifier: Modifier = Modifier) {
+internal fun DueBadge(due: LocalDate, today: LocalDate, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
     val isToday = due == today
     val late = due.isBefore(today)
@@ -1174,7 +1174,7 @@ fun HomeScreen(state: AppState) {
 
 /** مربع رقم في الصفحة الرئيسية: عنوان صغير، رقم كبير، وشرح اختياري. */
 @Composable
-private fun HomeTile(
+internal fun HomeTile(
     modifier: Modifier, label: String, value: String,
     hint: String?, tint: androidx.compose.ui.graphics.Color?,
     stroke: androidx.compose.ui.graphics.Color, onClick: () -> Unit
@@ -1196,7 +1196,7 @@ private fun HomeTile(
 
 /** مربع اختصار: أيقونة فوق واسم تحتها. */
 @Composable
-private fun ShortcutTile(modifier: Modifier, icon: Int, label: String, onClick: () -> Unit) {
+internal fun ShortcutTile(modifier: Modifier, icon: Int, label: String, onClick: () -> Unit) {
     val p = LocalPalette.current
     Surface(
         // الضغطة بإحساس الثيم (تصغير أو إزاحة). نفس `clickable` بالظبط + transform.
