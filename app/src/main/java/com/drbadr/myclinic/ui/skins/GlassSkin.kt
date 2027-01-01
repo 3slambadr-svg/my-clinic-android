@@ -15,27 +15,27 @@ val GlassSkin = Skin(
     id = "glass",
     label = "زجاجي",
     light = Palette(
-        bg = Color(0xFF000000), surface = Color(0x9EFFFFFF), surface2 = Color(0x66FFFFFF),
+        bg = Color(0xFFEEF2FF), surface = Color(0x9EFFFFFF), surface2 = Color(0x66FFFFFF),
         text = Color(0xFF1B1F3B), muted = Color(0xFF555C86), line = Color(0x385A6EC8),
-        primary = Color(0xFF8FA8FF), primaryDark = Color(0xFF758AD1), primaryWeak = Color(0xFF141824),
-        accent = Color(0xFF8FA8FF), accentWeak = Color(0xFF0E111A), accentLine = Color(0x927288E1),
-        danger = Color(0xFFFB7185), dangerWeak = Color(0xFF231013),
-        warn = Color(0xFFF5B54A), warnWeak = Color(0xFF22190A),
-        ok = Color(0xFF34D399), okWeak = Color(0xFF071E15),
-        info = Color(0xFFB07CFF), infoWeak = Color(0xFF191124),
+        primary = Color(0xFF8FA8FF), primaryDark = Color(0xFF758AD1), primaryWeak = Color(0xFFE1E8FF),
+        accent = Color(0xFF8FA8FF), accentWeak = Color(0xFFE5EBFF), accentLine = Color(0x927288E1),
+        danger = Color(0xFFFB7185), dangerWeak = Color(0xFFF0E0EE),
+        warn = Color(0xFFF5B54A), warnWeak = Color(0xFFEFE9E6),
+        ok = Color(0xFF34D399), okWeak = Color(0xFFD4EEF1),
+        info = Color(0xFFB07CFF), infoWeak = Color(0xFFE5E1FF),
         onFill = Color(0xF2FFFFFF), glassVeil = Color(0x9EFFFFFF), iconInk = Color(0xFF1B1F3B),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
     dark = Palette(
-        bg = Color(0xFF000000), surface = Color(0x17FFFFFF), surface2 = Color(0x0DFFFFFF),
+        bg = Color(0xFF101A3A), surface = Color(0x17FFFFFF), surface2 = Color(0x0DFFFFFF),
         text = Color(0xFFF2F5FF), muted = Color(0xFFB9C1E6), line = Color(0x38FFFFFF),
-        primary = Color(0xFF8FA8FF), primaryDark = Color(0xFF758AD1), primaryWeak = Color(0xFF141824),
-        accent = Color(0xFF8FA8FF), accentWeak = Color(0xFF0E111A), accentLine = Color(0x92CDD8FF),
-        danger = Color(0xFFFB7185), dangerWeak = Color(0xFF231013),
-        warn = Color(0xFFF5B54A), warnWeak = Color(0xFF22190A),
-        ok = Color(0xFF34D399), okWeak = Color(0xFF071E15),
-        info = Color(0xFFB07CFF), infoWeak = Color(0xFF191124),
+        primary = Color(0xFF8FA8FF), primaryDark = Color(0xFF758AD1), primaryWeak = Color(0xFF222E56),
+        accent = Color(0xFF8FA8FF), accentWeak = Color(0xFF1D284E), accentLine = Color(0x92CDD8FF),
+        danger = Color(0xFFFB7185), dangerWeak = Color(0xFF312644),
+        warn = Color(0xFFF5B54A), warnWeak = Color(0xFF30303C),
+        ok = Color(0xFF34D399), okWeak = Color(0xFF153447),
+        info = Color(0xFFB07CFF), infoWeak = Color(0xFF262856),
         onFill = Color(0xE6FFFFFF), glassVeil = Color(0x17FFFFFF), iconInk = Color(0xFFF2F5FF),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
@@ -58,7 +58,7 @@ val GlassSkin = Skin(
         shadowDp = 20, shadowAlpha = 0.26f, cardSheen = true
     ),
     bar = SkinBarColors(
-        activePill = Color(0xFF0E111A), activePillInk = Color(0xFF8FA8FF),
+        activePill = Color(0xFF1D284E), activePillInk = Color(0xFF8FA8FF),
         activePillBorder = Color(0xFF8FA8FF), pillFill = Color(0x17FFFFFF), pillFillDark = Color(0x17FFFFFF)
     ),
     hero = SkinHero(
