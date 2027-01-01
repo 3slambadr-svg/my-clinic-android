@@ -1,8 +1,8 @@
 # Build
 
-- commit: 0d345142292308acb33b39d804561b3763f1d755
-- run: 53170796143
-- at: 2027-01-01T17:15:28Z
+- commit: e2b6c411e82ac89e76c731e3fb503d6e4205232b
+- run: 53173269227
+- at: 2027-01-01T17:37:17Z
 - result: success
 
 ```
@@ -39,7 +39,6 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoAndroidTestResources FROM-CACHE
 > Task :app:mergeDemoAndroidTestResources FROM-CACHE
 > Task :app:processDemoAndroidTestResources FROM-CACHE
-> Task :app:compileDemoAndroidTestKotlin FROM-CACHE
 > Task :app:compileDemoUnitTestKotlin FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
@@ -52,14 +51,18 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoUnitTestConfig
 > Task :app:processDemoJavaRes
 > Task :app:processDemoUnitTestJavaRes
+
+> Task :app:compileDemoAndroidTestKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidTest/java/com/drbadr/myclinic/money/MoneyDeviceZoneTest.kt:108:42 Check for instance is always 'true'.
+
 > Task :app:testDemoUnitTest FROM-CACHE
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 23, with a result file: 23
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798823693155.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798824988101.json
 
-BUILD SUCCESSFUL in 16s
-38 actionable tasks: 15 executed, 23 from cache
+BUILD SUCCESSFUL in 35s
+38 actionable tasks: 16 executed, 22 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -98,6 +101,7 @@ Daemon will be stopped at the end of the build
 > Task :app:processReadonlyJavaRes
 > Task :app:mergeReadonlyJniLibFolders
 > Task :app:mergeReadonlyNativeLibs
+> Task :app:mergeReadonlyJavaResource
 > Task :app:validateSigningReadonly
 > Task :app:writeReadonlyAppMetadata
 > Task :app:writeReadonlySigningConfigVersions
@@ -107,7 +111,6 @@ Daemon will be stopped at the end of the build
 > Task :app:stripReadonlyDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:mergeReadonlyJavaResource
 > Task :app:generateDemoBuildConfig UP-TO-DATE
 > Task :app:checkDemoAarMetadata UP-TO-DATE
 > Task :app:generateDemoResValues UP-TO-DATE
@@ -123,6 +126,9 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:processDemoManifestForPackage UP-TO-DATE
 > Task :app:processDemoResources UP-TO-DATE
 > Task :app:compileDemoKotlin UP-TO-DATE
+> Task :app:packageReadonly
+> Task :app:createReadonlyApkListingFileRedirect
+> Task :app:assembleReadonly
 > Task :app:javaPreCompileDemo UP-TO-DATE
 > Task :app:compileDemoJavaWithJavac UP-TO-DATE
 > Task :app:mergeDemoShaders UP-TO-DATE
@@ -134,28 +140,25 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:dexBuilderDemo FROM-CACHE
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
-> Task :app:mergeDemoJniLibFolders
-> Task :app:mergeDemoNativeLibs
 > Task :app:checkDemoDuplicateClasses
-> Task :app:packageReadonly
-> Task :app:createReadonlyApkListingFileRedirect
-> Task :app:assembleReadonly
+> Task :app:mergeDemoJniLibFolders
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:mergeProjectDexDemo FROM-CACHE
 > Task :app:validateSigningDemo
+> Task :app:mergeDemoNativeLibs
+> Task :app:writeDemoAppMetadata
+> Task :app:writeDemoSigningConfigVersions
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:writeDemoAppMetadata
 > Task :app:mergeDemoJavaResource
-> Task :app:writeDemoSigningConfigVersions
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798823710073.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798825022678.json
 
-BUILD SUCCESSFUL in 16s
+BUILD SUCCESSFUL in 13s
 74 actionable tasks: 26 executed, 28 from cache, 20 up-to-date
 ```
