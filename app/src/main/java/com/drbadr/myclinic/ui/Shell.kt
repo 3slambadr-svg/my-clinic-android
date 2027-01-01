@@ -907,6 +907,12 @@ fun ClinicBottomBar(
                     val indW = (if (degraded) activeW else cell) * 0.86f
                     val x0 = if (degraded) xOf(ai) + (widths[ai] - indW) / 2f
                     else cell * slide + (cell - indW) / 2f
+                    // نصف قطر الحباية من الثيم، **مقروء هنا مش جوه الرسم**:
+                    // `drawWithContent { }` لامدا DrawScope مش @Composable، وقراية
+                    // `LocalShapes.current` جواها مش مسموحة (خطأ كومبايل: @Composable
+                    // invocations can only happen from the context of a @Composable
+                    // function — اتقفل على acceptance 817581ba).
+                    val barR = LocalShapes.current.bar
                     Box(
                         Modifier.testTag("bottom-bar-indicator")
                             .graphicsLayer {
@@ -926,7 +932,7 @@ fun ClinicBottomBar(
                             // (clip=false) — هالة ذهبية ١٤dp حوالين تاب بارتفاع ٥٠dp جوه
                             // حباية ٦٠dp، يعني بالظبط شريط باهت فوق الأيقونات. أي ظل على
                             // خلفية فاتحة بيقرا ضباب مش عمق.
-                            .clip(RoundedCornerShape(LocalShapes.current.bar))
+                            .clip(RoundedCornerShape(barR))
                             // **الزجاج على حباية فاتحة بيبقى أغمق، مش أفتح.**
                             // القياس على الإطار: الحباية 238 واللون اللي كان بيترسم 246.6 —
                             // ٨ وحدات فرق. أبيض على أبيض مابيتشافش مهما زوّدت ألفا.
@@ -948,7 +954,7 @@ fun ClinicBottomBar(
                                 drawContent()
                                 // نصف قطر الكبسولة نفسه (`shapes.bar`)، مش رقم ثابت:
                                 // الحافة كانت بتقف مكانها لما القصّة تتغيّر مع الثيم.
-                                val r = (LocalShapes.current.bar / 2).toPx()
+                                val r = (barR / 2).toPx()
                                 drawLine(
                                     color = Color.White.copy(alpha = if (dark) 0.55f else 0.98f),
                                     start = Offset(r, 1.2.dp.toPx()),
@@ -965,7 +971,7 @@ fun ClinicBottomBar(
                             .border(
                                 1.2.dp,
                                 Color.White.copy(alpha = if (dark) 0.42f else 0.96f),
-                                RoundedCornerShape(LocalShapes.current.bar)
+                                RoundedCornerShape(barR)
                             )
                     )
                 }
