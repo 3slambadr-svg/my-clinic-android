@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -110,7 +109,7 @@ fun SettingsPage(state: AppState) {
     val scope = rememberCoroutineScope()
 
     // دالة واحدة للرسائل السريعة. نوعها (String) -> Unit عشان تتبعت للكروت زي ما هي.
-    val say: (String) -> Unit = { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
+    val say: (String) -> Unit = { msg -> com.drbadr.myclinic.ui.FloatToast.show(ctx, msg) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("settingspage:1")).screenBottomInset()) {
 
