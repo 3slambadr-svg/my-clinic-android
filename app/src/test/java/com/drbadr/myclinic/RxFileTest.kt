@@ -7,6 +7,7 @@ import com.drbadr.myclinic.ui.RxFile
 import com.drbadr.myclinic.ui.RxPdf
 import com.drbadr.myclinic.ui.RxPaper
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -34,12 +35,17 @@ class RxFileTest {
     private val ctx: Context get() = RuntimeEnvironment.getApplication()
 
     @Test
-    fun theFileNameIsThePatientNameAndNothingThatBreaksAPath() {
-        assertEquals("روشتة-أحمد محمود.pdf", RxFile.fileName("أحمد محمود"))
-        assertEquals("روشتة-مريض.pdf", RxFile.fileName("   "))
-        assertEquals("روشتة-أحمد محمود.pdf", RxFile.fileName("أحمد/محمود".replace("/", " ")))
+    fun theFileNameIsTheStampAndTheIdAndNeverThePatientName() {
+        // القاعدة اتغيّرت (جرد الخصوصية ١/١ ٥:٠٥ ص): الاسم بقى «روشتة-<التاريخ>-<المعرّف>.pdf»
+        // من غير اسم المريض، لأن مجلد التنزيلات برّه صندوق التطبيق وأي مدير ملفات بيشوفه.
+        assertEquals("روشتة-20270101-1200-rx-1.pdf", RxFile.fileName("20270101-1200", "rx-1"))
         // الحروف اللي تكسر اسم ملف بتتشال
-        assertEquals("روشتة-ابودرة.pdf", RxFile.fileName("ابو" + "\\" + "درة"))
+        assertEquals("روشتة-20270101-ab.pdf", RxFile.fileName("2027/01/01", "a:b"))
+        assertEquals("روشتة-20270101-rx9.pdf", RxFile.fileName("2027/01/01", "rx9"))
+        // الاسم مافيهوش أي حرف من اسم المريض حتى لو المعرّف فاضي
+        val n = RxFile.fileName("20270101-1200", "rx-77")
+        assertFalse(n.contains("أحمد"))
+        assertTrue(n.endsWith(".pdf"))
     }
 
     @Test
