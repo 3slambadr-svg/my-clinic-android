@@ -31,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.material3.Surface
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -382,6 +383,12 @@ fun HomeScreen(state: AppState) {
                                 spotColor = if (darkNow) (hero.shadowDark ?: sh) else sh
                             )
                         } ?: Modifier
+                    )
+                    // **حد الهيرو من الثيم** (`SkinHero.border`): ذهبي أبيض ٢٨٪ ١px،
+                    // جريء ٢px بلون الحبر، الباقي مفيش. الأساسي `transparent` في النموذج.
+                    .then(
+                        hero.border?.let { Modifier.border(hero.borderWidthDp.dp, it, heroShape) }
+                            ?: Modifier
                     )
                     .clip(heroShape)
                     // **التدرّج بمحطاته وزاويته من الثيم، ومقاسه من الصندوق نفسه.**

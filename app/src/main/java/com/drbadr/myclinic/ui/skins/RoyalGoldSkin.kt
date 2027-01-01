@@ -65,14 +65,14 @@ val RoyalGoldSkin = Skin(
         start = Color(0xFFF3E3B8), mid = Color(0xFFE0B85C), end = Color(0xFFC79A3F),
         onHero = Color(0xFF14120C),
         dateInk = Color(0xFF14120C),
-        angleDeg = 120.0f, sheenAlpha = 0.18f, radiusDp = 22,
+        angleDeg = 120.0f, border = Color(0x47FFFFFF), borderWidthDp = 1f, sheenAlpha = 0.18f, radiusDp = 22,
         shadow = Color(0x0FE0B85C)
     ),
     heroDark = SkinHero(
         start = Color(0xFFF3E3B8), mid = Color(0xFFE0B85C), end = Color(0xFFC79A3F),
         onHero = Color(0xFF14120C),
         dateInk = Color(0xFF14120C),
-        angleDeg = 120.0f, sheenAlpha = 0.18f, radiusDp = 22,
+        angleDeg = 120.0f, border = Color(0x47FFFFFF), borderWidthDp = 1f, sheenAlpha = 0.18f, radiusDp = 22,
         shadow = Color(0x0FE0B85C)
     ),
     heroButton = SkinButton(

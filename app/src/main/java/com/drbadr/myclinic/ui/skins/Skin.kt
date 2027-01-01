@@ -145,6 +145,13 @@ data class SkinHero(
     val sheenWidthDp: Int = 120,
     /** نصف قطر زوايا الهيرو. ٢٠ = اللي التطبيق كان عليه قبل الثيمات. */
     val radiusDp: Int = 20,
+    /**
+     * حد الهيرو — البروتوتايب: `--hero-border`.
+     * الأساسي `1px solid transparent` (يعني مفيش)، ذهبي `1px rgba(255,255,255,0.28)`،
+     * جريء `2px var(--ink)`. `null` = مفيش حد، وده حال الباقي.
+     */
+    val border: Color? = null,
+    val borderWidthDp: Float = 1f,
     /** محطة وسطى في التدرّج. `null` = تدرّج من محطتين زي التطبيق الحالي. */
     val mid: Color? = null,
     /** زاوية التدرّج بالدرجات: 120 في أربعة ثيمات و135 في الباقي (المواصفة). */

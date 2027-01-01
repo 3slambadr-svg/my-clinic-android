@@ -43,7 +43,7 @@ val BrutalSkin = Skin(
     shapes = SkinShapes(
         card = 4.dp, button = 2.dp, chip = 2.dp,
         bar = 2.dp, barItem = 4.dp,
-        borderWidth = 1.dp, cardPadding = 16.dp,
+        borderWidth = 2.dp, cardPadding = 16.dp,
         hairline = Color(0xFFFBA996)
     ),
     cardStyle = CardStyle.GLASS,
@@ -65,14 +65,14 @@ val BrutalSkin = Skin(
         start = Color(0xFFFFD400), mid = null, end = Color(0xFFFFD400),
         onHero = Color(0xFF0F0F0F),
         dateInk = Color(0xFF0F0F0F),
-        angleDeg = 135.0f, sheenAlpha = 0.18f, radiusDp = 4,
+        angleDeg = 135.0f, border = Color(0xFF0F0F0F), borderWidthDp = 2f, sheenAlpha = 0.18f, radiusDp = 4,
         shadow = Color(0xD9000000)
     ),
     heroDark = SkinHero(
         start = Color(0xFFFFD400), mid = null, end = Color(0xFFFFD400),
         onHero = Color(0xFF0F0F0F),
         dateInk = Color(0xFF0F0F0F),
-        angleDeg = 135.0f, sheenAlpha = 0.18f, radiusDp = 4,
+        angleDeg = 135.0f, border = Color(0xFF0F0F0F), borderWidthDp = 2f, sheenAlpha = 0.18f, radiusDp = 4,
         shadow = Color(0xD9000000)
     ),
     heroButton = SkinButton(
