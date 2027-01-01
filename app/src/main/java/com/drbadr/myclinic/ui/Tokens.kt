@@ -56,8 +56,10 @@ data class Palette(
      * بيترفض أو بيتقراش غلط على كاميرات كتير. فاللونين ثابتين بقرار، ومكانهم هنا
      * عشان البوابة S21 تقراهم من اللوحة مش أرقام في نص الشاشة.
      */
-    val qrPaper: Color,
-    val qrInk: Color
+    // **بـdefault مقصود**: الثيمات اللي بتتضاف بعد كده (skins/*.kt) مش لازم تعرف
+    // ألوان الـQR — الأبيض/الأسود هو أوضح تباين لمسح الكود، وأي ثيم عايز يغيّرهم بيقولهم.
+    val qrPaper: Color = Color(0xFFFFFFFF),
+    val qrInk: Color = Color(0xFF000000)
 )
 
 val LightPalette = Palette(
