@@ -1,11 +1,11 @@
-# gate — 397c043593f8e905e90bed1d01ac78e16173e4a4
+# gate — cf7763588cfe956c44c60ad0f3d479c61bf805cd
 
-RUN 53211914759  commit 397c043593f8  written 2027-01-01T22:52:56Z
+RUN 53212197293  commit cf7763588cfe  written 2027-01-01T23:03:26Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: not measured — no result file in this run
+- unit tests: 874 tests, 11 failed, 0 skipped, 145 result files
 - device tests: not measured — no device lane ran in this run
 - static gates: 32 PASS, 2 FAIL, 2 not applicable
 
@@ -13,3 +13,14 @@ If those numbers are not the run and the commit you are reading about, this file
 
 - S17 assistant_reach_is_gated — SettingsPage.kt:197 MedicinesCard is composed for every account
 - S35 cross_file_visibility_is_sound — 1 an internal declaration exposing a private type
+- unit com.drbadr.myclinic.MembershipSnapshotTest.a_perm_turned_on_in_the_snapshot_unlocks_the_screen_now
+- unit com.drbadr.myclinic.MoreScreenPermissionTest.onlyNotificationsIsOpenToEveryone
+- unit com.drbadr.myclinic.MoreScreenPermissionTest.anAccountWithNoKeysStillSeesNotifications
+- unit com.drbadr.myclinic.MoreScreenPermissionTest.assistantKeepsTheOpenScreens
+- unit com.drbadr.myclinic.MoreScreenPermissionTest.assistantSeesOnlyWhatHeCanOpen
+- unit com.drbadr.myclinic.PermForRouteTest.everyScreenThatNeedsAPermissionNamesIt
+- unit com.drbadr.myclinic.QrDrawerPermTest.an_assistant_with_qr_and_no_settings_reaches_the_qr_screen
+- unit com.drbadr.myclinic.SkinCatalogTest.shapesArePositive
+- unit com.drbadr.myclinic.SkinCatalogTest.everySkinHasItsOwnPalette
+- unit com.drbadr.myclinic.ThemesContractTest.theSevenRequestedThemesAreInTheCatalogAndTheOldFourAreOut
+- unit com.drbadr.myclinic.ThemesContractTest.numbersStayInTheirRange
