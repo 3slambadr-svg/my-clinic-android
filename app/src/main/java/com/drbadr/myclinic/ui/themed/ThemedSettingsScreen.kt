@@ -1,6 +1,5 @@
 package com.drbadr.myclinic.ui.themed
 
-import android.widget.Toast
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.animateDpAsState
@@ -166,7 +165,7 @@ fun ThemedSettingsScreen(
         bottom = skin.shapes.bodyBottom
     )
     // نفس رسائل الشاشة القديمة بالحرف (توست قصير).
-    val say: (String) -> Unit = { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
+    val say: (String) -> Unit = { msg -> com.drbadr.myclinic.ui.FloatToast.show(ctx, msg) }
 
     // **الخلفية مش بتاعتي.** الشل بيرسم `GlassBackdrop` حوالين الشاشة، وهو اللي
     // بيحوّل `Skin.bgGlow` لتدرّج الصفحة — نفس قرار الرئيسية المثيمة. فالخلفية هنا
