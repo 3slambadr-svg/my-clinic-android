@@ -402,15 +402,9 @@ private fun ThMini(
     Box(
         modifier
             .heightIn(min = 44.dp)
-            .then(
-                if (themeFilled && btn?.shadow != null) Modifier.shadow(
-                    elevation = 6.dp,
-                    shape = shape,
-                    clip = false,
-                    ambientColor = btn.shadow,
-                    spotColor = btn.shadow
-                ) else Modifier
-            )
+            // ظل الزرار بشكله من الثيم (`skinButtonShadow`): توهج للذهبي/نيون،
+            // وإزاحة صلبة لمرح/جريء — اللون لوحده مايوصفش الهندسة.
+            .skinButtonShadow(if (themeFilled) btn else null, shape)
             .clip(shape)
             .background(if (enabled) fill else fill.copy(alpha = 0.35f))
             .border(th.chipBorderWidth, if (enabled) edge else edge.copy(alpha = 0.35f), shape)
@@ -618,16 +612,8 @@ private fun ThHero(th: Th, t: ThType, state: AppState, today: LocalDate) {
             val hb = th.skin.heroButton
             Box(
                 Modifier
-                    // ظل الزرار من الثيم (`SkinButton.shadow`) قبل القص عشان يبان بره.
-                    .then(
-                        if (hb?.shadow != null) Modifier.shadow(
-                            elevation = 8.dp,
-                            shape = btnShape,
-                            clip = false,
-                            ambientColor = hb.shadow,
-                            spotColor = hb.shadow
-                        ) else Modifier
-                    )
+                    // ظل الزرار من الثيم بشكله (`skinButtonShadow`) قبل القص عشان يبان بره.
+                    .skinButtonShadow(hb, btnShape)
                     .clip(btnShape)
                     .background(btnBg)
                     .then(

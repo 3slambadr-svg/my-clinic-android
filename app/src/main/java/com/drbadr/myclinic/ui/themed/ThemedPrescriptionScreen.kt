@@ -104,6 +104,7 @@ import com.drbadr.myclinic.ui.rememberKeptScroll
 import com.drbadr.myclinic.ui.screenBottomInset
 import com.drbadr.myclinic.ui.skins.LocalSkin
 import com.drbadr.myclinic.ui.skins.Skin
+import com.drbadr.myclinic.ui.skins.SkinButton
 import com.drbadr.myclinic.ui.skins.skinClickable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -1199,14 +1200,8 @@ private fun rxCardFill(p: Palette, skin: Skin): Color =
  * ظل الزرار من الثيم (`SkinButton.shadow`) — لونه من التوكِن وارتفاعه ٨ زي زرار
  * الهيرو في مرجع الرئيسية. `null` = مفيش ظل.
  */
-private fun Modifier.rxButtonShadow(color: Color?, shape: Shape): Modifier =
-    if (color == null) this else this.shadow(
-        elevation = 8.dp,
-        shape = shape,
-        clip = false,
-        ambientColor = color,
-        spotColor = color
-    )
+private fun Modifier.rxButtonShadow(btn: SkinButton?, shape: Shape): Modifier =
+    skinButtonShadow(btn, shape)
 
 /**
  * خط الإضاءة الثابت فوق الكارت (`SkinGlass.cardTopLine`) — خط، مش لمعة بتتحرك.
@@ -1239,7 +1234,7 @@ private fun RxPrimaryButton(
     val ink = b?.ink ?: p.onFill
     Button(
         onClick = onClick,
-        modifier = modifier.rxButtonShadow(b?.shadow, shape),
+        modifier = modifier.rxButtonShadow(b, shape),
         shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = b?.bg ?: p.primary,
@@ -1280,7 +1275,7 @@ private fun RxGhostButton(
     val shape = RoundedCornerShape(skin.shapes.button)
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.rxButtonShadow(b?.shadow, shape),
+        modifier = modifier.rxButtonShadow(b, shape),
         shape = shape,
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = p.primary.copy(alpha = 0.12f),

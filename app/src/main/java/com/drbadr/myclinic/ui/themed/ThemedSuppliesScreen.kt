@@ -818,15 +818,8 @@ private fun TBtn(text: String, skin: Skin, modifier: Modifier = Modifier, onClic
     Button(
         onClick = onClick,
         // ظل الزرار من الثيم بره القص (Material Button بيرسم سطحه بنفسه).
-        modifier = modifier.then(
-            if (btn != null && btn.shadow != null) Modifier.shadow(
-                elevation = 8.dp,
-                shape = shape,
-                clip = false,
-                ambientColor = btn.shadow,
-                spotColor = btn.shadow
-            ) else Modifier
-        ),
+        // ظل الزرار بشكله من الثيم (`skinButtonShadow`).
+        modifier = modifier.skinButtonShadow(btn, shape),
         shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = btn?.bg ?: p.primary,
