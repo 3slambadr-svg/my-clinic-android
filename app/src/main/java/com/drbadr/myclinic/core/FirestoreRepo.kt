@@ -1381,8 +1381,18 @@ class FirestoreRepo(
             "date" to dayOf(v.at), "createdAt" to v.at.toString(),
             "bookingId" to v.bookingId,
             // `items` زي الصفحة بالحرف (SPEC 5.10): البنود قبل الخصم، و`price` الصافي.
+            //
+            // **زيارة بسعر صفر من غير «الحسابات»** (المراجع ١/١ ٦:٠٧ ص): القواعد
+            // (`pricedFromList`) بتقبل الزيارة الصفرية بس لو `serviceId` فاضي
+            // و`items[0].serviceId` فاضي كمان. قبل كده البند كان بيروح بـ`serviceId`
+            // بتاع الخدمة، والسحابة كانت بترفض الزيارة كلها — يعني المساعد مايقدرش
+            // يسجّل متابعة. الاسم والسعر بيفضلوا، اللي بيتشال هو معرّف الخدمة بس.
             "items" to v.services.map {
-                mapOf("serviceId" to it.serviceId, "name" to it.name, "price" to it.price, "qty" to it.qty)
+                val keepId = v.total > 0.0 || actor?.canSeeMoney() == true
+                mapOf(
+                    "serviceId" to (if (keepId) it.serviceId else ""),
+                    "name" to it.name, "price" to it.price, "qty" to it.qty
+                )
             },
             "followUp" to v.isFollowUp,
             // الفاكت اللي القاعدة بتتحقق منه بدل ما تخمّن سعر من `items[0]`:
