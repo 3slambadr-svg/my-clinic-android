@@ -28,6 +28,9 @@ class SkinShotTest {
     @get:Rule
     val rule = createComposeRule()
 
+    /** آخر صورة اتكتبت — اللقطة الجديدة لازم تختلف عنها (الشاشات هنا مختلفة بالضرورة). */
+    private var lastShot: ByteArray? = null
+
     private fun doctor(): AppState = AppState(demo = true).apply {
         // **اسم مش فاضي**: `App.kt` بيفتح حوار «اسمك إيه؟» لما `name` يبقى فاضي،
         // والحوار ده كان بيقعد فوق كل صورة — كل الصور طلعت شاشة الإعدادات + الحوار.
@@ -49,6 +52,10 @@ class SkinShotTest {
             inst.waitForIdleSync()
             rule.waitForIdle()
             val png = android.graphics.Bitmap.CompressFormat.PNG
+            // **مهلة قبل ما نبدأ نصطاد الفريم المستقر.** الانتقال بين الشاشات بيرسم
+            // أنيميشن، ولقطتين متطابقتين وسط الأنيميشن بيبقوا «مستقرين» وهما لسه نص
+            // الطريق: `glass-home` طلعت فيها بقايا الشاشة اللي قبلها في الشريط السفلي.
+            Thread.sleep(700)
             var previous: ByteArray? = null
             var settled: ByteArray? = null
             var size = ""
@@ -58,11 +65,19 @@ class SkinShotTest {
                 val out = java.io.ByteArrayOutputStream()
                 b.compress(png, 100, out)
                 val bytes = out.toByteArray()
-                if (previous != null && bytes.contentEquals(previous)) { settled = bytes; break }
+                // **ومش نفس اللقطة اللي قبلها.** قاعدة «لقطتين متطابقتين» لوحدها بتقفل
+                // على فريم قديم ساكن: `royal_gold-settings` طلعت نسخة بالبايت من
+                // `royal_gold-home` لأن الشاشة الجديدة كانت لسه ماتقدّمتش. كل لقطة هنا
+                // شاشة مختلفة عن اللي قبلها، فالتطابق معناه «لسه ماشوفناش الجديدة».
+                val sameAsLastShot = bytes.contentEquals(lastShot)
+                if (previous != null && bytes.contentEquals(previous) && !sameAsLastShot) {
+                    settled = bytes; break
+                }
                 previous = bytes
                 Thread.sleep(150)
             }
             val bytes = settled ?: previous ?: error("takeScreenshot returned nothing")
+            lastShot = bytes
             val dir = inst.targetContext.filesDir
             File(dir, "$name.png").writeBytes(bytes)
             val md5 = java.security.MessageDigest.getInstance("MD5").digest(bytes)
