@@ -1,4 +1,4 @@
-GATE S01 single_refusal_path PASS  0 direct Refusal( constructions outside Identity.kt, 501 files scanned
+GATE S01 single_refusal_path PASS  0 direct Refusal( constructions outside Identity.kt, 502 files scanned
 GATE S02 no_mutable_global_identity PASS  no mutable var on an object in identity files
 GATE S03 no_raw_threads_or_schedulers PASS  none found
 GATE S04 dependencies_from_catalog PASS  every dependency comes from gradle/libs.versions.toml
@@ -12,10 +12,10 @@ GATE S11 test_apk_isolated PASS  clinic-app-8a117 is not in any entry of the APK
 GATE S13 rtl_not_from_device_locale PASS  LocalLayoutDirection is provided with LayoutDirection.Rtl, so an English device still lays out Arabic right to left
 GATE S12 notification_text_has_no_patient_data PASS  9 notification file(s): the payload contributes only body and by and eventId and kind and title and uid, and the visible text comes only from the builder
 GATE S14 no_api34_only_time_calls PASS  no java.time call that needs API 34; the app's floor is minSdk 26
-GATE S15 no_locale_or_digit_traps PASS  no digit or locale trap in 501 files
+GATE S15 no_locale_or_digit_traps PASS  no digit or locale trap in 502 files
 GATE S16 first_read_waits_for_identity PASS  no clinic read or listener starts from a session alone, and every door calls the gate
 GATE S17 assistant_reach_is_gated PASS  the patient file and the shared-data settings cards ask for a permission
-GATE S18 braces_balanced PASS  400 kotlin file(s), every brace and paren closes
+GATE S18 braces_balanced PASS  401 kotlin file(s), every brace and paren closes
 GATE S19 dark_mode_can_follow_the_phone PASS  the root reads the phone's night setting, and Settings offers it as a third choice
 GATE S20 header_search_uses_the_patient_matcher PASS  the header search is the app's one folded patient matcher, not a raw contains()
 GATE S21 no_fixed_colour_ignores_the_dark_palette PASS  every surface and ink in 88 ui file(s) is read from the palette or gated by darkness (translucent highlights and the reviewed hero aside)
@@ -31,6 +31,7 @@ GATE S31 audit_write_pings_the_script_on_success PASS  Audit.put() calls Instant
 GATE S32 every_prefs_file_is_classified PASS  27 prefs file(s): 19 cleared with the account, 8 device-only with a stated reason
 GATE S33 audit_is_owned_and_manager_only PASS  every audit row names its writer, and the feed only runs on the manager's device
 GATE S34 push_sender_reads_the_right_path PASS  runQuery posts to clinics/main2:runQuery with a parent, and a failed read is logged
-::notice::static checks: 33, failed: 0, not applicable yet: 0
+GATE S35 cross_file_visibility_is_sound PASS  A/B/C are zero (D 91 unused imports, E 1 extension receivers, both warnings)
+::notice::static checks: 34, failed: 0, not applicable yet: 0
 
 static checks exit 0
