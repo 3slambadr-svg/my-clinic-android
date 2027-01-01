@@ -100,52 +100,89 @@ object InstantPoll {
      * السطر ده هو كل اللي بيحصل على خيط الواجهة: قراية حقل و`launch`. مفيش شبكة،
      * ومفيش انتظار، ومفيش استثناء بيطلع منه — اللي جوه الكوروتين بيتلقط كله.
      */
-    fun ping(reason: String) {
+    fun ping(reason: String, event: PingEvent? = null) {
         if (app == null) return
         lastReason = reason
-        scope.launch { send() }
+        scope.launch { send(event) }
     }
 
-    private suspend fun send() {
+    private suspend fun send(event: PingEvent? = null) {
         val ctx = app ?: return
         if (denied) return
         if (!Cloud.isReady()) return
         if (!onlineNow(ctx)) return
         val c = config ?: loadConfig() ?: return
-        runCatching { transport(endpoint(c)) }
+        runCatching { transport(endpoint(c, event)) }
     }
 
     private fun onlineNow(ctx: Context): Boolean = runCatching { online(ctx) }.getOrDefault(false)
 
-    private fun endpoint(c: Config): String {
+    private fun endpoint(c: Config, event: PingEvent? = null): String {
         val sep = if (c.url.contains('?')) "&" else "?"
-        return c.url + sep + "k=" + URLEncoder.encode(c.secret, "UTF-8")
+        val head = c.url + sep + "k=" + URLEncoder.encode(c.secret, "UTF-8")
+        // **الحدث بيتضاف، والشكل القديم مابيتغيّرش.** النداء اللي مالوش حدث (خصم، تعديل،
+        // مسح) بيروح بنفس الـ`?k=` بالحرف زي الأول، فالسيرفر القديم والجديد بيفهموه.
+        if (event == null) return head
+        val sb = StringBuilder(head)
+        for ((k, v) in event.params()) {
+            sb.append('&').append(k).append('=')
+            sb.append(URLEncoder.encode(v, "UTF-8"))
+        }
+        return sb.toString()
+    }
+
+    /**
+     * قراية مستند واحد بانتظار محدود. بترجّع (مرفوض بالقواعد؟, الإعداد).
+     *
+     * الرفض بيتسجّل لوحده لأنه معناه «الجهاز ده مش مسموح له بالمستند»، وده مش زي نت
+     * مقطوع: الأول نهائي على الجهاز ده، والتاني بيتصلح لوحده.
+     */
+    private fun readDoc(path: String, urlField: String, keyField: String): Pair<Boolean, Config?> {
+        var out: Config? = null
+        var refused = false
+        val latch = CountDownLatch(1)
+        Cloud.db().document(path).get()
+            .addOnSuccessListener { doc ->
+                out = parse(doc.getString(urlField), doc.getString(keyField))
+                latch.countDown()
+            }
+            .addOnFailureListener { e ->
+                refused = e is FirebaseFirestoreException &&
+                    e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+                latch.countDown()
+            }
+        latch.await(CONFIG_WAIT_SECONDS, TimeUnit.SECONDS)
+        return refused to out
     }
 
     /**
      * قراية الإعداد من السحابة مرة واحدة. بتستنى على خيط الخلفية (مش خيط الواجهة)،
      * وبتتخزن في الذاكرة. فشل القراية مابيتخزنش — أول حدث بعد كده بيحاول تاني، لأن
      * السبب الغالب إن النت كان مقطوع.
+     *
+     * **مكانين، بالترتيب** (٣٠/١٢ — الدكتور طلب التنبيه اللحظي على موبايلات المساعدين كمان):
+     *  ١) `backups/_script` — قواعده `isAdmin`، فده للمدير بس زي ما هو. مالمسناهوش.
+     *  ٢) `clinics/main2` — **مستند العيادة نفسه**، وده كل جهاز بيقراه عند الفتح
+     *     (`FirestoreRepo.loadAll` → `clinic.get()`)، وده اللي بيخلي المساعد يقدر
+     *     ينبض من غير أي تغيير في القواعد: نفس المستند اللي بيقرا منه اسم العيادة.
+     *     الحقول: `tgUrl` و`tgKey`، بيكتبهم السكريبت.
+     * لو الاتنين رفضوا بالقواعد بس، بنسجّل `denied` — مش لو واحد منهم ناقص.
      */
     private fun loadConfig(): Config? {
         if (!loadingConfig.compareAndSet(false, true)) return null
         try {
-            var loaded: Config? = null
-            val latch = CountDownLatch(1)
-            Cloud.db().document(Cloud.CLINIC_PATH + "/" + DOC).get()
-                .addOnSuccessListener { doc ->
-                    loaded = parse(doc.getString("url"), doc.getString("secret"))
-                    latch.countDown()
-                }
-                .addOnFailureListener { e ->
-                    if (e is FirebaseFirestoreException && e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
-                        denied = true
-                    }
-                    latch.countDown()
-                }
-            latch.await(CONFIG_WAIT_SECONDS, TimeUnit.SECONDS)
-            if (loaded != null) config = loaded
-            return loaded
+            val (adminRefused, adminCfg) = readDoc(Cloud.CLINIC_PATH + "/" + DOC, "url", "secret")
+            if (adminCfg != null) {
+                config = adminCfg
+                return adminCfg
+            }
+            val (clinicRefused, clinicCfg) = readDoc(Cloud.CLINIC_PATH, "tgUrl", "tgKey")
+            if (clinicCfg != null) {
+                config = clinicCfg
+                return clinicCfg
+            }
+            if (adminRefused && clinicRefused) denied = true
+            return null
         } catch (e: Exception) {
             return null
         } finally {
@@ -187,4 +224,46 @@ object InstantPoll {
             conn.disconnect()
         }
     }
+}
+
+/** بناء حدث الحجز والدفعة — نفس الحقول اللي في العقد، وكل واحد في مكانه. */
+object InstantPollEvent {
+    fun booking(
+        id: String, at: String, by: String, patient: String,
+        service: String, amount: Double, time: String
+    ): PingEvent = PingEvent(
+        ev = "booking", id = id, at = at, by = by, patient = patient,
+        service = service, amount = if (amount > 0.0) amount.toString() else "", time = time
+    )
+
+    fun payment(
+        id: String, at: String, by: String, patient: String, amount: Double, method: String
+    ): PingEvent = PingEvent(
+        ev = "payment", id = id, at = at, by = by, patient = patient,
+        amount = amount.toString(), method = method
+    )
+}
+
+/**
+ * بيانات الحدث اللي بتتبعت مع نفس الـping (نفس الـURL ونفس السر — بارامترات زيادة بس).
+ *
+ * **اللي مش متاح بيتبعت فاضي**، مش بيتشال: السيرفر بيفرّق بين «الحقل مش موجود» و«الحقل
+ * فاضي»، وممنوع نخترع قيمة. `ev` فاضي = الحدث مش من النوعين، والسيرفر بيرجع للاستعلام.
+ */
+data class PingEvent(
+    val ev: String,
+    val id: String = "",
+    val at: String = "",
+    val by: String = "",
+    val patient: String = "",
+    val service: String = "",
+    val amount: String = "",
+    val time: String = "",
+    val method: String = "",
+) {
+    /** الترتيب هو ترتيب العقد: ev · id · at · by · patient · service · amount · time · method. */
+    fun params(): List<Pair<String, String>> = listOf(
+        "ev" to ev, "id" to id, "at" to at, "by" to by, "patient" to patient,
+        "service" to service, "amount" to amount, "time" to time, "method" to method
+    )
 }

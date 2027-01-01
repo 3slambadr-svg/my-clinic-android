@@ -106,48 +106,6 @@ object InstantPoll {
         scope.launch { send(event) }
     }
 
-/** بناء حدث الحجز والدفعة — نفس الحقول اللي في العقد، وكل واحد في مكانه. */
-object InstantPollEvent {
-    fun booking(
-        id: String, at: String, by: String, patient: String,
-        service: String, amount: Double, time: String
-    ): PingEvent = PingEvent(
-        ev = "booking", id = id, at = at, by = by, patient = patient,
-        service = service, amount = if (amount > 0.0) amount.toString() else "", time = time
-    )
-
-    fun payment(
-        id: String, at: String, by: String, patient: String, amount: Double, method: String
-    ): PingEvent = PingEvent(
-        ev = "payment", id = id, at = at, by = by, patient = patient,
-        amount = amount.toString(), method = method
-    )
-}
-
-/**
- * بيانات الحدث اللي بتتبعت مع نفس الـping (نفس الـURL ونفس السر — بارامترات زيادة بس).
- *
- * **اللي مش متاح بيتبعت فاضي**، مش بيتشال: السيرفر بيفرّق بين «الحقل مش موجود» و«الحقل
- * فاضي»، وممنوع نخترع قيمة. `ev` فاضي = الحدث مش من النوعين، والسيرفر بيرجع للاستعلام.
- */
-data class PingEvent(
-    val ev: String,
-    val id: String = "",
-    val at: String = "",
-    val by: String = "",
-    val patient: String = "",
-    val service: String = "",
-    val amount: String = "",
-    val time: String = "",
-    val method: String = "",
-) {
-    /** الترتيب هو ترتيب العقد: ev · id · at · by · patient · service · amount · time · method. */
-    fun params(): List<Pair<String, String>> = listOf(
-        "ev" to ev, "id" to id, "at" to at, "by" to by, "patient" to patient,
-        "service" to service, "amount" to amount, "time" to time, "method" to method
-    )
-}
-
     private suspend fun send(event: PingEvent? = null) {
         val ctx = app ?: return
         if (denied) return
@@ -266,4 +224,46 @@ data class PingEvent(
             conn.disconnect()
         }
     }
+}
+
+/** بناء حدث الحجز والدفعة — نفس الحقول اللي في العقد، وكل واحد في مكانه. */
+object InstantPollEvent {
+    fun booking(
+        id: String, at: String, by: String, patient: String,
+        service: String, amount: Double, time: String
+    ): PingEvent = PingEvent(
+        ev = "booking", id = id, at = at, by = by, patient = patient,
+        service = service, amount = if (amount > 0.0) amount.toString() else "", time = time
+    )
+
+    fun payment(
+        id: String, at: String, by: String, patient: String, amount: Double, method: String
+    ): PingEvent = PingEvent(
+        ev = "payment", id = id, at = at, by = by, patient = patient,
+        amount = amount.toString(), method = method
+    )
+}
+
+/**
+ * بيانات الحدث اللي بتتبعت مع نفس الـping (نفس الـURL ونفس السر — بارامترات زيادة بس).
+ *
+ * **اللي مش متاح بيتبعت فاضي**، مش بيتشال: السيرفر بيفرّق بين «الحقل مش موجود» و«الحقل
+ * فاضي»، وممنوع نخترع قيمة. `ev` فاضي = الحدث مش من النوعين، والسيرفر بيرجع للاستعلام.
+ */
+data class PingEvent(
+    val ev: String,
+    val id: String = "",
+    val at: String = "",
+    val by: String = "",
+    val patient: String = "",
+    val service: String = "",
+    val amount: String = "",
+    val time: String = "",
+    val method: String = "",
+) {
+    /** الترتيب هو ترتيب العقد: ev · id · at · by · patient · service · amount · time · method. */
+    fun params(): List<Pair<String, String>> = listOf(
+        "ev" to ev, "id" to id, "at" to at, "by" to by, "patient" to patient,
+        "service" to service, "amount" to amount, "time" to time, "method" to method
+    )
 }
