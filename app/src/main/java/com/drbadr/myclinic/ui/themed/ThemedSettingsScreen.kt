@@ -283,10 +283,11 @@ fun ThemedSettingsScreen(
 
             // ---------- ٩) الخدمات والأسعار ----------
             // `canEdit` مش نفس `isAdmin || canPrices`: صلاحية `prices` بتشوف بس.
-            if (isAdmin || canPrices) ServicesCard(state, ctx, state.revision, say, canEdit = isAdmin)
+            // تظهر لكل حساب، والتعديل للمدير بس (الدكتور ١/١).
+            ServicesCard(state, ctx, state.revision, say, canEdit = isAdmin)
 
             // ---------- ١٠) قائمة الأدوية ----------
-            if (isAdmin || canPrices) MedicinesCard(state, state.revision, say)
+            MedicinesCard(state, state.revision, say)
 
             // ---------- ١١) النسخ الاحتياطي والدرايف ----------
             // درايف والنسخ الاحتياطي: أدمن بس (جدول الدكتور ١/١).
@@ -294,7 +295,7 @@ fun ThemedSettingsScreen(
 
             // ---------- ١٢) سجل الأخطاء ----------
             // نفس مفتاح الدرج (`settings`) زي الشاشة الافتراضية.
-            if (isAdmin || canSettings) ThemedCard(skin, radii) {
+            ThemedCard(skin, radii) {
                 LinkRow(
                     title = "سجل الأخطاء",
                     hint = if (errors == 0) "مفيش أخطاء" else "$errors",

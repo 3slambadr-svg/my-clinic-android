@@ -1376,7 +1376,8 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick, badge = unread, labelsAlpha = labelsAlpha)
         // الترتيب من SPEC 130 (الإعدادات آخر واحدة) والحجب من خريطة الصلاحيات — الاتنين
         // لازم يفضلوا: «سجل الأخطاء» قبلها، والاتنين بيتحجبوا بنفس المفتاح.
-        if (allowed("settings")) DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
+        // سجل الأخطاء لكل الحسابات (الدكتور ١/١: «يظهر عند الاتنين»).
+        DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
         // **الإعدادات لكل الحسابات** (الدكتور ١/١): المساعد محتاج يغيّر كلمة السر
         // والبصمة ويشوف التزامن والإشعارات. الصفوف الإدارية جوه الشاشة هي المخفية.
         DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)

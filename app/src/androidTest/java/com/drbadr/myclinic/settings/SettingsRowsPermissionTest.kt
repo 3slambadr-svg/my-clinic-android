@@ -94,11 +94,23 @@ class SettingsRowsPermissionTest {
         assertEquals("مفيش كارت «مش مسموح» مكان الصفوف المخفية", 0, nodesWith("مش مسموح له"))
     }
 
+    /**
+     * **الخدمات والأسعار والأدوية بتتشاف لكل حساب، والتعديل للمدير بس**
+     * (الدكتور ١/١: «`prices` مش بقى يظهر/يختفي — بقى قراية/تعديل»).
+     */
     @Test
-    fun assistant_does_not_see_services_or_medicines_without_prices() {
+    fun assistant_sees_services_and_medicines_without_edit_buttons() {
         render { SettingsPage(assistant()) }
-        assertEquals("إدارة الخدمات والأسعار بالصلاحية `prices`", 0, nodesWith("الخدمات والأسعار"))
-        assertEquals("إدارة الأدوية بالصلاحية `prices`", 0, nodesWith("قائمة الأدوية"))
+        assertTrue("القايمة لازم تبان للمساعد", nodesWith("الخدمات والأسعار") > 0)
+        assertTrue("الأدوية لازم تبان للمساعد", nodesWith("قائمة الأدوية") > 0)
+        assertEquals("زرار «+ خدمة» للمدير بس", 0, nodesWith("+ خدمة"))
+        assertEquals("زرار «+ دوا» للمدير بس", 0, nodesWith("+ دوا"))
+    }
+
+    @Test
+    fun assistant_sees_error_log() {
+        render { SettingsPage(assistant()) }
+        assertTrue("سجل الأخطاء لكل الحسابات", nodesWith("سجل الأخطاء") > 0)
     }
 
     // ------------------------------------------------------------ الأدمن زي ما هو
@@ -121,18 +133,10 @@ class SettingsRowsPermissionTest {
     // ------------------------------------------------------------ الصلاحية بتفتح الصف
 
     @Test
-    fun prices_perm_shows_services_read_only_for_assistant() {
+    fun prices_perm_does_not_open_admin_rows() {
         render { SettingsPage(assistant(mapOf("prices" to true))) }
-        assertTrue(
-            "مساعد عنده `prices` لازم يشوف الخدمات والأسعار",
-            nodesWith("الخدمات والأسعار") > 0
-        )
-        assertTrue(
-            "وإدارة الأدوية بنفس المفتاح",
-            nodesWith("قائمة الأدوية") > 0
-        )
-        // الصلاحية دي للعرض بس: الإدارة نفسها للمدير.
         assertEquals("`prices` مابتفتحش منطقة الخطر", 0, nodesWith("منطقة خطر"))
         assertEquals("`prices` مابتفتحش المستخدمين", 0, nodesWith("المستخدمين والصلاحيات"))
+        assertEquals("`prices` مابتفتحش النسخ الاحتياطي", 0, nodesWith("النسخ الاحتياطي"))
     }
 }

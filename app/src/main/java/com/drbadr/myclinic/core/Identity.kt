@@ -498,7 +498,7 @@ fun permForRoute(routeId: String): String? = when (routeId) {
     "reports" -> "reports"
     // الإعدادات مفتوحة لأي حساب (١/١) — الإخفاء بقى على الصفوف جوه الشاشة.
     "settings" -> null
-    "diagnostics" -> "settings"
+    "diagnostics" -> null
     "qr" -> "qr"
     "prescriptions" -> "prescribe"
     else -> null

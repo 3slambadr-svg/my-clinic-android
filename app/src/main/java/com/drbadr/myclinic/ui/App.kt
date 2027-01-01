@@ -246,7 +246,7 @@ val Route.perm: String?
         // والصفوف اللي بيتحكم فيها المدير بس هي اللي بتختفي (SettingsPage). سجل
         // الأخطاء فضل على مفتاح `settings` — ده سجل تقني مش إعداد شخصي.
         Route.Settings -> null
-        Route.DiagnosticsScreen -> "settings"
+        Route.DiagnosticsScreen -> null
         Route.QrDownload -> "qr"
     }
 
