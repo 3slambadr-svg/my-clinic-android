@@ -170,9 +170,16 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
     // التدرّج ده دافي وغامق من فوق وبارد من تحت، عشان لوح بـ ٦٠٪ أبيض يبان مختلف
     // عن لوح معتم على شاشة ١٠٨٠ في متناول الإيد — مش في منتقي الألوان.
     val darkNow = p.bg.luminance() < 0.35f
-    val top = if (darkNow) Color(0xFF070C11) else Color(0xFFD9CFC0)
-    val mid = if (darkNow) Color(0xFF141E27) else Color(0xFFF0E8DC)
-    val bot = if (darkNow) Color(0xFF0A1218) else Color(0xFFC9DCD8)
+    // **التوهج من الثيم** (`Skin.bgGlow`): لون نهار وليل ومركز وإشعاع. `null` = نفس
+    // الألوان الثابتة اللي تحت بالحرف، فالأساسي مايتغيّرش.
+    val glow = com.drbadr.myclinic.ui.skins.LocalSkin.current.bgGlow
+    val glowColor = glow?.let { if (darkNow) it.colorDark else it.colorLight }
+    val top = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(p.bg, it, 0.55f) }
+        ?: (if (darkNow) Color(0xFF070C11) else Color(0xFFD9CFC0))
+    val mid = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(p.bg, it, 0.25f) }
+        ?: (if (darkNow) Color(0xFF141E27) else Color(0xFFF0E8DC))
+    val bot = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(p.bg, it, 0.10f) }
+        ?: (if (darkNow) Color(0xFF0A1218) else Color(0xFFC9DCD8))
     Box(
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, mid, bot)))
     ) {

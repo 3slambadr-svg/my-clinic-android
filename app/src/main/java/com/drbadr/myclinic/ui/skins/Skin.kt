@@ -260,6 +260,14 @@ data class SkinGlass(
 val DEFAULT_PILL_FILL = Color(0xFFE4E7E3)
 val DEFAULT_PILL_FILL_DARK = Color(0xFF1C2126)
 
+/** خلط لونين بنسبة — للخلفية اللي بتتلوّن بتوهج الثيم. */
+fun mixToward(base: Color, tint: Color, t: Float): Color = Color(
+    red = base.red * (1 - t) + tint.red * t,
+    green = base.green * (1 - t) + tint.green * t,
+    blue = base.blue * (1 - t) + tint.blue * t,
+    alpha = 1f
+)
+
 /** معرّف الثيم الافتراضي. نص واحد، ومكان واحد. */
 const val DEFAULT_SKIN_ID = "default"
 
