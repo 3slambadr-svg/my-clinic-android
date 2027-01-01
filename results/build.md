@@ -1,8 +1,8 @@
 # Build
 
-- commit: 43e7cbca647ff4dd3fb30ba13c012e68553c0199
-- run: 53090883312
-- at: 2027-01-01T04:53:24Z
+- commit: fc0bc353ff359097cf647440821a7f5620649e9d
+- run: 53091214775
+- at: 2027-01-01T04:56:31Z
 - result: failure
 
 ```
@@ -11,23 +11,24 @@ Daemon will be stopped at the end of the build
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDemoBuild UP-TO-DATE
-> Task :app:generateDemoBuildConfig
+> Task :app:generateDemoBuildConfig FROM-CACHE
 > Task :app:generateDemoResValues FROM-CACHE
 > Task :app:checkDemoAarMetadata
 > Task :app:mapDemoSourceSetPaths
-> Task :app:generateDemoResources
-> Task :app:packageDemoResources
+> Task :app:generateDemoResources FROM-CACHE
+> Task :app:mergeDemoResources FROM-CACHE
+> Task :app:packageDemoResources FROM-CACHE
+> Task :app:parseDemoLocalResources FROM-CACHE
 > Task :app:createDemoCompatibleScreenManifests
 > Task :app:extractDeepLinksDemo FROM-CACHE
-> Task :app:mergeDemoResources
-> Task :app:parseDemoLocalResources
-> Task :app:processDemoMainManifest
-> Task :app:processDemoManifest
+> Task :app:processDemoMainManifest FROM-CACHE
+> Task :app:processDemoManifest FROM-CACHE
+> Task :app:processDemoManifestForPackage FROM-CACHE
+> Task :app:processDemoResources FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
 > Task :app:preDemoAndroidTestBuild SKIPPED
 > Task :app:processDemoAndroidTestManifest
-> Task :app:processDemoManifestForPackage
-> Task :app:generateDemoAndroidTestBuildConfig
+> Task :app:generateDemoAndroidTestBuildConfig FROM-CACHE
 > Task :app:checkDemoAndroidTestAarMetadata
 > Task :app:generateDemoAndroidTestResValues FROM-CACHE
 > Task :app:mapDemoAndroidTestSourceSetPaths
@@ -40,7 +41,6 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets
-> Task :app:processDemoResources
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
 
@@ -51,7 +51,7 @@ e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/skins/DaylightSkin.kt:78:38 No parameter with name 'sheenMs' found.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/skins/LiquidGlassSkin.kt:76:41 No parameter with name 'sheenMs' found.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/skins/RoyalGoldSkin.kt:76:38 No parameter with name 'sheenMs' found.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798779155323.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798779357296.json
 
 FAILURE: Build failed with an exception.
 
@@ -260,6 +260,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 52s
-29 actionable tasks: 21 executed, 8 from cache
+BUILD FAILED in 36s
+29 actionable tasks: 11 executed, 18 from cache
 ```
