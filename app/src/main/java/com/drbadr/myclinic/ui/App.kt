@@ -171,6 +171,10 @@ sealed interface Route {
     data object Payments : Route {
         override val id = "payments"; override val title = "المدفوعات"
     }
+    /** «الفواتير» — تاب أساسي في الشريط السفلي (نموذج الدكتور)، مش جوه التقارير. */
+    data object Invoices : Route {
+        override val id = "invoices"; override val title = "الفواتير"
+    }
     data object Expenses : Route {
         override val id = "expenses"; override val title = "المصروفات"
     }
@@ -238,7 +242,7 @@ val Route.perm: String?
         Route.Home, Route.Notifications -> null
         Route.Bookings -> "book"
         Route.Patients, is Route.PatientFile -> "patients"
-        Route.Accounts, Route.AccountsToday, Route.Payments -> "accounts"
+        Route.Accounts, Route.AccountsToday, Route.Payments, Route.Invoices -> "accounts"
         Route.Expenses, Route.Supplies -> "expenses"
         Route.Prescriptions, is Route.PrescriptionsFor -> "prescribe"
         Route.Reports -> "reports"
@@ -689,6 +693,7 @@ class AppState(
         Route.Accounts -> "accounts"
         Route.AccountsToday -> "accounts-today"
         Route.Payments -> "payments"
+        Route.Invoices -> "invoices"
         Route.Expenses -> "expenses"
         Route.Supplies -> "supplies"
         Route.Prescriptions -> "prescriptions"
@@ -710,6 +715,7 @@ class AppState(
             "accounts" -> Route.Accounts
             "accounts-today" -> Route.AccountsToday
             "payments" -> Route.Payments
+            "invoices" -> Route.Invoices
             "expenses" -> Route.Expenses
             "supplies" -> Route.Supplies
             "prescriptions" -> Route.Prescriptions
@@ -2146,6 +2152,11 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 // الحقيقية، والقديمة شغالة عنده من شهور. الملف **مش متمسوح** —
                 // بيتصلّح لما يبقى معانا الـtrace، وساعتها التوجيه يرجع.
                 Route.Payments -> PaymentsScreen(state)
+                Route.Invoices ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedInvoicesScreen(state)
+                    // TODO(الفواتير): **مؤقت** — الثيم الافتراضي لسه على شاشة المدفوعات
+                    //  القديمة لحد ما يبقى له شاشة فواتير. مش بديل دائم.
+                    else PaymentsScreen(state)
                 Route.Expenses ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedExpensesScreen(state)
                     else ExpensesTab(state)
