@@ -64,7 +64,7 @@ import java.time.LocalDate
  *
  * كل رقم بيتحسب من `Money`، ومفيش جمع مبالغ هنا. والألوان من الثيم، مش مكتوبة في الشاشة.
  */
-private enum class AccountsFilter(val label: String) {
+internal enum class AccountsFilter(val label: String) {
     ALL("الكل"),
     OVERDUE("متأخرين"),
     FOLLOW_UP("في المتابعة"),
