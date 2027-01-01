@@ -287,6 +287,9 @@ class ShotsTest : LayoutTestBase() {
     fun toastFrame() {
         // حوار «فيه نسخة جديدة» بيفتح عند الإقلاع وبيغطي الشاشة كلها — من غيره
         // التوست بيتصوّر وراه ومابيبانش.
+        // السبلاش بيغطي التطبيق ٩٠٠ms من أول فريم، والتوست بيترسم تحته — فبنستنى
+        // السبلاش يخلص الأول، وبعد كده بنطلع الرسالة.
+        Thread.sleep(1500)
         runCatching {
             rule.onNodeWithText("بعدين", substring = true).performClick()
             rule.waitForIdle()
