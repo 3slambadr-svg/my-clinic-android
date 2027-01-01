@@ -328,8 +328,8 @@ class ThemesContractTest {
                 text = Color(0xFFFDF1E7),
                 primary = Color(0xFFF08B4B)
             ),
-            shapes = SkinShapes(card = 20.dp, button = 14.dp, chip = 12.dp, bar = 26.dp),
-            motion = SkinMotion(screenMs = 260, slideDp = 18, sheenMs = 160),
+            shapes = SkinShapes(card = 20.dp, chip = 12.dp, bar = 26.dp),
+            motion = SkinMotion(screenMs = 260, slideDp = 18),
             glass = SkinGlass(sheenMs = 160)
         )
 

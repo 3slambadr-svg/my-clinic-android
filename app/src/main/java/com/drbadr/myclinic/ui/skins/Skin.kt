@@ -92,7 +92,6 @@ data class SkinMotion(
     val dipDp: Int = 3,
     val tabSpringDamping: Float = 0.82f,
     val tabSpringStiffness: Float = 1500f,
-    /** مدة لمعة الزجاج عند الفتح. صفر = مفيش لمعة. */
 )
 
 /**
@@ -102,6 +101,14 @@ data class SkinMotion(
 data class SkinGlass(
     /** مضاعف التلوين: أقل = شفافية أكتر (بحد أدنى آمن للقراية في GlassSpec.veil). */
     val strength: Float = 1f,
+    /**
+     * مدة لمعة الزجاج عند الفتح. صفر = مفيش لمعة.
+     *
+     * **ده مش حقل ميت**: `Glass.kt:137` بيحطه في `GlassPlan`، و`Glass.kt:298-302`
+     * بيحرّك اللمعة بالمدة دي. (كان فيه `SkinMotion.sheenMs` جنبه وهو اللي اتشال —
+     * هو اللي مكانش مقروء.) الافتراضي ١٨٠ = `GlassSpec.SHEEN_MS` بالحرف.
+     */
+    val sheenMs: Int = 180,
     val sheenAlpha: Float = 0.16f,
     val edgeAlphaLight: Float = 0.45f,
     val edgeAlphaDark: Float = 0.28f,
