@@ -285,6 +285,24 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
             )
         }
 
+        // **قياس «الكتابة → الإشعار ظهر»** (طلب الدكتور ١/١: أرقام مش كلام). آخر ٣
+        // مرات، والسطر بيبان بس لما يكون فيه قياس فعلاً — مفيش زرار جديد ولا صف جديد.
+        val lat = remember(rev) { NotifyHealth.latencies(ctx) }
+        if (lat.isNotEmpty()) {
+            RowDivider()
+            CardHint(
+                "آخر ٣ إشعارات: " + lat.joinToString(" · ") {
+                    String.format(java.util.Locale.US, "%.1fث", it / 1000.0)
+                }
+            )
+        }
+        // **حقيقة المستمع** مش استنتاج: آخر خطأ حصل (أو رفض للنظام) بيتقال بالحرف.
+        val lerr = remember(rev) { NotifyHealth.lastListenerError(ctx) }
+        val lerrAt = remember(rev) { NotifyHealth.lastListenerErrorAt(ctx) }
+        if (lerr.isNotBlank() && lerrAt > 0L) {
+            CardHint("آخر مشكلة في المستمع: " + lerr + " · " + Fmt.timeInText(lerrAt))
+        }
+
         if (perm == 1) {
             // الجملة القديمة كانت: «الإشعارات شغالة على الجهاز ده» — وده استنتاج من الإذن
             // وحده. الإذن معناه إن النظام هيسمح لو حاجة بعتت. اللي تحت هو اللي يقول

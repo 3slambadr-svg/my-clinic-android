@@ -88,6 +88,7 @@ android {
             buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
             buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
             buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            buildConfigField("String", "CLINIC_PATH", "\"clinics/main2\"")
             // البناء العادي بيكتب. العلم ده بيخلي المستودع نفسه يرفض الكتابة في `readonly`.
             buildConfigField("boolean", "READ_ONLY", "false")
         }
@@ -107,6 +108,9 @@ android {
             // بحساب الدكتور. النسخة دي مالهاش مفاتيح سحابة فمستحيل توصل للمشروع الحقيقي.
             buildConfigField("String", "DEMO_PASSWORD", "\"test1234\"")
             buildConfigField("boolean", "READ_ONLY", "false")
+            // مسار منفصل حتى في الوهمي: لو حد شغّل النسخة دي على مفاتيح حقيقية بالغلط،
+            // مش هتوصل لبيانات العيادة.
+            buildConfigField("String", "CLINIC_PATH", "\"clinics/demo\"")
             matchingFallbacks += listOf("debug")
         }
         // نسخة القراءة فقط: نفس مفاتيح السحابة الحقيقية زي debug، وكل كتابة مرفوضة جوه
@@ -126,6 +130,7 @@ android {
             buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
             buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
             buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            buildConfigField("String", "CLINIC_PATH", "\"clinics/main2\"")
             matchingFallbacks += listOf("debug")
         }
         // النسخة اللي بتشتغل في العيادة: مفاتيح السحابة الحقيقية، **وبتكتب**.
@@ -151,6 +156,25 @@ android {
             buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
             buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
             buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            buildConfigField("String", "CLINIC_PATH", "\"clinics/main2\"")
+            matchingFallbacks += listOf("debug")
+        }
+        // **نسخة القياس (`probe`)** — للاختبار الآلي بس، ومش بتتسلّم لحد.
+        //
+        // نفس مفاتيح السحابة الحقيقية، بس على مسار تاني (`clinics/probe`): أي حجز أو
+        // دفعة تجريبية في التست بتتكتب في عيادة فاضية منفصلة، ومستحيل تلمس مرضى أو
+        // فلوس الدكتور. معرّف تطبيق مختلف فبتتركب جنب التطبيق الحقيقي على نفس الجهاز.
+        create("probe") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".probe"
+            versionNameSuffix = "-probe"
+            buildConfigField("boolean", "DEMO_MODE", "false")
+            buildConfigField("boolean", "READ_ONLY", "false")
+            buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
+            buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
+            buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            buildConfigField("String", "CLINIC_PATH", "\"clinics/probe\"")
             matchingFallbacks += listOf("debug")
         }
         release {
@@ -161,6 +185,7 @@ android {
             buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
             buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
             buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            buildConfigField("String", "CLINIC_PATH", "\"clinics/main2\"")
         }
     }
 

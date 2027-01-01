@@ -102,7 +102,10 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         // مفيش جلسة = مفيش قراءة. العملية بتترجع تاني لما يفتح التطبيق ويسجل دخول.
         val signedIn = AuthGate.current() as? CloudAuth.SignedIn ?: return Result.retry()
         // التطبيق مفتوح: الشاشة بتقرأ بنفسها، ومفيش قراءة تانية من غير داعي.
-        if (Foreground.active) return Result.success()
+        // التطبيق مفتوح **والمستمع شغال** = الشاشة بتقرأ بنفسها، فمفيش قراية تانية من غير داعي.
+        // ولو المستمع واقع (`isLive()` بقت false) الجولة بتشتغل حتى والتطبيق مفتوح:
+        // قبل كده كان الشرط `Foreground.active` لوحده، فمستمع ميت + تطبيق مفتوح = صمت تام.
+        if (Foreground.active && EventFeed.isLive()) return Result.success()
 
         // **والمستمعين شغالين في الخلفية كمان** (خدمة المقدمة `ClinicLiveService`
         // بتخلّي التطبيق عايش): المستمع بيسحب نفس اللي الجولة بتسحبه، فالجولة كانت

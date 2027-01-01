@@ -19,8 +19,16 @@ import kotlinx.coroutines.tasks.await
  */
 object Cloud {
 
-    /** المسار اللي الصفحة والتطبيق بيتقابلوا فيه. */
-    const val CLINIC_PATH = "clinics/main2"
+    /**
+     * المسار اللي الصفحة والتطبيق بيتقابلوا فيه.
+     *
+     * **مش ثابت في الكود** (١/١ ٢١:١٠): بييجي من `buildConfigField` عشان نكهة القياس
+     * (`probe`) تقرا وتكتب على `clinics/probe` — بيانات منفصلة تمامًا، فأي حجز
+     * تجريبي في الاختبار مستحيل يوصل لبيانات العيادة الحقيقية. النسخة اللي في
+     * إيد الدكتور (`clinic`) لسه على `clinics/main2` بالحرف.
+     */
+    val CLINIC_PATH: String
+        get() = BuildConfig.CLINIC_PATH
 
     /**
      * شكل معرّف التطبيق اللي في السر — من غير ما نطبع قيمته.

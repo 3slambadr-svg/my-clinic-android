@@ -24,6 +24,10 @@
          الفيبريشن: الإشعار بتيجي صامتة ومن غير هز. إذن عادي، مابيسألش المستخدم. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- النوعين الاتنين: `specialUse` (مالوش سقف ٦ ساعات، ومسموح من BOOT_COMPLETED)
+         هو اللي بنشتغل بيه على أندرويد ١٤+، و`dataSync` باقي كاحتياط لو جهاز رفض
+         `specialUse`. الاتنين لازم يكونوا معلنين هنا عشان `startForeground(type)` تقبلهم. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.GET_ACCOUNTS" />
     <!-- الإشعارات بعد إعادة تشغيل التليفون: من غير الإذن ده مفيش حاجة بتشغّل الخدمة
@@ -71,7 +75,16 @@
         <service
             android:name=".core.ClinicLiveService"
             android:exported="false"
-            android:foregroundServiceType="dataSync" />
+            android:foregroundServiceType="specialUse|dataSync">
+            <!-- الشرح اللي جوجل بتطلبه لنوع `specialUse`: التطبيق بيسأل فايرستور
+                 بتاع العيادة (مجموعات الحجوزات والدفعات) عشان يبعت تنبيه محلي
+                 لحظة ما يتسجل حدث — ده مزامنة بيانات مستمرة، مش نوع من الأنواع
+                 المعرّفة التانية. النص ده بيتراجع في Google Play، والتطبيق بيتوزع
+                 كـAPK مباشر مش من المتجر. -->
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="clinic_sync_alerts" />
+        </service>
 
         <service
             android:name=".core.Notify"

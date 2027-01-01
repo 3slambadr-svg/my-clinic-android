@@ -20,7 +20,10 @@ class BootReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
-            Intent.ACTION_USER_UNLOCKED -> ClinicLiveService.start(context)
+            // **بنقول للخدمة مين اللي طلبها** (١/١): لو النظام رفض التشغيل (سقف الست
+            // ساعات، أو نوع مش مسموح من البوت)، الرفض بيتسجل باسم الحالة دي في السجل
+            // وفي شاشة الإشعارات — مش بيتبلع في صمت زي قبل كده.
+            Intent.ACTION_USER_UNLOCKED -> ClinicLiveService.start(context, intent.action.orEmpty())
         }
     }
 }

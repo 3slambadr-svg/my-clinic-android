@@ -14,6 +14,7 @@ import android.os.IBinder
 import android.os.Looper
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.R
+import android.util.Log
 import java.time.Instant
 
 /**
@@ -74,14 +75,48 @@ class ClinicLiveService : Service() {
         }
 
         /** تبدأ من التطبيق نفسه لما الحساب يبقى جاهز. */
-        fun start(ctx: Context) {
-            if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
-            if (!enabled(ctx)) return
-            runCatching {
+        /**
+         * نوع الخدمة اللي بنشتغل بيه.
+         *
+         * `dataSync` له سقف **٦ ساعات في ٢٤** على أندرويد ١٥+ (targetSdk 35)، وبعدها
+         * النظام بينادي `onTimeout` وبيرفض أي `dataSync` جديدة لحد ما التطبيق يبقى في
+         * المقدمة — يعني المستمع بيموت والإشعارات ترجع كل ربع ساعة. `specialUse` مالوش
+         * سقف (السقف على `dataSync` و`mediaProcessing` بس حسب مرجع أندرويد)، وهو كمان
+         * **مسموح** يتشغّل من `BOOT_COMPLETED` (الممنوع: camera · dataSync ·
+         * mediaPlayback · mediaProjection · microphone · phoneCall).
+         */
+        fun typeFor(sdk: Int): Int = when {
+            sdk >= 34 -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            sdk >= Build.VERSION_CODES.Q -> ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+            else -> 0
+        }
+
+        /**
+         * تشغيل الخدمة. بترجّع `false` لو النظام رفض، و**بتسجّل السبب** بدل ما تبلعه.
+         *
+         * قبل كده كانت `runCatching` بتلقط `ForegroundServiceStartNotAllowedException`
+         * (سقف الست ساعات، أو تشغيل من `BOOT_COMPLETED`) وتسكت: مفيش شريط، ومفيش مستمع،
+         * ومفيش أي أثر يقول ليه.
+         */
+        fun start(ctx: Context, why: String = ""): Boolean {
+            if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return false
+            if (!enabled(ctx)) return false
+            return try {
                 val i = Intent(ctx, ClinicLiveService::class.java)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i)
                 else ctx.startService(i)
+                true
+            } catch (e: Exception) {
+                refused(ctx, "start" + (if (why.isBlank()) "" else " (" + why + ")") + ": " + e.javaClass.simpleName)
+                false
             }
+        }
+
+        /** أي رفض من النظام بيتسجل — في السجل المحلي وفي حالة الإشعارات، مش في اللوج بس. */
+        internal fun refused(ctx: Context, why: String) {
+            Log.w("ClinicLive", why)
+            runCatching { AlertLog.record(ctx, "الخدمة الدايمة ما اشتغلتش", why) }
+            NotifyHealth.serviceRefused(ctx, why)
         }
 
         fun stop(ctx: Context) {
@@ -113,11 +148,7 @@ class ClinicLiveService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notif = build()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        } else {
-            startForeground(NOTIF_ID, notif)
-        }
+        startWithType(notif, typeFor(Build.VERSION.SDK_INT))
         // الخدمة هي اللي بتحمي العملية، ودي حاجة تانية خالص عن إن فيه مستمع مربوط.
         // العملية لما تترجع بعد ما النظام قتلها مفيش فيها `Activity`، ومفيش `onResume`
         // هيتنادى — فالمستمع كان بيفضل مقطوع والشريط يقول «العيادة شغالة».
@@ -133,9 +164,40 @@ class ClinicLiveService : Service() {
     }
 
     /**
+     * `startForeground` بالنوع المطلوب، ولو النظام رفضه بنرجع للنوع القديم بدل ما الخدمة
+     * تقع — الرفض بيتسجل بالحرف في الحالتين.
+     */
+    private fun startWithType(notif: Notification, type: Int) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIF_ID, notif, type)
+            } else {
+                startForeground(NOTIF_ID, notif)
+            }
+        } catch (e: Exception) {
+            if (type != ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) {
+                refused(this, "specialUse اترفض: " + e.javaClass.simpleName)
+                runCatching {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+                    } else {
+                        startForeground(NOTIF_ID, notif)
+                    }
+                }.onFailure { refused(this, "dataSync اترفض كمان: " + it.javaClass.simpleName) }
+            } else {
+                refused(this, "startForeground: " + e.javaClass.simpleName)
+            }
+        }
+    }
+
+    /**
      * أندرويد ١٥ بينده هنا لما الـ٦ ساعات يخلصوا. لازم نقفل بهدوء في ثواني، وإلا
      * النظام بيرمي استثناء. بنقفل ونسجّل، وفتح التطبيق بيبدأها من جديد والعدّاد
      * بيرجع من الأول.
+     *
+     * **على أندرويد ١٤+ مش المفروض يوصل هنا خالص** — الخدمة بتشتغل `specialUse`
+     * اللي مالوش سقف. السطر ده باقي للحالة اللي النظام يرفض فيها `specialUse`
+     * ونرجع لـ`dataSync`.
      */
     override fun onTimeout(startId: Int, fgsType: Int) {
         AlertLog.record(

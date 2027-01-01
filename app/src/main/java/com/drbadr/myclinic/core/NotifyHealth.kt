@@ -21,6 +21,11 @@ object NotifyHealth {
     private const val K_CHECK_SRC = "last_check_src"
     private const val K_DELIVERED = "last_delivered_at"
     private const val K_SERVICE = "service_started_at"
+    private const val K_SERVICE_REFUSED = "service_refused"
+    private const val K_SERVICE_REFUSED_AT = "service_refused_at"
+    private const val K_LATENCY = "latency_ms"
+    private const val K_LISTENER_ERR = "listener_error"
+    private const val K_LISTENER_ERR_AT = "listener_error_at"
     private const val K_PUSH = "last_push_at"
     private const val K_PUSH_DROP = "last_push_drop"
     private const val K_PUSH_DROP_AT = "last_push_drop_at"
@@ -49,6 +54,60 @@ object NotifyHealth {
     fun serviceStarted(ctx: Context) {
         prefs(ctx).edit().putLong(K_SERVICE, System.currentTimeMillis()).apply()
     }
+
+    /**
+     * النظام رفض تشغيل الخدمة الدايمة (سقف، أو منع من البوت، أو نوع مش مقبول).
+     *
+     * بيتسجل بالسبب بالحرف: قبل كده كان الرفض متبلوع، فالشريط غايب والمستمع ميت
+     * ومفيش أي أثر يقول ليه.
+     */
+    fun serviceRefused(ctx: Context, why: String) {
+        prefs(ctx).edit()
+            .putString(K_SERVICE_REFUSED, why)
+            .putLong(K_SERVICE_REFUSED_AT, System.currentTimeMillis())
+            .apply()
+    }
+
+    fun lastServiceRefusal(ctx: Context): String = prefs(ctx).getString(K_SERVICE_REFUSED, "") ?: ""
+
+    fun lastServiceRefusalAt(ctx: Context): Long = prefs(ctx).getLong(K_SERVICE_REFUSED_AT, 0L)
+
+    fun lastListenerError(ctx: Context): String = prefs(ctx).getString(K_LISTENER_ERR, "") ?: ""
+
+    fun lastListenerErrorAt(ctx: Context): Long = prefs(ctx).getLong(K_LISTENER_ERR_AT, 0L)
+
+    /**
+     * خطأ في المستمع اللحظي (أو العضوية اللي مانعاه يتربط).
+     *
+     * بيتسجل بالحرف عشان شاشة الإشعارات تقول السبب بدل «شغال» وهي واقفة — نفس
+     * الدرس اللي خلى الملف ده موجود أصلًا.
+     */
+    fun listenerError(ctx: Context, what: String) {
+        prefs(ctx).edit()
+            .putString(K_LISTENER_ERR, what)
+            .putLong(K_LISTENER_ERR_AT, System.currentTimeMillis())
+            .apply()
+    }
+
+    /**
+     * قياس «الكتابة → الإشعار ظهر»، لآخر ٣ مرات (طلب الدكتور ١/١: أرقام مش كلام).
+     *
+     * الرقم بيتحسب من `createdAt` بتاع المستند نفسه لحد لحظة العرض — فلو الحجز
+     * اتسجل على نفس التليفون، الرقم ده هو المسافة الحقيقية من الحفظ للتنبيه، من
+     * غير أي تخمين ولا ساعة تانية. القيمة اللي بره المعقول (سالبة أو أكبر من
+     * عشر دقايق) مش قياس، فمابتتسجلش.
+     */
+    fun recordLatency(ctx: Context, ms: Long) {
+        if (ms < 0L || ms > 10L * 60L * 1000L) return
+        val all = (latencies(ctx) + ms).takeLast(3)
+        prefs(ctx).edit().putString(K_LATENCY, all.joinToString(",")).apply()
+    }
+
+    fun latencies(ctx: Context): List<Long> =
+        (prefs(ctx).getString(K_LATENCY, "") ?: "")
+            .split(',')
+            .mapNotNull { it.trim().toLongOrNull() }
+            .takeLast(3)
 
     fun lastCheckAt(ctx: Context): Long = prefs(ctx).getLong(K_CHECK, 0L)
 

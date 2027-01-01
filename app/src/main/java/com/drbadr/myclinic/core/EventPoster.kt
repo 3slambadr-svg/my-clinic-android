@@ -37,6 +37,7 @@ object EventPoster {
                     price = money(doc.get("price"))
                 )
                 NotificationCenter.event(ctx, NotifyText.KIND_BOOKING, by, details, "bookings")
+                noteLatency(ctx, doc)
                 alertWorker(
                     AlertText.booking(
                         name = name,
@@ -71,6 +72,7 @@ object EventPoster {
                     by = by
                 )
                 NotificationCenter.event(ctx, NotifyText.KIND_PAYMENT, by, details, "accounts")
+                noteLatency(ctx, doc)
                 alertWorker(
                     AlertText.payment(
                         name = name,
@@ -113,6 +115,19 @@ object EventPoster {
     private fun num(doc: DocumentSnapshot, key: String): Double? {
         val v = (doc.get(key) as? Number)?.toDouble() ?: return null
         return if (v.isFinite()) v else null
+    }
+
+    /**
+     * قياس «الكتابة → الإشعار ظهر»: من `createdAt` بتاع المستند لحد لحظة العرض.
+     *
+     * لو الحدث اتسجل على نفس التليفون (وهو اللي بيقيسه الدكتور: يسجّل حجز ويستنى
+     * التنبيه) فالرقم ده هو المسافة الحقيقية من الحفظ للتنبيه، من غير ساعة تانية
+     * ولا تخمين. الطابع اللي مش ISO-8601 (مكتوب بإيد أو من مصدر قديم) بيتجاهل.
+     */
+    private fun noteLatency(ctx: Context, doc: DocumentSnapshot) {
+        val at = text(doc, "createdAt").ifBlank { text(doc, "updatedAt") }
+        val t = runCatching { Instant.parse(at).toEpochMilli() }.getOrNull() ?: return
+        NotifyHealth.recordLatency(ctx, System.currentTimeMillis() - t)
     }
 
     private suspend fun discountAdded(ctx: Context, doc: DocumentSnapshot) {
