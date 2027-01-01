@@ -2004,7 +2004,9 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 Route.Home ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedHomeScreen(state)
                     else HomeScreen(state)
-                Route.Bookings -> BookingsScreen(state)
+                Route.Bookings ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedBookingsScreen(state)
+                    else BookingsScreen(state)
                 Route.Patients ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedPatientsScreen(state)
                     else PatientsScreen(state)

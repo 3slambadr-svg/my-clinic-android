@@ -305,43 +305,14 @@ private fun Modifier.cardShadow(skin: Skin, shape: Shape): Modifier {
 }
 
 /**
- * ظل الزرار: **لونه من التوكن** (`Skin.button.shadow` = `--btn-shadow` لكل ثيم).
+ * ظل الزرار — من التوكن بشكله (`skinButtonShadow`).
  *
- * الهندسة بس هي اللي لسه هنا، لأن التوكن بيحمل لون مش شكل: البروتوتايب عنده تلات
- * أشكال — توهج مموّه (ذهبي/نيون)، وشفة صلبة تحت الزر ٤dp (مرح)، وإزاحة صلبة ٣dp
- * (جريء). اللي مالوش ظل في السكين (زجاجي/هادي) مابيرسمش حاجة.
- *
- * **مش رقم مخترع:** الأرقام دي من `.btn` في النموذج نفسه. لو الليدر عايز الهندسة كمان
- * في التوكن، يتضاف حقل شكل لـ`SkinButton` وأشيل الجدول ده.
+ * كان هنا `when (skin.id)` بثلاث فروع بأرقام مكتوبة (bubbly 4dp · brutal 3dp ·
+ * royal_gold/neon توهج 6dp). الشكل بقى في `SkinButton.shadowKind`/`shadowDp`، والشاشة
+ * مابقتش تعرف اسم ثيم.
  */
-private fun Modifier.buttonShadow(skin: Skin): Modifier {
-    val ink = skin.button?.shadow ?: return this
-    return when (skin.id) {
-        "bubbly" -> drawBehind {
-            drawRoundRect(
-                color = ink,
-                topLeft = Offset(0f, 4.dp.toPx()),
-                size = Size(size.width, size.height),
-                cornerRadius = CornerRadius(size.height / 2f)
-            )
-        }
-        "brutal" -> drawBehind {
-            drawRoundRect(
-                color = ink,
-                topLeft = Offset(3.dp.toPx(), 3.dp.toPx()),
-                size = Size(size.width, size.height),
-                cornerRadius = CornerRadius(2.dp.toPx())
-            )
-        }
-        "royal_gold", "neon" -> shadow(
-            elevation = 6.dp,
-            shape = RoundedCornerShape(percent = 50),
-            ambientColor = ink,
-            spotColor = ink
-        )
-        else -> this
-    }
-}
+private fun Modifier.buttonShadow(skin: Skin, shape: Shape): Modifier =
+    skinButtonShadow(skin.button, shape)
 
 /** الكارت: `.card` — حشو 13، نصف قطر الثيم، سطح الثيم، حد الثيم، ظل الثيم. */
 @Composable
@@ -549,7 +520,7 @@ private fun ThmButton(
     }
     Row(
         Modifier
-            .then(if (primary && enabled) Modifier.buttonShadow(skin) else Modifier)
+            .then(if (primary && enabled) Modifier.buttonShadow(skin, shape) else Modifier)
             .clip(shape)
             .background(bg)
             .border(skin.shapes.borderWidth, stroke, shape)
