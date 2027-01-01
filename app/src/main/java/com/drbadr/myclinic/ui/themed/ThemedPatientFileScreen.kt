@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.animateFloatAsState
@@ -885,7 +884,7 @@ private fun PatientFileBody(state: AppState, patientId: String) {
             val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             if (clipboard != null) {
                 clipboard.setPrimaryClip(ClipData.newPlainText("رقم المريض", p.phone))
-                Toast.makeText(ctx, "اتنسخ", Toast.LENGTH_SHORT).show()
+                com.drbadr.myclinic.ui.FloatToast.show(ctx, "اتنسخ")
             }
         }
     }

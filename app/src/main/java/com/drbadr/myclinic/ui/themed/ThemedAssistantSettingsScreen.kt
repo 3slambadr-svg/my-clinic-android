@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
@@ -139,7 +138,7 @@ fun ThemedAssistantSettingsScreen(
     val ease = easingFor(skin)
     val motionOn = LocalMotionOn.current
     val scope = rememberCoroutineScope()
-    val say: (String) -> Unit = { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
+    val say: (String) -> Unit = { msg -> com.drbadr.myclinic.ui.FloatToast.show(ctx, msg) }
     val ready = state.identity as? IdentityState.Ready
     val isAdmin = ready?.role == Role.ADMIN
 
