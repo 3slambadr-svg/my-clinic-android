@@ -1,8 +1,8 @@
 # Build
 
-- commit: aa7109215b560c9ca14bf7997b5dfd90e3040dd5
-- run: 53162941722
-- at: 2027-01-01T16:18:02Z
+- commit: ad3f70c158ca0f7bf2fb372e2c88f2a1aaf5dcc3
+- run: 53164669604
+- at: 2027-01-01T16:20:16Z
 - result: failure
 
 ```
@@ -45,10 +45,12 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoUnitTestConfig
 
 > Task :app:compileDemoKotlin FAILED
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedAccountsScreen.kt:671:17 Unresolved reference 'skinButtonShadow'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedExpensesScreen.kt:489:17 Unresolved reference 'skinButtonShadow'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPaymentsScreen.kt:284:17 Unresolved reference 'skinButtonShadow'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798820241484.json
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedBookingsScreen.kt:144:48 Unresolved reference 'fontScale'.
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedBookingsScreen.kt:144:59 Overload resolution ambiguity between candidates:
+val Double.sp: TextUnit
+val Float.sp: TextUnit
+val Int.sp: TextUnit
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798820389033.json
 
 FAILURE: Build failed with an exception.
 
@@ -257,6 +259,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 43s
+BUILD FAILED in 29s
 29 actionable tasks: 11 executed, 18 from cache
 ```
