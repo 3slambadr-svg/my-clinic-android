@@ -7,6 +7,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
 
 /**
  * الاتصال بالسحابة — نفس مشروع الصفحة، ونفس المسار `clinics/main2`.
@@ -73,6 +74,24 @@ object Cloud {
     fun auth(): FirebaseAuth = FirebaseAuth.getInstance()
 
     fun db(): FirebaseFirestore = FirebaseFirestore.getInstance()
+
+    /**
+     * **بيمسح كاش Firestore من الجهاز** (جرد الخصوصية ١/١ ٥:٠٥ ص).
+     *
+     * الكاش الافتراضي بيحتفظ بكل مستند اتقرأ — مرضى بأسمائهم وتليفوناتهم وملاحظاتهم،
+     * دفعات، روشتات — في صندوق التطبيق. `FirestoreRepo.reset()` بيمسح الذاكرة بس،
+     * فالبيانات كانت بتفضل على الجهاز بعد الخروج وبعد «امسح البيانات من الجهاز ده».
+     *
+     * `terminate()` الأول لأن `clearPersistence()` بيفشل على قاعدة شغالة. أي فشل
+     * بيتسجل ومابيوقفش الخروج: الخروج أهم من مسح الكاش.
+     */
+    suspend fun wipeLocalCache() {
+        if (!ready || !configured) return
+        runCatching { db().terminate().await() }
+            .onFailure { Log.w("ClinicCloud", "terminate فشل: " + (it.message ?: "")) }
+        runCatching { db().clearPersistence().await() }
+            .onFailure { Log.w("ClinicCloud", "clearPersistence فشل: " + (it.message ?: "")) }
+    }
 
     fun isReady(): Boolean = ready && configured
 }

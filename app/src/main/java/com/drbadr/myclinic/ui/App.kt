@@ -1189,6 +1189,10 @@ class AppState(
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء التذكيرات فشل", it.message.orEmpty()) }
             runCatching { com.drbadr.myclinic.core.RolloverSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء الترحيل فشل", it.message.orEmpty()) }
+            // **كاش السحابة بيتشال مع الخروج** (جرد الخصوصية ١/١ ٥:٠٥ ص): من غيره
+            // بيانات العيادة تفضل على الجهاز بعد ما الدكتور يخرج. بيتنادى في الـscope
+            // لأن المسح suspend، والخروج نفسه مابيتعلّقش عليه.
+            scope.launch { runCatching { com.drbadr.myclinic.core.Cloud.wipeLocalCache() } }
             runCatching { BackupSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء النسخ الاحتياطي فشل", it.message.orEmpty()) }
         }

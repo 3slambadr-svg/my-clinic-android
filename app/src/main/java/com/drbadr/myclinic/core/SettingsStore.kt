@@ -117,6 +117,11 @@ object SettingsStore {
         // من غير السطر ده شارة الدرج بتفضل بعد المسح، والوعد يبقى ناقص.
         AlertLog.clear(ctx)
         (state.repo as? FirestoreRepo)?.reset()
+        // **الكاش على القرص كمان** (جرد ١/١ ٥:٠٥ ص): `reset()` بيمسح الذاكرة بس،
+        // والزر بيقول «امسح البيانات من الجهاز ده» — لازم يبقى ده صح.
+        runCatching {
+            kotlinx.coroutines.runBlocking { Cloud.wipeLocalCache() }
+        }
         val p = prefs(ctx)
         // قرار المزامنة بيفضل بعد المسح، لكل حساب — مش لحساب الجلسة بس.
         //
