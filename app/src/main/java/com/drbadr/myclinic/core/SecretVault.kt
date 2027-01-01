@@ -89,4 +89,40 @@ object SecretVault {
     fun remove(ctx: Context, name: String) {
         prefs(ctx).edit().remove(name).apply()
     }
+
+    /**
+     * يشفر نص ويرجعه base64 (IV قدّامه) **من غير ما يخزنه**.
+     *
+     * موجود عشان اللي بيخزن (الطابور، الكاش) يقدر يشفر بنفس المفتاح ويحتفط بمكانه.
+     * بترجع null لو المفتاح مش موجود — واللي بينادي مش مضطر يضيّع البيانات.
+     */
+    fun sealText(ctx: Context, plain: String): String? {
+        val k = ensureKey() ?: return null
+        return runCatching {
+            val cipher = Cipher.getInstance(TRANSFORM)
+            cipher.init(Cipher.ENCRYPT_MODE, k)
+            val iv = cipher.iv
+            val body = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
+            val blob = ByteArray(iv.size + body.size)
+            System.arraycopy(iv, 0, blob, 0, iv.size)
+            System.arraycopy(body, 0, blob, iv.size, body.size)
+            Base64.encodeToString(blob, Base64.NO_WRAP)
+        }.getOrNull()
+    }
+
+    /**
+     * يفك نص اتشفر بـ[sealText]، و**مايمسحش حاجة** لو فشل.
+     *
+     * ده الفرق المهم عن [get]: `get` بتمسح القيمة لما الفك يفشل، وده مقبول لتوكن درايف (أفضل من توكن بايظ)، و**مش مقبول** لطابور فيه دفعات لسه ماوصلتش السحابة.
+     */
+    fun openText(ctx: Context, blob: String): String? {
+        val k = key() ?: return null
+        return runCatching {
+            val bytes = Base64.decode(blob, Base64.NO_WRAP)
+            if (bytes.size <= IV_BYTES) return null
+            val cipher = Cipher.getInstance(TRANSFORM)
+            cipher.init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(TAG_BITS, bytes, 0, IV_BYTES))
+            String(cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES), Charsets.UTF_8)
+        }.getOrNull()
+    }
 }

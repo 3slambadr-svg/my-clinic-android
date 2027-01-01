@@ -348,11 +348,15 @@ object IdentityCache {
      */
     fun saveName(ctx: android.content.Context, uid: String, name: String) {
         if (uid.isBlank() || name.isBlank()) return
-        prefs(ctx).edit().putString("name:" + uid, name.trim()).apply()
+        // الاسم بيتخزن مشفّر زي باقي الكاش: ده اسم مريض/طبيب ومعرّف حساب، ومفيش سبب
+        // يقع نص عادي جنب باقي الحاجة المشفّرة.
+        EncryptedPrefs.write(ctx, prefs(ctx), "name:" + uid, name.trim(),
+            EncryptedPrefs.KeystoreSealer, false)
     }
 
     fun nameOf(ctx: android.content.Context, uid: String): String? =
-        prefs(ctx).getString("name:" + uid, null)?.takeIf { it.isNotBlank() }
+        EncryptedPrefs.read(ctx, prefs(ctx), "name:" + uid, EncryptedPrefs.KeystoreSealer)
+            ?.takeIf { it.isNotBlank() }
 
     fun save(ctx: android.content.Context, id: IdentityState.Ready) {
         val perms = org.json.JSONObject()
@@ -364,11 +368,12 @@ object IdentityCache {
             .put("role", if (id.role == Role.ADMIN) "admin" else "assistant")
             .put("perms", perms)
             .put("at", System.currentTimeMillis())
-        prefs(ctx).edit().putString(id.uid, obj.toString()).apply()
+        EncryptedPrefs.write(ctx, prefs(ctx), id.uid, obj.toString(),
+            EncryptedPrefs.KeystoreSealer, false)
     }
 
     fun load(ctx: android.content.Context, uid: String): IdentityState.Ready? {
-        val raw = prefs(ctx).getString(uid, null) ?: return null
+        val raw = EncryptedPrefs.read(ctx, prefs(ctx), uid, EncryptedPrefs.KeystoreSealer) ?: return null
         return try {
             val obj = org.json.JSONObject(raw)
             val perms = mutableMapOf<String, Boolean>()
