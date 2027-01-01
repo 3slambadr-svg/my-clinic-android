@@ -478,19 +478,44 @@ fun GlassDialog(
             color = androidx.compose.ui.graphics.Color.Transparent,
             modifier = Modifier.fillMaxWidth()
         ) {
-        // الهامش ده للظل: الظل بيتقاصّ على حدود نافذة الحوار، فلو اللوح ملزوق في
-        // الحرف بيتقطع من تحت ويبان مرسوم مش مرفوع.
+        // **الشكل من الثيم.** الأرقام دي هي أرقام الأساسي بالحرف (`dialogChrome()`
+        // بترجّعها من غير ما تقرا الثيم)، وأي ثيم تاني بياخد نصف قطره وحشوه وحد
+        // الشعرية بتاعه من `SkinShapes` — فالحوار مابيبقاش بشكل قديم فوق شاشة بشكل
+        // جديد. الهامش بره الصندوق اللي بيرسم الحد، عشان الحد يقع على حرف اللوح مش
+        // على الهامش.
+        val chrome = dialogChrome()
+        val panelShape = remember(chrome.panelRadius) { RoundedCornerShape(chrome.panelRadius) }
+        Box(
+            Modifier.fillMaxWidth()
+                .padding(horizontal = chrome.outerHorizontal, vertical = chrome.outerVertical)
+        ) {
+        Box(
+            Modifier.fillMaxWidth().drawWithContent {
+                drawContent()
+                // حد الشعرة فوق اللوح وعلى نفس نصف قطره — نفس مسار الكارت في
+                // `ClinicCard`. الأساسي مالوش حد هنا (`hairline = null`)، فمايتغيّرش.
+                val hair = chrome.hairline
+                if (hair != null) {
+                    drawOutline(
+                        outline = panelShape.createOutline(size, layoutDirection, this),
+                        color = hair,
+                        style = Stroke(width = chrome.hairlineWidth.toPx())
+                    )
+                }
+            }
+        ) {
         FrostedPanel(
             // **سقف واحد للوح كله، والأزرار برة التمرير.** قبل كده كان السقف على جسم
             // الحوار لوحده بـ٥٥٪ من الشاشة: على خط ٢.٠ نافذة الحوار بتضغط الابن،
             // فالكروت بتتقصّ من فوق و«بعدين» بتقرب من الحرف. اللوح هو اللي بيتحدّد،
             // والجسم بياخد اللي فاضل ويتزحلق جواه.
-            modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)
-                .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.9f).dp)
+            modifier.fillMaxWidth()
+                .heightIn(max = (LocalConfiguration.current.screenHeightDp * chrome.maxHeightFraction).dp),
+            shape = panelShape
         ) {
-            Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+            Column(Modifier.padding(horizontal = chrome.innerHorizontal, vertical = chrome.innerVertical)) {
                 title()
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(chrome.titleGap))
                 // **الجسم بيتحرّك، والأزرار ثابتة.** على خط ٢.٠ حوار «دفعة متعارضة»
                 // كان بيطلع برة الشاشة من تحت و«بعدين» ماكانش موجود خالص — مفتاح
                 // الخروج من الحوار كان أول اللي بيتقصّ. السقف هنا بيضمن إن الأزرار
@@ -500,10 +525,12 @@ fun GlassDialog(
                 ) {
                     body()
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.fillMaxWidth().padding(top = chrome.buttonGap), horizontalArrangement = Arrangement.End) {
                     confirm()
                 }
             }
+        }
+        }
         }
         }
     }

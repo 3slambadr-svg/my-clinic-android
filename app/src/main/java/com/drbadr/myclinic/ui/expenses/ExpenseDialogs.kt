@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import com.drbadr.myclinic.ui.GlassAlertDialog
+import com.drbadr.myclinic.ui.dialogButtonShape
+import com.drbadr.myclinic.ui.dialogChipShape
+import com.drbadr.myclinic.ui.dialogFieldShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -124,7 +127,7 @@ internal fun ExpenseDialog(
                     chips.forEach { c ->
                         val selected = c == cat
                         Surface(
-                            shape = RoundedCornerShape(99.dp),
+                            shape = dialogChipShape(),
                             color = if (selected) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surfaceVariant,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -144,7 +147,7 @@ internal fun ExpenseDialog(
                         }
                     }
                     Surface(
-                        shape = RoundedCornerShape(99.dp),
+                        shape = dialogChipShape(),
                         color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                         modifier = Modifier.clickable { onAddCat() }
@@ -159,6 +162,7 @@ internal fun ExpenseDialog(
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = amount,
                     onValueChange = { amount = it },
                     label = { Text("المبلغ") },
@@ -170,6 +174,7 @@ internal fun ExpenseDialog(
                     LocalLayoutDirection provides LayoutDirection.Ltr
                 ) {
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = dateText,
                         onValueChange = { dateText = it },
                         label = { Text("التاريخ") },
@@ -180,6 +185,7 @@ internal fun ExpenseDialog(
                     )
                 }
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = note,
                     onValueChange = { note = it },
                     label = { Text("ملاحظات") },
@@ -254,6 +260,7 @@ internal fun ExpenseCatDialog(
         text = {
             Column {
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("اسم النوع") },

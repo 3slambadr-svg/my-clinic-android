@@ -450,7 +450,7 @@ internal fun PaymentDialog(
             onDismissRequest = onDismiss,
             title = { Text("دفعة جديدة") },
             text = { Text("الحساب ده مش مسموح له بتسجيل دفعة. الدكتور يقدر يفعّل «الحسابات» من الإعدادات ← المستخدمين والصلاحيات.") },
-            confirmButton = { Button(onClick = onDismiss) { Text("تمام") } }
+            confirmButton = { Button(shape = dialogButtonShape(), onClick = onDismiss) { Text("تمام") } }
         )
         return
     }
@@ -567,6 +567,7 @@ internal fun PaymentDialog(
                         Text("الدفعة بتتسجل على الحساب من غير خدمة.", style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(8.dp))
                         OutlinedTextField(
+                            shape = dialogFieldShape(),
                             value = query,
                             onValueChange = { query = it },
                             label = { Text("ابحث بالاسم أو الموبايل") },
@@ -574,6 +575,7 @@ internal fun PaymentDialog(
                         )
                         matches.forEach { p ->
                             OutlinedButton(
+                                shape = dialogButtonShape(),
                                 onClick = {
                                     patientId = p.id
                                     amountText = ""
@@ -594,14 +596,14 @@ internal fun PaymentDialog(
                         Spacer(Modifier.height(6.dp))
                         // النوع الأول وبعده الزيارة — نفس ترتيب `dialog_payment.xml`.
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (serviceMode) Button(onClick = { serviceMode = true; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
+                            if (serviceMode) Button(shape = dialogButtonShape(), onClick = { serviceMode = true; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
                                 Text("خدمة", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
-                            } else OutlinedButton(onClick = { serviceMode = true; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
+                            } else OutlinedButton(shape = dialogButtonShape(), onClick = { serviceMode = true; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
                                 Text("خدمة", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                             }
-                            if (!serviceMode) Button(onClick = { serviceMode = false; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
+                            if (!serviceMode) Button(shape = dialogButtonShape(), onClick = { serviceMode = false; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
                                 Text("متابعة", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
-                            } else OutlinedButton(onClick = { serviceMode = false; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
+                            } else OutlinedButton(shape = dialogButtonShape(), onClick = { serviceMode = false; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
                                 Text("متابعة", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                             }
                         }
@@ -626,9 +628,9 @@ internal fun PaymentDialog(
                                         val label = v.services.joinToString(" + ") { it.name }.ifBlank { "خدمة" } +
                                             " — " + Fmt.date(v.at)
                                         val onClick = { visitId = v.id; focus.clearFocus() }
-                                        if (v.id == visitId) Button(onClick = onClick) {
+                                        if (v.id == visitId) Button(shape = dialogButtonShape(), onClick = onClick) {
                                             Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
-                                        } else OutlinedButton(onClick = onClick) {
+                                        } else OutlinedButton(shape = dialogButtonShape(), onClick = onClick) {
                                             Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                                         }
                                     }
@@ -655,6 +657,7 @@ internal fun PaymentDialog(
                     // الرقم اللي فيها (٠ على ٢٠٠ بقت ٢٠٠٠)، وده مبلغ غلط في دفاتره.
                     val remaining = patient?.let { money.balance(it.id) } ?: 0L
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = amountText,
                         onValueChange = { amountText = it },
                         label = { Text("المبلغ") },
@@ -676,16 +679,17 @@ internal fun PaymentDialog(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         PayMethod.entries.forEach { m ->
-                            if (m == method) Button(onClick = { method = m; focus.clearFocus() }) {
+                            if (m == method) Button(shape = dialogButtonShape(), onClick = { method = m; focus.clearFocus() }) {
                                 Text(m.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                             }
-                            else OutlinedButton(onClick = { method = m; focus.clearFocus() }) {
+                            else OutlinedButton(shape = dialogButtonShape(), onClick = { method = m; focus.clearFocus() }) {
                                 Text(m.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                             }
                         }
                     }
                     Spacer(Modifier.height(6.dp))
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = dateText,
                         onValueChange = { dateText = it },
                         label = { Text("التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026") },
@@ -693,6 +697,7 @@ internal fun PaymentDialog(
                     )
                     Spacer(Modifier.height(6.dp))
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = note,
                         onValueChange = { note = it },
                         label = { Text("ملاحظات") },
@@ -706,6 +711,7 @@ internal fun PaymentDialog(
                         modifier = Modifier.weight(1f).testTag("payment_cancel")
                     ) { Text("إلغاء") }
                     Button(
+                        shape = dialogButtonShape(),
                         onClick = { save() },
                         enabled = !saving,
                         modifier = Modifier.weight(2f)

@@ -70,6 +70,7 @@ fun SupplyItemDialog(
         text = {
             Column {
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("اسم الصنف") },
@@ -78,6 +79,7 @@ fun SupplyItemDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = qty,
                     onValueChange = { qty = it },
                     label = { Text("الكمية") },
@@ -86,6 +88,7 @@ fun SupplyItemDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = minQty,
                     onValueChange = { minQty = it },
                     label = { Text("الحد الأدنى (يظهر في نواقص الرئيسية)") },
@@ -94,6 +97,7 @@ fun SupplyItemDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = note,
                     onValueChange = { note = it },
                     label = { Text("ملاحظات") },
@@ -110,7 +114,7 @@ fun SupplyItemDialog(
                     local.stores.forEach { s ->
                         val selected = s.id == storeId
                         Surface(
-                            shape = RoundedCornerShape(99.dp),
+                            shape = dialogChipShape(),
                             color = if (selected) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surfaceVariant,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -131,7 +135,7 @@ fun SupplyItemDialog(
                     }
                     val noneSelected = storeId.isBlank()
                     Surface(
-                        shape = RoundedCornerShape(99.dp),
+                        shape = dialogChipShape(),
                         color = if (noneSelected) MaterialTheme.colorScheme.primaryContainer
                         else MaterialTheme.colorScheme.surfaceVariant,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -284,6 +288,7 @@ fun StoreDialog(
         text = {
             Column {
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("اسم الاستور") },
@@ -295,6 +300,7 @@ fun StoreDialog(
                     LocalLayoutDirection provides LayoutDirection.Ltr
                 ) {
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = phone,
                         onValueChange = { phone = it },
                         label = { Text("رقم الواتساب") },
@@ -306,6 +312,7 @@ fun StoreDialog(
                 }
                 if (canSetOpening) {
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = opening,
                         onValueChange = { opening = it },
                         label = { Text("كان عليا كام") },

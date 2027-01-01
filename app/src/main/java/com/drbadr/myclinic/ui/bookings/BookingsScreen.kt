@@ -26,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.drbadr.myclinic.ui.GlassAlertDialog
+import com.drbadr.myclinic.ui.dialogButtonShape
+import com.drbadr.myclinic.ui.dialogFieldShape
 import com.drbadr.myclinic.ui.GlassBackdrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -772,10 +774,10 @@ internal fun CancelBookingDialog(
         },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { onConfirm(BookingStatus.NO_SHOW, "اتسجل «لم يحضر»") }) {
+                OutlinedButton(shape = dialogButtonShape(), onClick = { onConfirm(BookingStatus.NO_SHOW, "اتسجل «لم يحضر»") }) {
                     Text("لم يحضر", style = TextStyle(fontSize = TS.secondary))
                 }
-                Button(onClick = { onConfirm("cancelled", "الحجز اتلغى") }) {
+                Button(shape = dialogButtonShape(), onClick = { onConfirm("cancelled", "الحجز اتلغى") }) {
                     Text("ملغي", style = TextStyle(fontSize = TS.secondary))
                 }
             }
@@ -827,7 +829,8 @@ internal fun DeleteBookingDialog(
             }
         },
         confirmButton = {
-            Button(onClick = {
+            Button(
+                shape = dialogButtonShape(), onClick = {
                 val receipt = state.repo.deleteBooking(booking.id)
                 // ممنوع نقول «اتمسح» قبل ما الصف يختفي فعلًا من المرآة.
                 val stillThere = state.repo.bookings().any { it.id == booking.id }
@@ -1671,6 +1674,7 @@ internal fun BookingFormDialog(
                         }
                     } else {
                         OutlinedTextField(
+                            shape = dialogFieldShape(),
                             value = query,
                             onValueChange = { query = it },
                             label = { Text("اختار مريض موجود", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1690,6 +1694,7 @@ internal fun BookingFormDialog(
                             }
                             matches.forEach { m ->
                                 OutlinedButton(
+                                    shape = dialogButtonShape(),
                                     onClick = {
                                         patientId = m.id
                                         address = m.address
@@ -1714,6 +1719,7 @@ internal fun BookingFormDialog(
                     Text("أو مريض جديد", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
                     Spacer(Modifier.height(6.dp))
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = newName,
                         onValueChange = { newName = it; error = null },
                         label = { Text("اسم المريض", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1722,6 +1728,7 @@ internal fun BookingFormDialog(
                     )
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = newPhone,
                         onValueChange = { newPhone = it },
                         label = { Text("الموبايل", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1731,6 +1738,7 @@ internal fun BookingFormDialog(
                     )
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = address,
                         onValueChange = { address = it },
                         label = { Text("العنوان (اختياري)", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1754,6 +1762,7 @@ internal fun BookingFormDialog(
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(serviceName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
                             if (canMoney) OutlinedTextField(
+                                shape = dialogFieldShape(),
                                 value = servicePrice,
                                 onValueChange = { servicePrice = it },
                                 label = { Text("السعر", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1767,6 +1776,7 @@ internal fun BookingFormDialog(
                         }
                     }
                     OutlinedButton(
+                        shape = dialogButtonShape(),
                         onClick = { pickerOpen = true },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
                     ) {
@@ -1780,6 +1790,7 @@ internal fun BookingFormDialog(
                     if (canMoney) {
                         Spacer(Modifier.height(14.dp))
                         OutlinedTextField(
+                            shape = dialogFieldShape(),
                             value = discountText,
                             onValueChange = { discountText = it },
                             label = { Text("خصم (اختياري)", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1812,6 +1823,7 @@ internal fun BookingFormDialog(
                     // ---------- ملاحظات
                     Spacer(Modifier.height(14.dp))
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = notes,
                         onValueChange = { notes = it },
                         label = { Text("ملاحظات (اختياري)", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1822,7 +1834,7 @@ internal fun BookingFormDialog(
                     // «إلغاء» جنب «حفظ» بتتضرب بالغلط، واللي هيضيع اسم ورقم وموعد مريض
                     // واقف قدام الدكتور. نفس السؤال بتاع الرجوع.
                     TextButton(onClick = { guard.close(onClose) }, modifier = Modifier.weight(1f)) { Text("إلغاء") }
-                    Button(onClick = { save() }, modifier = Modifier.weight(2f), enabled = !saving) {
+                    Button(shape = dialogButtonShape(), onClick = { save() }, modifier = Modifier.weight(2f), enabled = !saving) {
                         Text(if (editing != null) "حفظ التعديل" else "حفظ الحجز")
                     }
                 }
@@ -1885,6 +1897,7 @@ internal fun ServicePickerDialog(
             Column {
                 services.forEach { s ->
                     OutlinedButton(
+                        shape = dialogButtonShape(),
                         onClick = { onPick(s.id, s.name, s.price) },
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
                     ) {
@@ -1898,6 +1911,7 @@ internal fun ServicePickerDialog(
                 Spacer(Modifier.height(8.dp))
                 Text("خدمة بسعر مخصص (اكتب الاسم)", style = TextStyle(fontSize = TS.fieldLabel, color = LocalPalette.current.muted))
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = customName,
                     onValueChange = { customName = it },
                     label = { Text("اسم الخدمة", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1905,6 +1919,7 @@ internal fun ServicePickerDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (canMoney) OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = customPrice,
                     onValueChange = { customPrice = it },
                     label = { Text("السعر", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1916,6 +1931,7 @@ internal fun ServicePickerDialog(
         },
         confirmButton = {
             Button(
+                shape = dialogButtonShape(),
                 enabled = customName.trim().isNotEmpty(),
                 onClick = { onPick("", customName.trim(), if (canMoney) amountOf(customPrice) else 0.0) }
             ) { Text("إضافة") }
@@ -1946,18 +1962,21 @@ internal fun NumericDateDialog(
             Column {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = d, onValueChange = { v -> d = v.filter { it.isDigit() }.take(2) },
                         label = { Text("يوم") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f).testTag("pick_day")
                     )
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = m, onValueChange = { v -> m = v.filter { it.isDigit() }.take(2) },
                         label = { Text("شهر") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f).testTag("pick_month")
                     )
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = y, onValueChange = { v -> y = v.filter { it.isDigit() }.take(4) },
                         label = { Text("سنة") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -1972,10 +1991,10 @@ internal fun NumericDateDialog(
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { onPick(LocalDate.now()) }, modifier = Modifier.testTag("pick_today")) {
+                    OutlinedButton(shape = dialogButtonShape(), onClick = { onPick(LocalDate.now()) }, modifier = Modifier.testTag("pick_today")) {
                         Text("النهاردة", style = TextStyle(fontSize = TS.secondary))
                     }
-                    OutlinedButton(onClick = { onPick(LocalDate.now().plusDays(1)) }, modifier = Modifier.testTag("pick_tomorrow")) {
+                    OutlinedButton(shape = dialogButtonShape(), onClick = { onPick(LocalDate.now().plusDays(1)) }, modifier = Modifier.testTag("pick_tomorrow")) {
                         Text("بكرة", style = TextStyle(fontSize = TS.secondary))
                     }
                 }
@@ -2023,12 +2042,14 @@ internal fun TwelveHourTimeDialog(
             Column {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = hh, onValueChange = { v -> hh = v.filter { it.isDigit() }.take(2) },
                         label = { Text("الساعة") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f).testTag("pick_hour")
                     )
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = mm, onValueChange = { v -> mm = v.filter { it.isDigit() }.take(2) },
                         label = { Text("الدقيقة") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -2037,10 +2058,10 @@ internal fun TwelveHourTimeDialog(
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { pm = false }, modifier = Modifier.testTag("pick_am")) {
+                    OutlinedButton(shape = dialogButtonShape(), onClick = { pm = false }, modifier = Modifier.testTag("pick_am")) {
                         Text("ص", style = TextStyle(fontWeight = if (!pm) FontWeight.Bold else FontWeight.Normal, color = if (!pm) p.primaryDark else p.muted))
                     }
-                    OutlinedButton(onClick = { pm = true }, modifier = Modifier.testTag("pick_pm")) {
+                    OutlinedButton(shape = dialogButtonShape(), onClick = { pm = true }, modifier = Modifier.testTag("pick_pm")) {
                         Text("م", style = TextStyle(fontWeight = if (pm) FontWeight.Bold else FontWeight.Normal, color = if (pm) p.primaryDark else p.muted))
                     }
                 }
