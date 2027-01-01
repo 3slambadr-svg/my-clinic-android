@@ -1255,6 +1255,36 @@ class FirestoreRepo(
         return WriteState.QUEUED
     }
 
+    /**
+     * **الطابور مرة واحدة للشاشة كلها.**
+     *
+     * [writeState] بتقرا `Outbox.pendingIds` و`Outbox.pendingDeletes` في كل نداء، وكل
+     * قراية منهم بتفك تشفير الطابور (Keystore). الشاشة اللي بترسم سطر لكل دفعة كانت
+     * بتعمل ٢ × عدد السطور قراية **وانت بتفتحها**، وبتعيدها مع كل رسمة. ١٢٠ دفعة =
+     * ~٢٤٠ قراية و~٤٨٠ فك تشفير على الـmain thread. هنا القراية مرة واحدة، والحكم
+     * لكل سطر بنفس ترتيب [writeState] بالحرف.
+     */
+    override fun writeStatesOf(collection: String, ids: List<String>): Map<String, WriteState> {
+        if (ids.isEmpty()) return emptyMap()
+        val pending = Outbox.pendingIds(collection)
+        val deletes = Outbox.pendingDeletes(collection)
+        val out = HashMap<String, WriteState>(ids.size * 2)
+        for (id in ids) {
+            val key = "$collection/$id"
+            val session = writeStates[key]
+            out[id] = when {
+                pending.contains(id) || deletes.contains(id) -> WriteState.QUEUED
+                pendingWrites.contains(key) -> WriteState.QUEUED
+                session != null -> session
+                cloudPending[key] == true -> WriteState.QUEUED
+                cloudPending[key] == false -> WriteState.ACKED
+                loadedIds[collection]?.contains(id) == true -> WriteState.ACKED
+                else -> WriteState.QUEUED
+            }
+        }
+        return out
+    }
+
     override fun retryWrite(collection: String, id: String) {
         refuseWrite("إعادة إرسال $collection/$id")
         val key = "$collection/$id"
