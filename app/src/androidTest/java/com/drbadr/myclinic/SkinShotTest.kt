@@ -59,6 +59,16 @@ class SkinShotTest {
         //
         // `state.skinId` نفسه `mutableStateOf` جوه `AppState`، فتغييره بيعيد الرسم من غير
         // ما نبني المحتوى تاني.
+        // **امسح صور التشغيلات القديمة الأول.** الجهاز بييجي بلقطة فيها ملفات من رَنات
+        // سابقة، والسحب بياخد كل PNG في `filesDir` — فالآرتيفاكت كان فيه صور بأسماء
+        // ثيمات قديمة (clinical_blue/daylight/…) وصورة اسمها «royal_gold-home» وهي
+        // شاشة الإعدادات. الصور كانت بتوصل غلط مش ناقصة.
+        runCatching {
+            InstrumentationRegistry.getInstrumentation().targetContext.filesDir
+                .listFiles()
+                ?.filter { it.name.endsWith(".png") || it.name.endsWith(".status.txt") }
+                ?.forEach { it.delete() }
+        }
         val state = doctor()
         rule.setContent { MyClinicApp(state) }
         rule.waitForIdle()
