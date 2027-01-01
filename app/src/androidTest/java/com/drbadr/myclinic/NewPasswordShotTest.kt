@@ -63,7 +63,7 @@ class NewPasswordShotTest {
     @Test
     fun the_forced_new_password_screen() {
         render()
-        listOf("اعمل باسورد جديد", "مفيش تخطّي", "الباسورد القديم", "الباسورد الجديد", "تأكيد الباسورد", "احفظ الباسورد")
+        listOf("اعمل باسورد جديد", "الباسورد القديم", "الباسورد الجديد", "تأكيد الباسورد", "احفظ الباسورد")
             .forEach { label ->
                 val n = rule.onAllNodesWithText(label, substring = true).fetchSemanticsNodes()
                 assertTrue("«$label» مش على الشاشة", n.isNotEmpty())

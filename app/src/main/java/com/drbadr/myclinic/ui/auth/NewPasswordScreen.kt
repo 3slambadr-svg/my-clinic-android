@@ -70,8 +70,6 @@ fun NewPasswordScreen(
                 "اعمل باسورد جديد",
                 style = TextStyle(fontSize = TS.pageTitle, fontWeight = FontWeight.Bold, color = p.text)
             )
-            Spacer(Modifier.height(6.dp))
-            CardHint("لازم تغيّر باسوردك قبل ما تدخل. مفيش تخطّي.")
 
             Spacer(Modifier.height(16.dp))
             Box(
@@ -83,7 +81,6 @@ fun NewPasswordScreen(
                     Field("الباسورد القديم", old, { old = it; error = null }, password = true)
                     Field("الباسورد الجديد", fresh, { fresh = it; error = null }, password = true)
                     Field("تأكيد الباسورد", confirm, { confirm = it; error = null }, password = true)
-                    CardHint("٨ حروف على الأقل · حروف وأرقام · مختلف عن القديم")
                     error?.let {
                         Spacer(Modifier.height(6.dp))
                         Text(it, style = TextStyle(fontSize = TS.secondary, color = p.danger))
