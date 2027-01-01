@@ -27,7 +27,7 @@ jobs:
           MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
           MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
         run: gradle :app:assembleDemo --no-daemon
-      - name: Weak emulator: payments
+      - name: 'Weak emulator: payments'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
