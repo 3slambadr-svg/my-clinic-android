@@ -1285,6 +1285,17 @@ class AppState(
         // **وسجل التنبيهات كمان.** نصوص التنبيهات المالية بتتخزن على الجهاز عشان
         // ماتتكررش، فحساب بيدخل بعد الخروج كان يقرا مبالغ مش من حقه (مراجعة ٢٩/١٢).
         appContext?.let { c -> runCatching { com.drbadr.myclinic.core.NotifyGate.clearAll(c) } }
+        // **والمستمعين كمان.** `EventFeed` و`MembershipWatch` و`AuditFeed` كانوا بيتقفلوا
+        // على مسارات تانية (الخدمة الأمامية، تغيير الجهاز، المقدمة) — **مش على الخروج**.
+        // يعني حساب بيخرج والمستمعين لسه شغالين: مستندات العيادة بتفضل توصل للتطبيق
+        // بعد ما حد خرج، وده عكس بند «البيانات بعد الخروج» اللي اتقفل في المراجعة.
+        // القفل هنا مش في الواجهة، لأن الخروج بيتنادى من أكتر من مكان.
+        runCatching { EventFeed.stop() }
+            .onFailure { diag.record(Guards.LOCK, "signOut: إيقاف الأحداث فشل", it.message.orEmpty()) }
+        runCatching { com.drbadr.myclinic.core.MembershipWatch.stop() }
+            .onFailure { diag.record(Guards.LOCK, "signOut: إيقاف العضوية فشل", it.message.orEmpty()) }
+        runCatching { com.drbadr.myclinic.core.AuditFeed.stop() }
+            .onFailure { diag.record(Guards.LOCK, "signOut: إيقاف سجل الأحداث فشل", it.message.orEmpty()) }
         // المرآة والطابور بيتفضّوا: حساب خارج مابيسيبش كتاباته ولا بياناته لحساب تاني.
         (repo as? FirestoreRepo)?.reset()
         Outbox.parkForSignOut()
