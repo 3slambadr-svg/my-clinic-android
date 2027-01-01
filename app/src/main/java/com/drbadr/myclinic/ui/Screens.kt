@@ -373,6 +373,19 @@ fun HomeScreen(state: AppState) {
                     // `start`/`end` **بالبكسل**، فالتدرّج كان بيخلص بعد بكسل والباقي
                     // Clamp = لون واحد. الاتجاه هنا مضروب في نصف القطر الفعلي.
                     .drawBehind {
+                        if (hero.cornerToCorner) {
+                            // الأساسي: من الركن للركن زي ما كان قبل الثيمات بالبكسل.
+                            drawRect(
+                                brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                                    colors = listOfNotNull(hero.start, hero.mid, hero.end),
+                                    start = androidx.compose.ui.geometry.Offset(0f, 0f),
+                                    end = androidx.compose.ui.geometry.Offset(size.width, size.height),
+                                    tileMode = androidx.compose.ui.graphics.TileMode.Clamp
+                                ),
+                                size = size
+                            )
+                            return@drawBehind
+                        }
                         val rad = Math.toRadians(hero.angleDeg.toDouble())
                         val dx = kotlin.math.sin(rad).toFloat()
                         val dy = -kotlin.math.cos(rad).toFloat()

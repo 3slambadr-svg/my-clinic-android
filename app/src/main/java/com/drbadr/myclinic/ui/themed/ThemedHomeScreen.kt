@@ -102,6 +102,7 @@ import com.drbadr.myclinic.ui.skins.CardStyle
 import com.drbadr.myclinic.ui.skins.LocalSkin
 import com.drbadr.myclinic.ui.skins.SkinShadow
 import com.drbadr.myclinic.ui.skins.Skin
+import com.drbadr.myclinic.ui.skins.mixToward
 import com.drbadr.myclinic.ui.skins.skinClickable
 import java.time.Instant
 import java.time.LocalDate
@@ -216,8 +217,13 @@ private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
     val accent = p.primary
     val accent2 = p.primaryDark
     val hero = if (dark) (skin.heroDark ?: skin.hero) else skin.hero
-    /** تعبئة الكارت: `p.surface`، وشفافيتها ليلًا من `Skin.cardFillAlpha` (١ للستة). */
-    val cardFill: Color = if (dark) p.surface.copy(alpha = skin.cardFillAlpha) else p.surface
+    /**
+     * تعبئة الكارت من الثيم: السطح، ولو الثيم بيدموج أكسنت في السطح
+     * (`Skin.cardFillMixAccent` — نيون ٨٪) بيتدموج هنا، والشفافية من
+     * `Skin.cardFillAlpha` مضروبة في شفافية السطح الأصلية (مش مستبدلة بيها).
+     */
+    val cardFill: Color = mixToward(p.surface, p.accent, skin.cardFillMixAccent)
+        .copy(alpha = p.surface.alpha * skin.cardFillAlpha)
 
     /** حد الكارت من الثيم: `SkinShapes.borderWidth` ولون حد الشعر (وإلا `p.line`). */
     val cardBorderWidth: Dp = skin.shapes.borderWidth

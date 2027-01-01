@@ -360,9 +360,15 @@ fun LineIcon(
     desc: String? = null,
     selected: Boolean = false
 ) {
-    val icons = LocalSkin.current.icons
+    val skin = LocalSkin.current
+    val icons = skin.icons
+    // **الأساسي بياخد أيقوناته الأصلية** (`ic_*`). كان بياخد `ic_out_*` لأن
+    // `IconSet.OUTLINE` هي الافتراضي، و١٧ من ١٨ أيقونة مساراتها مختلفة — يعني
+    // شكل التطبيق الحالي اتغيّر من غير ما حد يطلب.
+    val drawable = if (skin.id == com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID) id
+    else com.drbadr.myclinic.ui.skins.iconFor(id, icons.set)
     Icon(
-        painter = painterResource(id = com.drbadr.myclinic.ui.skins.iconFor(id, icons.set)),
+        painter = painterResource(id = drawable),
         contentDescription = desc,
         tint = tint,
         modifier = Modifier
@@ -937,7 +943,8 @@ fun ClinicBottomBar(
                 .border(
                     1.2.dp,
                     androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.30f else 0.28f),
-                    RoundedCornerShape(LocalShapes.current.bar)
+                    // الأساسي حدّه ٢٦ وقصّه ٢٥ (`SkinShapes.barBorder`) — بالبكسل زي ما كان.
+                    RoundedCornerShape(LocalShapes.current.barBorder ?: LocalShapes.current.bar)
                 )
         ) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp).testTag("bottom-bar")) {
