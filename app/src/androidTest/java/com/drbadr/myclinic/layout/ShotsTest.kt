@@ -281,6 +281,53 @@ class ShotsTest : LayoutTestBase() {
     }
 
     /**
+     * إطار السبلاش — لحظة فتح التطبيق، جوه الـ٩٠٠ms.
+     *
+     * الـ`rule` بيفتح النشاط قبل جسم الاختبار، فالسبلاش بيكون خلص. عشان كده بنفتح
+     * **نسخة تانية** من النشاط بـ`MULTIPLE_TASK` (نسخة جديدة = كومبوزيشن جديد =
+     * السبلاش بيظهر من أول وجديد)، وب نصوّر من غير `waitForIdle` — أي انتظار
+     * هنا بيخلّص الـ٩٠٠ms والسبلاش يختفي قبل الصورة.
+     */
+    @Test
+    fun splashFrame() {
+        val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val i = android.content.Intent(ctx, com.drbadr.myclinic.MainActivity::class.java)
+            .addFlags(
+                android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                    android.content.Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+            )
+        ctx.startActivity(i)
+        Thread.sleep(300)
+        log("SHOTS splash frame at +300ms after a fresh activity")
+        rawShot("splash")
+    }
+
+    /**
+     * إطار التوست العائم — الرسالة القصيرة اللي بتطلع بدل توست النظام.
+     */
+    @Test
+    fun toastFrame() {
+        rule.activity.runOnUiThread {
+            com.drbadr.myclinic.ui.FloatToast.show(rule.activity, "اتنسخ")
+        }
+        Thread.sleep(500)
+        log("SHOTS toast frame texts=" + allTexts().take(10).joinToString(" | "))
+        rawShot("toast")
+    }
+
+    /** صورة من الجهاز نفسه، من غير أي انتظار لسكون الكومبوزيشن. */
+    private fun rawShot(name: String) {
+        val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        val bmp = inst.uiAutomation.takeScreenshot()
+        val dir = java.io.File(inst.targetContext.filesDir, "layout-evidence/layout-shots")
+        dir.mkdirs()
+        java.io.FileOutputStream(java.io.File(dir, "$name.png")).use {
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        log("SHOTS raw $name ${bmp.width}x${bmp.height}")
+    }
+
+    /**
      * يسحب القايمة لفوق ويصوّر — الإطار اللي بيوري المحتوى وهو بيعدّي **تحت** البار.
      *
      * السحب من نص الشاشة مش من تحت: لمسة في آخر ١٠٠px كانت هتقع على الكبسولة نفسها
