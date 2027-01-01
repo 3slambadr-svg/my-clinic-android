@@ -143,6 +143,16 @@ fun AppUpdateHost(
                     "اللي عندك " + currentVersionCode,
                     style = TextStyle(fontSize = TS.body, color = LocalPalette.current.muted)
                 )
+                // **حجم التحديث قبل التنزيل** (طلب الدكتور ١/١): كان بيبان أثناء التنزيل
+                // بس، فمش عارف هو بينزّل إيه. `info.size` من `app-version.json`.
+                if (info.size > 0L) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        "حجم التحديث " + DownloadText.mega(info.size) + " ميجا",
+                        style = TextStyle(fontSize = TS.body, color = LocalPalette.current.muted),
+                        modifier = Modifier.testTag("update_size")
+                    )
+                }
                 if (busy) {
                     Spacer(Modifier.height(10.dp))
                     // الشريط جوّه الكارت نفسه، مش نافذة تانية فوقه — وبقى **محدَّد**:
