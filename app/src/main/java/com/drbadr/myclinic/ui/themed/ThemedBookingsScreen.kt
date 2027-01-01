@@ -140,7 +140,9 @@ import java.time.LocalDate
  * مقاسات الخط — **dp مش sp** (قاعدة العقد + §7.10): الرقم بيتقسم على `fontScale` عشان
  * تكبير خط النظام مايكبّرش الكروت. الأرقام من CSS النموذج نفسه.
  */
-private class BkType(fontScale: Float) {
+// `private val` مش باراميتر عادي: الباراميتر من غير `val` بيتقرا في مهيّئات الخصائص بس،
+// مش جوه الدوال — فـ`s()` كانت بتشوف `fontScale` مجهول وترجع نوع ملتبس.
+private class BkType(private val fontScale: Float) {
     private fun s(dp: Float): TextUnit = (dp / fontScale).sp
     val screenTitle = s(19f)
     val screenSub = s(11.5f)
