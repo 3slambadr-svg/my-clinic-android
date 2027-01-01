@@ -1227,6 +1227,8 @@ def main():
         "clinic_account": "آخر uid فتح على الجهاز — علامة صغيرة بتخلّي «حساب تاني» يتعرف",
         "clinic_settings": "قرار المزامنة لكل حساب بيفضل، والباقي بيتشال (forgetAccountPrefs)",
         "outbox": "دفعات اتاخدت ومش وصلت السحابة — مسحها = فلوس ضاعت، ومشفّرة عند الراحة",
+        "clinic_pwd_v2": "علامة «عمل باسورد جديد» — بولين done_<uid>، مافيهاش بيانات مرضى، "
+                         "ومسحها بيرجّع «غيّر الباسورد» للمساعد بعد كل خروج (قرار الأب ١/١)",
     }
     wipe_path = os.path.join(root, "app/src/main/java/com/drbadr/myclinic/core/SessionWipe.kt")
     if not os.path.exists(wipe_path):

@@ -980,14 +980,18 @@ class AppState(
         }
         if (shouldStartSession(identity)) {
             val ready = id as IdentityState.Ready
+            // **التنضيف الأول، وبعده الكتابة.** `beginAccount` بينضّف `clinic_device`
+            // (`SessionWipe`)، فلو نادى بعد السطرين اللي تحت كانوا بيتكتبوا ويتمسحوا في
+            // نفس اللحظة: الدور بيرجع ASSISTANT افتراضي وصلاحية الفلوس false، ومش بيرجعوا
+            // غير لما `register()` ينجح وده محتاج نت وتوكن — يعني جهاز المدير كان بيفقد
+            // إشعارات المدير وتذكيرات المديونيات بعد تبديل الحساب.
+            beginAccount(ready.uid)
             // دور الجهاز من الهوية: الإشعارات اللي للمدير بس ([NotifyGate]) بتسأل عليه،
             // ومن غير قراية زيادة ولا انتظار لتسجيل الإشعارات.
             appContext?.let { DeviceRegistry.rememberRole(it, ready.role) }
             // صلاحية الفلوس من الهوية، مش من تسجيل الإشعارات: تذكيرات ٩ بالليل
             // (مديونيات وتقارير) بتقراها، وكانت مربوطة بنجاح توكن FCM.
             appContext?.let { DeviceRegistry.rememberAccounts(it, ready.can("accounts")) }
-            // حساب تاني على نفس الجهاز: تنضيف اللي قبله وكاش العيادة قبل ما يبدأ.
-            beginAccount(ready.uid)
             session.signIn(ready.uid)
             bindScrollOwner()
             if (repo !is FirestoreRepo) {
