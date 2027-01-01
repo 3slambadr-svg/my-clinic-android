@@ -16,15 +16,45 @@ name: probe-paths
 on:
   push:
     branches:
-      - 'probe/paths*'
+      - 'probe/**'
 
 permissions:
   contents: read
   actions: read     # تنزيل artifact الـAPK من رن تاني في نفس المستودع
 
 jobs:
+  # **اسم الفرع بيقول إيه اللي يتقاس**: `probe/paths30` = مسار paths على api30،
+  # `probe/money34` = مسار money على api34. من غير ده كل تجربة تحتاج تعديل في الملف.
+  pick:
+    name: what does this branch measure
+    runs-on: ubuntu-latest
+    outputs:
+      apis: ${{ steps.p.outputs.apis }}
+      shard: ${{ steps.p.outputs.shard }}
+      only: ${{ steps.p.outputs.only }}
+    steps:
+      - id: p
+        run: |
+          set -euo pipefail
+          REF="${GITHUB_REF_NAME#probe/}"
+          SHARD=$(printf '%s' "$REF" | sed 's/[0-9]*$//')
+          APIS=$(printf '%s' "$REF" | grep -o '[0-9][0-9]' | sort -u | paste -sd, -)
+          case "$SHARD" in
+            paths) ONLY="paths,round2" ;;
+            flow)  ONLY="nav,rx" ;;
+            money) ONLY="money,lock" ;;
+            *) echo "::error::unknown shard «$SHARD» in $GITHUB_REF_NAME (paths|flow|money)"; exit 1 ;;
+          esac
+          if [ -z "$APIS" ]; then echo "::error::no API level in $GITHUB_REF_NAME (e.g. probe/paths30)"; exit 1; fi
+          APIS_JSON=$(printf '%s' "$APIS" | awk -F, '{printf "["; for(i=1;i<=NF;i++){printf "%s%s", (i>1?",":""), $i}; printf "]"}')
+          echo "shard=$SHARD only=$ONLY apis=$APIS_JSON"
+          echo "shard=$SHARD" >> "$GITHUB_OUTPUT"
+          echo "only=$ONLY" >> "$GITHUB_OUTPUT"
+          echo "apis=$APIS_JSON" >> "$GITHUB_OUTPUT"
+
   probe:
-    name: paths · api${{ matrix.api }} · one emulator
+    name: ${{ needs.pick.outputs.shard }} · api${{ matrix.api }} · one emulator
+    needs: pick
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
@@ -37,7 +67,7 @@ jobs:
       # "Pixel Launcher isn't responding").
       max-parallel: 2
       matrix:
-        api: [30, 29]
+        api: ${{ fromJSON(needs.pick.outputs.apis) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -83,7 +113,7 @@ jobs:
         env:
           TRACE_APK: ${{ github.workspace }}/apk/app-demo.apk
           TRACE_OUT: ${{ github.workspace }}/results
-          TRACE_ONLY: paths,round2
+          TRACE_ONLY: ${{ needs.pick.outputs.only }}
           TRACE_API: ${{ matrix.api }}
           TRACE_PROFILE: pixel_5
         with:
@@ -126,7 +156,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: probe-paths-${{ github.sha }}-api${{ matrix.api }}
+          name: probe-${{ needs.pick.outputs.shard }}-${{ github.sha }}-api${{ matrix.api }}
           path: results/
           if-no-files-found: warn
           retention-days: 7
