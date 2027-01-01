@@ -194,7 +194,7 @@ val BubblySkin = Skin(
     // المجموعة المتاحة دلوقتي هي OUTLINE بس (كل الـ٣٥ فيكترول في res/drawable خطوط)،
     // فالثيم بيطلبها أتخن وأكبر بدل ما يطلب FILLED اللي ملوش رسم.
     icons = SkinIcons(
-        set = IconSet.OUTLINE,
+        set = IconSet.FILLED,
         sizeDp = 22,
         strokeScale = 2.2f,
         selectedRotationDeg = 0f

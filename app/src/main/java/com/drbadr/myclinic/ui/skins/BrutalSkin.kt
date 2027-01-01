@@ -160,7 +160,7 @@ val BrutalSkin = Skin(
     // (`ic_*.xml`، stroke 1.7-1.8 وfill فاضي) — مفيش نسخة FILLED ولا TWO_TONE.
     // فالمختار OUTLINE، والمقاس أكبر شوية (22) عشان الشكل الجريء.
     icons = SkinIcons(
-        set = IconSet.OUTLINE,
+        set = IconSet.FILLED,
         sizeDp = 22,
         strokeScale = 2.0f,
         selectedRotationDeg = 0f

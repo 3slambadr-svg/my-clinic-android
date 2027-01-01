@@ -177,7 +177,7 @@ val NeonSkin = Skin(
     ),
 
     // المجموعة المتاحة في الكود هي المفرّغة، وبسُمك أعلى = «خط نور».
-    icons = SkinIcons(set = IconSet.OUTLINE, sizeDp = 19, strokeScale = 1.9f, selectedRotationDeg = 0f),
+    icons = SkinIcons(set = IconSet.TWO_TONE, sizeDp = 19, strokeScale = 1.9f, selectedRotationDeg = 0f),
 
     fontKey = "default"
 )

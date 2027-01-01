@@ -299,14 +299,33 @@ fun Modifier.screenBottomInset(): Modifier =
 fun Modifier.screenEdgeInset(): Modifier =
     navigationBarsPadding().padding(bottom = 8.dp)
 
-/** أيقونة من طقم الخط القديم، بسمك 1.7 ولون من اللوحة. */
+/**
+ * أيقونة بلون من اللوحة، ومجموعة الثيم.
+ *
+ * **المجموعة بتتحوّل هنا في مكان واحد** ([iconFor]): النداءات كلها بتفضل بتقول
+ * `R.drawable.ic_x`، والثيم بيختار `ic_out_*` / `ic_fill_*` / `ic_two_*`.
+ *
+ * [selected] بتلف الأيقونة بالزاوية اللي الثيم بيحددها (`selectedRotationDeg`) —
+ * الأيقونة المختارة في الشريط هي اللي بتاخدها، والباقي بيفضل زي ما هو.
+ */
 @Composable
-fun LineIcon(id: Int, size: Int, tint: androidx.compose.ui.graphics.Color, desc: String? = null) {
+fun LineIcon(
+    id: Int,
+    size: Int,
+    tint: androidx.compose.ui.graphics.Color,
+    desc: String? = null,
+    selected: Boolean = false
+) {
+    val icons = LocalSkin.current.icons
     Icon(
-        painter = painterResource(id = id),
+        painter = painterResource(id = com.drbadr.myclinic.ui.skins.iconFor(id, icons.set)),
         contentDescription = desc,
         tint = tint,
-        modifier = Modifier.size(size.dp)
+        modifier = Modifier
+            .size(size.dp)
+            .graphicsLayer {
+                rotationZ = if (selected) icons.selectedRotationDeg else 0f
+            }
     )
 }
 
@@ -1050,7 +1069,7 @@ fun ClinicBottomBar(
                                         ),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    LineIcon(icon, iconSize, ink, label)
+                                    LineIcon(icon, iconSize, ink, label, selected = active)
                                 }
                             } else {
                                 LineIcon(
@@ -1059,7 +1078,8 @@ fun ClinicBottomBar(
                                 // والذهبي الغامق على كبسولة الليل = 4.65:1 للأيقونة، والتسمية
                                 // 2.96:1 — تحت حد القراية. ففي الليل بياخد ذهبي اللوحة.
                                 ink,
-                                label
+                                label,
+                                selected = active
                             )
                             }
                             // **التسمية بتترسم لكل التابات، على كل مقاس خط** (طلبه ٢٩/١٢:
