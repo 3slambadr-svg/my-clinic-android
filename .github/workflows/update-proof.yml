@@ -88,6 +88,24 @@ jobs:
             test -s /tmp/upd-shots/update-dialog.png || echo "THE DIALOG FRAME IS MISSING"
             exit $RC
 
+      # **الفشل لازم يوصل للـjob.** الرن 53123491269 كان gradle فيه `BUILD FAILED`
+      # وتستين واقعين، والخطوة طلعت **success** — يعني `exit $RC` جوه سكربت
+      # الـemulator-runner مابيوصلش لحالة الخطوة. أي فشل بعد كده كان هيبان أخضر،
+      # وده بيلغي قيمة الاختبار كله. الفحص هنا على اللوج نفسه، مش على كود الخروج.
+      - name: Fail the job when the update tests failed
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -s /tmp/upd-gradle.log ] && grep -qE 'BUILD FAILED|There were failing tests|Tests on .* failed|> Task .* FAILED' /tmp/upd-gradle.log; then
+            echo "::error::the update tests failed — see the gradle log above"
+            exit 1
+          fi
+          if [ ! -s /tmp/upd-gradle.log ]; then
+            echo "::error::gradle wrote no log at all, so nothing was measured"
+            exit 1
+          fi
+          test -s /tmp/upd-shots/update-dialog.png || { echo "::error::the dialog frame is missing, so the dialog was never seen"; exit 1; }
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
