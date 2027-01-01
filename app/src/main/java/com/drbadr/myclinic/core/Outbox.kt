@@ -187,8 +187,35 @@ object Outbox {
      * مش بيفك المشفر، [EncryptedPrefs] بتحتفط بنسخة جانبية **وماتمسحش الأصل**،
      * وبترجّع النص العادي لو موجود.
      */
-    private fun readQueue(p: android.content.SharedPreferences): String =
-        EncryptedPrefs.read(ctx, p, KEY, EncryptedPrefs.KeystoreSealer) ?: "[]"
+    private fun readQueue(p: android.content.SharedPreferences): String {
+        // **الكاش هنا، مش في الشاشة** (٢/١): مفتاحه النص المشفّر المخزّن نفسه. لو هو
+        // هو، مفيش Keystore خالص — لا `Cipher.getInstance` ولا `init` ولا `doFinal`.
+        // أي كتابة (`enqueue`، `enqueueDelete`، `remove`، `clear`) بتغيّر النص، فأول
+        // قراية بعدها بتفك من جديد لوحدها؛ مفيش مكان تاني ممكن ينسى يبلّغ.
+        //
+        // وكل قارئ للطابور بيمر من هنا: `all()` (ومنها `pendingIds`/`pendingDeletes`)،
+        // و`overlayPending` في المستودع، و`refreshQueue` في الحالة — فالتلاتة بياخدوا
+        // نفس الكاش بدل ما كل واحد يفك لوحده.
+        val raw = runCatching { p.getString(KEY, null) }.getOrNull() ?: return "[]"
+        if (raw == cachedRaw) return cachedText
+        reads.incrementAndGet()
+        val plain = EncryptedPrefs.read(ctx, p, KEY, EncryptedPrefs.KeystoreSealer) ?: "[]"
+        cachedRaw = raw
+        cachedText = plain
+        return plain
+    }
+
+    /** آخر نص مشفّر مقروء، وآخر نتيجة مفكوكة — كاش [readQueue]. */
+    private var cachedRaw: String? = null
+    private var cachedText: String = "[]"
+
+    /**
+     * عدّاد القرايات — كل قراية من القرص، وكل واحدة فيهم فك تشفير لما الطابور مشفّر.
+     *
+     * **[all] بتكاش**، فالرقم ده هو اللي بيقول التكلفة الحقيقية لفتح شاشة: قبل الكاش
+     * كان ٢ × عدد السطور (نداء لكل صف، وكل نداء بيقرا مرتين)، وبعده ١ لكل تغيير.
+     */
+    val reads = java.util.concurrent.atomic.AtomicLong(0)
 
     /** آخر كتابة للطابور: متزامنة ولا لأ. للتست بس — الحقل نفسه مش بيأثر على حاجة. */
     @Volatile
@@ -485,13 +512,34 @@ object Outbox {
         EncryptedPrefs.write(ctx, p, KEY, out.toString(), EncryptedPrefs.KeystoreSealer, false)
     }
 
+    /** كاش التحليل: النص المفكوك اللي اتبنى منه، والقايمة الناتجة. */
+    private var cachedParsedFrom: String? = null
+    private var cachedQueue: List<JSONObject> = emptyList()
+
+    /**
+     * الطابور كله — **وفك التشفير مرة واحدة لكل نص**.
+     *
+     * القراءة من التفضيلات رخيصة (نسخة في الذاكرة)، لكن [readQueue] بتفك تشفير
+     * (Keystore: `Cipher.getInstance` + `init` بمفتاح الـKeystore + `doFinal`)، وكان
+     * ده بيتعمل في **كل** نداء. الشاشة اللي بترسم سطر لكل دفعة بتسأل عن حالة كل سطر،
+     * وكل سؤال كان بيفك الطابور مرتين (`pendingIds` + `pendingDeletes`) — ١٢٠ دفعة =
+     * ~٤٨٠ فك تشفير وانت بتفتح الشاشة، على الـmain thread.
+     *
+     * الكاش مفتاحه **النص المخزّن نفسه**: أي كتابة (`enqueue`، `enqueueDelete`،
+     * `remove`، `clear`) بتغيّر النص، فأول قراية بعدها بتفك من جديد لوحدها. مفيش
+     * مكان تاني ممكن ينسى يقول «اتغيّر» — وده أهم من إن الكاش يتصفّر بإيد.
+     */
     @Synchronized
     fun all(): List<JSONObject> {
         val p = prefs() ?: return emptyList()
-        val arr = JSONArray(readQueue(p))
+        val text = readQueue(p)
+        if (text == cachedParsedFrom) return cachedQueue
+        val arr = JSONArray(text)
         val out = mutableListOf<JSONObject>()
         for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { out.add(it) }
-        return out
+        cachedParsedFrom = text
+        cachedQueue = out.toList()
+        return cachedQueue
     }
 
     fun size(): Int = all().size
@@ -557,6 +605,9 @@ object Outbox {
         val p = prefs() ?: return
         val had = JSONArray(readQueue(p)).length() > 0
         p.edit().remove(KEY).apply()
+        // الكاش بيتصفّر مع المسح — مش اعتمادًا على تغيّر النص، بالتصريح.
+        cachedRaw = null
+        cachedText = "[]"
         if (had) changed()
     }
 
