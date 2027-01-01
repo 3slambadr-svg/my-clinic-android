@@ -1433,6 +1433,26 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             return@MyClinicTheme
         }
 
+        // **باسورد جديد إجباري** (طلب الدكتور ١/١ ٥:٠٢ ص): أي مستخدم داخل لازم يعمل
+        // باسورد جديد قبل ما يشوف أي شاشة، ومفيش زرار تخطّي. العلامة على الجهاز
+        // (`NewPasswordGate`) — مفيش كتابة في Firestore ومفيش لمس للقواعد.
+        // النسخة التجريبية مستثناة: الهارنس بيدخل من غير حساب Firebase أصلاً.
+        // `pwdTick` بيتقرا في الشرط عشان الشاشة تختفي أول ما الباسورد يتغيّر (العلامة
+        // بتتكتب على القرص، والـrecomposition محتاج حالة تتغيّر).
+        var pwdTick by remember { mutableStateOf(0) }
+        val gateCtx = androidx.compose.ui.platform.LocalContext.current
+        val readyNow = state.identity as? IdentityState.Ready
+        if (readyNow != null && !BuildConfig.DEMO_MODE && pwdTick >= 0 &&
+            !com.drbadr.myclinic.core.NewPasswordGate.done(gateCtx, readyNow.uid)
+        ) {
+            com.drbadr.myclinic.ui.auth.NewPasswordScreen(
+                email = readyNow.email,
+                uid = readyNow.uid,
+                onDone = { pwdTick++ }
+            )
+            return@MyClinicTheme
+        }
+
         // كل انتقال بين الشاشات بيتقال: نبضة الحضور بتعرف الدكتور «هو فين دلوقتي»،
         // والمساعد بياخد سطر في سجل الأحداث بيطلّع إشعار عند المدير — كلامه ٢٨/١٢:
         // «وكل شاشه المساعد يدخلها في التطبيق تعرفني بيها». القفل مابيتقالش: شاشة

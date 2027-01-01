@@ -65,7 +65,7 @@ jobs:
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
           # سطر واحد مقصود: الأكشن بينفّذ السكربت كـ`sh -c`.
-          script: CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest,com.drbadr.myclinic.UpdateResumeTest,com.drbadr.myclinic.NotificationChannelsTest,com.drbadr.myclinic.StoreCardTodayTest,com.drbadr.myclinic.MonthChartShotTest,com.drbadr.myclinic.ReportsMonthPickShotTest SHOT=more-screen SHOTS="more-screen notifications-screen store-card-today store-card-after-pay store-card-next-day month-chart month-picker reports-month" bash gate/store_probe.sh 30 /tmp/probe/api30
+          script: CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest,com.drbadr.myclinic.UpdateResumeTest,com.drbadr.myclinic.NotificationChannelsTest,com.drbadr.myclinic.StoreCardTodayTest,com.drbadr.myclinic.MonthChartShotTest,com.drbadr.myclinic.ReportsMonthPickShotTest,com.drbadr.myclinic.NewPasswordShotTest SHOT=more-screen SHOTS="more-screen notifications-screen store-card-today store-card-after-pay store-card-next-day month-chart month-picker reports-month new-password-empty new-password-weak" bash gate/store_probe.sh 30 /tmp/probe/api30
 
       - name: api30 (second attempt)
         if: steps.api30.outcome == 'failure'
@@ -84,7 +84,7 @@ jobs:
             -no-window -no-snapshot -no-audio -no-boot-anim -accel on
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
-          script: CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest,com.drbadr.myclinic.UpdateResumeTest,com.drbadr.myclinic.NotificationChannelsTest,com.drbadr.myclinic.StoreCardTodayTest,com.drbadr.myclinic.MonthChartShotTest,com.drbadr.myclinic.ReportsMonthPickShotTest SHOT=more-screen SHOTS="more-screen notifications-screen store-card-today store-card-after-pay store-card-next-day month-chart month-picker reports-month" bash gate/store_probe.sh 30 /tmp/probe/api30
+          script: CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest,com.drbadr.myclinic.UpdateResumeTest,com.drbadr.myclinic.NotificationChannelsTest,com.drbadr.myclinic.StoreCardTodayTest,com.drbadr.myclinic.MonthChartShotTest,com.drbadr.myclinic.ReportsMonthPickShotTest,com.drbadr.myclinic.NewPasswordShotTest SHOT=more-screen SHOTS="more-screen notifications-screen store-card-today store-card-after-pay store-card-next-day month-chart month-picker reports-month new-password-empty new-password-weak" bash gate/store_probe.sh 30 /tmp/probe/api30
 
       - uses: actions/upload-artifact@v4
         if: always()
