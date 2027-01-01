@@ -2011,10 +2011,18 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 is Route.PatientFile ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedPatientFileScreen(state, target.patientId)
                     else PatientScreen(state, target.patientId)
-                Route.Accounts -> AccountsScreen(state)
-                Route.AccountsToday -> AccountsScreen(state, todayMode = true)
-                Route.Payments -> PaymentsScreen(state)
-                Route.Expenses -> ExpensesTab(state)
+                Route.Accounts ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedAccountsScreen(state)
+                    else AccountsScreen(state)
+                Route.AccountsToday ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedAccountsScreen(state, todayMode = true)
+                    else AccountsScreen(state, todayMode = true)
+                Route.Payments ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPaymentsScreen(state)
+                    else PaymentsScreen(state)
+                Route.Expenses ->
+                    if (themed) com.drbadr.myclinic.ui.themed.ThemedExpensesScreen(state)
+                    else ExpensesTab(state)
                 // الشاشة المبنية (استورات، رصيد كل استور، الطلب والوصول، رسالة الواتساب،
                 // دفعات الاستور بمصروفها) هي اللي بتفتح — كانت ميتة والقايمة القديمة هي اللي بتظهر.
                 Route.Supplies ->

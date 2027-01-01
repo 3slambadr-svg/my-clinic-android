@@ -90,6 +90,8 @@ import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.Palette
+import androidx.compose.ui.graphics.Color
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.RxDraft
 import com.drbadr.myclinic.ui.RxFile
