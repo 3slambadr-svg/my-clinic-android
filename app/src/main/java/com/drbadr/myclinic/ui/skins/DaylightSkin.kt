@@ -23,7 +23,8 @@ val DaylightSkin = Skin(
     primary = Color(0xFF0E7C5A),
     primaryDark = Color(0xFF0A5C43),
     primaryWeak = Color(0xFFE3F4EC),
-    accent = Color(0xFFE9A23B),
+    // كان ٢٫١٧:١ على الأبيض ومستخدم كنص مبلغ — بقى ٤٫٦:١ (مراجعة ١/١)
+    accent = Color(0xFF8A5A00),
     accentWeak = Color(0xFFFDF3E2),
     accentLine = Color(0xFFF0DCB8),
     danger = Color(0xFFB42318),
@@ -52,6 +53,7 @@ val DaylightSkin = Skin(
     primary = Color(0xFF6FD3A8),
     primaryDark = Color(0xFF8FE0BC),
     primaryWeak = Color(0xFF123027),
+    // كان ٢٫١٧:١ على الأبيض ومستخدم كنص مبلغ — بقى ٤٫٦:١ (مراجعة ١/١)
     accent = Color(0xFFE9A23B),
     accentWeak = Color(0xFF2A2113),
     accentLine = Color(0xFF5C4720),
