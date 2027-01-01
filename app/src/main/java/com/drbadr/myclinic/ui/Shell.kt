@@ -123,6 +123,9 @@ fun ClinicCard(
     val dark = p.bg.luminance() < 0.35f
     val skin = LocalSkin.current
     val shapes = skin.shapes
+    // **قبل الفرعين**: الفرع غير الزجاجي بيقراه، وكان معرّف في مسار الزجاج بس
+    // (كومبايل 53137154694: Unresolved reference 'hair' في 159 و162).
+    val hair = if (dark) (shapes.hairlineDark ?: shapes.hairline) else shapes.hairline
     // ---- ثيمات مش زجاج ----
     // الكارت الزجاجي هو مسار التطبيق الحالي بالحرف (تحت). الثيمات التانية ليها
     // مادة تانية: مسطح بحد رفيع، أو سطح بظل ناعم، أو حد تقيل بظل صلب بإزاحة.
@@ -193,7 +196,6 @@ fun ClinicCard(
     val shadowColor = p.glassShadow.copy(alpha = GlassSpec.CARD_SHADOW_ALPHA)
     // **حد الشعرة من الثيم** (`SkinShapes.hairline`) — وبيطبّق على مسار الزجاج كمان،
     // مش على الكارت المصمت بس. `null` = نفس الحد القديم بالحرف.
-    val hair = if (dark) (shapes.hairlineDark ?: shapes.hairline) else shapes.hairline
     val edge = borderColor ?: hair ?: p.glassEdge
     val edgeAlpha = when {
         borderColor != null -> GlassSpec.CARD_EDGE_TINTED
@@ -930,6 +932,9 @@ fun ClinicBottomBar(
                     // invocations can only happen from the context of a @Composable
                     // function — اتقفل على acceptance 817581ba).
                     val barR = LocalShapes.current.bar
+                    // خط قاع الشريط من الثيم، مقروء برّه الـDrawScope.
+                    val footLineColor = (LocalSkin.current.bar.footLine ?: Color(0xFF7A5C15))
+                        .copy(alpha = if (dark) 0.40f else 0.32f)
                     Box(
                         Modifier.testTag("bottom-bar-indicator")
                             .graphicsLayer {
@@ -979,11 +984,10 @@ fun ClinicBottomBar(
                                     strokeWidth = 1.8.dp.toPx()
                                 )
                                 drawLine(
-                                    // **خط قاع الشريط من الثيم** (كان ذهبي ثابت `7A5C15`، وكان
-                                    // هيطلع ذهبي تحت شريط أزرق أو نيون). الافتراضي هو نفس
-                                    // الذهبي بالحرف، فالتطبيق الحالي مابيتغيّرش.
-                                    color = (LocalSkin.current.bar.footLine ?: Color(0xFF7A5C15))
-                                        .copy(alpha = if (dark) 0.40f else 0.32f),
+                                    // **خط قاع الشريط من الثيم** — القيمة بتتقرا **برّه**
+                                    // `drawWithContent` (DrawScope مش Composable؛ نفس الغلطة
+                                    // اللي في 927-931 مع `barR`).
+                                    color = footLineColor,
                                     start = Offset(r, size.height - 1.6.dp.toPx()),
                                     end = Offset(size.width - r, size.height - 1.6.dp.toPx()),
                                     strokeWidth = 1.6.dp.toPx()
