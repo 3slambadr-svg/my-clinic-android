@@ -115,7 +115,8 @@ class MainActivity : FragmentActivity() {
             runCatching {
                 com.drbadr.myclinic.core.Diag.record(
                     guard = com.drbadr.myclinic.core.Guards.CRASH,
-                    cause = "${e.javaClass.simpleName}: ${e.message ?: ""} @ " +
+                    cause = "${e.javaClass.simpleName}: ${e.message ?: ""} " +
+                        "[الشاشة: ${runCatching { appState?.route?.id }.getOrNull() ?: "—"}] @ " +
                         e.stackTrace.take(12).joinToString(" ← ") {
                             "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}"
                         },

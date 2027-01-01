@@ -2145,8 +2145,7 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 // المتثيمة الجديدة (`ThemedPaymentsScreen`) بتقع على بياناته
                 // الحقيقية، والقديمة شغالة عنده من شهور. الملف **مش متمسوح** —
                 // بيتصلّح لما يبقى معانا الـtrace، وساعتها التوجيه يرجع.
-                // حدّ الأخطاء حوالين محتوى الشاشة (٢/١): لو الاستثناء هنا، بنشوفه.
-                Route.Payments -> CrashBoundary("المدفوعات") { PaymentsScreen(state) }
+                Route.Payments -> PaymentsScreen(state)
                 Route.Expenses ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedExpensesScreen(state)
                     else ExpensesTab(state)
@@ -2370,57 +2369,5 @@ fun ResumingSession() {
             Spacer(Modifier.height(12.dp))
             Text("بندخل…", style = TextStyle(fontSize = TS.body, color = p.muted))
         }
-    }
-}
-
-
-/**
- * حدّ أخطاء: لو البناء رمى استثناء، الشاشة بتتحوّل لكارت فيه الخطأ بالحرف بدل ما
- * التطبيق يقفل.
- *
- * **بيلد تشخيصي بالقصد** (الدكتور ٢/١): «المدفوعات» بتقفل التطبيق عنده، والقديمة
- * والجديدة الاتنين — يعني السبب مش في الشاشة نفسها بالضرورة. الحدّ ده بيعرض نوع
- * الاستثناء ورسالته وأول ١٢ إطار **على الشاشة**، فالدكتور يصوّرها ويبعتها، ونعرف
- * السبب من جهازه مش من تخمين.
- */
-@Composable
-fun CrashBoundary(where: String, content: @Composable () -> Unit) {
-    var caught by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf<Throwable?>(null)
-    }
-    val failure = caught
-    if (failure == null) {
-        try {
-            content()
-            return
-        } catch (t: Throwable) {
-            caught = t
-            return
-        }
-    }
-    val p = LocalPalette.current
-    Column(
-        Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())
-    ) {
-        Text(
-            "حصل خطأ — ابعت الصورة دي",
-            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = p.danger)
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "في: $where · اضغط «رجوع» بعد ما تصوّر",
-            style = TextStyle(fontSize = 12.sp, color = p.muted)
-        )
-        Spacer(Modifier.height(10.dp))
-        val frames = failure.stackTrace.take(12)
-            .joinToString("\n") { "  ${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
-        Text(
-            "${failure.javaClass.name}\n${failure.message ?: ""}\n\n$frames",
-            style = TextStyle(
-                fontSize = 11.sp,
-                color = p.text,
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-            )
-        )
     }
 }
