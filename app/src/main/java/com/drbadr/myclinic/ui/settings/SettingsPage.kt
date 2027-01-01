@@ -241,7 +241,7 @@ private fun AdminSectionReason(state: AppState, name: String) {
 }
 
 @Composable
-private fun SyncCard(
+internal fun SyncCard(
     state: AppState,
     ctx: Context,
     isAdmin: Boolean,
@@ -334,7 +334,7 @@ private fun SyncCard(
 }
 
 @Composable
-private fun ClinicCard(state: AppState, ctx: Context, rev: Int, say: (String) -> Unit) {
+internal fun ClinicCard(state: AppState, ctx: Context, rev: Int, say: (String) -> Unit) {
     var name by remember(rev) { mutableStateOf(state.repo.clinicName() ?: "") }
     var phone by remember(rev) { mutableStateOf(state.repo.clinicPhone() ?: "") }
     var address by remember(rev) { mutableStateOf(state.repo.clinicAddress() ?: "") }
@@ -368,7 +368,7 @@ private fun ClinicCard(state: AppState, ctx: Context, rev: Int, say: (String) ->
 }
 
 @Composable
-private fun PasswordCard(
+internal fun PasswordCard(
     state: AppState,
     ctx: Context,
     email: String,
@@ -423,7 +423,7 @@ private fun PasswordCard(
 }
 
 @Composable
-private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
+internal fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
     val p = LocalPalette.current
     val activity = ctx as? androidx.fragment.app.FragmentActivity
     val probe = activity?.let(::bioProbe)
@@ -509,7 +509,7 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
 }
 
 @Composable
-private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String) -> Unit) {
+internal fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String) -> Unit) {
     val p = LocalPalette.current
     var members by remember { mutableStateOf<List<SettingsStore.Member>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -706,7 +706,7 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
  * بس. القواعد مابتسمحش لغير المدير يكتب `/services`، فزرار «+ خدمة» والقفلة على
  * الصف كانوا بيعرضوا تعديل مستحيل — نجاح كاذب على شاشة أسعار.
  */
-private fun ServicesCard(
+internal fun ServicesCard(
     state: AppState,
     ctx: Context,
     rev: Int,
