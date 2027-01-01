@@ -32,12 +32,42 @@ class PasswordGateTest {
         assertEquals("", PasswordChange.mailFor("", null))
     }
 
+    // ---- الرسالة: السبب الحقيقي بدل العامة ----
+
+    @Test
+    fun a_wrong_old_password_is_named_not_swallowed() {
+        // الكود كان بيقارن `wrong-password` بـ`ERROR_WRONG_PASSWORD`، فالمقارنة كانت
+        // بتفشل والرسالة العامة هي اللي بتظهر — وده اللي اتحبس بسببه المساعد.
+        assertEquals("الباسورد القديم غلط", PasswordChange.messageFor("ERROR_WRONG_PASSWORD"))
+    }
+
+    @Test
+    fun an_old_session_says_so() {
+        assertEquals("الجلسة قديمة — اعمل خروج وادخل تاني وجرّب",
+            PasswordChange.messageFor("ERROR_REQUIRES_RECENT_LOGIN"))
+    }
+
+    @Test
+    fun a_weak_new_password_says_so() {
+        assertEquals("الباسورد الجديد ضعيف — جرّب واحد أقوى",
+            PasswordChange.messageFor("ERROR_WEAK_PASSWORD"))
+    }
+
+    @Test
+    fun an_unknown_code_keeps_the_generic_line() {
+        assertEquals("مقدرتش أغيّر الباسورد دلوقتي — جرّب تاني",
+            PasswordChange.messageFor("ERROR_SOMETHING_NEW"))
+    }
+
     // ---- المخرج ----
 
     @Test
     fun a_wrong_old_password_does_not_open_the_door() {
+        // الشكل الحقيقي اللي `FirebaseAuthException.errorCode` بيرجّعه (شرطة سفلية).
         assertFalse(PasswordChange.skipAllowed("ERROR_WRONG_PASSWORD"))
         assertFalse(PasswordChange.skipAllowed("ERROR_INVALID_CREDENTIAL"))
+        // وبالشكل اللي كان مكتوب في الكود (شرطة) كمان.
+        assertFalse(PasswordChange.skipAllowed("wrong-password"))
     }
 
     @Test

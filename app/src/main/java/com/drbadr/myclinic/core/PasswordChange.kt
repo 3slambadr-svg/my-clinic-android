@@ -65,13 +65,25 @@ object PasswordChange {
      * المخرج مسموح إلا لما الفشل معناه «الباسورد القديم غلط» — ساعتها الباب يتقفل،
      * لأن المخرج بقى طريقة لدخول حد مش عارف الباسورد.
      */
-    fun skipAllowed(code: String, raw: String = ""): Boolean {
-        val c = code.lowercase()
-        val r = raw.lowercase()
-        val wrong = c.contains("wrong-password") || c.contains("invalid-credential") ||
-            r.contains("wrong-password") || r.contains("invalid_login_credentials")
-        return !wrong
-    }
+    fun skipAllowed(code: String, raw: String = ""): Boolean = !isWrongPassword(code, raw)
+
+    /**
+     * «الباسورد القديم غلط» بأي شكل من الأشكال اللي فايربيز بيرجّعها.
+     *
+     * **الشرطة والشرطة السفلية مش نفس الحاجة:** `FirebaseAuthException.errorCode` بيرجّع
+     * `ERROR_WRONG_PASSWORD` بشرطة سفلية، والكود كان بيقارن بـ`wrong-password` بشرطة.
+     * يعني كل مقارنة في الملف ده كانت بتفشل، وكل خطأ كان بيقع على الرسالة العامة
+     * «مقدرتش أغيّر الباسورد دلوقتي» — وده اللي الدكتور والمساعد شافوه (١/١).
+     */
+    private fun isWrongPassword(code: String, raw: String): Boolean =
+        has(code, "wrong_password") || has(code, "invalid_credential") ||
+            has(raw, "wrong_password") || has(raw, "invalid_login_credentials")
+
+    /** مقارنة مشتركة: حروف صغيرة، والشرطة والشرطة السفلية والمسافة زي بعض. */
+    private fun norm(s: String): String =
+        s.lowercase().replace('-', '_').replace(' ', '_')
+
+    private fun has(hay: String, needle: String): Boolean = norm(hay).contains(norm(needle))
 
     /** كود Firebase زي ما هو، أو نص الاستثناء لو مفيش كود — للسجل مش للشاشة. */
     private fun codeOf(e: Exception): String {
@@ -88,25 +100,24 @@ object PasswordChange {
     private fun recentLogin(e: Exception): Boolean {
         val code = (e as? com.google.firebase.auth.FirebaseAuthException)?.errorCode ?: ""
         val raw = e.message ?: ""
-        return code.contains("requires-recent-login") || raw.contains("requires-recent-login") ||
-            raw.contains("CREDENTIAL_TOO_OLD_LOGIN_AGAIN")
+        return has(code, "requires_recent_login") || has(raw, "requires_recent_login") ||
+            has(raw, "credential_too_old_login_again")
     }
 
     /** رسالة واحدة بالعربي، من غير أي تفاصيل تقنية ومن غير أي حاجة عن مريض. */
-    private fun arabic(e: Exception): String {
-        val code = (e as? com.google.firebase.auth.FirebaseAuthException)?.errorCode ?: ""
-        val raw = e.message ?: ""
+    private fun arabic(e: Exception): String = messageFor(codeOf(e), e.message ?: "")
+
+    /** نفس الرسالة من كود ونص — دالة نقية عشان تتقاس في تست. */
+    fun messageFor(code: String, raw: String = ""): String {
         return when {
-            code.contains("wrong-password") || code.contains("invalid-credential") ||
-                raw.contains("wrong-password") || raw.contains("INVALID_LOGIN_CREDENTIALS") ->
-                "الباسورد القديم غلط"
-            code.contains("weak-password") -> "الباسورد الجديد ضعيف — جرّب واحد أقوى"
-            code.contains("network") || raw.contains("network") -> "محتاج نت عشان الباسورد يتغيّر"
-            code.contains("too-many-requests") -> "محاولات كتير — استنى شوية وجرّب تاني"
+            isWrongPassword(code, raw) -> "الباسورد القديم غلط"
+            has(code, "weak_password") -> "الباسورد الجديد ضعيف — جرّب واحد أقوى"
+            has(code, "network") || has(raw, "network") -> "محتاج نت عشان الباسورد يتغيّر"
+            has(code, "too_many_requests") -> "محاولات كتير — استنى شوية وجرّب تاني"
             // **قبل كده كانت بتقع على الرسالة العامة**، والسبب الحقيقي كان بيتشال:
             // الجلسة القديمة بترجع `requires-recent-login` ومحتاجة خروج ودخول، مش «جرّب تاني».
             recentLogin(e) -> "الجلسة قديمة — اعمل خروج وادخل تاني وجرّب"
-            code.contains("operation-not-allowed") || code.contains("user-disabled") ->
+            has(code, "operation_not_allowed") || has(code, "user_disabled") ->
                 "تغيير الباسورد مش متاح على الحساب ده"
             else -> "مقدرتش أغيّر الباسورد دلوقتي — جرّب تاني"
         }
