@@ -30,12 +30,20 @@ class SkinShotTest {
     val rule = createComposeRule()
 
     private fun doctor(): AppState = AppState(demo = true).apply {
-        identity = IdentityState.Ready("u-doctor", "doctor@clinic.test", Role.ADMIN, emptyMap())
+        // **اسم مش فاضي**: `App.kt` بيفتح حوار «اسمك إيه؟» لما `name` يبقى فاضي،
+        // والحوار ده كان بيقعد فوق كل صورة — كل الصور طلعت شاشة الإعدادات + الحوار.
+        identity = IdentityState.Ready(
+            "u-doctor", "doctor@clinic.test", Role.ADMIN, emptyMap(), name = "د/ إسلام"
+        )
     }
 
     private fun shot(name: String) {
         runCatching {
             val inst = InstrumentationRegistry.getInstrumentation()
+            // **الفريم لازم يكون اتقفل قبل اللقطة.** `uiAutomation.takeScreenshot` بياخد
+            // framebuffer الجهاز، و`waitForIdle` بيخلص وCompose لسه بيبعت الفريم —
+            // فاللقطة كانت بتطلع الشاشة اللي قبلها (بالصدفة: الإعدادات والثيم السابق).
+            inst.waitForIdleSync()
             val bmp = inst.uiAutomation.takeScreenshot() ?: return
             val dir = inst.targetContext.filesDir
             FileOutputStream(File(dir, "$name.png")).use {
@@ -76,10 +84,25 @@ class SkinShotTest {
             state.skinId = skin.id
             state.open(com.drbadr.myclinic.ui.Route.Home)
             rule.waitForIdle()
+            // **نتأكد إننا على الرئيسية فعلًا** قبل اللقطة. `open` بيغيّر المسار، بس
+            // الشاشة اللي بتترسم بتتأكد من نص موجود فيها — من غير كده الصورة بتطلع
+            // للشاشة اللي قبلها ومحدش يعرف.
+            // **`runCatching` بالقصد**: لو النص اتغيّر في ثيم، الصورة تفضل تتاخد
+            // (والانتظار بيدّي الفرصة للفريم يقفل) بدل ما التست يفشل على نص.
+            runCatching {
+                rule.waitUntil(5_000) {
+                    rule.onAllNodesWithText("حجوزات النهاردة").fetchSemanticsNodes().isNotEmpty()
+                }
+            }
             shot("skin-" + skin.id + "-home")
             // الإعدادات: فيها كارت الثيم
             state.open(com.drbadr.myclinic.ui.Route.Settings)
             rule.waitForIdle()
+            runCatching {
+                rule.waitUntil(5_000) {
+                    rule.onAllNodesWithText("الثيم").fetchSemanticsNodes().isNotEmpty()
+                }
+            }
             shot("skin-" + skin.id + "-settings")
         }
     }
