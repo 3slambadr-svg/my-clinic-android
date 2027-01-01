@@ -29,6 +29,10 @@ on:
         description: 'اسم artifact فيه APK (فاضي = استخدم apk_url)'
         required: false
         default: 'demo'
+      min_sha:
+        description: 'أقدم كوميت مقبول: الرن يفشل لو الـAPK مبني من كوميت أقدم منه'
+        required: false
+        default: ''
       mode:
         description: 'dark | light | both | diag (فاضي = .github/shots-mode.txt)'
         required: false
@@ -92,6 +96,9 @@ jobs:
               exit 1
             fi
             echo "artifact: $NAME ($ID)"
+            APK_SHA=$(jq -r --argjson id "$ID" '.artifacts[] | select(.id == $id) | .workflow_run.head_sha' /tmp/arts.json)
+            echo "apk_sha=$APK_SHA"
+            echo "APK_SHA=$APK_SHA" >> "$GITHUB_ENV"
             curl -sSL -H "Authorization: Bearer $GH_TOKEN" \
               -H "Accept: application/vnd.github+json" \
               "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${ID}/zip" \
@@ -100,6 +107,17 @@ jobs:
           else
             echo "downloading $APK_URL"
             curl -sSL --max-time 180 "$APK_URL" -o apk/app.apk
+          fi
+          MIN_SHA="${{ inputs.min_sha || '' }}"
+          if [ -n "${APK_SHA:-}" ] && [ -n "$MIN_SHA" ]; then
+            STATUS=$(gh api "/repos/${GITHUB_REPOSITORY}/compare/${MIN_SHA}...${APK_SHA}" --jq .status || echo "unknown")
+            echo "min_sha=$MIN_SHA apk_sha=$APK_SHA compare=$STATUS"
+            case "$STATUS" in
+              identical|ahead) echo "the APK is built from $MIN_SHA or newer" ;;
+              *) echo "::error::الـAPK مبني من كوميت أقدم من $MIN_SHA (compare=$STATUS) — التصوير مايتعملش على نسخة قديمة"; exit 1 ;;
+            esac
+          elif [ -z "${APK_SHA:-}" ]; then
+            echo "no artifact commit to check (downloaded from a URL) — apk_sha unknown"
           fi
           APK=$(find apk -name '*.apk' -size +1M | head -1 || true)
           if [ -z "$APK" ]; then echo "::error::no APK in the download"; ls -la apk; exit 1; fi
@@ -142,6 +160,7 @@ jobs:
         run: |
           set -uo pipefail
           ls -la theme-shots || true
+          echo "apk_sha=${APK_SHA:-unknown}"
           echo "=== run.log (المسار خطوة بخطوة — ده اللي بيتشخّص منه) ==="
           head -c 6000 theme-shots/run.log 2>/dev/null || echo "no run.log"
           echo "=== run.log tail ==="
