@@ -107,15 +107,27 @@ class MainActivity : FragmentActivity() {
 
         // نسخة القراءة فقط: الكتابة بترمي من المستودع، والرمية دي متوقعة. بدل ما التطبيق
         // يقفل في إيده، بنقول له السبب ونكمّل. أي استثناء تاني بيمشي زي ما هو.
-        if (BuildConfig.READ_ONLY) {
-            val previous = Thread.getDefaultUncaughtExceptionHandler()
-            Thread.setDefaultUncaughtExceptionHandler { t, e ->
-                if (e is com.drbadr.myclinic.core.ReadOnlyWriteRefused) {
-                    android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        android.widget.Toast.makeText(applicationContext, e.message ?: "نسخة قراءة فقط", android.widget.Toast.LENGTH_LONG).show()
-                    }
-                } else previous?.uncaughtException(t, e)
+        // **كل كراش بيتسجّل في «سجل الأخطاء»** (٢/١): حدّ الأخطاء بيمسك اللي بيحصل
+        // جوه الرسم، وده بيمسك اللي بيحصل في كوروتين أو ثريد تاني — الاتنين مطلوبين
+        // عشان السبب يوصل من جهاز الدكتور مش من تخمين.
+        val previousCrash = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            runCatching {
+                com.drbadr.myclinic.core.Diag.record(
+                    guard = com.drbadr.myclinic.core.Guards.CRASH,
+                    cause = "${e.javaClass.simpleName}: ${e.message ?: ""} @ " +
+                        e.stackTrace.take(12).joinToString(" ← ") {
+                            "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}"
+                        },
+                    action = "التطبيق قفل — الأثر محفوظ"
+                )
             }
+            if (BuildConfig.READ_ONLY && e is com.drbadr.myclinic.core.ReadOnlyWriteRefused) {
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    android.widget.Toast.makeText(applicationContext, e.message ?: "نسخة قراءة فقط", android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+            previousCrash?.uncaughtException(t, e)
         }
 
         // الباكب والمزامنة والتذكيرات مابيتجدولوش هنا: جلسة مسجّلة مش عضوية مفعّلة.
