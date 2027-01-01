@@ -204,6 +204,12 @@ data class SkinShapes(
     val barItem: Dp = 22.dp,
     val borderWidth: Dp = 1.dp,
     val cardPadding: Dp = 16.dp,
+    /**
+     * كبسولة التاب النشط. ٦٠×٣٦ = أرقام الموك-أب بعد تقصيرها على شريطنا (الموك-أب
+     * ٦٠×٥٧ في شريط أطول). كانت مثبّتة في الشريط، فأي ثيم عايز كبسولة تانية ماكانش يقدر.
+     */
+    val tabPillWidthDp: Int = 60,
+    val tabPillHeightDp: Int = 36,
     /** نصف قطر الأزرار — رقم مستقل عن الكارت والشريحة (المواصفة بتفرّق بينهم). */
     val button: Dp = 14.dp,
     /**

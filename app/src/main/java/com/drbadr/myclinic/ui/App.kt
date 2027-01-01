@@ -1995,7 +1995,13 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
     ) { target ->
         ScreenHost(target.id, state) {
             when (target) {
-                Route.Home -> HomeScreen(state)
+                // **الرئيسية المتثيمة** لما فيه ثيم مختار. الافتراضي بيروح للشاشة القديمة
+                // بالحرف — نفس بوابة كل الشاشات المتثيمة التانية (`skin.id != DEFAULT_ID`).
+                Route.Home ->
+                    if (com.drbadr.myclinic.ui.skins.LocalSkin.current.id ==
+                        com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID
+                    ) HomeScreen(state)
+                    else com.drbadr.myclinic.ui.themed.ThemedHomeScreen(state)
                 Route.Bookings -> BookingsScreen(state)
                 Route.Patients -> PatientsScreen(state)
                 is Route.PatientFile -> PatientScreen(state, target.patientId)

@@ -192,7 +192,7 @@ fun ClinicCard(
             border = BorderStroke(0.9.dp, (borderColor ?: Color.White).copy(alpha = 0.30f)),
             shadowElevation = 4.dp
         ) {
-            Column(Modifier.padding(16.dp)) { content() }
+            Column(Modifier.padding(shapes.cardPadding)) { content() }
         }
         return
     }
@@ -257,7 +257,7 @@ fun ClinicCard(
                 )
             }
     ) {
-        Column(Modifier.padding(16.dp)) { content() }
+        Column(Modifier.padding(shapes.cardPadding)) { content() }
     }
 }
 
@@ -1093,8 +1093,8 @@ fun ClinicBottomBar(
                                 val capsule = RoundedCornerShape(50)
                                 Box(
                                     Modifier
-                                        .width(60.dp)
-                                        .height(36.dp)
+                                        .width(LocalShapes.current.tabPillWidthDp.dp)
+                                        .height(LocalShapes.current.tabPillHeightDp.dp)
                                         .background(pillColor, capsule)
                                         .then(
                                             if (pillBorder != null)

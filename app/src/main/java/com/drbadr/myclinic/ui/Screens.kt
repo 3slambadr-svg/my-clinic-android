@@ -358,17 +358,21 @@ fun HomeScreen(state: AppState) {
         // ---- الهيرو: كارت بلون البراند، تحية وتاريخ وزرار «حجز جديد»
         // الهيرو في التطبيق القديم تدرّج ثابت (0F766E → 0B6B63) في الوضعين، مش لون البراند:
         // في الليل PRIMARY بيبقى تركواز فاتح والنص الأبيض عليه مش مقروء.
+        // **الهيرو بيقرا من الثيم** (`Skin.hero`): التدرّج وحبره ونصف قطره. الافتراضي هو
+        // نفس الأخضر المكتوب هنا قبل كده بالحرف (0F766E → 0B6B63)، فمفيش تغيير بصري.
+        //
+        // **القراية قبل الـSurface**: الـSurface كان بياخد `RoundedCornerShape(20.dp)`
+        // مثبّت، وSurface بيقصّ محتواه على شكله — فنصف قطر الثيم (royal ٢٢، glass ٢٤،
+        // bubbly ٣٠) كان بيتقصّ على ٢٠ ومحدش شايفه. الشكل بقى من الثيم للاتنين.
+        val skinNow = com.drbadr.myclinic.ui.skins.LocalSkin.current
+        val darkNow = p.bg.luminance() < 0.35f
+        val hero = if (darkNow) (skinNow.heroDark ?: skinNow.hero) else skinNow.hero
+        val heroShape = RoundedCornerShape(hero.radiusDp.dp)
         Surface(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = heroShape,
             color = androidx.compose.ui.graphics.Color.Transparent
         ) {
-            // **الهيرو بيقرا من الثيم** (`Skin.hero`): التدرّج وحبره. الافتراضي هو نفس
-            // الأخضر المكتوب هنا قبل كده بالحرف (0F766E → 0B6B63)، فمفيش تغيير بصري.
-            val skinNow = com.drbadr.myclinic.ui.skins.LocalSkin.current
-            val darkNow = p.bg.luminance() < 0.35f
-            val hero = if (darkNow) (skinNow.heroDark ?: skinNow.hero) else skinNow.hero
-            val heroShape = RoundedCornerShape(hero.radiusDp.dp)
             Box(
                 Modifier
                     // ظل/وهج ناعم تحت الكارت — في الليل بيبقى وهج أفتح مش ظل غامق.
@@ -1225,7 +1229,8 @@ internal fun HomeTile(
     val p = LocalPalette.current
     Surface(
         modifier = modifier.padding(4.dp).clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
+        // نصف القطر من الثيم (`SkinShapes.card`) — كان ١٦ مثبّت.
+        shape = RoundedCornerShape(com.drbadr.myclinic.ui.skins.LocalShapes.current.card),
         color = tint ?: p.surface,
         border = BorderStroke(1.dp, stroke)
     ) {
@@ -1244,7 +1249,8 @@ internal fun ShortcutTile(modifier: Modifier, icon: Int, label: String, onClick:
     Surface(
         // الضغطة بإحساس الثيم (تصغير أو إزاحة). نفس `clickable` بالظبط + transform.
         modifier = modifier.skinClickable { onClick() },
-        shape = RoundedCornerShape(14.dp),
+        // نصف القطر من الثيم (`SkinShapes.button`) — كان ١٤ مثبّت.
+        shape = RoundedCornerShape(com.drbadr.myclinic.ui.skins.LocalShapes.current.button),
         color = p.surface,
         border = BorderStroke(1.dp, p.line)
     ) {
