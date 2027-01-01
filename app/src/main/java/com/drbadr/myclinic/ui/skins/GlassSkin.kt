@@ -156,6 +156,6 @@ val GlassSkin = Skin(
     ),
     // الخط الرفيع هو اللي بيدّي إحساس الزجاج. مجموعة الأيقونات الوحيدة الموجودة في الكود
     // هي المفرغة (`ic_*.xml`) — مفيش نسخة مليانة ولا خطين، فالتنويع محتاج رسم.
-    icons = SkinIcons(set = IconSet.OUTLINE, sizeDp = 19, strokeScale = 1.3f, selectedRotationDeg = 0f),
+    icons = SkinIcons(set = IconSet.OUTLINE, sizeDp = 19, strokeScale = 1.3f, selectedRotationDeg = -8f),
     fontKey = "default"
 )
