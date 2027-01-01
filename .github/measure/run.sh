@@ -38,7 +38,10 @@ shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; }
 # الطريقة الصح: نعدّ صفوف framestats **قبل** الحركة، نعمل الحركة، نعدّ تاني،
 # ونحسب الفرق. مفيش reset خالص.
 frame_rows() {
-  adb shell dumpsys gfxinfo "$PKG" framestats 2>/dev/null | tr -d '\r' | grep -c '^[0-9]'
+  # **`^[0-9]+،` مش `^[0-9]`** (٢/١): سطور `50th percentile:` و`90th` و`95th` و`99th`
+  # بادئتها رقم، فكانت بتتحسب «فريم» — ٣٣ صف بدل ٩. الفرق ده كان بيخلّي `skip` أكبر من
+  # عدد الصفوف الحقيقية، فكلهم يتشالوا والنتيجة «صفر فريم» والبيانات موجودة في الـdump.
+  adb shell dumpsys gfxinfo "$PKG" framestats 2>/dev/null | tr -d '\r' | grep -cE '^[0-9]+,'
 }
 
 read_frames_delta() {

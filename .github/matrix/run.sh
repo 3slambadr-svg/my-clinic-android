@@ -2,12 +2,16 @@
 # **قياس: التعليق من البيانات ولا من الرسم؟** (٢/١)
 #
 # الأب: النظرية «الحسبة على كل التاريخ» وقعت لأن الدكتور عنده ~١٠٠ مريض مش آلاف.
-# فالسؤال بقى يتقاس مش يتخمّن:
-#   (أ) بيانات فاضية (٤ مرضى بتوع النسخة التجريبية)
-#   (ب) ١٠٠ مريض بزرايعهم (٦ زيارات و٤ دفعات ومتابعة لكل واحد)
-#   (ج) نفس (ب) لكن كل ثيم لوحده — الثمانية
+# والدكتور زاد: «في تعليق كل شوية بين التنقلات، وأول كام ثانية لما بفتح التطبيق».
 #
-# الرقم: `am start -W` → TotalTime للفتح البارد (٥ مرات، والوسيط)، وعدّاد الـANR.
+# فالحالات:
+#   (أ) بيانات فاضية · (ب) ١٠٠ مريض بزرايعهم · (ج) نفس (ب) لكل ثيم من الثمانية
+# والعمليات:
+#   ١) فتح بارد   — `am start -W` بعد force-stop، ٥ مرات، والوسيط.
+#   ٢) فتح دافي  — التطبيق في الخلفية (HOME) ويرجع، ٣ مرات.
+#   ٣) تنقّل      — رحلة بين التابات الخمسة في الاتجاهين، وكل نقلة بسطر `JANK|...`
+#                   من `JankProbe` جوه التطبيق (FrameMetrics المنصة، مفيش مكتبة زيادة).
+#
 # كل رقم هنا من أمر اتنفّذ. اللي مااتقاسش بيتكتب `not measured`.
 set -uo pipefail
 
@@ -19,50 +23,74 @@ NUM="$OUT/numbers.txt"
 : > "$NUM"
 say() { echo "$*" | tee -a "$NUM"; }
 
-median() { # stdin: أرقام سطر لكل واحد
-  sort -n | awk '{a[NR]=$1} END{if(NR==0){print "not measured"; exit} if(NR%2){print a[(NR+1)/2]} else {print int((a[NR/2]+a[NR/2+1])/2)}}'
-}
+median() { sort -n | awk '{a[NR]=$1} END{if(NR==0){print "not measured"; exit} if(NR%2){print a[(NR+1)/2]} else {print int((a[NR/2]+a[NR/2+1])/2)}}'; }
+p95() { sort -n | awk '{a[NR]=$1} END{if(NR==0){print "not measured"; exit} i=int(NR*0.95+0.999); if(i<1)i=1; if(i>NR)i=NR; print a[i]}'; }
 
 adb wait-for-device
 say "device: api $(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r') · cores $(adb shell cat /proc/cpuinfo 2>/dev/null | grep -c processor) · $(adb shell cat /proc/meminfo 2>/dev/null | head -1 | tr -d '\r')"
 say ""
 
-case_run() {
-  local label="$1" seed="$2" skin="$3" runs="$4"
+# $1 label · $2 seed · $3 skin · $4 runs · $5 cold(0)/warm(1)
+starts() {
+  local label="$1" seed="$2" skin="$3" runs="$4" warm="$5"
   local tmp; tmp=$(mktemp)
   adb logcat -c >/dev/null 2>&1
   for _ in $(seq 1 "$runs"); do
-    adb shell am force-stop "$PKG" >/dev/null 2>&1
-    sleep 1
+    if [ "$warm" = "1" ]; then
+      adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1
+      sleep 3
+    else
+      adb shell am force-stop "$PKG" >/dev/null 2>&1
+      sleep 1
+    fi
     local t
     t=$(adb shell am start -W -n "$ACT" -e demoSeed "$seed" -e skin "$skin" 2>/dev/null \
         | tr -d '\r' | sed -n 's/^TotalTime: //p')
     [ -n "$t" ] && echo "$t" >> "$tmp"
     sleep 2
   done
-  local med; med=$(median < "$tmp")
-  local all; all=$(tr '\n' ' ' < "$tmp")
   local anr; anr=$(adb logcat -d 2>/dev/null | grep -c "ANR in $PKG")
   local fatal; fatal=$(adb logcat -d 2>/dev/null | grep -c "FATAL EXCEPTION")
-  say "$label | seed=$seed skin=$skin | runs=${runs} | TotalTime ms: $all| median=${med} | ANR=${anr} | FATAL=${fatal}"
+  say "$label | seed=$seed skin=$skin | runs=$runs | median=$(median <"$tmp") ms | p95=$(p95 <"$tmp") ms | all=$(tr '\n' ' ' <"$tmp")| ANR=$anr FATAL=$fatal"
   rm -f "$tmp"
 }
 
+# $1 label · $2 seed — رحلة التنقل، وسطر لكل نقلة
+tour() {
+  local label="$1" seed="$2"
+  adb logcat -c >/dev/null 2>&1
+  adb shell am force-stop "$PKG" >/dev/null 2>&1
+  sleep 1
+  adb shell am start -W -n "$ACT" -e demoSeed "$seed" -e skin default -e tour true >/dev/null 2>&1
+  sleep 70
+  local lines
+  lines=$(adb logcat -d 2>/dev/null | grep -E "JANK\|" | sed 's/^.*JANK|/JANK|/' | sort -u)
+  if [ -z "$lines" ]; then
+    say "$label | tour | not measured — no JANK lines in logcat"
+  else
+    printf '%s\n' "$lines" | while IFS= read -r l; do say "$label | tour | $l"; done
+  fi
+}
+
 say "== (أ) بيانات فاضية =="
-case_run "A empty" 0 default 5
+starts "A cold" 0 default 5 0
+starts "A warm" 0 default 3 1
+tour "A" 0
 
 say ""
 say "== (ب) ١٠٠ مريض =="
-case_run "B 100" 100 default 5
+starts "B cold" 100 default 5 0
+starts "B warm" 100 default 3 1
+tour "B" 100
 
 say ""
-say "== (ج) ١٠٠ مريض، ثيم ثيم =="
+say "== (ج) ١٠٠ مريض، ثيم ثيم (فتح بارد) =="
 for s in default royal_gold glass bubbly neon minimal brutal base; do
-  case_run "C $s" 100 "$s" 3
+  starts "C $s" 100 "$s" 3 0
 done
 
 say ""
-say "== صور =="
+say "== صورة =="
 adb shell am force-stop "$PKG" >/dev/null 2>&1
 adb shell am start -W -n "$ACT" -e demoSeed 100 -e skin default >/dev/null 2>&1
 sleep 6

@@ -61,6 +61,43 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
+     * **رحلة القياس** (٢/١): تنقّل بين تابات الشريط في الاتجاهين، وبيسجّل فريمات كل
+     * نقلة لوحدها في اللوج بسطر `JANK|...`. بتشتغل بـ`-e tour true` في البناء التجريبي.
+     */
+    private fun startTour(state: AppState) {
+        io.launch {
+            kotlinx.coroutines.delay(5000)
+            if (state.locked) {
+                android.util.Log.i(JankProbe.TAG, "TOUR|skipped-locked")
+                return@launch
+            }
+            val forward = listOf(
+                com.drbadr.myclinic.ui.Route.Bookings,
+                com.drbadr.myclinic.ui.Route.Patients,
+                com.drbadr.myclinic.ui.Route.Reports,
+                com.drbadr.myclinic.ui.Route.Settings,
+                com.drbadr.myclinic.ui.Route.Home
+            )
+            val back = listOf(
+                com.drbadr.myclinic.ui.Route.Settings,
+                com.drbadr.myclinic.ui.Route.Reports,
+                com.drbadr.myclinic.ui.Route.Patients,
+                com.drbadr.myclinic.ui.Route.Bookings,
+                com.drbadr.myclinic.ui.Route.Home
+            )
+            for (r in forward + back) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    JankProbe.begin("to-${r.id}")
+                    state.open(r)
+                }
+                kotlinx.coroutines.delay(2500)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { JankProbe.end() }
+            }
+            android.util.Log.i(JankProbe.TAG, "TOUR|done")
+        }
+    }
+
+    /**
      * **الحارس بيتقفل هنا** (٢/١): علامة `route_pending` بتتكتب مع كل تنقلة، وكانت
      * بتتمسح بعد ٢.٥ ثانية من التنقلة نفسها. لو الشاشة علّقت (ANR) أطول من كده،
      * العلامة كانت تتمسح قبل ما التطبيق يقع، والحارس مايلاقيش حاجة. `onStop` مش
@@ -151,7 +188,12 @@ class MainActivity : FragmentActivity() {
 
         val state = AppState(demo = BuildConfig.DEMO_MODE, initialRepo = repo, appContext = applicationContext)
         appState = state
-        if (BuildConfig.DEMO_MODE) intent.getStringExtra("skin")?.let { state.skinId = it }
+        if (BuildConfig.DEMO_MODE) {
+            intent.getStringExtra("skin")?.let { state.skinId = it }
+            // **قياس الفريمات** (٢/١): المراقب بيتسطّب في البناء التجريبي بس.
+            JankProbe.attach(window)
+            if (intent.getBooleanExtra("tour", false)) startTour(state)
+        }
 
         // فتح التطبيق من إشعار: الشاشة المطلوبة تتحدد قبل الرسم.
         openFromNotification(intent)
