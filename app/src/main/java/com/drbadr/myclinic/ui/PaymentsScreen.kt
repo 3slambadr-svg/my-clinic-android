@@ -119,9 +119,12 @@ fun PaymentsScreen(state: AppState) {
     // و`patients()` بترجع فاضية لما القراية تفشل بكاش فاضي — فدفعة في الطابور مالهاش
     // سطر خالص وهي على الجهاز، والدكتور يسجلها تاني. الاسم بيتجاب من ملف المريض،
     // ولو الملف نفسه مش مقروء السطر بيقول «—» بدل ما يختفي.
+    // **خريطة مرضى مرة واحدة** (١/١، نفس إصلاح الشاشة المتثيمة): `repo.patient(id)`
+    // لفة كاملة على المرضى، وكانت بتتنادى مرة لكل دفعة على الـmain thread.
     val rows = remember(state.revision, refresh) {
+        val byId = state.repo.patients().associateBy { it.id }
         state.repo.payments()
-            .map { pay -> state.repo.patient(pay.patientId) to pay }
+            .map { pay -> byId[pay.patientId] to pay }
             .sortedByDescending { (_, pay) -> pay.at }
     }
 
