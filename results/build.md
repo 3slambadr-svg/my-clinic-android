@@ -1,8 +1,8 @@
 # Build
 
-- commit: 161091e5be243c553038189a6236d54574edd74b
-- run: 53157245660
-- at: 2027-01-01T15:28:30Z
+- commit: 96082ebb9ba825c13dcb629616fd76be479e35c2
+- run: 53159389502
+- at: 2027-01-01T15:40:51Z
 - result: success
 
 ```
@@ -51,8 +51,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 
 > Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
 
 > Task :app:compileDemoUnitTestKotlin
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/test/java/com/drbadr/myclinic/BookingDocOracleTest.kt:114:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
@@ -67,7 +67,7 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidT
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 21, with a result file: 21
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798817095033.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798817834503.json
 
 BUILD SUCCESSFUL in 1m 48s
 38 actionable tasks: 20 executed, 18 from cache
@@ -172,8 +172,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798817202150.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798817942481.json
 
-BUILD SUCCESSFUL in 1m 46s
+BUILD SUCCESSFUL in 1m 48s
 74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
