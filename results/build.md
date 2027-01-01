@@ -1,8 +1,8 @@
 # Build
 
-- commit: ec34e22c1895a504fdb64c3d55ad940c828a730e
-- run: 53148843188
-- at: 2027-01-01T14:18:56Z
+- commit: 7cc3ba1e6d65af82126fdbdd4c75cbc1caf92b3e
+- run: 53150041775
+- at: 2027-01-01T14:33:23Z
 - result: success
 
 ```
@@ -15,18 +15,17 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoResValues FROM-CACHE
 > Task :app:checkDemoAarMetadata
 > Task :app:mapDemoSourceSetPaths
-> Task :app:generateDemoResources FROM-CACHE
-> Task :app:mergeDemoResources FROM-CACHE
-> Task :app:packageDemoResources FROM-CACHE
-> Task :app:parseDemoLocalResources FROM-CACHE
+> Task :app:generateDemoResources
+> Task :app:packageDemoResources
 > Task :app:createDemoCompatibleScreenManifests
 > Task :app:extractDeepLinksDemo FROM-CACHE
+> Task :app:parseDemoLocalResources
 > Task :app:processDemoMainManifest FROM-CACHE
 > Task :app:processDemoManifest FROM-CACHE
 > Task :app:processDemoManifestForPackage FROM-CACHE
-> Task :app:processDemoResources FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
 > Task :app:preDemoAndroidTestBuild SKIPPED
+> Task :app:mergeDemoResources
 > Task :app:processDemoAndroidTestManifest
 > Task :app:generateDemoAndroidTestBuildConfig FROM-CACHE
 > Task :app:checkDemoAndroidTestAarMetadata
@@ -41,6 +40,7 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets
+> Task :app:processDemoResources
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
 > Task :app:compileDemoKotlin
@@ -51,8 +51,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 
 > Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
-> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:bundleDemoClassesToCompileJar
+> Task :app:bundleDemoClassesToRuntimeJar
 
 > Task :app:compileDemoUnitTestKotlin
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/test/java/com/drbadr/myclinic/BookingDocOracleTest.kt:114:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
@@ -67,10 +67,10 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidT
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 21, with a result file: 21
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798812974744.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798813777405.json
 
-BUILD SUCCESSFUL in 1m 24s
-38 actionable tasks: 20 executed, 18 from cache
+BUILD SUCCESSFUL in 1m 53s
+38 actionable tasks: 25 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -81,34 +81,34 @@ Daemon will be stopped at the end of the build
 > Task :app:generateReadonlyResValues FROM-CACHE
 > Task :app:checkReadonlyAarMetadata
 > Task :app:mapReadonlySourceSetPaths
-> Task :app:generateReadonlyResources FROM-CACHE
-> Task :app:mergeReadonlyResources FROM-CACHE
-> Task :app:packageReadonlyResources FROM-CACHE
-> Task :app:parseReadonlyLocalResources FROM-CACHE
+> Task :app:generateReadonlyResources
+> Task :app:packageReadonlyResources
 > Task :app:createReadonlyCompatibleScreenManifests
 > Task :app:extractDeepLinksReadonly FROM-CACHE
+> Task :app:parseReadonlyLocalResources
 > Task :app:processReadonlyMainManifest FROM-CACHE
 > Task :app:processReadonlyManifest FROM-CACHE
 > Task :app:processReadonlyManifestForPackage FROM-CACHE
-> Task :app:processReadonlyResources FROM-CACHE
 > Task :app:javaPreCompileReadonly FROM-CACHE
 > Task :app:mergeReadonlyShaders
 > Task :app:compileReadonlyShaders NO-SOURCE
 > Task :app:generateReadonlyAssets UP-TO-DATE
 > Task :app:mergeReadonlyAssets
 > Task :app:compressReadonlyAssets FROM-CACHE
-> Task :app:desugarReadonlyFileDependencies FROM-CACHE
-> Task :app:mergeReadonlyJniLibFolders
+> Task :app:mergeReadonlyResources
 > Task :app:checkReadonlyDuplicateClasses
-> Task :app:mergeReadonlyNativeLibs
+> Task :app:desugarReadonlyFileDependencies FROM-CACHE
 > Task :app:mergeExtDexReadonly FROM-CACHE
 > Task :app:mergeLibDexReadonly FROM-CACHE
+> Task :app:mergeReadonlyJniLibFolders
+> Task :app:mergeReadonlyNativeLibs
+> Task :app:processReadonlyResources
+> Task :app:validateSigningReadonly
+> Task :app:writeReadonlyAppMetadata
 
 > Task :app:stripReadonlyDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:validateSigningReadonly
-> Task :app:writeReadonlyAppMetadata
 > Task :app:writeReadonlySigningConfigVersions
 > Task :app:preDemoBuild UP-TO-DATE
 > Task :app:mergeDemoNativeDebugMetadata NO-SOURCE
@@ -135,24 +135,28 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
+
+> Task :app:compileReadonlyKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
+
 > Task :app:dexBuilderDemo
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:mergeDemoJniLibFolders
 > Task :app:mergeDemoNativeLibs
-> Task :app:checkDemoDuplicateClasses
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
+> Task :app:checkDemoDuplicateClasses
 > Task :app:writeDemoSigningConfigVersions
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:mergeDemoJavaResource
 > Task :app:mergeProjectDexDemo
-> Task :app:compileReadonlyKotlin
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 
@@ -166,14 +170,14 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:dexBuilderReadonly
 > Task :app:mergeReadonlyGlobalSynthetics FROM-CACHE
 > Task :app:processReadonlyJavaRes
-> Task :app:mergeReadonlyJavaResource
 > Task :app:mergeProjectDexReadonly
+> Task :app:mergeReadonlyJavaResource
 > Task :app:packageReadonly
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798813058435.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798813890344.json
 
-BUILD SUCCESSFUL in 1m 14s
-74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 1m 50s
+74 actionable tasks: 37 executed, 17 from cache, 20 up-to-date
 ```
