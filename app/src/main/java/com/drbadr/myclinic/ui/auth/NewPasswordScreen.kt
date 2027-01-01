@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,7 +30,6 @@ import com.drbadr.myclinic.core.NewPasswordRules
 import com.drbadr.myclinic.core.PasswordChange
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
-import com.drbadr.myclinic.ui.settings.CardHint
 import com.drbadr.myclinic.ui.settings.Field
 import com.drbadr.myclinic.ui.settings.PrimaryBtn
 import kotlinx.coroutines.launch
@@ -60,53 +59,58 @@ fun NewPasswordScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize().background(p.bg)) {
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 26.dp)
-                .widthIn(max = 520.dp)
+    // **لوح زجاجي في نص الشاشة، مش صفحة** (الدكتور ١/١ ٥:٣٥ ص): «الصورة كانت صفحة
+    // بيضا فاضية، مش شكل التطبيق». الخلفية بتتغطى بسحابة خفيفة، واللوح نفسه
+    // `FrostedPanel` — نفس الزجاج اللي الشريط السفلي والقوايم والحوارات شغالة بيه.
+    Box(
+        Modifier.fillMaxSize().background(p.bg),
+        contentAlignment = Alignment.Center
+    ) {
+        // سحابة خفيفة: بتقول «فوق المحتوى» من غير ما تبقى صفحة سودا.
+        Box(
+            Modifier.fillMaxSize()
+                .background(p.text.copy(alpha = if (p.bg.luminance() < 0.35f) 0.32f else 0.14f))
+        )
+        com.drbadr.myclinic.ui.FrostedPanel(
+            Modifier.fillMaxWidth().padding(horizontal = 22.dp).widthIn(max = 460.dp)
         ) {
-            Text(
-                "اعمل باسورد جديد",
-                style = TextStyle(fontSize = TS.pageTitle, fontWeight = FontWeight.Bold, color = p.text)
-            )
-
-            Spacer(Modifier.height(16.dp))
-            Box(
-                Modifier.fillMaxWidth()
-                    .background(p.surface, RoundedCornerShape(18.dp))
-                    .padding(horizontal = 14.dp, vertical = 14.dp)
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp, vertical = 18.dp)
             ) {
-                Column(Modifier.fillMaxWidth()) {
-                    Field("الباسورد القديم", old, { old = it; error = null }, password = true)
-                    Field("الباسورد الجديد", fresh, { fresh = it; error = null }, password = true)
-                    Field("تأكيد الباسورد", confirm, { confirm = it; error = null }, password = true)
-                    error?.let {
-                        Spacer(Modifier.height(6.dp))
-                        Text(it, style = TextStyle(fontSize = TS.secondary, color = p.danger))
+                Text(
+                    "اعمل باسورد جديد",
+                    style = TextStyle(fontSize = TS.pageTitle, fontWeight = FontWeight.Bold, color = p.text)
+                )
+                Spacer(Modifier.height(14.dp))
+                Field("الباسورد القديم", old, { old = it; error = null }, password = true)
+                Field("الباسورد الجديد", fresh, { fresh = it; error = null }, password = true)
+                Field("تأكيد الباسورد", confirm, { confirm = it; error = null }, password = true)
+                error?.let {
+                    Spacer(Modifier.height(6.dp))
+                    Text(it, style = TextStyle(fontSize = TS.secondary, color = p.danger))
+                }
+                Spacer(Modifier.height(12.dp))
+                PrimaryBtn(
+                    "احفظ الباسورد",
+                    enabled = !busy && old.isNotBlank() && fresh.isNotBlank() && confirm.isNotBlank()
+                ) {
+                    val problem = NewPasswordRules.problem(old, fresh, confirm)
+                    if (problem != null) {
+                        error = problem
+                        return@PrimaryBtn
                     }
-                    Spacer(Modifier.height(10.dp))
-                    if (busy) CardHint("بنغيّر الباسورد…")
-                    PrimaryBtn(
-                        "احفظ الباسورد",
-                        enabled = !busy && old.isNotBlank() && fresh.isNotBlank() && confirm.isNotBlank()
-                    ) {
-                        val problem = NewPasswordRules.problem(old, fresh, confirm)
-                        if (problem != null) {
-                            error = problem
-                            return@PrimaryBtn
-                        }
-                        busy = true
-                        error = null
-                        scope.launch {
-                            val res = PasswordChange.apply(email, old, fresh)
-                            busy = false
-                            if (res.ok) {
-                                NewPasswordGate.markDone(ctx, uid)
-                                onDone()
-                            } else {
-                                error = res.message
-                            }
+                    busy = true
+                    error = null
+                    scope.launch {
+                        val res = PasswordChange.apply(email, old, fresh)
+                        busy = false
+                        if (res.ok) {
+                            NewPasswordGate.markDone(ctx, uid)
+                            // الشاشة بتختفي من قدامه ويدخل عادي (الدكتور ١/١ ٥:٣٥ ص).
+                            onDone()
+                        } else {
+                            error = res.message
                         }
                     }
                 }
