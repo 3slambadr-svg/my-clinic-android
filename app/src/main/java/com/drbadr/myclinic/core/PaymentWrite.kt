@@ -25,6 +25,14 @@ import com.google.firebase.firestore.Transaction
 internal enum class PaymentOutcome { WROTE, ALREADY, CONFLICT }
 
 /**
+ * نوع مستند التعارض (`kind`). مستند التعارض بيتكتب **جوّه مجموعة `payments`** جنب
+ * الدفعة الأصلية (القرار في [paymentTransaction])، والماركر ده هو اللي بيخلّي قارئ
+ * الدفعات يعرف إنه مش دفعة: `rowOf("payments")` بيرجّع `null` عليه، وإلا جهاز بيفتح
+ * بعد تعارض كان يشوف صف دفعة بصفر جنيه وتاريخ ١٩٧٠.
+ */
+internal const val PAYMENT_CONFLICT_KIND = "payment_conflict"
+
+/**
  * قرار الحارس على مستند دفعة واحد — **قاعدة بس، من غير Firebase**.
  *
  * ليه دالة لوحدها: القاعدة اللي بتمنع دفعتين متزامنتين هي السطور التلاتة اللي تحت،
@@ -80,7 +88,7 @@ internal fun paymentTransaction(
     tx.set(
         ref.parent.document(conflictId),
         mapOf(
-            "kind" to "payment_conflict",
+            "kind" to PAYMENT_CONFLICT_KIND,
             "paymentId" to id,
             "patientId" to (map["patientId"] ?: ""),
             "visitId" to (map["visitId"] ?: ""),

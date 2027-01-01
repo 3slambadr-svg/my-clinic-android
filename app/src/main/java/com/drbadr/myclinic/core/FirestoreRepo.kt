@@ -2589,23 +2589,28 @@ internal fun rowOf(
         )
     }
     "payments" -> {
-        // **مستند ناقص مش دفعة.** مستند فيه `alerted` وبس (من غير `date` ومن غير
+        // **مستند التعارض مش دفعة.** `paymentTransaction` بيكتبه جوّه نفس المجموعة، ومالوش
+        // `amount` ولا `date` — فكان بيتقرا صف دفعة بصفر جنيه وتاريخ ١٩٧٠ جنب الدفعة الحقيقية
+        // (اتقاس في الهارنس: جهاز بيفتح بعد تعارض بيشوف السطر ده). الفلوس مابيتأثرش،
+        // والشكل كان غلط. الماركر واحد ومكتوب في `PaymentWrite.PAYMENT_CONFLICT_KIND`.
+        if (f.str("kind") == PAYMENT_CONFLICT_KIND) return null
+        // **ومستند ناقص مش دفعة.** مستند فيه `alerted` وبس (من غير `date` ومن غير
         // `amount`) كان بيتقرا دفعة بتاريخ ١٩٧٠: بيرسم صف غلط، وبيطلع شريط أحمر
         // للدكتور، وبيوقّع صفحة الحسابات على الويب. القارئ بيتجاهله من أصله — مش
         // بيتصلّح بالتاريخ النهاردة، ومش بيتحسب في أي رقم.
         if (f.str("date").isBlank() || !f.has("amount")) return null
         Payment(
-        id = id,
-        patientId = f.str("patientId"),
-        amount = f.num("amount"),
-        method = methodOf(f.str("method")),
-        at = instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
-        recordedBy = f.str("by").ifBlank { f.str("recordedBy") },
-        note = f.str("note"),
-        visitId = f.str("visitId"),
-        voidedAt = instant(f.str("voidedAt")),
-        voidedBy = f.str("voidedBy")
-    )
+            id = id,
+            patientId = f.str("patientId"),
+            amount = f.num("amount"),
+            method = methodOf(f.str("method")),
+            at = instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
+            recordedBy = f.str("by").ifBlank { f.str("recordedBy") },
+            note = f.str("note"),
+            visitId = f.str("visitId"),
+            voidedAt = instant(f.str("voidedAt")),
+            voidedBy = f.str("voidedBy")
+        )
     }
     "followups" -> FollowUp(
         id = id,

@@ -1,8 +1,15 @@
 package com.drbadr.myclinic
 
+import com.drbadr.myclinic.core.PAYMENT_CONFLICT_KIND
+import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.PaymentOutcome
+import com.drbadr.myclinic.core.RowFields
 import com.drbadr.myclinic.core.paymentStep
+import com.drbadr.myclinic.core.rowOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -77,5 +84,49 @@ class PaymentConcurrencyTest {
             listOf(PaymentOutcome.ALREADY, PaymentOutcome.CONFLICT, PaymentOutcome.CONFLICT, PaymentOutcome.CONFLICT),
             existing
         )
+    }
+
+    // ---------------------------------------------------------------- مستند التعارض
+
+    /** مستند زي ما السحابة بترجّعه: خريطة حقول، من غير Firebase. */
+    private class Doc(private val fields: Map<String, Any?>) : RowFields {
+        override fun any(k: String): Any? = fields[k]
+        override fun has(k: String): Boolean = fields.containsKey(k)
+    }
+
+    @Test
+    fun `a conflict document is not a payment row`() {
+        // مستند التعارض بيتكتب جوّه مجموعة `payments`، ومالوش amount ولا date. من غير
+        // الفلتر كان بيتقرا صف دفعة بصفر جنيه وتاريخ ١٩٧٠ على أي جهاز بيفتح بعد التعارض.
+        val conflict = Doc(
+            mapOf(
+                "kind" to PAYMENT_CONFLICT_KIND,
+                "paymentId" to "pay-1",
+                "patientId" to "p1",
+                "existingAmount" to 200.0,
+                "incomingAmount" to 300.0,
+                "resolved" to false
+            )
+        )
+        assertNull("مستند التعارض مايتقراش دفعة", rowOf("payments", "pay-1-conflict-x", conflict))
+    }
+
+    @Test
+    fun `a real payment document still parses`() {
+        val payment = Doc(
+            mapOf(
+                "patientId" to "p1",
+                "amount" to 200.0,
+                "method" to "كاش",
+                "date" to "2026-12-29",
+                "by" to "د/إسلام",
+                "visitId" to "v1"
+            )
+        )
+        val row = rowOf("payments", "pay-1", payment)
+        assertNotNull("الدفعة الحقيقية لازم تفضل صف", row)
+        assertTrue(row is Payment)
+        assertEquals(200.0, (row as Payment).amount, 0.001)
+        assertEquals("v1", row.visitId)
     }
 }

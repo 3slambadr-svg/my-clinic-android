@@ -174,10 +174,12 @@ fun main() {
     check("p1.conflict_docs", conflicts.size, 1)
     check("p1.second_device_saw_conflict", pb.lastConflict?.amountB, 30000L)
     check("p1.money_on_screen", pa.payments().sumOf { it.amount }, 200.0)
-    // ماذا يشوف جهاز جديد فتح بعد التعارض؟ (سجل التعارض بيكتب جوّه مجموعة payments)
+    // **جهاز جديد فتح بعد التعارض**: مستند التعارض مكتوب جوّه مجموعة `payments` نفسها،
+    // فلو القارئ مايفلترهوش بيظهر صف دفعة بصفر جنيه وتاريخ ١٩٧٠ جنب الدفعة الحقيقية.
     val fresh = device()
     println("CONC-PROBE|p1.fresh_device_rows|" + fresh.payments().map { it.id + "=" + it.amount + "@" + it.at })
-    println("CONC-PROBE|p1.cloud_keys|" + FakeServer.docs.keys.filter { it.contains("/payments/") })
+    check("p1.fresh_device_payment_rows", fresh.payments().size, 1)
+    check("p1.fresh_device_amount", fresh.payments().firstOrNull()?.amount, 200.0)
 
     // ---------------------------------------------------------------- P2
     hdr("P2", "نفس الدفعة مرتين: مستند واحد، ومفيش تعارض")

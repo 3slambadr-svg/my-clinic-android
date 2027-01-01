@@ -2520,18 +2520,24 @@ internal fun rowOf(
             bookingId = f.str("bookingId")
         )
     }
-    "payments" -> Payment(
-        id = id,
-        patientId = f.str("patientId"),
-        amount = f.num("amount"),
-        method = methodOf(f.str("method")),
-        at = instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
-        recordedBy = f.str("by").ifBlank { f.str("recordedBy") },
-        note = f.str("note"),
-        visitId = f.str("visitId"),
-        voidedAt = instant(f.str("voidedAt")),
-        voidedBy = f.str("voidedBy")
-    )
+    // **مستند التعارض مش دفعة.** `paymentTransaction` بيكتبه جوّه نفس المجموعة، ومالوش
+    // `amount` ولا `date` — فكان بيتقرا صف دفعة بصفر جنيه وتاريخ ١٩٧٠ جنب الدفعة الحقيقية
+    // (اتقاس في الهارنس: جهاز بيفتح بعد تعارض بيشوف السطر ده). الفلوس مابيتأثرش،
+    // والشكل كان غلط. الماركر واحد ومكتوب في `PaymentWrite.PAYMENT_CONFLICT_KIND`.
+    "payments" ->
+        if (f.str("kind") == PAYMENT_CONFLICT_KIND) null
+        else Payment(
+            id = id,
+            patientId = f.str("patientId"),
+            amount = f.num("amount"),
+            method = methodOf(f.str("method")),
+            at = instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
+            recordedBy = f.str("by").ifBlank { f.str("recordedBy") },
+            note = f.str("note"),
+            visitId = f.str("visitId"),
+            voidedAt = instant(f.str("voidedAt")),
+            voidedBy = f.str("voidedBy")
+        )
     "followups" -> FollowUp(
         id = id,
         patientId = f.str("patientId"),
