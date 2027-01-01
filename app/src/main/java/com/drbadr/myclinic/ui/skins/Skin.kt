@@ -254,6 +254,11 @@ data class SkinMotion(
     val dipDp: Int = 3,
     val tabSpringDamping: Float = 0.82f,
     val tabSpringStiffness: Float = 1500f,
+    /**
+     * رجّة على **إدخال الباسورد الغلط في شاشة القفل بس** — مش على أي زر ولا أي خطأ
+     * تاني. مقفول افتراضيًا: البروتوتايب مالوش رجّة خالص، والثيم اللي بيطلبها بيفتحها.
+     */
+    val shakeOnError: Boolean = false,
 )
 
 /**

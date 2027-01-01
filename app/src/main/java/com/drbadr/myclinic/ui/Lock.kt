@@ -21,7 +21,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.drbadr.myclinic.core.IdentityState
@@ -56,6 +62,24 @@ fun LockScreen(state: AppState) {
     val scope = rememberCoroutineScope()
     val email = (state.identity as? IdentityState.Ready)?.email ?: ""
 
+    // **الرجّة على الباسورد الغلط بس.** البوابة: الثيم بيطلبها (`SkinMotion.shakeOnError`)،
+    // والحركة مش مقفولة في النظام، والثيم مش الافتراضي. `null` من الأول — الافتراضي
+    // مابيتغيّرش ولا بكسل.
+    val shakeSkin = com.drbadr.myclinic.ui.skins.LocalSkin.current
+    val shakeOn = com.drbadr.myclinic.ui.skins.LocalMotion.current.shakeOnError &&
+        com.drbadr.myclinic.ui.LocalMotionOn.current &&
+        shakeSkin.id != com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID
+    // الكثافة برّه لامدا الرسم: `LocalDensity.current` مش مسموح جوّه `.offset {}`.
+    val shakeDensity = androidx.compose.ui.platform.LocalDensity.current.density
+    var attempts by remember { mutableStateOf(0) }
+    val shake = remember { Animatable(0f) }
+    LaunchedEffect(attempts) {
+        if (attempts > 0 && shakeOn) {
+            shake.snapTo(0f)
+            shake.animateTo(1f, tween(360, easing = LinearEasing))
+        }
+    }
+
     // فتح واحد، بيتنادى من الزرار ومن مفتاح الدخول في الكيبورد.
     // على شاشة صغيرة الكيبورد بيغطي الزرار: كان الدكتور بيكتب الباسورد ومفيش حاجة يتدوس
     // عليها، فالتطبيق يفضل مقفول وهو معاه الباسورد الصح. الفحص لقط ده على شاشة ٧٦٨×١٢٨٠.
@@ -72,6 +96,8 @@ fun LockScreen(state: AppState) {
                 } else {
                     message = v.message
                     password = ""
+                    // الخطأ الوحيد اللي بيرجّع الشاشة: الباسورد الغلط.
+                    attempts += 1
                 }
             }
         }
@@ -79,7 +105,16 @@ fun LockScreen(state: AppState) {
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
-            Modifier.fillMaxSize().imePadding().verticalScroll(rememberKeptScroll("lock:1")).screenEdgeInset().padding(24.dp),
+            Modifier.fillMaxSize()
+                .offset {
+                    // موجة مخمّدة: تبدأ قوية وتوقف. صفر لما الرجّة مقفولة.
+                    val d = if (attempts > 0 && shakeOn) {
+                        val v = shake.value
+                        (kotlin.math.sin(v * Math.PI.toFloat() * 6f) * (1f - v) * 10f * shakeDensity).toInt()
+                    } else 0
+                    IntOffset(d, 0)
+                }
+                .imePadding().verticalScroll(rememberKeptScroll("lock:1")).screenEdgeInset().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
