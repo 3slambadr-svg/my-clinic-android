@@ -154,8 +154,14 @@ fun ClinicCard(
                 .clip(shape)
                 .background(color ?: p.surface)
                 .then(
-                    if (hard || skin.cardStyle == CardStyle.FLAT)
-                        Modifier.border(shapes.borderWidth, borderColor ?: p.line, shape)
+                    // **حد الشعرة من الثيم** على الكارت المصمت كمان، مش على الزجاج بس.
+                    // `null` = نفس الحد القديم (`p.line`).
+                    if (hard || skin.cardStyle == CardStyle.FLAT || hair != null)
+                        Modifier.border(
+                            shapes.borderWidth,
+                            borderColor ?: hair ?: p.line,
+                            shape
+                        )
                     else Modifier
                 )
         ) {
