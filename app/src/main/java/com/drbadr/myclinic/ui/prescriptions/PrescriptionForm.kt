@@ -169,47 +169,14 @@ fun PrescriptionForm(
         Spacer(Modifier.height(14.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // **الحفظ نفسه في `RxStore.saveDraft`** — الشاشة المتثيمة بتنادي نفس الدالة،
+            // فمفيش نسختين من منطق الحفظ يفترقوا بعد أول تصليح.
             Button(onClick = {
-                val lines = drafts
-                    .filter { it.name.isNotBlank() }
-                    .map { RxLine(it.name.trim(), it.dose.trim()) }
-                val at = parseInstant(dateText)?.let { raw ->
-                    val zone = ZoneId.systemDefault()
-                    followToday(raw.atZone(zone).toLocalDate(), openedOn, LocalDate.now())
-                        .atStartOfDay(zone).toInstant()
-                }
-                message = when {
-                    lines.isEmpty() -> "ضيف دوا واحد على الأقل"
-                    at == null -> "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
-                    else -> {
-                        // أول روشتة بتحط جرعة لدوا لسه من غير جرعة بتحفظها عليه،
-                        // عشان يكتبها مرة واحدة بس. الجرعة اللي في الروشتة هي اللي بتتطبع.
-                        // والحفظ ده بقى في السحابة (`drugs`) مش في الجلسة.
-                        val store = RxStore.of(state)
-                        lines.forEach { line ->
-                            val med = store.findMedicine(state, line.drugEn)
-                            when {
-                                med == null -> store.addMedicine(state, line.drugEn, line.doseAr)
-                                med.dose.isBlank() && line.doseAr.isNotBlank() ->
-                                    store.updateMedicine(state, med.copy(dose = line.doseAr))
-                            }
-                        }
-                        val saved = RxStore.of(state).add(
-                            state,
-                            Prescription(
-                                id = "rx-" + System.currentTimeMillis(),
-                                patientId = patient.id,
-                                patientName = patient.name,
-                                at = at,
-                                lines = lines
-                            ),
-                            notes
-                        )
-                        onSaved(saved)
-                        onClose()
-                        saved
-                    }
-                }
+                message = RxStore.of(state).saveDraft(
+                    state = state, patient = patient, drafts = drafts.toList(),
+                    dateText = dateText, notes = notes, openedOn = openedOn,
+                    onSaved = onSaved, onClose = onClose
+                )
             }) { Text("حفظ الروشتة") }
             OutlinedButton(onClick = onClose) { Text("إغلاق") }
         }
@@ -255,6 +222,66 @@ class RxStore private constructor() {
             WriteState.QUEUED -> "الروشتة اتحفظت على الجهاز. " +
                 com.drbadr.myclinic.core.queuedLabel(com.drbadr.myclinic.core.Outbox.lastFailureCode)
             else -> "الروشتة ماتحفظتش — جرّب تاني"
+        }
+    }
+
+    /**
+     * **حفظ روشتة من شاشة** — الدالة الوحيدة اللي بتكتب روشتة من فورم.
+     *
+     * الشاشة العادية (`PrescriptionForm`) والشاشة المتثيمة بتنادوا نفس الدالة، والجسم ده
+     * هو اللي كان جوه `onClick` بتاع «حفظ الروشتة» بالحرف: نفس التحقق من الدوا والتاريخ،
+     * ونفس حفظ الجرعة على الدوا اللي لسه من غير جرعة، ونفس رسالة الحفظ الحقيقية.
+     *
+     * بترجّع الرسالة اللي الدكتور بيقراها (فاضي/تاريخ غلط/اتحفظت/ماتحفظتش).
+     */
+    fun saveDraft(
+        state: AppState,
+        patient: Patient,
+        drafts: List<RxDraft>,
+        dateText: String,
+        notes: String,
+        openedOn: LocalDate,
+        onSaved: (String) -> Unit,
+        onClose: () -> Unit
+    ): String {
+        val lines = drafts
+            .filter { it.name.isNotBlank() }
+            .map { RxLine(it.name.trim(), it.dose.trim()) }
+        val at = parseInstant(dateText)?.let { raw ->
+            val zone = ZoneId.systemDefault()
+            followToday(raw.atZone(zone).toLocalDate(), openedOn, LocalDate.now())
+                .atStartOfDay(zone).toInstant()
+        }
+        return when {
+            lines.isEmpty() -> "ضيف دوا واحد على الأقل"
+            at == null -> "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
+            else -> {
+                // أول روشتة بتحط جرعة لدوا لسه من غير جرعة بتحفظها عليه، عشان يكتبها
+                // مرة واحدة بس. الجرعة اللي في الروشتة هي اللي بتتطبع.
+                val store = RxStore.of(state)
+                lines.forEach { line ->
+                    val med = store.findMedicine(state, line.drugEn)
+                    when {
+                        med == null -> store.addMedicine(state, line.drugEn, line.doseAr)
+                        med.dose.isBlank() && line.doseAr.isNotBlank() ->
+                            store.updateMedicine(state, med.copy(dose = line.doseAr))
+                    }
+                }
+                val saved = add(
+                    state,
+                    Prescription(
+                        id = "rx-" + System.currentTimeMillis(),
+                        patientId = patient.id,
+                        patientName = patient.name,
+                        at = at,
+                        lines = lines
+                    ),
+                    notes
+                )
+                onSaved(saved)
+                onClose()
+                saved
+            }
         }
     }
 

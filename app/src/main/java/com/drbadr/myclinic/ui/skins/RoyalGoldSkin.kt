@@ -43,7 +43,8 @@ val RoyalGoldSkin = Skin(
     shapes = SkinShapes(
         card = 22.dp, button = 99.dp, chip = 999.dp,
         bar = 999.dp, barItem = 499.dp,
-        borderWidth = 1.dp, cardPadding = 16.dp,
+        borderWidth = 1.dp, cardPadding = 13.dp,
+        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
         hairline = Color(0x92E0B85C)
     ),
     cardStyle = CardStyle.GLASS,
@@ -81,6 +82,8 @@ val RoyalGoldSkin = Skin(
         border = null, shadow = Color(0x0FE0B85C)
     ),
     cardShadow = SkinShadow(12, Color(0xB2A67C1F)),
+    button = SkinButton(bg = Color(0xFFE0B85C), ink = Color(0xFF14120C), border = null, shadow = Color(0x59E0B85C)),
+    cardFillAlpha = 1f,
     bgGlow = SkinGlow(colorLight = Color(0x59E0B85C), colorDark = Color(0x2EE0B85C)),
     barBg = Color(0xE60A0A0C), barBgDark = Color(0xF0121116),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),

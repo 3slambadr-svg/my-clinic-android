@@ -43,10 +43,11 @@ val MinimalSkin = Skin(
     shapes = SkinShapes(
         card = 12.dp, button = 10.dp, chip = 8.dp,
         bar = 8.dp, barItem = 4.dp,
-        borderWidth = 1.dp, cardPadding = 16.dp,
+        borderWidth = 1.dp, cardPadding = 13.dp,
+        bodyTop = 16.dp, bodySide = 16.dp, bodyBottom = 22.dp, bodyGap = 16.dp,
         hairline = Color(0x86BAC0A0)
     ),
-    cardStyle = CardStyle.GLASS,
+    cardStyle = CardStyle.FLAT,
     motion = SkinMotion(
         screenMs = 320, slideDp = 30, cardScale = 0.94f,
         press = PressStyle.SCALE, pressScale = 0.97f, dipDp = 0,
@@ -81,6 +82,8 @@ val MinimalSkin = Skin(
         border = null, shadow = null
     ),
     cardShadow = null,
+    button = SkinButton(bg = Color(0xFF7A8B4F), ink = Color(0xFFFFFFFF), border = null, shadow = null),
+    cardFillAlpha = 1f,
     bgGlow = null,
     barBg = Color(0xF517170F), barBgDark = Color(0xFF1E1E16),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),

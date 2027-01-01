@@ -43,7 +43,8 @@ val GlassSkin = Skin(
     shapes = SkinShapes(
         card = 24.dp, button = 18.dp, chip = 14.dp,
         bar = 14.dp, barItem = 7.dp,
-        borderWidth = 1.dp, cardPadding = 16.dp,
+        borderWidth = 1.dp, cardPadding = 13.dp,
+        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
         hairline = Color(0x92CDD8FF)
     ),
     cardStyle = CardStyle.GLASS,
@@ -81,6 +82,8 @@ val GlassSkin = Skin(
         border = null, shadow = Color(0xE6080A28)
     ),
     cardShadow = SkinShadow(18, Color(0xB23C468C)),
+    button = SkinButton(bg = Color(0xFF8FA8FF), ink = Color(0xFF161A3C), border = Color(0x73FFFFFF), shadow = null),
+    cardFillAlpha = 1f,
     bgGlow = SkinGlow(colorLight = Color(0x407896FF), colorDark = Color(0x597896FF)),
     barBg = Color(0x0FFFFFFF), barBgDark = Color(0x1AFFFFFF),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),

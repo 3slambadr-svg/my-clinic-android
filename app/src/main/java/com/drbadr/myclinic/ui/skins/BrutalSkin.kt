@@ -43,10 +43,11 @@ val BrutalSkin = Skin(
     shapes = SkinShapes(
         card = 4.dp, button = 2.dp, chip = 2.dp,
         bar = 2.dp, barItem = 4.dp,
-        borderWidth = 2.dp, cardPadding = 16.dp,
-        hairline = Color(0xFFFBA996)
+        borderWidth = 2.dp, cardPadding = 13.dp,
+        bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
+        hairline = Color(0xFF0F0F0F)
     ),
-    cardStyle = CardStyle.GLASS,
+    cardStyle = CardStyle.HARD,
     motion = SkinMotion(
         screenMs = 320, slideDp = 30, cardScale = 0.94f,
         press = PressStyle.SCALE, pressScale = 0.97f, dipDp = 0,
@@ -81,6 +82,8 @@ val BrutalSkin = Skin(
         border = null, shadow = Color(0xD9000000)
     ),
     cardShadow = SkinShadow(5, Color(0xFF0F0F0F)),
+    button = SkinButton(bg = Color(0xFFFF4D2E), ink = Color(0xFFFFFFFF), border = Color(0xFF0F0F0F), shadow = Color(0xFF0F0F0F)),
+    cardFillAlpha = 1f,
     bgGlow = null,
     barBg = Color(0xFF141414), barBgDark = Color(0xFF1C1C1C),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),

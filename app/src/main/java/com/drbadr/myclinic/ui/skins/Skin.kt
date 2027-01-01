@@ -49,8 +49,26 @@ data class Skin(
     val bgGlow: SkinGlow? = null,
     /** زرار الهيرو: تعبئته وحبره وحده وظله. `null` = زي التطبيق الحالي. */
     val heroButton: SkinButton? = null,
-    /** ظل الكارت. `null` = ظل الزجاج الحالي. */
+    /**
+     * ظل الكارت. **`null` = مفيش ظل** — مش «ظل الزجاج الحالي».
+     *
+     * التعليق القديم كان بيقول العكس، والرئيسية كانت بتقراها «مفيش ظل»، فالصح هو اللي
+     * الكود بيعمله: اللي عايز ظل يحطه، واللي سايبه `null` مابياخدش ظل من الثيم.
+     */
     val cardShadow: SkinShadow? = null,
+    /**
+     * زرار الشاشات العادي — البروتوتايب `.btn`: `--accent` + `--accent-ink` +
+     * `--btn-border` + `--btn-shadow`. `null` = لون التطبيق الحالي (`p.accent` وحبره).
+     *
+     * **`heroButton` مش بديله**: زرار الهيرو ليه لون مختلف (أبيض بحبر غامق في الزجاجي)،
+     * وده زرار عادي في أي شاشة.
+     */
+    val button: SkinButton? = null,
+    /**
+     * شفافية سطح الكارت في الوضع الليلي — ٠٫٣٠ = شكل التطبيق الحالي بالبكسل.
+     * الستة بيحطوا ١ (سطح صريح) عشان كروت الليل عندهم متبقاش أشف من كروت النهار.
+     */
+    val cardFillAlpha: Float = 0.30f,
     /** خلفية الشريط وخطه السفلي. `null` = زي التطبيق الحالي. */
     val barBg: Color? = null,
     val barBgDark: Color? = null,
@@ -204,6 +222,16 @@ data class SkinShapes(
     val barItem: Dp = 22.dp,
     val borderWidth: Dp = 1.dp,
     val cardPadding: Dp = 16.dp,
+    /**
+     * حشو جسم الشاشة — البروتوتايب: `.body { padding: 12px 14px 20px; gap: 12px }`،
+     * و`.t-minimal .body { padding: 16px 16px 22px; gap: 16px }`.
+     */
+    val bodyTop: Dp = 12.dp,
+    val bodySide: Dp = 14.dp,
+    val bodyBottom: Dp = 20.dp,
+    val bodyGap: Dp = 12.dp,
+    /** حافة التوست — ٩٩ في البروتوتايب. */
+    val toast: Dp = 99.dp,
     /**
      * كبسولة التاب النشط. ٦٠×٣٦ = أرقام الموك-أب بعد تقصيرها على شريطنا (الموك-أب
      * ٦٠×٥٧ في شريط أطول). كانت مثبّتة في الشريط، فأي ثيم عايز كبسولة تانية ماكانش يقدر.

@@ -180,11 +180,21 @@ fun ClinicCard(
     }
     if (dark) {
         Surface(
-            modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
+            // **خط الإضاءة العلوي في الليل كمان.** المسار الليلي كان `Surface` وبس،
+            // والنهاري بيرسم `SkinGlass.cardTopLine`، والستة كلهم `cardStyle = GLASS` —
+            // يعني في الليل كل كروت `ClinicCard` كانت من غير الخط، والشكل بيختلف بين
+            // النهار والليل في نفس الشاشة.
+            modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)
+                .then(
+                    skin.glass.cardTopLine?.let { line ->
+                        Modifier.drawBehind { cardTopLine(line) }
+                    } ?: Modifier
+                ),
             shape = RoundedCornerShape(shapes.card),
             // الزجاج: نفس الكارت ونفس الحشو ونفس نصف القطر — الشفافية والحد الشعري بس هما
             // اللي اتغيروا، فالخلفية الناعمة بتبان من ورا الكارت.
-            color = (color ?: p.surface).copy(alpha = 0.30f),
+            // شفافية السطح الليلي من الثيم (`Skin.cardFillAlpha`) — ٠٫٣٠ = شكل اليوم.
+            color = (color ?: p.surface).copy(alpha = skin.cardFillAlpha),
             // المحتوى جوّه الكارت بيتلوّن من هنا. من غير السطر ده Surface بيسيب
             // LocalContentColor على الأسود الافتراضي، فأي Text مش بيحدد لونه
             // بيطلع أسود على كارت غامق — ودي أول ملاحظة في الوضع الليلي.
