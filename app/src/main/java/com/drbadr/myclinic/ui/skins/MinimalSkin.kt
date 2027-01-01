@@ -180,7 +180,6 @@ val MinimalSkin = Skin(
     icons = SkinIcons(
         set = IconSet.OUTLINE,
         sizeDp = 19,
-        strokeScale = 1.4f,
         selectedRotationDeg = 0f
     ),
 

@@ -162,7 +162,6 @@ val BrutalSkin = Skin(
     icons = SkinIcons(
         set = IconSet.FILLED,
         sizeDp = 22,
-        strokeScale = 2.0f,
         selectedRotationDeg = -4f
     ),
     fontKey = "default"

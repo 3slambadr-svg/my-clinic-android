@@ -196,7 +196,6 @@ val BubblySkin = Skin(
     icons = SkinIcons(
         set = IconSet.FILLED,
         sizeDp = 22,
-        strokeScale = 2.2f,
         selectedRotationDeg = 10f
     ),
     fontKey = "default"
