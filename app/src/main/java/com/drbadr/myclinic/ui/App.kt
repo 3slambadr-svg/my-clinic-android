@@ -1506,6 +1506,10 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                 when (event) {
                     Lifecycle.Event.ON_STOP -> {
                         state.onBackground()
+                        // **صور الظل بتتقفل والتطبيق بيروح للخلفية** (١/١): دي ذاكرة
+                        // أصلية (~١٠٠ كيلو للصورة)، وكانت بتفضل محجوزة لحد ما الـGC
+                        // يقرر — والضغط بيوصل قبل القرار. هنا مفيش شاشة بترسم.
+                        com.drbadr.myclinic.ui.themed.releaseCardShadowCache()
                         // التطبيق في الخلفية: المستمعين بيتقفلوا — صفر قراءات وهو
                         // مقفول (`SPEC 6`). المرآة والطابور بيفضلوا على الجهاز.
                         (state.repo as? FirestoreRepo)?.pauseLive()

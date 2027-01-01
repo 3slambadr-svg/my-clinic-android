@@ -365,6 +365,12 @@ private object CardShadow {
     }
 }
 
+/**
+ * بيتنادى لما التطبيق يروح للخلفية — الشاشات مش على الشاشة، فمفيش رسم شغّال
+ * بـ`recycle` (اللي كانت هتقع لو حد لسه بيرسم).
+ */
+internal fun releaseCardShadowCache() = CardShadow.releaseAll()
+
 /** ظل الكارت: جريء مستطيل صلب بإزاحة (`.card-shadow: 5px 5px 0`)، وهادي بلا ظل. */
 private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
     val sh = th.cardShadow ?: return this
