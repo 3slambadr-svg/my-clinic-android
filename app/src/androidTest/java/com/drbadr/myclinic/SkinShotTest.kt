@@ -52,17 +52,25 @@ class SkinShotTest {
     fun everySkinShootsHomeAndSettings() {
         val skins = Skins.ALL
         assertTrue("مفيش ثيمات", skins.isNotEmpty())
+        // **`setContent` مرة واحدة لكل تست.** النسخة القديمة كانت بتناديها جوه الحلقة
+        // (و`setContent { }` في الآخر)، وCompose بيرمي `IllegalStateException: Cannot call
+        // setContent twice per test!` — وده اللي وقّع `one-probe` (17 تست، 1 فاشل) وخلّى
+        // صور الثيمات متنزلش خالص.
+        //
+        // `state.skinId` نفسه `mutableStateOf` جوه `AppState`، فتغييره بيعيد الرسم من غير
+        // ما نبني المحتوى تاني.
+        val state = doctor()
+        rule.setContent { MyClinicApp(state) }
+        rule.waitForIdle()
         for (skin in skins) {
-            val state = doctor().apply { this.skinId = skin.id }
-            rule.setContent { MyClinicApp(state) }
+            state.skinId = skin.id
+            state.open(com.drbadr.myclinic.ui.Route.Home)
             rule.waitForIdle()
             shot("skin-" + skin.id + "-home")
             // الإعدادات: فيها كارت الثيم
             state.open(com.drbadr.myclinic.ui.Route.Settings)
             rule.waitForIdle()
             shot("skin-" + skin.id + "-settings")
-            rule.setContent { }
-            rule.waitForIdle()
         }
     }
 
