@@ -1465,7 +1465,7 @@ fun PrescriptionsScreen(state: AppState) {
 }
 
 /** تاريخ مكتوب «يوم/شهر/سنة» — نفس اللي الدكتور بيكتبه، مش ISO. */
-private fun parseDay(text: String): java.time.LocalDate? {
+internal fun parseDay(text: String): java.time.LocalDate? {
     // الأرقام العربيـة بتتحوّل قبل الـ regex: `\d` في Java مابيطابقش ٠-٩،
     // فتاريخ مكتوب من لوحة مفاتيح عربية كان بيترفض على إنه «مش مفهوم».
     val m = Regex("^\\s*(\\d{1,2})/(\\d{1,2})/(\\d{4})\\s*$").find(Fmt.latinDigits(text)) ?: return null

@@ -203,7 +203,7 @@ fun TodayPatientsCard(rows: List<PeriodPatientRow>, visits: Int, onOpen: (String
 }
 
 /** سطر عمل المريض في الفترة — نفس ترتيب الصفحة: زيارات، متابعة، خصم، دفعة (أول اتنين). */
-private fun activityLabel(r: PeriodPatientRow): String {
+internal fun activityLabel(r: PeriodPatientRow): String {
     val out = ArrayList<String>()
     if (r.visits > 0) out.add(if (r.visits == 1) "زيارة" else "${r.visits} زيارات")
     if (r.visits == 0 && r.followups > 0) out.add("متابعة")
