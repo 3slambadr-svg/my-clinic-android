@@ -214,7 +214,7 @@ fun AddPaymentDialog(
         MoneyRefusal(onClose)
         return
     }
-    var amount by remember { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
     var method by remember { mutableStateOf(PayMethod.CASH) }
     // معرّف الدفعة + حارس: الحوار ده كان بيولّد `newId("pay")` جوه الضغطة ومن غير أي
     // حارس — دوسة مزدوجة على «حفظ» كانت بتسجّل دفعتين.
@@ -279,7 +279,7 @@ fun AddDiscountDialog(
         MoneyRefusal(onClose)
         return
     }
-    var amount by remember { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     // نفس القاعدة على الخصم: معرّف واحد للمحاولة، ودوسة تانية مش خصم تاني.
     val attempt = rememberWriteAttempt("disc")
@@ -808,7 +808,7 @@ fun EditPaymentDialog(
         return
     }
     // المبلغ بيتكتب بالأرقام اللاتينية عشان numberOf تقراه زي أي خانة تانية.
-    var amountText by remember {
+    var amountText by rememberSaveable {
         mutableStateOf(if (payment.amount % 1.0 == 0.0) payment.amount.toLong().toString() else payment.amount.toString())
     }
     var method by remember { mutableStateOf(payment.method) }
@@ -881,7 +881,7 @@ fun EditDiscountDialog(
         MoneyRefusal(onClose)
         return
     }
-    var amountText by remember {
+    var amountText by rememberSaveable {
         mutableStateOf(if (discount.amount % 1.0 == 0.0) discount.amount.toLong().toString() else discount.amount.toString())
     }
     var asking by remember { mutableStateOf(false) }

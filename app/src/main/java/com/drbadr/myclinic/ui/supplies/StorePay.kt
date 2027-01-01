@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -49,7 +50,7 @@ fun StorePayDialog(
     // وزرار «سجّل دفعة» لما يبقى logOnly.
     logOnly: Boolean = false
 ) {
-    var amount by remember { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
     // «ملاحظات» الدفعة: الصفحة بتحطها في ملاحظة المصروف اللي بيتسجل معاها
     // (`storePayModal` app.js:4583 → `addStorePay(..., d.note)`).
     var note by remember { mutableStateOf("") }
@@ -236,7 +237,7 @@ fun StoreBuyDialog(
     store: StoreDoc,
     onClose: () -> Unit
 ) {
-    var amount by remember { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var rev by remember { mutableIntStateOf(0) }

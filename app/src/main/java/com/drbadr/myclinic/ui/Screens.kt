@@ -54,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
@@ -1303,7 +1304,7 @@ fun PatientScreen(state: AppState, patientId: String) {
 @Composable
 fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
     var category by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
     // معرّف المصروف + حارس: نفس قاعدة حوار المصروف في شاشة المصروفات.
