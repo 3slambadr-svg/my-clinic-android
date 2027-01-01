@@ -1,8 +1,8 @@
 # Build
 
-- commit: a3399d89a248eb4c29109b7e6e3b99b4e355da7c
-- run: 53138964202
-- at: 2027-01-01T12:35:57Z
+- commit: ba04afbc79f5fd0e8e5d5a49d123d8df655a38c3
+- run: 53140218635
+- at: 2027-01-01T12:48:15Z
 - result: success
 
 ```
@@ -67,9 +67,9 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/androidT
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 21, with a result file: 21
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798806804452.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798807478723.json
 
-BUILD SUCCESSFUL in 1m 19s
+BUILD SUCCESSFUL in 1m 51s
 38 actionable tasks: 20 executed, 18 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -81,17 +81,18 @@ Daemon will be stopped at the end of the build
 > Task :app:generateReadonlyResValues FROM-CACHE
 > Task :app:checkReadonlyAarMetadata
 > Task :app:mapReadonlySourceSetPaths
-> Task :app:generateReadonlyResources
-> Task :app:packageReadonlyResources
+> Task :app:generateReadonlyResources FROM-CACHE
+> Task :app:mergeReadonlyResources FROM-CACHE
+> Task :app:packageReadonlyResources FROM-CACHE
+> Task :app:parseReadonlyLocalResources FROM-CACHE
 > Task :app:createReadonlyCompatibleScreenManifests
 > Task :app:extractDeepLinksReadonly FROM-CACHE
-> Task :app:parseReadonlyLocalResources
 > Task :app:processReadonlyMainManifest FROM-CACHE
 > Task :app:processReadonlyManifest FROM-CACHE
 > Task :app:processReadonlyManifestForPackage FROM-CACHE
+> Task :app:processReadonlyResources FROM-CACHE
 > Task :app:javaPreCompileReadonly FROM-CACHE
 > Task :app:mergeReadonlyShaders
-> Task :app:mergeReadonlyResources
 > Task :app:compileReadonlyShaders NO-SOURCE
 > Task :app:generateReadonlyAssets UP-TO-DATE
 > Task :app:mergeReadonlyAssets
@@ -101,7 +102,6 @@ Daemon will be stopped at the end of the build
 > Task :app:checkReadonlyDuplicateClasses
 > Task :app:mergeReadonlyNativeLibs
 > Task :app:mergeExtDexReadonly FROM-CACHE
-> Task :app:processReadonlyResources
 > Task :app:mergeLibDexReadonly FROM-CACHE
 
 > Task :app:stripReadonlyDebugSymbols
@@ -135,6 +135,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
+> Task :app:compileReadonlyKotlin
 > Task :app:dexBuilderDemo
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
@@ -145,15 +146,16 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
 > Task :app:checkDemoDuplicateClasses
-> Task :app:validateSigningDemo
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
 > Task :app:mergeDemoJavaResource
 > Task :app:mergeProjectDexDemo
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
+
 > Task :app:compileReadonlyKotlin
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:1435:30 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Today.kt:29:17 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
@@ -170,8 +172,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798806883417.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798807589057.json
 
-BUILD SUCCESSFUL in 1m 12s
-74 actionable tasks: 37 executed, 17 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 1m 46s
+74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
