@@ -195,6 +195,13 @@ sealed interface Route {
     data object Settings : Route {
         override val id = "settings"; override val title = "الإعدادات"
     }
+    /**
+     * شاشة اختيار الثيم (`ThemedThemePickerScreen`) — بتتفتح من كارت «الثيم» في الإعدادات.
+     * الشاشة كانت مكتوبة ومش موصولة بأي مسار.
+     */
+    data object Themes : Route {
+        override val id = "themes"; override val title = "الثيمات"
+    }
     /** رمز التحميل — طلبه ٣٠/١٢: أيقونة في الدرج تحت «خروج» + الرمز آخر الإعدادات. */
     data object QrDownload : Route {
         override val id = "qr"; override val title = "رمز التحميل"
@@ -246,6 +253,8 @@ val Route.perm: String?
         // والصفوف اللي بيتحكم فيها المدير بس هي اللي بتختفي (SettingsPage). سجل
         // الأخطاء فضل على مفتاح `settings` — ده سجل تقني مش إعداد شخصي.
         Route.Settings -> null
+        // الثيمات إعداد شخصي زي الإعدادات — مفتوحة لأي حساب.
+        Route.Themes -> null
         Route.DiagnosticsScreen -> null
         Route.QrDownload -> "qr"
     }
@@ -695,6 +704,7 @@ class AppState(
         is Route.PrescriptionsFor -> "rx:" + r.patientId
         Route.Reports -> "reports"
         Route.Settings -> "settings"
+        Route.Themes -> "themes"
         Route.Notifications -> "notifications"
         Route.DiagnosticsScreen -> "diagnostics"
         Route.QrDownload -> "qr"
@@ -715,6 +725,7 @@ class AppState(
             "prescriptions" -> Route.Prescriptions
             "reports" -> Route.Reports
             "settings" -> Route.Settings
+            "themes" -> Route.Themes
             "notifications" -> Route.Notifications
             "diagnostics" -> Route.DiagnosticsScreen
             "qr" -> Route.QrDownload
@@ -2166,6 +2177,9 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 Route.Settings ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedSettingsScreen(state)
                     else SettingsPage(state)
+                // شاشة الثيمات نسخة متثيمة واحدة بس — مفيش نسخة قديمة، فمفيش بوابة `themed`.
+                Route.Themes ->
+                    com.drbadr.myclinic.ui.themed.ThemedThemePickerScreen(state)
                 Route.QrDownload -> QrDownloadPage(state)
                 Route.Notifications -> NotificationsPage(state)
                 Route.DiagnosticsScreen -> DiagnosticsPage(state)
