@@ -936,14 +936,19 @@ fun ClinicBottomBar(
                             // لـ7F6119 ٠٫٢٤ — فرق ٨ وحدات ألفا بيرسم خط أفقي جوه المؤشر.
                             // بلاطة واحدة 8F6F20 بـ٠٫٢٠ نهارًا و٠٫٣٩ ليلًا = نفس متوسط
                             // السطوع اللي كان، من غير أي تدرّج.
-                            .background(Color(0xFF8F6F20).copy(alpha = if (dark) 0.39f else 0.20f))
+                            // **من الثيم** (مراجعة الثيمات ١/١ ٦:٢٧ ص): كانت أرقام مكتوبة،
+                            // فكل الثيمات الجديدة كانت بترث ذهبي واحد. القيمة الافتراضية في
+                            // `SkinBarColors` هي نفس الرقم القديم بالحرف، فالافتراضي مابيتغيّرش.
+                            .background(LocalSkin.current.bar.pill.copy(alpha = if (dark) 0.39f else 0.20f))
                             // **حافة الزجاج هي اللي بتتقري، مش الشفافية.** خط فاتح من فوق
                             // وخط غامق من تحت على نفس الكبسولة: العين بتشوف الاتنين وتقول
                             // «زجاج». الأبيض ٠٫٩٤ على حباية فاتحة كان بيختفي — الشكل كان
                             // صح والمادة مش باينة، وده اللي الدكتور شافه في الإطارات.
                             .drawWithContent {
                                 drawContent()
-                                val r = 25.dp.toPx()
+                                // نصف قطر الكبسولة نفسه (`shapes.bar`)، مش رقم ثابت:
+                                // الحافة كانت بتقف مكانها لما القصّة تتغيّر مع الثيم.
+                                val r = (LocalShapes.current.bar / 2).toPx()
                                 drawLine(
                                     color = Color.White.copy(alpha = if (dark) 0.55f else 0.98f),
                                     start = Offset(r, 1.2.dp.toPx()),
@@ -990,7 +995,7 @@ fun ClinicBottomBar(
                                 icon, if (degraded && !active) 22 else 19,
                                 // والذهبي الغامق على كبسولة الليل = 4.65:1 للأيقونة، والتسمية
                                 // 2.96:1 — تحت حد القراية. ففي الليل بياخد ذهبي اللوحة.
-                                if (active) (if (dark) p.accent else androidx.compose.ui.graphics.Color(0xFFA67F26))
+                                if (active) (if (dark) LocalSkin.current.bar.iconInkDark else LocalSkin.current.bar.iconInkLight)
                                 else p.iconInk,
                                 label
                             )
@@ -1028,7 +1033,7 @@ fun ClinicBottomBar(
                                     // وفي الليل الكبسولة غامقة (١C2126)، ونفس الذهبي الغامق
                                     // بينزل عليها لـ2.96:1: كلمة 11sp مش بتتقرا. فالليل
                                     // بياخد ذهبي اللوحة D9B25C = 8.09:1 على نفس الكبسولة.
-                                    color = if (active) (if (dark) p.accent else androidx.compose.ui.graphics.Color(0xFF7F6119))
+                                    color = if (active) (if (dark) LocalSkin.current.bar.labelInkDark else LocalSkin.current.bar.labelInkLight)
                                     else p.text,
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),

@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.ui.skins
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.ui.DarkPalette
@@ -29,7 +30,21 @@ data class Skin(
     val shapes: SkinShapes = SkinShapes(),
     val motion: SkinMotion = SkinMotion(),
     val glass: SkinGlass = SkinGlass(),
-    val cardStyle: CardStyle = CardStyle.GLASS
+    val cardStyle: CardStyle = CardStyle.GLASS,
+    val bar: SkinBarColors = SkinBarColors()
+)
+
+/**
+ * ألوان الشريط السفلي. كانت مكتوبة أرقام في `Shell.kt` (٩٢٤، ٩٨٠، ١٠٠٦)، فكل الثيمات
+ * الجديدة كانت بترث ذهبي واحد. **الافتراضي هنا هو نفس الرقم القديم بالحرف** — يعني
+ * الثيم الافتراضي مابيتغيّرش ولا بكسل، وأي ثيم تاني بيقول ألوانه.
+ */
+data class SkinBarColors(
+    val pill: Color = Color(0xFF8F6F20),
+    val iconInkLight: Color = Color(0xFFA67F26),
+    val iconInkDark: Color = Color(0xFFD9B25C),
+    val labelInkLight: Color = Color(0xFF7F6119),
+    val labelInkDark: Color = Color(0xFFD9B25C)
 )
 
 /** الحواف والحدود. أرقام الافتراضي هي نفس أرقام التطبيق الحالية بالحرف. */
