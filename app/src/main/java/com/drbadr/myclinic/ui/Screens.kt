@@ -1045,7 +1045,7 @@ fun HomeScreen(state: AppState) {
             onDone = { text ->
                 checkoutFor = null
                 state.bumpRevision()
-                android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_SHORT).show()
+                com.drbadr.myclinic.ui.FloatToast.show(ctx, text)
             }
         )
     }

@@ -31,7 +31,7 @@ import java.time.LocalDate
 
 /** توست قصير — الرسالة نفسها بتتقال من الشاشتين. */
 private fun toast(ctx: Context, text: String) {
-    android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_SHORT).show()
+    com.drbadr.myclinic.ui.FloatToast.show(ctx, text)
 }
 
 // ---- ١) تحريك حالة الحجز (وصل ← دخل ← خلص)
