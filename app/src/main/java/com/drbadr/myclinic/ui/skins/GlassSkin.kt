@@ -70,8 +70,10 @@ val GlassSkin = Skin(
         // نهارًا حباية لبني واضحة (النموذج `rgba(255,255,255,.6)`) — كانت ٩٪.
         pillFill = Color(0x99FFFFFF), pillFillDark = Color(0x1AFFFFFF)
     ),
+    // **النموذج: `linear-gradient(120deg, #6F8CFF, #A06BFF)`** — كان أسود→أسود،
+    // وده أكبر فرق في الثيم (أول كارت في الشاشة).
     hero = SkinHero(
-        start = Color(0xFF000000), mid = null, end = Color(0xFF000000),
+        start = Color(0xFF6F8CFF), mid = null, end = Color(0xFFA06BFF),
         onHero = Color(0xFFFFFFFF),
         dateInk = Color(0xFFFFFFFF),
         angleDeg = 120.0f, sheenAlpha = 0.18f, radiusDp = 24,
