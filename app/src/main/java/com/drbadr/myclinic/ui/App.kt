@@ -2140,9 +2140,14 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 Route.AccountsToday ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedAccountsScreen(state, todayMode = true)
                     else AccountsScreen(state, todayMode = true)
-                Route.Payments ->
+                // **حدّ أخطاء على المدفوعات** (٢/١): الشاشة دي بتقع على جهاز
+                // الدكتور ببياناته، وأنا ماعنديش `trace` واحد منها. بدل ما التطبيق
+                // يقفل، الاستثناء بيتعرض على الشاشة **بالنص** (نوعه ورسالته وأول
+                // ١٢ إطار) — الدكتور يصوّرها ويبعتها، والسبب يبقى مكتوب مش مخمّن.
+                Route.Payments -> CrashBoundary("المدفوعات") {
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedPaymentsScreen(state)
                     else PaymentsScreen(state)
+                }
                 Route.Expenses ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedExpensesScreen(state)
                     else ExpensesTab(state)
@@ -2365,6 +2370,72 @@ fun ResumingSession() {
             androidx.compose.material3.CircularProgressIndicator(color = p.primary)
             Spacer(Modifier.height(12.dp))
             Text("بندخل…", style = TextStyle(fontSize = TS.body, color = p.muted))
+        }
+    }
+}
+
+
+/**
+ * حدّ أخطاء لشاشة واحدة: لو البناء رمى استثناء، الشاشة بتتحوّل لكارت فيه الخطأ
+ * بالحرف بدل ما التطبيق يقفل.
+ *
+ * **ده بيلد تشخيصي بالقصد.** `runCatching` حوالين الـcomposition مش علاج —
+ * هو الطريقة الوحيدة نقدر نشوف بيها الاستثناء اللي بيحصل على جهاز المستخدم من
+ * غير لابتوب ولا `adb`. لما السبب يتصلح، الحدّ ده يفضل كشبكة أمان (شاشة خطأ
+ * مقروءة أحسن من قفلة)، لكنه مش بديل عن الإصلاح.
+ */
+@Composable
+fun CrashBoundary(where: String, content: @Composable () -> Unit) {
+    var caught by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Throwable?>(null) }
+    val failure = caught
+    if (failure == null) {
+        try {
+            content()
+            return
+        } catch (t: Throwable) {
+            caught = t
+            runCatching {
+                com.drbadr.myclinic.core.Diag.record(
+                    guard = com.drbadr.myclinic.core.Guards.CRASH,
+                    cause = "شاشة $where: ${t.javaClass.name}: ${t.message} @ " +
+                        t.stackTrace.take(12).joinToString(" ← ") {
+                            "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}"
+                        },
+                    action = "اتعرض على الشاشة بدل القفلة"
+                )
+            }
+            return
+        }
+    }
+    val p = LocalPalette.current
+    androidx.compose.foundation.layout.Column(
+        androidx.compose.ui.Modifier.fillMaxSize().padding(16.dp)
+    ) {
+        Text(
+            "حصل خطأ في $where — ابعت الصورة دي",
+            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = p.danger)
+        )
+        Spacer(androidx.compose.ui.Modifier.height(8.dp))
+        Text(
+            "صوّر الشاشة دي وابعتها للدكتور، وبعدها ارجع للرئيسية.",
+            style = TextStyle(fontSize = 12.sp, color = p.muted)
+        )
+        Spacer(androidx.compose.ui.Modifier.height(10.dp))
+        val frames = failure.stackTrace.take(12)
+            .joinToString("\n") { "  ${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+        androidx.compose.foundation.layout.Column(
+            androidx.compose.ui.Modifier
+                .fillMaxSize()
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+        ) {
+            Text(
+                "${failure.javaClass.name}\n${failure.message ?: ""}\n\n$frames",
+                style = TextStyle(
+                    fontSize = 11.sp,
+                    color = p.text,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                )
+            )
         }
     }
 }
