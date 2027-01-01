@@ -35,7 +35,11 @@ fun Modifier.skinClickable(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val on = LocalMotionOn.current
-    val active = pressed && on && enabled
+    // **الثيم الافتراضي مابيتغيّرش** (الدكتور ١/١ ٦:٣٥ ص): قبل الثيمات مكنش فيه أي
+    // تصغير عند الدوس. تأثيرات الضغط بتشتغل بس لما يكون فيه ثيم غير الافتراضي مختار —
+    // الشكل الافتراضي يفضل زي ما هو بالحرف.
+    val isDefault = LocalSkin.current.id == Skins.DEFAULT_ID
+    val active = pressed && on && enabled && !isDefault
     val scale by animateFloatAsState(
         targetValue = if (active && motion.press == PressStyle.SCALE) motion.pressScale else 1f,
         animationSpec = spring(dampingRatio = 0.55f, stiffness = 900f),
