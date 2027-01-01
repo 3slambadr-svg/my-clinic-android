@@ -152,7 +152,7 @@ fun ClinicCard(
                 .shadow(
                     // **ظل الكارت من الثيم** (`Skin.cardShadow`): ارتفاعه ولونه.
                     // `null` = نفس ظل اليوم (٨ لعريض، صفر لغيره).
-                    elevation = skin.cardShadow?.dp?.dp
+                    elevation = skin.cardShadow?.blur?.dp
                         ?: if (skin.cardStyle == CardStyle.SOFT) 8.dp else 0.dp,
                     shape = shape,
                     clip = false,
@@ -232,7 +232,7 @@ fun ClinicCard(
         modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)
             .shadow(
                 // ظل الكارت من الثيم لو حدده (`Skin.cardShadow`)، وإلا ظل الزجاج.
-                elevation = skin.cardShadow?.dp?.dp ?: GlassSpec.CARD_SHADOW_DP.dp,
+                elevation = skin.cardShadow?.blur?.dp ?: GlassSpec.CARD_SHADOW_DP.dp,
                 shape = shape,
                 clip = false,
                 ambientColor = skin.cardShadow?.color ?: shadowColor,

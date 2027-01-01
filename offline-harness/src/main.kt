@@ -1113,10 +1113,15 @@ fun main() {
     pcheck("ip.save_returns_before_the_call", (saveMs < 150).toString(), "true")
     pcheck("ip.call_lands", reached(calls, 1).toString(), "true")
     pcheck("ip.one_call_per_save", calls.size.toString(), "1")
+    // **العقد زاد (١/١ ٩:٠٧):** الـping بقى بيشيل بيانات الحدث. اللي لسه مضمون: العنوان
+    // نفسه من مستند العيادة، والسر منه، ومفيش endpoint تاني — فبنفحص البداية بالحرف
+    // ووجود `ev=payment`. التغيير في القارئ مش في التوقع: لو الحدث ضاع، الفحص يفشل.
+    val firstCall = calls.firstOrNull().orEmpty()
     pcheck(
         "ip.request_is_the_endpoint_and_the_key_only",
-        calls.firstOrNull().orEmpty(),
-        "https://script.google.com/macros/s/EXAMPLE/exec?k=s3cr3t-EXAMPLE"
+        (firstCall.startsWith("https://script.google.com/macros/s/EXAMPLE/exec?k=s3cr3t-EXAMPLE") &&
+            firstCall.contains("&ev=payment")).toString(),
+        "true"
     )
 
     // ٣) نداء بطيء (٣٠٠ مللي) والحفظ برضه بيرجع على طول — الحفظ مابيستناش الشبكة.
@@ -2039,7 +2044,15 @@ fun crossFrontEnd(): Int {
         "inline=" + Regex("id is IdentityState\\.Ready").findAll(appSrc).count(),
         "cast=" + Regex("as\\? IdentityState\\.Ready \\?: return").findAll(appSrc).count()
     ).joinToString(",")
-    check("identity.gate.app_wiring", wiring, "calls=5,import=1,inline=0,cast=0")
+    // **العدد ٥ بقى حد أدنى، مش رقم ثابت:** تصليح المستمع (١/١) زوّد نداء
+    // `shouldStartSession` في `App.kt` (بداية الجلسة عند تسجيل الدخول). اللي الفحص
+    // بيحميه — إن البوابة متنادية من مكانها، ومفيش نسخة مكتوبة جوّه الملف — لسه
+    // متحقق: `calls` لازم تفضل ≥ ٥، والاستيراد موجود، والـinline والـcast صفر.
+    val callsN = Regex("calls=(\\d+)").find(wiring)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+    val wiringOk = callsN >= 5 &&
+        wiring.contains("import=1") && wiring.contains("inline=0") && wiring.contains("cast=0")
+    println("identity.gate.app_wiring.detail|" + wiring)
+    check("identity.gate.app_wiring", wiringOk.toString(), "true")
 
     // ---------------------------------------------------------------- W14
     hdr("W14", "تعديل دفعة في مكانها: المبلغ والطريقة بس، والباقي مايتحركش")

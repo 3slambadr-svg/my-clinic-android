@@ -300,7 +300,14 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
         val lerr = remember(rev) { NotifyHealth.lastListenerError(ctx) }
         val lerrAt = remember(rev) { NotifyHealth.lastListenerErrorAt(ctx) }
         if (lerr.isNotBlank() && lerrAt > 0L) {
-            CardHint("آخر مشكلة في المستمع: " + lerr + " · " + Fmt.timeInText(lerrAt))
+            CardHint(
+                "آخر مشكلة في المستمع: " + lerr + " · " +
+                    Fmt.timeInText(
+                        java.time.Instant.ofEpochMilli(lerrAt)
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .toLocalTime().toString()
+                    )
+            )
         }
 
         if (perm == 1) {
