@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -105,7 +104,7 @@ fun DiagnosticsPage(state: AppState) {
                             state.diag.export(state.repo.patients().map { it.name })
                         )
                     )
-                    Toast.makeText(ctx, "اتنسخ", Toast.LENGTH_SHORT).show()
+                    com.drbadr.myclinic.ui.FloatToast.show(ctx, "اتنسخ")
                 }
                 GhostBtn("ابعت", enabled = entries.isNotEmpty()) {
                     val text = state.diag.export(state.repo.patients().map { it.name })
