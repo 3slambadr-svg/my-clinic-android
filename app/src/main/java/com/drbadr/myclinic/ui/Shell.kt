@@ -1019,6 +1019,10 @@ fun ClinicBottomBar(
                     // invocations can only happen from the context of a @Composable
                     // function — اتقفل على acceptance 817581ba).
                     val barR = LocalShapes.current.bar
+                    // **هالة التاب النشط من الثيم** — مقروءة هنا زي `barR`، لأن
+                    // `drawWithContent` لامدا DrawScope مش @Composable.
+                    val haloInk = LocalSkin.current.bar.halo
+                    val haloAlpha = LocalSkin.current.bar.haloAlpha
                     // خط قاع الشريط من الثيم، مقروء برّه الـDrawScope.
                     val footLineColor = (LocalSkin.current.bar.footLine ?: Color(0xFF7A5C15))
                         .copy(alpha = if (dark) 0.40f else 0.32f)
@@ -1060,6 +1064,24 @@ fun ClinicBottomBar(
                             // «زجاج». الأبيض ٠٫٩٤ على حباية فاتحة كان بيختفي — الشكل كان
                             // صح والمادة مش باينة، وده اللي الدكتور شافه في الإطارات.
                             .drawWithContent {
+                                // **الهالة قبل الأيقونات وفوق تعبئة الكبسولة.**
+                                // النموذج بيرسمها `radial-gradient(120% 100% at 50% 0%,
+                                // accent 26%, transparent 75%)` جوه التاب، فبتقرا كنور
+                                // حوالين الأيقونة. التطبيق كان بيرسم لون واحد مسطّح،
+                                // وده الفرق اللي الدكتور شافه (٤٣→١٨ مقابل ٢٦ ثابت).
+                                if (haloInk != null) {
+                                    drawRect(
+                                        brush = Brush.radialGradient(
+                                            colors = listOf(
+                                                haloInk.copy(alpha = haloAlpha),
+                                                Color.Transparent
+                                            ),
+                                            center = Offset(size.width / 2f, 0f),
+                                            radius = size.width * 1.2f
+                                        ),
+                                        size = size
+                                    )
+                                }
                                 drawContent()
                                 // نصف قطر الكبسولة نفسه (`shapes.bar`)، مش رقم ثابت:
                                 // الحافة كانت بتقف مكانها لما القصّة تتغيّر مع الثيم.

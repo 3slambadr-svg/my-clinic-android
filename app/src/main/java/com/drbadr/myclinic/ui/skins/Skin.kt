@@ -290,6 +290,18 @@ data class SkinBarColors(
     /** حد الكبسولة (1px من الموك-أب). `null` = مفيش حد. */
     val activePillBorder: Color? = null,
     val activePillBorderDark: Color? = null,
+    /**
+     * **هالة التاب النشط.** لون التوهج اللي بيتدرّج من فوق الأيقونة لتحت، من النموذج:
+     * `.t-gold .tab.is-on { background: radial-gradient(120% 100% at 50% 0%,
+     * color-mix(in srgb, var(--accent) 26%, transparent), transparent 75%) }`.
+     *
+     * `null` = **مفيش هالة**، وده الافتراضي — فالأساسي مابيتغيّرش ولا بيكسل.
+     * الدكتور ١/١ ٢٢:٢٤: «الأيقونات تحت منوّرة إزاي حواليها، هنا مضلّمة في التطبيق».
+     * القياس على صورتيه: النموذج عمود رأسي ٤٣→١٨ (تدرّج)، والتطبيق ٢٦ ثابت (لون واحد).
+     */
+    val halo: Color? = null,
+    /** شفافية الهالة فوق الحد (النموذج: ٢٦٪ من الأكسنت). */
+    val haloAlpha: Float = 0.26f,
     /** كبسولة الليل. `null` = نفس كبسولة النهار. */
     val activePillDark: Color? = null,
     val activePillInkDark: Color? = null
