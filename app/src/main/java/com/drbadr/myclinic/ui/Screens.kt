@@ -384,8 +384,20 @@ fun HomeScreen(state: AppState) {
                         } ?: Modifier
                     )
                     .clip(heroShape)
-                    // تدرّج 135°: الافتراضي في Compose من أعلى يسار لأسفل يمين.
-                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(hero.start, hero.end)))
+                    // **التدرّج بمحطاته وزاويته من الثيم** (`hero.mid` · `hero.angleDeg`).
+                    // كان نقطتين و135° مثبتين، فالمحطة الوسطى اللي الموك-أب بيرسمها
+                    // (الذهبي: f3e3b8 → e0b85c → c79a3f) ماكانتش بتترسم خالص.
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            colors = listOfNotNull(hero.start, hero.mid, hero.end),
+                            start = androidx.compose.ui.geometry.Offset.Zero,
+                            end = androidx.compose.ui.geometry.Offset(
+                                kotlin.math.cos(Math.toRadians(hero.angleDeg.toDouble())).toFloat(),
+                                kotlin.math.sin(Math.toRadians(hero.angleDeg.toDouble())).toFloat()
+                            ),
+                            tileMode = androidx.compose.ui.graphics.TileMode.Clamp
+                        )
+                    )
                     // شريط اللمعة فوق التدرّج وتحت النص (drawBehind بيترسم فوق الخلفية
                     // وتحت المحتوى)، مركزه ٥٢٪ من العرض زي الموك-أب.
                     .drawBehind {

@@ -22,6 +22,14 @@ data class Palette(
     val primaryDark: Color,
     val primaryWeak: Color,
     val accent: Color,
+    /**
+     * حبر الأكسنت — النص/الأيقونة اللي بيتكتبوا **فوق** لون الأكسنت.
+     *
+     * الافتراضي = الأكسنت نفسه (يعني «مفيش حبر مخصوص») عشان البالِتات القديمة ماتتغيّرش؛
+     * الثيمات المولّدة بتحطه صريح من توكن `accentInk` في المواصفة. الحقل ده موجود عشان
+     * محدش يحسبه بلمعان اللون — الحساب ده بيدّي حبرين مختلفين في شاشتين.
+     */
+    val accentInk: Color = accent,
     val accentWeak: Color,
     val accentLine: Color,
     val danger: Color,
