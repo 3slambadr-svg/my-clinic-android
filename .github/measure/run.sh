@@ -31,6 +31,42 @@ shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; }
 # الهيستوجرام المختصر رجّع «٠ فريم» على نقلات اتغيّرت فيها الشاشة فعلًا (الصور
 # مختلفة)، يعني العدّاد مش موثوق. `framestats` بيدي صف لكل فريم بأعمدة ns، فمنه
 # بنحسب: عدد الفريمات، وكام واحد أطول من ١٦٫٦٧ms، وأطول فريم — بالرقم.
+# **العدّاد بيتقري بالفرق، مش بالـreset** (١/١): `dumpsys gfxinfo <pkg> reset`
+# بيسيب عدّاد الفريمات على صفر لعملية شغّالة — الفتح (اللي بيبدأ عملية جديدة بعد
+# force-stop) طلع ٤ صفوف، وكل تنقلة بين التابات طلعت **صفر صفوف** وهي بتغيّر
+# الشاشة فعلًا (الصور مختلفة). يعني الـreset هو اللي كان بيمسح الدليل.
+# الطريقة الصح: نعدّ صفوف framestats **قبل** الحركة، نعمل الحركة، نعدّ تاني،
+# ونحسب الفرق. مفيش reset خالص.
+frame_rows() {
+  adb shell dumpsys gfxinfo "$PKG" framestats 2>/dev/null | tr -d '\r' | grep -c '^[0-9]'
+}
+
+read_frames_delta() {
+  local label="$1" before="$2" raw
+  raw=$(adb shell dumpsys gfxinfo "$PKG" framestats 2>/dev/null | tr -d '\r')
+  printf '%s\n' "$raw" > "/tmp/measure/frames-$label.txt"
+  printf '%s\n' "$raw" | awk -v label="$label" -v skip="$before" '
+    /^Flags,/ {
+      n=split($0, h, ",");
+      for (i=1;i<=n;i++) { if (h[i]=="IntendedVsync") iv=i; if (h[i]=="FrameCompleted") fc=i }
+      inrows=1; next
+    }
+    inrows && /^---/ { inrows=0; next }
+    inrows && NF>5 && $1 ~ /^[0-9-]+$/ {
+      seen++
+      if (seen<=skip) next
+      total++
+      dur=($fc-$iv)/1000000.0
+      if (dur>longest) longest=dur
+      if (dur>16.67) janky++
+      sum+=dur
+    }
+    END {
+      if (total>0) printf "  %s: frames=%d janky=%d (%.0f%%) longest=%.1fms mean=%.1fms\n", label, total, janky, 100*janky/total, longest, sum/total
+      else printf "  %s: not measured — framestats had no frame rows\n", label
+    }'
+}
+
 read_frames() {
   local label="$1" raw
   raw=$(adb shell dumpsys gfxinfo "$PKG" framestats 2>/dev/null | tr -d '\r')
@@ -87,6 +123,7 @@ measure_apk() {
 
   # ٢) أول ٣ ثواني من الفتح
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  # الفتح: عملية جديدة، فالـreset هنا بيشتغل (ده اللي طلّع ٤ صفوف المرة اللي فاتت).
   adb shell dumpsys gfxinfo "$PKG" reset >/dev/null 2>&1
   adb shell am start -W -n "$ACT" >/dev/null 2>&1
   sleep 3
@@ -98,24 +135,26 @@ measure_apk() {
   Y=$(( H * 94 / 100 )); i=0
   for fx in 10 30 50 70 90; do
     X=$(( W * fx / 100 ))
-    adb shell dumpsys gfxinfo "$PKG" reset >/dev/null 2>&1
+    local before
+    before=$(frame_rows)
     adb shell input tap "$X" "$Y" >/dev/null 2>&1
     sleep 2
     i=$((i+1))
-    read_frames "tab $i (${X},${Y})"
+    read_frames_delta "tab $i (${X},${Y})" "$before"
     shot "$label-0$((i+1))-tab-$i"
   done
 
   # ٤) القايمة: فتح وقفل
-  adb shell dumpsys gfxinfo "$PKG" reset >/dev/null 2>&1
+  local before
+  before=$(frame_rows)
   adb shell input tap $(( W * 96 / 100 )) $(( H * 5 / 100 )) >/dev/null 2>&1
   sleep 2
-  read_frames "drawer open"
+  read_frames_delta "drawer open" "$before"
   shot "$label-08-drawer-open"
-  adb shell dumpsys gfxinfo "$PKG" reset >/dev/null 2>&1
+  before=$(frame_rows)
   adb shell input tap $(( W * 96 / 100 )) $(( H * 5 / 100 )) >/dev/null 2>&1
   sleep 2
-  read_frames "drawer close"
+  read_frames_delta "drawer close" "$before"
   shot "$label-09-drawer-closed"
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   say ""
