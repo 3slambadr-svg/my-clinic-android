@@ -26,7 +26,7 @@ GATE S25 no_twenty_four_hour_clock_in_the_ui PASS  275 UI file(s): every clock i
 GATE S27 dialogs_and_error_log_take_the_palette PASS  9 custom dialog(s) open onto a Surface, and the error log reads the palette
 GATE S29 glass_is_real_frost PASS  the panel paints a quarter-scale box-blurred capture of our own window under the tint, with a 22dp shadow, a 180ms sheen and a solid fallback
 GATE S28 signing_pin_guards_the_apk NOT-APPLICABLE  no --apk given, so the signing certificate was not read
-GATE S30 instant_poll_is_reachable_and_off_the_caller_thread PASS  17 ping site(s), each one reachable, and ping() only launches
+GATE S30 instant_poll_is_reachable_and_off_the_caller_thread PASS  18 ping site(s), each one reachable, and ping() only launches
 GATE S31 audit_write_pings_the_script_on_success PASS  Audit.put() calls InstantPoll.ping() after the document is written
 GATE S32 every_prefs_file_is_classified PASS  27 prefs file(s): 19 cleared with the account, 8 device-only with a stated reason
 GATE S33 audit_is_owned_and_manager_only PASS  every audit row names its writer, and the feed only runs on the manager's device
