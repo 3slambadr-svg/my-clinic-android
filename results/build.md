@@ -1,8 +1,8 @@
 # Build
 
-- commit: 0f62b73100ae02e33b387c5c02510873e23723c2
-- run: 53136866886
-- at: 2027-01-01T12:15:36Z
+- commit: aba109ade0323aa3faf7aa1c97ef9bbbefd1ce10
+- run: 53137154694
+- at: 2027-01-01T12:17:33Z
 - result: failure
 
 ```
@@ -47,7 +47,8 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoKotlin FAILED
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:159:69 Unresolved reference 'hair'.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:162:44 Unresolved reference 'hair'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798805697466.json
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:985:56 @Composable invocations can only happen from the context of a @Composable function
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798805811537.json
 
 FAILURE: Build failed with an exception.
 
@@ -256,6 +257,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 41s
+BUILD FAILED in 46s
 29 actionable tasks: 11 executed, 18 from cache
 ```
