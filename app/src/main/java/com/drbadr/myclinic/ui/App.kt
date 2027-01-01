@@ -1454,9 +1454,20 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         var pwdTick by remember { mutableStateOf(0) }
         val gateCtx = androidx.compose.ui.platform.LocalContext.current
         val readyNow = state.identity as? IdentityState.Ready
-        if (readyNow != null && !BuildConfig.DEMO_MODE && pwdTick >= 0 &&
-            !com.drbadr.myclinic.core.NewPasswordGate.done(gateCtx, readyNow.uid)
-        ) {
+        // **العلامة بقت في السحابة مع الحساب** (`pwdv2` في مستند المستخدم، الدكتور
+        // ١/١ ٥:٣٧ ص): لو عمل الباسورد من التطبيق، الويب مايطلبهوش، والعكس. القراءة
+        // async، و`null` (مستند مش مقروء / نت وقع) = **مابنقفلش قدامه**.
+        var pwdNeeded by remember(readyNow?.uid) { mutableStateOf(false) }
+        LaunchedEffect(readyNow?.uid, pwdTick) {
+            val r = readyNow ?: return@LaunchedEffect
+            val cloud = com.drbadr.myclinic.core.NewPasswordGate.done(r.uid)
+            pwdNeeded = when (cloud) {
+                true -> false
+                null -> false
+                false -> !com.drbadr.myclinic.core.NewPasswordGate.localDone(gateCtx, r.uid)
+            }
+        }
+        if (readyNow != null && !BuildConfig.DEMO_MODE && pwdNeeded) {
             com.drbadr.myclinic.ui.auth.NewPasswordScreen(
                 email = readyNow.email,
                 uid = readyNow.uid,

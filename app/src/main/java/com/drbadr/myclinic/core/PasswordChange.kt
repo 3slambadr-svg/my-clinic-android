@@ -49,18 +49,52 @@ object PasswordChange {
 }
 
 /**
- * علامة «عمل باسورد جديد» **على الجهاز**، مش في السحابة (قرار الوالد ١/١ ٥:٠٣ ص):
- * كتابة حقل في مستند `users` كانت هتحتاج صلاحية كتابة على المستند وممكن تصطدم بقواعد
- * Firestore، والقواعد ملف ممنوع نلمسه.
+ * علامة «عمل باسورد جديد» **مع الحساب في السحابة**، مش على الجهاز (الدكتور ١/١ ٥:٣٧ ص):
+ * كانت في `SharedPreferences`، فلو عمل الباسورد من التطبيق الويب كان لسه بيطلبه منه،
+ * والعكس. الحقل واحد في الاتنين: `pwdv2` في `clinics/main2/users/{uid}`.
+ *
+ * - **قراءة:** من المستند (Firestore بيرجّع آخر قيمة معروفة من الكاش لو النت مقطوع).
+ *   لو المستند مش مقروء أصلاً، بترجع `null` — والشاشة **مابتظهرش** (مابنقفلش قدامه
+ *   عشان النت وقع)، وبنسيب آخر قيمة محفوظة على الجهاز كاحتياطي.
+ * - **كتابة:** `pwdv2: true` على مستند صاحب الحساب. لو القواعد رفضت (المساعد مابيقدرش
+ *   يعدّل مستنده)، بنسجّل العلامة على الجهاز كمان عشان الشاشة ماترجعش له في كل فتحة.
  */
 object NewPasswordGate {
 
     private const val PREFS = "clinic_pwd_v2"
+    private const val FIELD = "pwdv2"
 
-    fun done(ctx: Context, uid: String): Boolean =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("done_$uid", false)
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun markDone(ctx: Context, uid: String) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("done_$uid", true).apply()
+    private fun doc(uid: String) = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+        .document(Cloud.CLINIC_PATH).collection("users").document(uid)
+
+    /** آخر قيمة معروفة على الجهاز — احتياطي لما السحابة ماتردش. */
+    fun localDone(ctx: Context, uid: String): Boolean = prefs(ctx).getBoolean("done_$uid", false)
+
+    /**
+     * `true` = عمل باسورد جديد · `false` = لسه · `null` = مش عارف (مستند مش مقروء).
+     * `null` بيتحسب «مايتقفلش قدامه».
+     */
+    suspend fun done(uid: String): Boolean? {
+        if (BuildConfig.DEMO_MODE) return true
+        return try {
+            val snap = doc(uid).get().await()
+            if (!snap.exists()) return null
+            snap.getBoolean(FIELD) == true
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    suspend fun markDone(ctx: Context, uid: String) {
+        prefs(ctx).edit().putBoolean("done_$uid", true).apply()
+        if (BuildConfig.DEMO_MODE) return
+        try {
+            doc(uid).update(FIELD, true).await()
+        } catch (e: Exception) {
+            // القواعد رفضت (مساعد مابيعدّلش مستنده) أو النت وقع: العلامة على الجهاز
+            // بتفضل، والويب هيقرا `pwdv2` من المستند لما الأدمن/صاحبه يكتبها.
+        }
     }
 }
