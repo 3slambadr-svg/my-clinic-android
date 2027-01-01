@@ -67,6 +67,11 @@ function sendClinicPush() {
     return;
   }
 
+  // **أول تشغيل على سكريبت مالوش مؤشر: نبدأ من دلوقتي، مش من أول حجز في العيادة.**
+  // الاستعلام بيرجع الأقدم الأول، فمن غير السطر ده أول جولة بعد التركيب كانت هتبعت
+  // تنبيهات لحجوزات الشهر اللي فات — وإشعار عن حجز قديم أسوأ من مفيش إشعار.
+  seedCursors(props);
+
   var sent = 0;
   [BOOKINGS, PAYMENTS].forEach(function (collection) {
     if (sent >= MAX_SENDS_PER_RUN) return;
@@ -77,6 +82,25 @@ function sendClinicPush() {
 // ---------------------------------------------------------------------------
 // القراءة: مستندات جديدة من آخر مؤشر
 // ---------------------------------------------------------------------------
+
+/**
+ * أول تشغيل: المؤشر بيتحط على «دلوقتي» والمخزن بيفضل فاضي.
+ * بيتنادى في كل جولة وبيتخطى لو المؤشر موجود — فالتكلفة قراية خاصيتين.
+ */
+function seedCursors(props) {
+  var now = new Date().toISOString();
+  var fresh = {};
+  [BOOKINGS, PAYMENTS].forEach(function (collection) {
+    var key = 'cursor:' + collection + ':at';
+    if (props.getProperty(key)) return;
+    fresh[key] = now;
+    fresh['cursor:' + collection + ':id'] = '';
+  });
+  if (Object.keys(fresh).length) {
+    props.setProperties(fresh);
+    logLine('first run: cursor seeded at ' + now + ' — only events after this are sent');
+  }
+}
 
 /**
  * مؤشر لكل مجموعة: آخر (createdAt, docId) اتقرأ.
@@ -91,7 +115,20 @@ function drainCollection(collection, token, props, devices, budget) {
   var cursorId = props.getProperty(key + ':id') || '';
 
   var rows = queryNew(collection, cursorAt);
+  // `null` = الاستعلام نفسه فشل (فايرستور رد بخطأ). ده مش «مفيش جديد»، ولازم يبان في
+  // `last_log` — الأول كان بيرجع [] والجولة تعدي كأن مفيش حاجة، وده اللي خلّى العطل
+  // يسكت شهور.
+  if (rows === null) {
+    logLine('runQuery ' + collection + ' failed — nothing was read this round');
+    return 0;
+  }
   if (!rows.length) return 0;
+
+  // **المقارنة بالوقت مش بالنص.** `createdAt` بييجي من التليفون والصفحة بصيغتين
+  // (`.123Z` أو `Z` من غير كسور)، والمقارنة النصية بينهم بتقلب: `…56Z` أكبر من
+  // `…56.500Z` بالحرف. مقارنة بالميلي ثانية بتشيل الحالة دي.
+  var cursorMs = cursorAt ? Date.parse(cursorAt) : 0;
+  if (!isFinite(cursorMs)) cursorMs = 0;
 
   var sent = 0;
   var lastAt = cursorAt;
@@ -102,11 +139,14 @@ function drainCollection(collection, token, props, devices, budget) {
     var docId = row.id;
     var createdAt = row.createdAt;
     if (!createdAt) continue;                       // مستند من غير تاريخ: مش حدث جديد نعرفه
-    if (createdAt < cursorAt) continue;
-    if (createdAt === cursorAt && docId <= cursorId) continue;
+    var atMs = Date.parse(createdAt);
+    if (!isFinite(atMs)) continue;
+    if (atMs < cursorMs) continue;
+    if (atMs === cursorMs && docId <= cursorId) continue;
 
     sent += sendFor(row, collection, token, devices);
-    lastAt = createdAt;
+    // المؤشر بيتكتب بصيغة موحّدة (٣ كسور) عشان المقارنة النصية في الاستعلام تبقى متسقة.
+    lastAt = new Date(atMs).toISOString();
     lastId = docId;
   }
 
@@ -128,6 +168,15 @@ function drainCollection(collection, token, props, devices, budget) {
  * الدقيقة بتتعمل فوق).
  */
 function queryNew(collection, cursorAt) {
+  // **الباج اللي وقّف كل الإشعارات (اتأكد ١/١/٢٠٢٧ بـ400 من فايرستور نفسه):**
+  // `firestore()` بتحط الأساس `…/documents/` قبل المسار اللي بتاخده. كان بيتنادى
+  // بـ`projects/P/databases/(default)/documents/clinics/main2` — يعني المسار الكامل
+  // بقى فيه `projects/…/documents/` مرتين، وفايرستور بيرد:
+  //   400 Document parent name "…/documents/projects/…/documents/clinics/main2"
+  //       lacks "/" at index 125
+  // و`firestore()` بترجع null، و`queryNew` كانت بترجع [] — صفر إشعارات، من غير أي
+  // أثر في التطبيق. الشكل الصح هو اللي سكريبت تلجرام شغال بيه: المسار من جوه
+  // `documents`، والأب في `parent`.
   var parent = 'projects/' + PROJECT + '/databases/(default)/documents/' + CLINIC;
   var structured = {
     from: [{ collectionId: collection }],
@@ -143,8 +192,11 @@ function queryNew(collection, cursorAt) {
       }
     };
   }
-  var res = firestore('POST', parent + ':runQuery', { structuredQuery: structured });
-  if (!res) return [];
+  var res = firestore('POST', CLINIC + ':runQuery', {
+    parent: parent,
+    structuredQuery: structured
+  });
+  if (!res) return null;
   var out = [];
   for (var i = 0; i < res.length; i++) {
     var doc = res[i].document;
@@ -175,7 +227,10 @@ function queryNew(collection, cursorAt) {
 /** بيبعت الحدث لكل جهاز مفعّل، ما عدا أجهزة الحساب اللي سجّل الحدث نفسه. */
 function sendFor(row, collection, token, devices) {
   var kind = collection === PAYMENTS ? 'payment' : 'booking';
-  var eventId = collection + ':' + row.id + ':' + (row.updatedAt || row.createdAt);
+  // **نفس مفتاح التطبيق بالحرف:** `EventLog.key` = `<collection>:<docId>:<createdAt>`
+  // (EventLog.kt:23). قبل كده كان `updatedAt` الأول، فالتطبيق مايعرفش إنه شاف الحدث
+  // ده من المستمع المحلي، ويطلع تنبيهين لنفس الحجز.
+  var eventId = collection + ':' + row.id + ':' + (row.createdAt || row.updatedAt);
   var by = row.by || userName(row.updatedBy, token) || '';
   var sent = 0;
 
