@@ -455,7 +455,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 // ارتفاع أدنى ٦٠ مش ارتفاع ثابت: الاسم والدور تحت بعض، وعند 2.0 الاتنين
                 // محتاجين أكتر من ٦٠ — والارتفاع الثابت كان بيقص «مدير» من فوق
                 // (paragraph=296x60 في صندوق 73x45). الصندوق بيكبر، والخط مابيصغرش.
-                Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 6.dp),
+                Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
@@ -968,7 +968,7 @@ fun ClinicBottomBar(
                 // بس بياخد عرض كلمته (بحد أقصى 40% من الشريط) والباقي أيقونات.
                 val measurer = androidx.compose.ui.text.rememberTextMeasurer()
                 val density = androidx.compose.ui.platform.LocalDensity.current
-                val labelStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                val labelStyle = TextStyle(fontSize = LocalSkin.current.bar.labelSp.sp, fontWeight = FontWeight.Bold)
                 val needsPx = items.map { it ->
                     measurer.measure(
                         androidx.compose.ui.text.AnnotatedString(it.label),
@@ -1058,7 +1058,18 @@ fun ClinicBottomBar(
                             // **من الثيم** (مراجعة الثيمات ١/١ ٦:٢٧ ص): كانت أرقام مكتوبة،
                             // فكل الثيمات الجديدة كانت بترث ذهبي واحد. القيمة الافتراضية في
                             // `SkinBarColors` هي نفس الرقم القديم بالحرف، فالافتراضي مابيتغيّرش.
-                            .background(LocalSkin.current.bar.pill.copy(alpha = if (dark) 0.39f else 0.20f))
+                            .background(
+                                // **تعبئة الشريط من الثيم بشفافيتها، مش ألفا ثابتة.**
+                                // الألفا الثابتة (٠٫٢٠ نهارًا) كانت بتخلي تعبئة الثيم الغامقة
+                                // تفضل غامقة في الوضعين — والنموذج فاتح نهارًا (ذهبي
+                                // `rgba(246,241,231,.94)`، مرح ونيون `#FFFFFF`). الافتراضي
+                                // (مفيش توكن) زي ما هو بالحرف: ٠٫٣٩ ليلًا و٠٫٢٠ نهارًا.
+                                run {
+                                    val barSkin = LocalSkin.current.bar
+                                    val themed = if (dark) barSkin.pillFillDark else barSkin.pillFill
+                                    themed ?: barSkin.pill.copy(alpha = if (dark) 0.39f else 0.20f)
+                                }
+                            )
                             // **حافة الزجاج هي اللي بتتقري، مش الشفافية.** خط فاتح من فوق
                             // وخط غامق من تحت على نفس الكبسولة: العين بتشوف الاتنين وتقول
                             // «زجاج». الأبيض ٠٫٩٤ على حباية فاتحة كان بيختفي — الشكل كان

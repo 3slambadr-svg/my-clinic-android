@@ -59,8 +59,13 @@ val BrutalSkin = Skin(
         shadowDp = 5, shadowAlpha = 0.26f
     ),
     bar = SkinBarColors(
-        activePill = Color(0xFF2C1A17), activePillInk = Color(0xFFFF4D2E),
-        activePillBorder = Color(0xFFFF4D2E), pillFill = Color(0xFF1C1C1C), pillFillDark = Color(0xFF1C1C1C)
+        labelSp = 9.5f,
+        // النموذج: صندوق أصفر `#FFD400` بحبر أسود وحد ٢px، والشريط أبيض نهارًا.
+        pill = Color(0xFFFFD400), footLine = Color(0xFF0F0F0F),
+        iconInkLight = Color(0xFF0F0F0F), labelInkLight = Color(0xFF0F0F0F),
+        activePill = Color(0xFFFFD400), activePillInk = Color(0xFF0F0F0F),
+        activePillBorder = Color(0xFF0F0F0F),
+        pillFill = Color(0xFFFFFFFF), pillFillDark = Color(0xFF141414)
     ),
     hero = SkinHero(
         start = Color(0xFFFFD400), mid = null, end = Color(0xFFFFD400),
@@ -90,7 +95,7 @@ val BrutalSkin = Skin(
     bgGlow = null,
     barBg = Color(0xFF141414), barBgDark = Color(0xFF1C1C1C),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
-    icons = SkinIcons(set = IconSet.OUTLINE, selectedRotationDeg = -4f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = -4f),
     fontKey = "changa"
 )
 

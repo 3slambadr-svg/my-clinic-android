@@ -45,7 +45,8 @@ val BubblySkin = Skin(
         bar = 999.dp, barItem = 499.dp,
         borderWidth = 1.dp, cardPadding = 13.dp,
         bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
-        hairline = Color(0x8CFF9F50)
+        // النموذج `rgba(255,107,87,.16)` — كان ٥٥٪ فالكروت كانت بتقرا «إطار» مش «شعرة».
+        hairline = Color(0x29FF6B57)
     ),
     cardStyle = CardStyle.GLASS,
     motion = SkinMotion(
@@ -59,8 +60,14 @@ val BubblySkin = Skin(
         shadowDp = 4, shadowAlpha = 0.26f
     ),
     bar = SkinBarColors(
-        activePill = Color(0xFF381E2C), activePillInk = Color(0xFFFF6B57),
-        activePillBorder = Color(0xFFFF6B57), pillFill = Color(0xFF2E1F35), pillFillDark = Color(0xFF2E1F35)
+        labelSp = 9.5f,
+        // النموذج: التاب المفتوح **تعبئة أكسنت وأيقونة بيضا** — كان معكوس
+        // (خلفية غامقة وأيقونة أكسنت).
+        pill = Color(0x33FF6B57), footLine = Color(0x29FF6B57),
+        iconInkLight = Color(0xFF3A231D), labelInkLight = Color(0xFF3A231D),
+        activePill = Color(0xFFFF6B57), activePillInk = Color(0xFFFFFFFF),
+        activePillBorder = Color(0xFFFF6B57),
+        pillFill = Color(0xFFFFFFFF), pillFillDark = Color(0xFF2E1F35)
     ),
     hero = SkinHero(
         start = Color(0xFFFF8A6B), mid = null, end = Color(0xFFFF5B8A),
@@ -91,10 +98,15 @@ val BubblySkin = Skin(
     button = SkinButton(bg = Color(0xFFFF6B57), ink = Color(0xFFFFFFFF), border = null, shadow = Color(0x99B33C30), shadowKind = ButtonShadowKind.LIP, shadowDp = 4),
     cardFillAlpha = 1f,
     ghostButton = SkinButton(bg = Color(0x1FFF6B57), ink = Color(0xFFFFFFFF), border = Color(0x4DFF6B57), shadow = null),
-    bgGlow = SkinGlow(colorLight = Color(0x66FFC94A), colorDark = Color(0x2EFFC94A)),
+    // النموذج: `at 90% 0%`, rx 70% ry 40%, وقفة ٦٠٪ (كان at 50% 12% بنسبة ٧٠٪).
+    bgGlow = SkinGlow(
+        colorLight = Color(0x66FFC94A), colorDark = Color(0x2EFFC94A),
+        centerXPct = 0.90f, centerYPct = 0.00f,
+        radiusPct = 0.70f, radiusYPct = 0.40f, stopPct = 0.60f
+    ),
     barBg = Color(0xEB221627), barBgDark = Color(0xFF2B1C32),
     easing = SkinEasing(0.34f, 1.56f, 0.64f, 1f),
-    icons = SkinIcons(set = IconSet.OUTLINE, selectedRotationDeg = 10f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 10f),
     fontKey = "baloobhaijaan2"
 )
 

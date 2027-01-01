@@ -109,6 +109,11 @@ data class SkinGlow(
     val centerYPct: Float = 0.12f,
     /** نصف قطر التوهج كنسبة من العرض (`rx`) والارتفاع (`ry`) — CSS بياخد الاتنين. */
     val radiusPct: Float = 0.7f,
+    /**
+     * وقفة خفوت التوهج (النموذج: ٦٠–٦٢٪). `1f` = خفوت على طول القطر، وده اللي
+     * كان بيعمل «غسيل لون» على الشاشة كلها.
+     */
+    val stopPct: Float = 1f,
     val radiusYPct: Float = radiusPct,
     /**
      * التوهج التاني. البروتوتايب فيه اتنين في **نيون غامق بس**:
@@ -302,6 +307,8 @@ data class SkinBarColors(
     val halo: Color? = null,
     /** شفافية الهالة فوق الحد (النموذج: ٢٦٪ من الأكسنت). */
     val haloAlpha: Float = 0.26f,
+    /** مقاس تسمية التاب. النموذج ٩٫٥px، والافتراضي ١١ (الأساسي زي ما هو). */
+    val labelSp: Float = 11f,
     /** كبسولة الليل. `null` = نفس كبسولة النهار. */
     val activePillDark: Color? = null,
     val activePillInkDark: Color? = null

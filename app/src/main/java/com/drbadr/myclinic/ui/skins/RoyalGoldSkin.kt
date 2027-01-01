@@ -45,7 +45,8 @@ val RoyalGoldSkin = Skin(
         bar = 999.dp, barItem = 499.dp,
         borderWidth = 1.dp, cardPadding = 13.dp,
         bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
-        hairline = Color(0x92E0B85C)
+        // النموذج ٢٢–٢٤٪ — كان ٥٧٪.
+        hairline = Color(0x3BE0B85C)
     ),
     cardStyle = CardStyle.GLASS,
     motion = SkinMotion(
@@ -59,11 +60,14 @@ val RoyalGoldSkin = Skin(
         shadowDp = 22, shadowAlpha = 0.26f, cardTopLine = Color(0x0FFFFFFF)
     ),
     bar = SkinBarColors(
+        labelSp = 9.5f,
         // هالة التاب النشط من النموذج (`.t-gold .tab.is-on`)، بلون الأكسنت الذهبي
         // `E0B85C` — نفس اللون اللي في `--accent` بتاع الثيم.
         halo = Color(0xFFE0B85C),
+        pill = Color(0xFF8F6F20), footLine = Color(0xFF7A5C15),
+        iconInkLight = Color(0xFFA67C1F), labelInkLight = Color(0xFF7F6119),
         activePill = Color(0xFF1F1B14), activePillInk = Color(0xFFE0B85C),
-        activePillBorder = Color(0xFFE0B85C), pillFill = Color(0xFF121116), pillFillDark = Color(0xFF121116)
+        activePillBorder = Color(0xFFE0B85C), pillFill = Color(0xF0F6F1E7), pillFillDark = Color(0xFF121116)
     ),
     hero = SkinHero(
         start = Color(0xFFF3E3B8), mid = Color(0xFFE0B85C), end = Color(0xFFC79A3F),
@@ -95,10 +99,16 @@ val RoyalGoldSkin = Skin(
         waitFill = Color.Transparent, waitLine = Color(0x73E0B85C), waitInk = Color(0xFFE0B85C)
     ),
     ghostButton = SkinButton(bg = Color(0x1FE0B85C), ink = Color(0xFF14120C), border = Color(0x4DE0B85C), shadow = null),
-    bgGlow = SkinGlow(colorLight = Color(0x59E0B85C), colorDark = Color(0x2EE0B85C)),
+    // النموذج: `at 50% -20%`, rx 120% ry 60%, وقفة ٦٢٪. كان `at 50% 12%` بنسبة
+    // ٧٠٪/٧٠٪ وخفوت ١٠٠٪ — يعني توهج دايرة في وسط الشاشة مش موجود في النموذج.
+    bgGlow = SkinGlow(
+        colorLight = Color(0x59E0B85C), colorDark = Color(0x2EE0B85C),
+        centerXPct = 0.50f, centerYPct = -0.20f,
+        radiusPct = 1.20f, radiusYPct = 0.60f, stopPct = 0.62f
+    ),
     barBg = Color(0xE60A0A0C), barBgDark = Color(0xF0121116),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
-    icons = SkinIcons(set = IconSet.OUTLINE, selectedRotationDeg = 6f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 6f),
     fontKey = "readexpro"
 )
 

@@ -42,10 +42,10 @@ val MinimalSkin = Skin(
     ),
     shapes = SkinShapes(
         card = 12.dp, button = 10.dp, chip = 8.dp,
-        bar = 8.dp, barItem = 4.dp,
+        bar = 0.dp, barItem = 4.dp,
         borderWidth = 1.dp, cardPadding = 13.dp,
         bodyTop = 16.dp, bodySide = 16.dp, bodyBottom = 22.dp, bodyGap = 16.dp,
-        hairline = Color(0x86BAC0A0)
+        hairline = Color(0x1F2B2A26)
     ),
     cardStyle = CardStyle.FLAT,
     motion = SkinMotion(
@@ -59,8 +59,14 @@ val MinimalSkin = Skin(
         shadowDp = 18, shadowAlpha = 0.26f
     ),
     bar = SkinBarColors(
-        activePill = Color(0xFF212315), activePillInk = Color(0xFF7A8B4F),
-        activePillBorder = Color(0xFF7A8B4F), pillFill = Color(0xFF1E1E16), pillFillDark = Color(0xFF1E1E16)
+        labelSp = 9.5f,
+        // النموذج: `background: none; box-shadow: none` — أيقونة زيتونية بلون بس،
+        // ومفيش خط قاع ومفيش ذهبي.
+        pill = Color(0x00000000), footLine = Color(0x00000000),
+        iconInkLight = Color(0xFF7A8B4F), labelInkLight = Color(0xFF2B2A26),
+        activePill = Color(0x00000000), activePillInk = Color(0xFF7A8B4F),
+        activePillBorder = null,
+        pillFill = Color(0xFFFFFFFF), pillFillDark = Color(0xFF1E1E16)
     ),
     hero = SkinHero(
         start = Color(0xFF1E1E16), mid = null, end = Color(0xFF1E1E16),
@@ -88,7 +94,7 @@ val MinimalSkin = Skin(
     bgGlow = null,
     barBg = Color(0xF517170F), barBgDark = Color(0xFF1E1E16),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
-    icons = SkinIcons(set = IconSet.OUTLINE, selectedRotationDeg = 0f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 0f),
     fontKey = "alexandria"
 )
 

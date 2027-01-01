@@ -42,7 +42,7 @@ val NeonSkin = Skin(
     ),
     shapes = SkinShapes(
         card = 6.dp, button = 6.dp, chip = 4.dp,
-        bar = 4.dp, barItem = 4.dp,
+        bar = 6.dp, barItem = 6.dp,
         borderWidth = 1.dp, cardPadding = 13.dp,
         bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
         hairline = Color(0x9A22E1FF)
@@ -59,8 +59,13 @@ val NeonSkin = Skin(
         shadowDp = 30, shadowAlpha = 0.26f
     ),
     bar = SkinBarColors(
-        activePill = Color(0xFF091C22), activePillInk = Color(0xFF22E1FF),
-        activePillBorder = Color(0xFF22E1FF), pillFill = Color(0xFF0D0D14), pillFillDark = Color(0xFF0D0D14)
+        labelSp = 9.5f,
+        // النموذج مالوش ذهبي: الحبر سماوي `#0093C4` نهارًا، والخط تحت سماوي.
+        pill = Color(0x3322E1FF), footLine = Color(0x3322E1FF),
+        iconInkLight = Color(0xFF0093C4), labelInkLight = Color(0xFF0093C4),
+        activePill = Color(0x3322E1FF), activePillInk = Color(0xFF0093C4),
+        activePillBorder = Color(0x7322E1FF),
+        pillFill = Color(0xFFFFFFFF), pillFillDark = Color(0xFF0D0D14)
     ),
     hero = SkinHero(
         start = Color(0xFF000000), mid = null, end = Color(0xFF000000),
@@ -91,14 +96,14 @@ val NeonSkin = Skin(
     // بشفافية ٠٫١٤. الفاتح عنده توهج واحد، فـ`secondLight` فاضي.
     bgGlow = SkinGlow(
         colorLight = Color(0x3822BEFF), colorDark = Color(0x2922E1FF),
-        centerXPct = 0.80f, centerYPct = 0.00f, radiusPct = 0.60f, radiusYPct = 0.40f,
+        centerXPct = 0.80f, centerYPct = 0.00f, radiusPct = 0.60f, radiusYPct = 0.40f, stopPct = 0.60f,
         secondDark = Color(0x24FF3DCB),
         secondXPct = 0.10f, secondYPct = 1.00f,
         secondRadiusPct = 0.50f, secondRadiusYPct = 0.35f
     ),
     barBg = Color(0xE606060A), barBgDark = Color(0xF0090910),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
-    icons = SkinIcons(set = IconSet.OUTLINE, selectedRotationDeg = 12f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 12f),
     fontKey = "ibmplexsansarabic"
 )
 
