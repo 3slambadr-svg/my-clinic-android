@@ -531,6 +531,14 @@ fun IdentityState.can(perm: String): Boolean = when (this) {
  */
 object Perms {
     const val MONEY_VIEW = "money_view"
+
+    /**
+     * تعديل خريطة الأسنان وخطة العلاج (٢/١). مقفول لكل مساعد افتراضيًا، والدكتور
+     * دايمًا معاه (`can` بترجّع `true` للـadmin قبل ما تبص على المفاتيح). القاعدة
+     * المنشورة على فايربيج بتطلبه مع أي طلب فيه الحقل `dental`، فالسيرفر بيفرضه
+     * كمان — مش الشاشة بس.
+     */
+    const val DENTAL_EDIT = "dentalEdit"
 }
 
 /**
