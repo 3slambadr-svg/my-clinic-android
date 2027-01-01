@@ -8,7 +8,7 @@ GATE S07 supports_rtl PASS  android:supportsRtl=true
 GATE S08 every_route_reachable PASS  14 routes, all reachable from a control
 GATE S09 no_secrets_in_repo PASS  no key, no keystore, no production config
 GATE S10 no_swallowed_failures PASS  no `|| true` on a build or a driver
-GATE S11 test_apk_isolated NOT-APPLICABLE  no --apk given, so the APK bytes were not scanned
+GATE S11 test_apk_isolated PASS  clinic-app-8a117 is not in any entry of the APK
 GATE S13 rtl_not_from_device_locale PASS  LocalLayoutDirection is provided with LayoutDirection.Rtl, so an English device still lays out Arabic right to left
 GATE S12 notification_text_has_no_patient_data PASS  9 notification file(s): the payload contributes only body and by and eventId and kind and title and uid, and the visible text comes only from the builder
 GATE S14 no_api34_only_time_calls PASS  no java.time call that needs API 34; the app's floor is minSdk 26
@@ -25,10 +25,9 @@ GATE S24 screen_outside_the_shell_paints_its_background PASS  the sign-in screen
 GATE S25 no_twenty_four_hour_clock_in_the_ui PASS  257 UI file(s): every clock is built in Fmt.kt, and Fmt.kt still prints ص/م
 GATE S27 dialogs_and_error_log_take_the_palette PASS  6 custom dialog(s) open onto a Surface, and the error log reads the palette
 GATE S29 glass_is_real_frost PASS  the panel paints a quarter-scale box-blurred capture of our own window under the tint, with a 22dp shadow, a 180ms sheen and a solid fallback
-GATE S28 signing_pin_guards_the_apk NOT-APPLICABLE  no --apk given, so the signing certificate was not read
+GATE S28 signing_pin_guards_the_apk PASS  the APK is signed by the pinned certificate (5885dbc0939070ff…)
 GATE S30 instant_poll_is_reachable_and_off_the_caller_thread PASS  18 ping site(s), each one reachable, and ping() only launches
 GATE S31 audit_write_pings_the_script_on_success PASS  Audit.put() calls InstantPoll.ping() after the document is written
-::notice::static checks: 30, failed: 0, not applicable yet: 2
-::notice::not applicable yet: S11 (test_apk_isolated), S28 (signing_pin_guards_the_apk)
+::notice::static checks: 30, failed: 0, not applicable yet: 0
 
 static checks exit 0
