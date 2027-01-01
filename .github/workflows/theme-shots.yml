@@ -30,9 +30,9 @@ on:
         required: false
         default: 'demo'
       mode:
-        description: 'dark | light | both'
+        description: 'dark | light | both | diag (فاضي = .github/shots-mode.txt)'
         required: false
-        default: 'dark'
+        default: ''
       video_seconds:
         description: 'طول فيديو كل ثيم بالثواني'
         required: false
@@ -114,7 +114,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         env:
           THEME_OUT: ${{ github.workspace }}/theme-shots
-          THEME_MODE: ${{ inputs.mode || 'dark' }}
+          THEME_MODE: ${{ inputs.mode || '' }}
           THEME_VIDEO_SECONDS: ${{ inputs.video_seconds || '14' }}
           THEME_APK: ${{ github.workspace }}/apk/app.apk
         with:
@@ -138,6 +138,10 @@ jobs:
         run: |
           set -uo pipefail
           ls -la theme-shots || true
+          echo "=== run.log (المسار خطوة بخطوة — ده اللي بيتشخّص منه) ==="
+          head -c 6000 theme-shots/run.log 2>/dev/null || echo "no run.log"
+          echo "=== run.log tail ==="
+          tail -n 25 theme-shots/run.log 2>/dev/null || true
           echo "---"
           cat theme-shots/verdict.txt 2>/dev/null || echo "no verdict.txt"
           echo "---"
