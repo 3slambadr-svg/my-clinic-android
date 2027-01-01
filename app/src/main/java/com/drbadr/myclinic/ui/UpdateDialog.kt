@@ -134,21 +134,37 @@ fun AppUpdateHost(
         text = {
             Column {
                 // **الأرقام كبيرة** — بيتقرا وهو واقف في العيادة، مش بيدوّر على رقم صغير.
+                // **الصيغة اللي الدكتور طلبها ١/١ بالحرف:** الاسم **والرقم** في سطر
+                // واحد، وبعديه «عندك دلوقتي: <رقم>». قبل كده كان «النسخة الجديدة»
+                // من غير نقطتين، والاسم لوحده من غير الرقم — والدكتور شاف السطر
+                // وماعرفش النسخة الجديدة رقمها كام.
+                //
+                // الرقم بيتحط مرة واحدة بس: لو الاسم أصلاً جواه الرقم
+                // (`1.0.0 (2212)`) مانكرّرهوش، ولو الاسم فاضي بنعرض الرقم لوحده.
+                val newName = info.versionName.trim()
+                val code = info.versionCode.toString()
+                val newLabel = when {
+                    newName.isEmpty() -> code
+                    newName.contains(code) -> newName
+                    else -> "$newName ($code)"
+                }
                 Text(
-                    "النسخة الجديدة " + info.versionName.ifBlank { info.versionCode.toString() },
-                    style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold)
+                    "النسخة الجديدة: " + newLabel,
+                    style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold),
+                    modifier = Modifier.testTag("update_new_version")
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "اللي عندك " + currentVersionCode,
-                    style = TextStyle(fontSize = TS.body, color = LocalPalette.current.muted)
+                    "عندك دلوقتي: " + currentVersionCode,
+                    style = TextStyle(fontSize = TS.body, color = LocalPalette.current.muted),
+                    modifier = Modifier.testTag("update_current_version")
                 )
                 // **حجم التحديث قبل التنزيل** (طلب الدكتور ١/١): كان بيبان أثناء التنزيل
                 // بس، فمش عارف هو بينزّل إيه. `info.size` من `app-version.json`.
                 if (info.size > 0L) {
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        "حجم التحديث " + DownloadText.mega(info.size) + " ميجا",
+                        "حجم التحديث: " + DownloadText.mega(info.size) + " ميجا",
                         style = TextStyle(fontSize = TS.body, color = LocalPalette.current.muted),
                         modifier = Modifier.testTag("update_size")
                     )
