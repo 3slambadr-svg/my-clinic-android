@@ -160,7 +160,14 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                         val res = runCatching {
                             withContext(Dispatchers.Default) {
                                 val pdf = RxPdf.pdfFor(ctx, rx, age = age, notes = notes)
-                                RxFile.savePdf(ctx, pdf, rx.patientName)
+                                // **اسم المريض مش في اسم الملف** (جرد ١/١ ٥:٠٥ ص): التاريخ + معرّف قصير
+                                // مبني على الروشتة نفسها، فمفيش اسم ولا رقم تليفون في مجلد
+                                // عام يقراه أي مدير ملفات أو نسخ فوتو تلقائي.
+                                RxFile.savePdf(
+                                    ctx, pdf,
+                                    stamp = java.time.LocalDate.now().toString(),
+                                    id = Integer.toHexString(rx.id.hashCode())
+                                )
                             }
                         }
                         line = res.fold(

@@ -73,8 +73,11 @@ class RxFileTest {
             notes = ""
         )
         val pdf = RxPdf.pdfFor(ctx, rx, age = null, notes = "")
-        val saved = RxFile.savePdf(ctx, pdf, rx.patientName)
-        assertEquals("روشتة-أحمد محمود.pdf", saved.name)
+        val saved = RxFile.savePdf(ctx, pdf, stamp = "2026-12-24", id = "ab12cd34")
+        // **اسم المريض مش في اسم الملف** (جرد الخصوصية ١/١ ٥:٠٥ ص): المجلد عام
+        // (التنزيلات/My clinic)، فأي اسم مريض فيه بيتشير مع الملف.
+        assertEquals("روشتة-2026-12-24-ab12cd34.pdf", saved.name)
+        assertTrue("اسم المريض داخل في اسم الملف", !saved.name.contains("أحمد"))
         assertTrue("مكان الحفظ مش متحدد: '${saved.where}'", saved.where.isNotBlank())
 
         // الملف لازم يكون موجود على القرص بالبايت اللي جواه — مش رد بس
@@ -90,7 +93,7 @@ class RxFileTest {
     @Test
     fun anEmptyPdfIsRefusedWithAReason() {
         try {
-            RxFile.savePdf(ctx, ByteArray(0), "أحمد")
+            RxFile.savePdf(ctx, ByteArray(0), stamp = "2026-12-24", id = "ab12cd34")
             fail("ملف فاضي اتحفظ — الدكتور هيدوّر على ملف مش موجود")
         } catch (e: IllegalStateException) {
             assertTrue("الرسالة مش بتقول السبب: ${e.message}", e.message!!.contains("فاضي"))
