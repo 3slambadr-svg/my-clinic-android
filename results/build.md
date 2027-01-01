@@ -1,8 +1,8 @@
 # Build
 
-- commit: cbf6d79143ba286932bd96d37e3d1053032ca57f
-- run: 53187436938
-- at: 2027-01-01T19:25:15Z
+- commit: 7279a0cc565e1ee84ead50ec7d277d17ff4b3c9d
+- run: 53187739168
+- at: 2027-01-01T19:27:47Z
 - result: failure
 
 ```
@@ -45,8 +45,6 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoUnitTestConfig
 
 > Task :app:compileDemoKotlin FAILED
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/FirestoreRepo.kt:1407:13 Unresolved reference 'InstantPollEvent'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/FirestoreRepo.kt:1721:13 Unresolved reference 'InstantPollEvent'.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:155:50 None of the following candidates is applicable:
 val Double.dp: Dp
 val Float.dp: Dp
@@ -64,7 +62,7 @@ val Double.dp: Dp
 val Float.dp: Dp
 val Int.dp: Dp
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/settings/NotificationsPage.kt:303:79 Argument type mismatch: actual type is 'kotlin.Long', but 'kotlin.String' was expected.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798831476446.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798831630075.json
 
 FAILURE: Build failed with an exception.
 
@@ -273,6 +271,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 41s
+BUILD FAILED in 40s
 29 actionable tasks: 11 executed, 18 from cache
 ```
