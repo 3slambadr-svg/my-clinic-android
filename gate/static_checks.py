@@ -662,7 +662,11 @@ def main():
     #     that file still fails this check instead of hiding behind the old exemption.
     LIT = re.compile(r"Color\(\s*0x([0-9A-Fa-f]{8})\s*\)"
                      r"|Color\.(White|Black|Gray|LightGray|DarkGray)\b")
-    HERO = {"Screens.kt": ({"0xFF0F766E", "0xFF0B6B63", "0xFFD7F4F0", "White"}, 4)}
+    # ١/١: الألوان الأربعة دي **اتنقلت من `Screens.kt` لموديل الثيم** (`SkinHero` في
+    # `ui/skins/Skin.kt`، والافتراضي هو نفس الأرقام بالحرف). يعني الشاشة مابقالهاش لون
+    # ثابت خالص، والقايمة بقت فاضية عن قصد — مش استثناء اتشال عشان الفحص يبقى أخضر:
+    # أي لون ثابت جديد في `Screens.kt` هيفشل، وده اللي إحنا عايزينه.
+    HERO = {"Screens.kt": (set(), 0)}
     files = ui_files()
     fixed, hero_seen = [], {}
     for path in files:
