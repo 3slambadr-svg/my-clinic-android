@@ -69,7 +69,7 @@ val MinimalSkin = Skin(
         pillFill = Color(0xFFFFFFFF), pillFillDark = Color(0xFF1E1E16)
     ),
     // **النموذج: هيرو أبيض `#FFFFFF` بحبر `#2B2A26`** — كان غامق في النهار.
-    // ولمعة الهيرو (`sheenAlpha`) مش في النموذج في هادي: صفر.
+    // ولمعة الهيرو مش في النموذج في هادي: صفر.
     hero = SkinHero(
         start = Color(0xFFFFFFFF), mid = null, end = Color(0xFFFFFFFF),
         onHero = Color(0xFF2B2A26),

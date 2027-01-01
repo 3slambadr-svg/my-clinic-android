@@ -467,7 +467,10 @@ object Skins {
         BubblySkin,
         NeonSkin,
         MinimalSkin,
-        BrutalSkin
+        BrutalSkin,
+        // **الثامن** — `[data-theme=base]` من النموذج، ثيم مستقل (الأساسي فوقه
+        // مايتغيّرش). الدكتور ١/١: «يبقوا ٨ مش ٧ مع الثيم الأساسي».
+        BaseSkin
     )
 
     /** أي معرّف مش معروف بيرجع للافتراضي — مش شاشة فاضية ولا كراش. */

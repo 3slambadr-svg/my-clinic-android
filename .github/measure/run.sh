@@ -26,27 +26,33 @@ say ""
 
 shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; }
 
-# قارئ الأرقام: نفس الشكل في كل مرحلة عشان المقارنة تبقى ممكنة.
+# قارئ الأرقام — من `framestats` (سطر لكل فريم)، مش من الهيستوجرام المختصر.
+#
+# الهيستوجرام المختصر رجّع «٠ فريم» على نقلات اتغيّرت فيها الشاشة فعلًا (الصور
+# مختلفة)، يعني العدّاد مش موثوق. `framestats` بيدي صف لكل فريم بأعمدة ns، فمنه
+# بنحسب: عدد الفريمات، وكام واحد أطول من ١٦٫٦٧ms، وأطول فريم — بالرقم.
 read_frames() {
-  local d total janky pct longest
-  d=$(adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | tr -d '\r')
-  total=$(printf '%s\n' "$d" | sed -n 's/^Total frames rendered: \([0-9]*\)/\1/p' | head -1)
-  janky=$(printf '%s\n' "$d" | sed -n 's/^Janky frames: \([0-9]*\).*/\1/p' | head -1)
-  pct=$(printf '%s\n' "$d" | sed -n 's/^Janky frames: [0-9]* (\([0-9.]*%\)).*/\1/p' | head -1)
-  longest=$(printf '%s\n' "$d" | awk '
-    /^HISTOGRAM/ {inh=1; next}
-    inh && /^[[:space:]]*[0-9]+ms/ {
-      ms=$1; sub(/ms/,"",ms); gsub(/[^0-9]/,"",ms);
-      cnt=$2; gsub(/[^0-9]/,"",cnt);
-      if (cnt+0 > 0 && ms+0 > best) { best=ms+0; n=cnt }
+  local label="$1" raw
+  raw=$(adb shell dumpsys gfxinfo "$PKG" framestats 2>/dev/null | tr -d '\r')
+  printf '%s\n' "$raw" > "/tmp/measure/frames-$label.txt"
+  printf '%s\n' "$raw" | awk -v label="$label" '
+    /^Flags,/ {
+      n=split($0, h, ",");
+      for (i=1;i<=n;i++) { if (h[i]=="IntendedVsync") iv=i; if (h[i]=="FrameCompleted") fc=i }
+      inrows=1; next
     }
-    /^[A-Z].*:/ { if (inh) inh=0 }
-    END { if (best) printf "%dms", best }')
-  if [ -n "${total:-}" ]; then
-    say "  $1: frames=$total janky=${janky:-?} (${pct:-?}) longest>=${longest:-?}"
-  else
-    say "  $1: not measured — gfxinfo returned no frame data"
-  fi
+    inrows && /^---/ { inrows=0; next }
+    inrows && NF>5 && $1 ~ /^[0-9-]+$/ {
+      total++
+      dur=($fc-$iv)/1000000.0
+      if (dur>longest) longest=dur
+      if (dur>16.67) janky++
+      sum+=dur
+    }
+    END {
+      if (total>0) printf "  %s: frames=%d janky=%d (%.0f%%) longest=%.1fms mean=%.1fms\n", label, total, janky, 100*janky/total, longest, sum/total
+      else printf "  %s: not measured — framestats had no frame rows\n", label
+    }'
 }
 
 # measure_apk <label> <apk>
