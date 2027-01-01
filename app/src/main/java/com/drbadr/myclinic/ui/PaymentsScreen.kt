@@ -70,6 +70,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.delay
 
+/** عدد الصفوف في الصفحة الواحدة من قايمة المدفوعات (٢/١). */
+private const val PAGE = 40
+
 /**
  * المدفوعات — SPEC 4.6 و5.9.
  *
@@ -135,6 +138,8 @@ fun PaymentsScreen(state: AppState) {
     val writeStates = remember(state.revision, refresh, checks) {
         writeStatesOf(state.repo, "payments", rows.map { it.second.id })
     }
+    // كم صف معروض دلوقتي — ٤٠ في المرة.
+    var shown by rememberSaveable { mutableStateOf(PAGE) }
 
     // الكتابة اللي لسه في الطابور بتتراجع كام مرة محدودة بعد الحفظ، وبعدها الشاشة بتسيب
     // الحالة زي ما هي لحد «تحديث». ده مش poll في الخلفية: بيقف لوحده بعد 6 مرات.
@@ -217,8 +222,9 @@ fun PaymentsScreen(state: AppState) {
             // السطور بتترسم في الحالتين: سطر التحميل الفاشل مابقاش بيبلعها.
             if (rows.isNotEmpty()) {
                 // مجمّعة يوم بيوم زي القديم: سطر اليوم، وتحته دفعاته.
+                // **٤٠ في المرة** (٢/١): نفس سبب الشاشة المتثيمة — ١٢٠ صف في أول فريم.
                 var lastDay = ""
-                rows.forEach { (patient, pay) ->
+                rows.take(shown).forEach { (patient, pay) ->
                     val day = Fmt.date(pay.at)
                     if (day != lastDay) {
                         lastDay = day
@@ -301,6 +307,11 @@ fun PaymentsScreen(state: AppState) {
                         }
                     }
                     HorizontalDivider()
+                }
+                if (rows.size > shown) {
+                    TextButton(onClick = { shown += PAGE }, modifier = Modifier.fillMaxWidth()) {
+                        Text("شوف المزيد (" + (rows.size - shown) + ")")
+                    }
                 }
             }
         }

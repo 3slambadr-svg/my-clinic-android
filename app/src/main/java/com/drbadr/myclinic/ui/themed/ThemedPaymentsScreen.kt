@@ -122,6 +122,9 @@ import kotlinx.coroutines.delay
 
 // ---- أرقام المواصفة (CSS px = dp على 390dp) ----
 private const val TITLE_DP = 19f        // عنوان شاشة 19/700
+/** عدد الصفوف في الصفحة الواحدة من قايمة المدفوعات (٢/١). */
+private const val PAGE = 40
+
 private const val HERO_NUM_DP = 21f     // مبلغ كبير 21/700
 private const val CARD_TITLE_DP = 13.5f // عنوان كارت 13.5/700
 private const val ROW_TITLE_DP = 13f    // عنوان صف 12.5–13/700
@@ -411,6 +414,8 @@ fun ThemedPaymentsScreen(
     // جوه كل صف — ١٢٠ قراية SharedPreferences و١٢٠ `JSONArray` لنفس النص. الخريطة هنا
     // بتتحسب مرة، والصفوف بتسأل منها.
     val context = LocalContext.current
+    // كم صف معروض دلوقتي — ٤٠ في المرة.
+    var shown by rememberSaveable { mutableStateOf(PAGE) }
     val conflictIds = remember(state.revision) {
         PaymentConflicts.all(context).mapTo(HashSet()) { it.paymentId }
     }
@@ -560,8 +565,11 @@ fun ThemedPaymentsScreen(
         }
 
         // الصفوف: مجمّعة يوم بيوم زي الشاشة الحالية، وكل صف كارت لوحده زي النموذج.
+        // **٤٠ في المرة** (٢/١): ١٢٠ صف بيتعملوا في أول فريم = أثقل حاجة في الشاشة.
+        // الصفحة الأولى ٤٠، و«شوف المزيد» بتزيد ٤٠. الرقم في `rememberSaveable` عشان
+        // مايرجعش لـ٤٠ لو الجهاز اتلف.
         var lastDay = ""
-        rows.forEach { (patient, pay) ->
+        rows.take(shown).forEach { (patient, pay) ->
             val day = Fmt.date(pay.at)
             if (day != lastDay) {
                 lastDay = day
@@ -582,6 +590,16 @@ fun ThemedPaymentsScreen(
                 conflicted = conflictIds.contains(pay.id),
                 onRetry = { state.bumpRevision(); refresh++ },
                 onDelete = { deleting = pay.id to (patient?.name ?: "—") }
+            )
+        }
+        if (rows.size > shown) {
+            Spacer(Modifier.height(10.dp))
+            ThemedButton(
+                skin,
+                "شوف المزيد (" + (rows.size - shown) + ")",
+                onClick = { shown += PAGE },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = sidePad),
+                kind = PayBtnKind.GHOST
             )
         }
     }
