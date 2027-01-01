@@ -1,0 +1,237 @@
+name: more-probe
+
+# طلب الدكتور ٣١/١٢ ٣:٣٥: صف «اقفل الآن / خروج» يتشال من شاشة «المزيد» بس،
+# والقفل والخروج يفضلوا في الإعدادات. الاختبار `MoreScreenNoLockRowTest` بيقيس
+# الاتنين، و`UpdateResumeTest` بيقيس الاستكمال، والسكربت بيطلع صور الشاشات.
+#
+# **جهاز ورا جهاز في job واحد** (طلب الوالد ٣:٥٩): ٣ رنّات × ٣ أجهزة = ٩ إيموليتورز
+# على حساب واحد، والـadb daemon بيقع (`Unable to connect to adb daemon`, exit 127)
+# والتجربة بتسقط من الزحمة مش من الكود. وكل جهاز ليه محاولة تانية لو ما قامش.
+on:
+  push:
+    branches: [ 'more/run*' ]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    name: more screen, three devices in a row
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    concurrency:
+      group: more-probe-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the demo APK and the test APK
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon \
+            > /tmp/build.log 2>&1 || { tail -n 60 /tmp/build.log; exit 1; }
+          tail -n 5 /tmp/build.log
+
+      # ---------- api29 ----------
+      - id: api29
+        name: api29
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          # **سطر واحد مقصود**: الأكشن بينفّذ السكربت كـ`sh -c`، فـ`\` في آخر السطر
+          # بيتحوّل لحرف عادي و`sh` بيدوّر على أمر اسمه `\` — `exit code 127` في رن
+          # 52884260568 من غير ما يشتغل ولا تست. نفس الفخ المكتوب في device-tests.yml.
+          script: CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest,com.drbadr.myclinic.UpdateResumeTest,com.drbadr.myclinic.NotificationChannelsTest SHOT=more-screen SHOTS="more-screen notifications-screen" bash gate/store_probe.sh 29 /tmp/probe/api29
+
+      - name: api29 (second attempt)
+        if: steps.api29.outcome == 'failure'
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          # **سطر واحد مقصود**: الأكشن بينفّذ السكربت كـ`sh -c`، فـ`\` في آخر السطر
+          # بيتحوّل لحرف عادي و`sh` بيدوّر على أمر اسمه `\` — `exit code 127` في رن
+          # 52884260568 من غير ما يشتغل ولا تست. نفس الفخ المكتوب في device-tests.yml.
+          script: CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest,com.drbadr.myclinic.UpdateResumeTest,com.drbadr.myclinic.NotificationChannelsTest SHOT=more-screen SHOTS="more-screen notifications-screen" bash gate/store_probe.sh 29 /tmp/probe/api29
+
+      # ---------- api30 ----------
+      - id: api30
+        name: api30
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          # **سطر واحد مقصود**: الأكشن بينفّذ السكربت كـ`sh -c`، فـ`\` في آخر السطر
+          # بيتحوّل لحرف عادي و`sh` بيدوّر على أمر اسمه `\` — `exit code 127` في رن
+          # 52884260568 من غير ما يشتغل ولا تست. نفس الفخ المكتوب في device-tests.yml.
+          script: CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest,com.drbadr.myclinic.UpdateResumeTest,com.drbadr.myclinic.NotificationChannelsTest SHOT=more-screen SHOTS="more-screen notifications-screen" bash gate/store_probe.sh 30 /tmp/probe/api30
+
+      - name: api30 (second attempt)
+        if: steps.api30.outcome == 'failure'
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          # **سطر واحد مقصود**: الأكشن بينفّذ السكربت كـ`sh -c`، فـ`\` في آخر السطر
+          # بيتحوّل لحرف عادي و`sh` بيدوّر على أمر اسمه `\` — `exit code 127` في رن
+          # 52884260568 من غير ما يشتغل ولا تست. نفس الفخ المكتوب في device-tests.yml.
+          script: CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest,com.drbadr.myclinic.UpdateResumeTest,com.drbadr.myclinic.NotificationChannelsTest SHOT=more-screen SHOTS="more-screen notifications-screen" bash gate/store_probe.sh 30 /tmp/probe/api30
+
+      # ---------- api33 ----------
+      - id: api33
+        name: api33
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          # **سطر واحد مقصود**: الأكشن بينفّذ السكربت كـ`sh -c`، فـ`\` في آخر السطر
+          # بيتحوّل لحرف عادي و`sh` بيدوّر على أمر اسمه `\` — `exit code 127` في رن
+          # 52884260568 من غير ما يشتغل ولا تست. نفس الفخ المكتوب في device-tests.yml.
+          script: CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest,com.drbadr.myclinic.UpdateResumeTest,com.drbadr.myclinic.NotificationChannelsTest SHOT=more-screen SHOTS="more-screen notifications-screen" bash gate/store_probe.sh 33 /tmp/probe/api33
+
+      - name: api33 (second attempt)
+        if: steps.api33.outcome == 'failure'
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          # **سطر واحد مقصود**: الأكشن بينفّذ السكربت كـ`sh -c`، فـ`\` في آخر السطر
+          # بيتحوّل لحرف عادي و`sh` بيدوّر على أمر اسمه `\` — `exit code 127` في رن
+          # 52884260568 من غير ما يشتغل ولا تست. نفس الفخ المكتوب في device-tests.yml.
+          script: CLASS=com.drbadr.myclinic.MoreScreenNoLockRowTest,com.drbadr.myclinic.UpdateResumeTest,com.drbadr.myclinic.NotificationChannelsTest SHOT=more-screen SHOTS="more-screen notifications-screen" bash gate/store_probe.sh 33 /tmp/probe/api33
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: more-probe-${{ github.sha }}
+          path: /tmp/probe
+          if-no-files-found: warn
+          retention-days: 14
+
+      # **الحكم من ملفات verdict.txt** — وبشروط صريحة، مش «مفيش فشل»:
+      # جهاز شغّل صفر تست بيكتب `tests=0|failed=0|errors=0` وكان هيعدّي. الحارس اللي
+      # جوّه store_probe.sh (exit 1 لو tests == 0) بيتلغي لأن كل خطوة continue-on-error.
+      # فالشروط هنا: الملف موجود، tests > 0، failed=0، errors=0، gradle_rc=0.
+      # أي شرط ناقص = أحمر. «مش مقيس» مش أخضر.
+      - name: Verdict
+        if: always()
+        run: |
+          set -uo pipefail
+          bad=0
+          for api in 29 30 33; do
+            f="/tmp/probe/api$api/verdict.txt"
+            if [ ! -s "$f" ]; then
+              echo "api$api: RED — no verdict.txt (the device never got to the test)"
+              bad=1
+              continue
+            fi
+            line="$(cat "$f")"
+            echo "api$api: $line"
+            tests=$(printf '%s' "$line" | sed -n 's/.*tests=\([0-9]*\).*/\1/p')
+            failed=$(printf '%s' "$line" | sed -n 's/.*failed=\([0-9]*\).*/\1/p')
+            errors=$(printf '%s' "$line" | sed -n 's/.*errors=\([0-9]*\).*/\1/p')
+            rc=$(printf '%s' "$line" | sed -n 's/.*gradle_rc=\([0-9]*\).*/\1/p')
+            if [ -z "${tests:-}" ] || [ "${tests:-0}" -le 0 ]; then
+              echo "api$api: RED — zero tests ran"
+              bad=1
+              continue
+            fi
+            if [ "${failed:-x}" != "0" ] || [ "${errors:-x}" != "0" ]; then
+              echo "api$api: RED — failed=${failed:-?} errors=${errors:-?}"
+              bad=1
+              continue
+            fi
+            if [ "${rc:-x}" != "0" ]; then
+              echo "api$api: RED — gradle_rc=${rc:-?}"
+              bad=1
+              continue
+            fi
+            echo "api$api: GREEN — $tests tests, 0 failed, 0 errors"
+          done
+          if [ "$bad" != "0" ]; then echo "VERDICT: RED"; exit 1; fi
+          echo "VERDICT: GREEN — three devices, tests ran, none failed"

@@ -22,9 +22,15 @@ import java.io.FileOutputStream
  */
 object RxFile {
 
-    /** اسم الملف: «روشتة-<اسم المريض>.pdf»، من غير حروف تكسر اسم الملف. */
-    fun fileName(patientName: String): String {
-        val safe = patientName.trim().ifBlank { "مريض" }.replace(Regex("[\\\\/:*?\"<>|]+"), "")
+    /**
+     * اسم الملف: «روشتة-<تاريخ>-<معرّف>.pdf» — **من غير اسم المريض**.
+     *
+     * كان «روشتة-<اسم المريض>.pdf» في مجلد «My clinic» جوه التنزيلات، وده **برّه صندوق
+     * التطبيق**: أي مدير ملفات، أي وصلة USB، ونسخ جوجل فوتو التلقائي بيشوفوا اسم المريض
+     * (جرد الخصوصية ١/١ ٥:٠٥ ص). المجلد نفسه زي ما هو — الدكتور طلبه.
+     */
+    fun fileName(stamp: String, id: String): String {
+        val safe = (stamp + "-" + id).replace(Regex("[\\\\/:*?\"<>|]+"), "").ifBlank { "روشتة" }
         return "روشتة-$safe.pdf"
     }
 
@@ -35,9 +41,9 @@ object RxFile {
      * بيكتب الـ PDF في «التنزيلات/My clinic». بيرمي استثناء بسبب عربي لو كل الأماكن
      * رفضت — الشاشة بتعرض السبب زي ما هو.
      */
-    fun savePdf(ctx: Context, pdf: ByteArray, patientName: String): Saved {
+    fun savePdf(ctx: Context, pdf: ByteArray, stamp: String, id: String): Saved {
         if (pdf.isEmpty()) throw IllegalStateException("الـ PDF فاضي — مفيش حاجة تتحفظ")
-        val name = fileName(patientName)
+        val name = fileName(stamp, id)
         var lastError: Exception? = null
 
         // ١) التنزيلات عن طريق MediaStore (أندرويد ١٠ وأحدث)

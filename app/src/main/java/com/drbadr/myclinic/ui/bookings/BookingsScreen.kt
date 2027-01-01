@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -56,10 +57,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.drbadr.myclinic.ui.GlassPanel
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.drbadr.myclinic.R
@@ -187,6 +191,8 @@ fun BookingsPage(state: AppState) {
     var cancelFor by remember { mutableStateOf<Booking?>(null) }
     var deleteFor by remember { mutableStateOf<Booking?>(null) }
     var checkoutFor by remember { mutableStateOf<Booking?>(null) }
+    /** حجز بندفع عليه **بعد** ما اتخلص: الدفعة تتعلّق بنفس زيارة الحجز. */
+    var payFor by remember { mutableStateOf<Booking?>(null) }
 
     // «حجز جديد» من الرئيسية: المطلوب الفورم نفسه، مش القايمة. الرئيسية بتحط الطلب
     // في `state.newBooking` وبتفتح الحجوزات، وهنا بيتحوّل لفورم مفتوح ويتصفّر عشان
@@ -439,6 +445,9 @@ fun BookingsPage(state: AppState) {
                 }
             },
             onCheckout = { actionsFor = null; checkoutFor = b },
+            // دفعة تانية على نفس الحجز: بتتسجل على **نفس** الزيارة (`visitIdOf`)،
+            // فبتبان سطر جوه حساب الحجز زي الصفحة. «خلص الحجز» نفسه مابيتفتحش تاني.
+            onPayment = { actionsFor = null; payFor = b },
             onEdit = { actionsFor = null; editing = b; formSession++; formOpen = true },
             onCancel = { actionsFor = null; cancelFor = b },
             onDelete = { actionsFor = null; deleteFor = b }
@@ -475,6 +484,23 @@ fun BookingsPage(state: AppState) {
             onClose = { checkoutFor = null },
             onDone = { text -> checkoutFor = null; afterWrite(text) }
         )
+    }
+
+    payFor?.let { b ->
+        val patient = state.repo.patient(b.patientId)
+        if (patient == null) {
+            payFor = null
+        } else {
+            com.drbadr.myclinic.ui.patients.AddPaymentDialog(
+                repo = state.repo,
+                patient = patient,
+                recordedBy = (state.identity as? com.drbadr.myclinic.core.IdentityState.Ready)?.email ?: "—",
+                onDone = { text -> payFor = null; afterWrite(text) },
+                onClose = { payFor = null },
+                allowed = state.identity.can("accounts"),
+                visitId = com.drbadr.myclinic.core.visitIdOf(b.id)
+            )
+        }
     }
 
     state.refusal?.let { r ->
@@ -611,7 +637,14 @@ private fun BookingRowCard(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (canMoney) Text(
+            if (canMoney && booking.pricePending) Text(
+                "السعر لسه",
+                Modifier.padding(start = 6.dp),
+                style = TextStyle(fontSize = TS.secondary, fontWeight = FontWeight.Bold, color = p.warn),
+                maxLines = 1,
+                softWrap = false
+            )
+            if (canMoney && !booking.pricePending) Text(
                 Fmt.money(booking.price),
                 Modifier.padding(start = 6.dp),
                 style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text),
@@ -648,6 +681,7 @@ private fun BookingActionSheet(
     onClose: () -> Unit,
     onMove: (String, String) -> Unit,
     onCheckout: () -> Unit,
+    onPayment: () -> Unit,
     onEdit: () -> Unit,
     onCancel: () -> Unit,
     onDelete: () -> Unit
@@ -670,6 +704,9 @@ private fun BookingActionSheet(
                     onMove(BookingStatus.IN_CHAIR, "دخل الكرسي")
                 }
                 if (canCheckin && open) SheetItem("خلص" + if (canMoney) " وحساب" else "") { onCheckout() }
+                // دفعة تانية على حجز **اتخلص**: الحجز مالوش «خلص» تاني (سلوك مقصود)،
+                // بس الفلوس اللي اتاخدت بعد كده لازم تتحسب على نفس الزيارة.
+                if (canMoney && booking.status == BookingStatus.DONE) SheetItem("دفعة على الحساب") { onPayment() }
                 if (canBook) SheetItem("تعديل الحجز") { onEdit() }
                 // ملف المريض ورا مفتاح «المرضى»: اختيار المريض للحجز مسموح لكل عضو،
                 // وقراية ملفه لأ. البند بيفضل ظاهر وبيقول السبب (SPEC 3.2).
@@ -870,7 +907,14 @@ internal fun CheckoutDialog(
     // بيغطي سعر الحجز بس كان هيبقى خصم على حاجة مش موجودة.
     val totalDue = round2(maxOf(0.0, price + extraTotal - discount))
     // المدفوع بيبدأ بالإجمالي **بعد** الخصم.
-    var paidText by rememberSaveable { mutableStateOf(if (totalDue > 0) totalDue.toLong().toString() else "") }
+    // الخانة بتفتح **متملّية** بالإجمالي (دوسة واحدة تحصّل الكل)، بس الكتابة فوقها كانت
+    // **بتضيف**: الدكتور كتب ٥٠ على ٥٠٣٠ وطلع ٥٠٣٠ في الخانة، فالكارت قال «له ٥٬٠٠٠»
+    // وهو بيطالب بفلوس (٣٠/١٢، من صورة api30). القيمة بتفضل زي ما هي، والتحديد بس هو
+    // اللي بيتغيّر أول ما الخانة تاخد تركيز — فأول رقم بيمسح اللي قبلُه.
+    var paidField by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(if (totalDue > 0) totalDue.toLong().toString() else ""))
+    }
+    val paidText = paidField.text
     // أول ما الدكتور يكتب في خانة المدفوع بإيده، الخانة مابقتش تتحرك لوحدها. قبل كده
     // القاعدة كانت «لو المدفوع مساوي الإجمالي القديم حرّكه» — وده بيقع مع الكتابة حرف
     // حرف: أول رقم في الخصم بيغيّر الإجمالي، فالسطر اللي بعده مش مساوي القديم،
@@ -885,7 +929,7 @@ internal fun CheckoutDialog(
 
     /** المدفوع بيتحرك مع الإجمالي طول ما الدكتور مامسكش خانته بإيده. */
     fun syncPaid(newTotal: Double) {
-        if (!paidTouched) paidText = if (newTotal > 0) newTotal.toLong().toString() else ""
+        if (!paidTouched) paidField = TextFieldValue(if (newTotal > 0) newTotal.toLong().toString() else "")
     }
 
     /**
@@ -951,6 +995,12 @@ internal fun CheckoutDialog(
             error = "الحجز ده اتخلص قبل كده — الزيارة متسجلة بالفعل"
             return
         }
+        // صفر مخفي مش صفر: الحجز اللي اتكتب من جهاز مساعد سعره لسه مش معروف.
+        // التحصيل بيتوقف لحد ما جهاز الدكتور يكتب السعر — أحسن من زيارة بحساب صفر.
+        if (booking.pricePending && !hideMoney) {
+            error = "السعر لسه مش معروف للحجز ده — الدكتور بيفتح التطبيق فيتحدد، وبعدها تحصّل"
+            return
+        }
         // الميعاد الجاي: بيتقرا ويتأكد قبل ما أي حاجة تتكتب — تاريخ غلط مايسجلش زيارة نصها
         val fuTyped = if (canFu) Fmt.day(fuText) else null
         if (canFu && fuText.isNotBlank() && fuTyped == null) {
@@ -977,7 +1027,7 @@ internal fun CheckoutDialog(
         val at = atOf(booking.date, 12, 0)
         // المعرّف من الحجز نفسه: جهازين بيخلصوا نفس الحجز بيكتبوا **نفس المستند**، مش
         // زيارة تانية. ده اللي بيمنع الزيادة المزدوجة من غير ما نستنى السحابة (SPEC M17).
-        val visitId = "v" + booking.id
+        val visitId = com.drbadr.myclinic.core.visitIdOf(booking.id)
         // سطر الخدمة بياخد سعرها **قبل** الخصم، والخصم بيتسجل على الزيارة لوحده — الكشف
         // بيقرا الاتنين من نفس المستند (`gross − discount`).
         val lines = buildList {
@@ -1069,7 +1119,15 @@ internal fun CheckoutDialog(
         return
     }
 
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // **`decorFitsSystemWindows = false` مش تفصيلة**: التطبيق edge-to-edge، فالشباك
+    // مابيصغّرش لوحده لما الكيبورد يفتح. نافذة الحوار كانت لسه «بتحجز حافات النظام»،
+    // فـ`imePadding` جواها بيرجع صفر — و«حفظ» بيقعد **تحت الكيبورد** على api30.
+    // رن `save-reach` (`52799061700`) على api30: `Assert failed: The component is not
+    // displayed!`؛ وعلى api29 عدّى لأن المسار القديم لسه بيصغّر النافذة.
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
         // شاشة كاملة زجاج زي `EditMoneyDialog`: `Surface` شفاف (بوابة S27 محتاجاه)
         // و`GlassBackdrop` جواه، والمحتوى والأزرار المثبتة زي ما هي بالحرف.
         Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
@@ -1173,13 +1231,78 @@ internal fun CheckoutDialog(
                         style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
                     )
                     Spacer(Modifier.height(10.dp))
+                    // **الحساب قدامه وهو واقف، والرقم اللي بيطالب بيه هو البطل** (طلبه
+                    // ٣٠/١٢ ١٧:٥٥: «أقدر أعرف عليه فلوس كام عشان أطالبه وأحاسبه، وتتكتب
+                    // بخط واضح»). الرقم الكبير = الإجمالي بعد كده، وتحته «عليه من قبل»،
+                    // والباقي (سعر/خصم/مطلوب/مدفوع) سطور صغيرة تحته.
+                    if (canMoney) {
+                        val before = money.balance(booking.patientId)
+                        val paidNow = round2(amountOf(paidText))
+                        val after = com.drbadr.myclinic.core.balanceAfter(before, totalDue, paidNow)
+                        // **زجاج زي باقي الحوار، مش بلوك فاقع** (طلبه ٣٠/١٢ ١٩:١٠: «تكون
+                        // زجاجية زي الباقي وشكلها كويس»). نفس `GlassPanel` اللي بيتبني
+                        // عليه كل لوح في التطبيق: تدرّج من لون السطح وحد شعري — صفر لون
+                        // جديد، والأرقام زي ما هي.
+                        GlassPanel(
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            shape = RoundedCornerShape(22.dp)
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                Text(
+                                    "الإجمالي عليه بعد كده",
+                                    style = TextStyle(fontSize = TS.secondary, color = p.muted)
+                                )
+                                Text(
+                                    money.owed(after),
+                                    style = TextStyle(
+                                        fontSize = 28.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (after > 0) p.danger else p.ok
+                                    ),
+                                    modifier = Modifier.testTag("checkout_after")
+                                )
+                                Text(
+                                    "عليه من قبل: " + money.owed(before),
+                                    style = TextStyle(
+                                        fontSize = TS.hero,
+                                        fontWeight = FontWeight.Bold,
+                                        color = p.text
+                                    ),
+                                    modifier = Modifier.testTag("checkout_before")
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                listOf(
+                                    "السعر" to Fmt.money(round2(price + extraTotal)),
+                                    "الخصم" to Fmt.money(discount),
+                                    "المطلوب" to Fmt.money(totalDue),
+                                    "المدفوع" to Fmt.money(paidNow)
+                                ).forEach { (label, value) ->
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(vertical = 1.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(label, style = TextStyle(fontSize = TS.meta, color = p.muted))
+                                        Text(value, style = TextStyle(fontSize = TS.meta, color = p.text))
+                                    }
+                                }
+                            }
+                        }
+                    }
                     Text("المبلغ المدفوع", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
                     OutlinedTextField(
-                        value = paidText,
-                        onValueChange = { paidText = it; paidTouched = true; error = null },
+                        value = paidField,
+                        onValueChange = { paidField = it; paidTouched = true; error = null },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth().testTag("checkout_paid")
+                        modifier = Modifier.fillMaxWidth()
+                            .onFocusChanged { st ->
+                                // تركيز على خانة متملّية = النص كله متحدد، فالكتابة تستبدل.
+                                // ولو الدكتور مسحها، `paidTouched` خلاها مابترجعش تتملّى.
+                                if (st.isFocused && !paidTouched && paidField.text.isNotEmpty()) {
+                                    paidField = paidField.copy(selection = TextRange(0, paidField.text.length))
+                                }
+                            }
+                            .testTag("checkout_paid")
                     )
                     Spacer(Modifier.height(8.dp))
                     Text("طريقة الدفع", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))

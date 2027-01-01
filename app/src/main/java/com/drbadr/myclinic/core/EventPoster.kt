@@ -37,6 +37,18 @@ object EventPoster {
                     price = money(doc.get("price"))
                 )
                 NotificationCenter.event(ctx, NotifyText.KIND_BOOKING, by, details, "bookings")
+                alertWorker(
+                    AlertText.booking(
+                        name = name,
+                        service = text(doc, "serviceName"),
+                        price = num(doc, "price"),
+                        discount = num(doc, "discount"),
+                        time = text(doc, "time"),
+                        date = text(doc, "date"),
+                        by = by
+                    ),
+                    collection, doc.id
+                )
             }
             "payments" -> {
                 // **اللي سجّل الدفعة مابيتنبّهش على دفعة نفسه.** قبل كده مفيش أي مقارنة
@@ -59,6 +71,16 @@ object EventPoster {
                     by = by
                 )
                 NotificationCenter.event(ctx, NotifyText.KIND_PAYMENT, by, details, "accounts")
+                alertWorker(
+                    AlertText.payment(
+                        name = name,
+                        amount = num(doc, "amount"),
+                        method = text(doc, "method"),
+                        date = text(doc, "date"),
+                        by = by
+                    ),
+                    collection, doc.id
+                )
             }
             // ملف مريض اتعدّل أو اتعمل: **للمدير بس**. اسم اللي في الإشعار هو اسم
             // المساعد اللي عدّل، مش اسم المريض — نص الإشعار ممنوع يشيل اسم مريض
@@ -77,6 +99,22 @@ object EventPoster {
      * أو من المزامنة) مابتكرّرش الإشعار — [EventLog] بيمنعها قبل كده، والمفتاح
      * الثابت بيمنع الشريط إنه يمتلي لو اتعاد.
      */
+    /**
+     * نفس نص الإشعار المحلي (من [NotifyText]، مصدر واحد) بيتحول لتنبيه لحظي على
+     * الـWorker. الفشل مالوش أي أثر على الحفظ: [WorkerPost] بتعمل `launch` وبترجع،
+     * ولو فشلت بتروح للسكريبت زي الأول.
+     */
+    private fun alertWorker(text: String, collection: String, id: String) {
+        if (text.isBlank()) return
+        WorkerPost.post(text, collection, id)
+    }
+
+    /** رقم من المستند — غير صالح أو مش موجود = `null` (مش صفر). */
+    private fun num(doc: DocumentSnapshot, key: String): Double? {
+        val v = (doc.get(key) as? Number)?.toDouble() ?: return null
+        return if (v.isFinite()) v else null
+    }
+
     private suspend fun discountAdded(ctx: Context, doc: DocumentSnapshot) {
         // الخصم اللي سجّله هو بنفسه مابيتقالوش على نفسه، واللي مالوش `updatedBy`
         // (الصفحة مابتكتبهوش) مابنخمّنش صاحبه — فمفيش إشعار بدل إشعار غلط.
@@ -98,6 +136,10 @@ object EventPoster {
             body,
             "accounts",
             listOf(title to amount)
+        )
+        alertWorker(
+            AlertText.discount(name, num(doc, "amount"), text(doc, "date")),
+            "discounts", doc.id
         )
     }
 
@@ -127,6 +169,10 @@ object EventPoster {
             "patients",
             listOf(line to ("سجّله: " + by).trim())
         )
+        alertWorker(
+            if (fresh) AlertText.patientNew(name) else AlertText.patientEdit(name),
+            "patients", doc.id
+        )
     }
 
     /**
@@ -137,11 +183,17 @@ object EventPoster {
     private suspend fun userName(ctx: Context, uid: String): String {
         if (uid.isBlank() || !Cloud.isReady()) return ""
         names[uid]?.let { return it }
+        // **مفيش قراءة لمستند حد تاني** (القواعد الجديدة ١/١ ٦:٠٢ ص: قراءة `users`
+        // للأدمن أو صاحب المستند بس). قبل كده كان بيقرا مستند الدكتور عشان اسمه،
+        // فالمساعد كان بياخد permission-denied. الاسم بيجي من الجلسة لو ده أنا،
+        // وبيسيب فاضي لو حد تاني — إشعار من غير اسم أحسن من إشعار مرفوض.
         return try {
-            val n = Cloud.db().document(Cloud.CLINIC_PATH).collection("users").document(uid)
-                .get().await().getString("name").orEmpty()
-            if (n.isNotBlank()) names[uid] = n
-            n
+            val mine = Cloud.auth().currentUser
+            if (mine != null && mine.uid == uid) {
+                val n = (mine.displayName ?: "").trim()
+                if (n.isNotBlank()) { names[uid] = n; return n }
+            }
+            ""
         } catch (e: Exception) {
             ""
         }

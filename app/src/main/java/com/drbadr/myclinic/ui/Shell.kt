@@ -617,7 +617,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                     // أي شاشة. الزرار بيفضل (بيفتح الحسابات وبقول السبب)،
                                     // والرقم بس هو اللي بيتقفل.
                                     HeadAction.WALLET -> if (state.identity.canSeeMoney() && todayMoney > 0L)
-                                        Money.textOf(todayMoney).substringBefore(" ") else null
+                                        badgeMoney(todayMoney) else null
                                     else -> null
                                 }
                                 if (badge != null) {
@@ -690,6 +690,23 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
 }
 
 /**
+ * رقم الشارة، مختصر لما يكبر.
+ *
+ * الشارة في الهيدر عرضها محدود (جنب أيقونة ٢٠dp)، و«1,000,000» عند 7 خانات طلعت
+ * **بره الشاشة** ومقطوعة: قياس تشغيل 52649416937 على إطار bidi-money-f1.0 —
+ * index 8 at x=5.0 بعد 63.0، والنص مقصوص عند حرف الشاشة الشمال.
+ * الرقم الكامل لسه في كارت «تحصيل النهاردة» (1,000,000 ج.م على سطر واحد) وفي
+ * شاشة الحسابات، فالشارة بتقول المقدار: 1M / 1.2M / 999,999.
+ */
+internal fun badgeMoney(pounds: Long): String {
+    if (pounds < 1_000_000L) return Money.textOf(pounds).substringBefore(" ")
+    val tenths = (pounds + 50_000L) / 100_000L
+    val whole = tenths / 10L
+    val frac = tenths % 10L
+    return if (frac == 0L) whole.toString() + "M" else whole.toString() + "." + frac + "M"
+}
+
+/**
  * شارة رقم صغيرة في ركن الأيقونة (الجرس/المحفظة).
  *
  * **الرقم بيتقاس قبل ما يتعرض.** مقاسه 9sp، ولو النص مش داخل في عرض الأيقونة
@@ -697,6 +714,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
  * بترجع نقطة 7dp زي الأول. رقم مقصوص بالنقط أو رقم طالع بره الأيقونة أسوأ من نقطة:
  * الأول بيوعد برقم مش مقروء، والتاني بيتداخل مع الأيقونة اللي جنبه.
  */
+
 @Composable
 private fun NumberBadge(
     text: String,
@@ -985,7 +1003,19 @@ fun ClinicBottomBar(
                                 // في الوضع المصغّر العمود أوسع من الكلمة بـ2×edge، والنص
                                 // مسقوف على عرض كلمته فبيتوسّط والهامش بيطلع من الناحيتين
                                 // (شرحه عند `edge`).
-                                modifier = if (degraded) Modifier.widthIn(max = activeW) else Modifier,
+                                // **القصّ على عرض العمود نفسه، مش على عرض التاب النشط.**
+                                // كان `widthIn(max = activeW)` للخمسة: التسمية الغير نشطة
+                                // كانت بتتقص على عرض كلمة التاب النشط. عند 2.0 «الحجوزات»
+                                // (بتاخد ٥٩dp) جنب «الرئيسية» النشطة (٥٩dp) بتطلع «الحجو...»
+                                // لما العمود أضيق من كلمتها، والقياس في تشغيل 52649416937:
+                                // paragraph=118x49 box=118x49 node=118x49 ellipsized=true.
+                                // النشط بس هو اللي بيتقصّ على `activeW` (هامش الحرفين ليه)،
+                                // والباقي على عموده `widths[i]` = restW.
+                                modifier = when {
+                                    !degraded -> Modifier
+                                    i == activeIdx -> Modifier.widthIn(max = activeW)
+                                    else -> Modifier.widthIn(max = widths[i])
+                                },
                                 style = TextStyle(
                                     // 11sp بدل 10.2: القراية على 3.7:1 كانت متعبة في
                                     // آخر الشيفت. (TextUnit + TextUnit مالهاش جمع،
@@ -1180,10 +1210,17 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
             }
         }
         // **«اقفل الآن» و«خروج» رجعوا** (٢٩/١٢): الدكتور طلبهم بنفس الصورة القديمة
-        // بعد ما كان طلب شيلهم (٢٨/١٢ ٢٣:٢٤). نفس الصفين بالحرف اللي كانوا هنا:
-        // القفل بيقفل ويودّي الرئيسية، والخروج بيسجّل خروج ويودّي الرئيسية.
+        // بعد ما كان طلب شيلهم (٢٨/١٢ ٢٣:٢٤).
+        //
+        // **القفل بيرجع للشاشة اللي هو واقف عليها، مش للرئيسية.** السطر القديم كان
+        // `lockNow(); onPick(Route.Home)`، و`open(Home)` والتطبيق مقفول بيحط
+        // `pendingAfterUnlock = Home` فوق الشاشة اللي `lockNow` حفظها للتو — فاللي
+        // بيفتح بيلاقي الرئيسية مهما كان واقف فين. اتقاس على api35-pixel7
+        // (لينز ٥٣٠٢٥٧٣٧٨٩٤، C28): القفل من تاب «المرضى» وبعد الفتح الرئيسية.
+        // `onPick(state.route)` بيقفل الدرج بس — نفس المسار، فالحفظ بيفضل صح.
+        // «خروج» بيفضل يودّي الرئيسية: الحساب بيتغيّر، مفيش شاشة قديمة ترجع.
         Row(
-            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
+            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick(state.route) }.padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -1198,5 +1235,45 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
             LineIcon(R.drawable.ic_logout, 23, p.danger)
             Text("خروج", style = TextStyle(fontSize = TS.drawerItem, color = p.danger))
         }
+        // رمز التحميل — تحت «خروج» مباشرة (طلبه ٣٠/١٢). أيقونة بس، بنفس مقاس أيقونات
+        // القايمة، في مربّع بحواف مدوّرة. محتاجة صلاحية «إظهار رمز التحميل»، فالمساعد
+        // اللي المفتاح مقفول عنده مايشوفهاش خالص.
+        if (allowed("qr")) {
+            Row(
+                Modifier.fillMaxWidth().clickable { onPick(Route.QrDownload) }
+                    .padding(horizontal = 14.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                QrGlyph(23, p.text)
+                Text("رمز التحميل", style = TextStyle(fontSize = TS.drawerItem, color = p.text))
+            }
+        }
+    }
+}
+
+/**
+ * أيقونة رمز التحميل في الدرج: مربّع بحواف مدوّرة جواه مربّعات QR — مرسومة، مش
+ * صورة، فمفيش ملف جديد في الـres ومابتفقدش حدّتها على أي مقاس.
+ */
+@Composable
+private fun QrGlyph(side: Int, tint: androidx.compose.ui.graphics.Color) {
+    val d = side.dp
+    androidx.compose.foundation.Canvas(Modifier.size(d)) {
+        val s = size.minDimension
+        val u = s / 9f
+        drawRoundRect(
+            color = tint,
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(u * 2f, u * 2f),
+            size = size,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = u)
+        )
+        // التلات مربّعات بتاعة التحديد + مربّع صغير: شكل رمز QR من بعيد.
+        fun cell(r: Int, c: Int) = drawRect(
+            color = tint,
+            topLeft = androidx.compose.ui.geometry.Offset(u * (1.6f + c * 1.8f), u * (1.6f + r * 1.8f)),
+            size = androidx.compose.ui.geometry.Size(u * 1.5f, u * 1.5f)
+        )
+        cell(0, 0); cell(0, 2); cell(2, 0); cell(1, 1); cell(2, 2)
     }
 }

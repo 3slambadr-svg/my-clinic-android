@@ -1,0 +1,114 @@
+name: cycle-run
+
+# نصف السايكل التاني: نسطّب **٤٩٩** على api30، والتطبيق نفسه ينزّل **٥٠٠** من المسار
+# التجريبي، ويعدّي المثبّت، وبعدها نفتحه تاني ونتأكد إن الحوار مارجعش. الأرقام من
+# `dumpsys package` — من النظام، مش من التطبيق.
+on:
+  push:
+    branches: [ 'cycle/run*' ]
+  workflow_dispatch:
+
+jobs:
+  cycle:
+    # **تلات أجهزة في نفس الوقت** (طلب الدكتور ٢٢:٠١: «شغّله على روبوتين مع بعض، لو واحد
+    # غلط التاني يبقى عارفين الغلط فين»). نفس الكوميت، نفس المسار التجريبي، نفس السكربت.
+    # ٢ أخضر و١ أحمر = العيب في بيئة/سكربت الإصدار اللي فشل. التلاتة أحمر في نفس الخطوة =
+    # عيب في التطبيق. `fail-fast: false` عشان فشل واحد مايقفلش الباقي.
+    name: old 499 → new 500 on api${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 30, 33]
+    concurrency:
+      group: cycle-${{ github.ref }}-${{ matrix.api }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Sign with the one real key
+        env:
+          KS_B64: ${{ secrets.MYCLINIC_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.MYCLINIC_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.MYCLINIC_KEY_ALIAS }}
+          KS_KEYPASS: ${{ secrets.MYCLINIC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KS_B64:-}" ]; then
+            echo "::error::مفيش مفتاح توقيع في الأسرار."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/clinic-release.jks"
+          {
+            echo "MYCLINIC_KEYSTORE=$RUNNER_TEMP/clinic-release.jks"
+            echo "MYCLINIC_KEYSTORE_PASSWORD=$KS_PASS"
+            echo "MYCLINIC_KEY_ALIAS=$KS_ALIAS"
+            echo "MYCLINIC_KEY_PASSWORD=$KS_KEYPASS"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the clinic APK with versionCode 499
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleClinic --no-daemon \
+            -Pvcode=499 \
+            -PupdateManifest=https://3slambadr-svg.github.io/clinic-app/download/test/app-version.json \
+            > /tmp/build499.log 2>&1 || { tail -n 60 /tmp/build499.log; exit 1; }
+          cp "$(ls app/build/outputs/apk/clinic/*.apk | head -1)" /tmp/clinic-499.apk
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT" dump badging /tmp/clinic-499.apk | head -1
+
+      - name: Say what the test origin serves right now
+        run: |
+          curl -sS https://3slambadr-svg.github.io/clinic-app/download/test/app-version.json || \
+            { echo "::error::مفيش ملف تجريبي منشور على download/test/"; exit 1; }
+
+      - name: Boot api30 and walk the whole cycle
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            PKG=com.drbadr.myclinic.clinic bash gate/update_probe.sh /tmp/clinic-499.apk 500 /tmp/cycle
+            RC=$?
+            ls -l /tmp/cycle || true
+            exit $RC
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cycle-shots-api${{ matrix.api }}-${{ github.sha }}
+          path: /tmp/cycle
+          if-no-files-found: warn
+          retention-days: 14

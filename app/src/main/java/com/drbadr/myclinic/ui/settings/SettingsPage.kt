@@ -3,7 +3,10 @@ package com.drbadr.myclinic.ui.settings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,6 +40,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -49,12 +54,14 @@ import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Diag
+import com.drbadr.myclinic.core.DownloadLink
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.ui.BioMode
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Outbox
+import com.drbadr.myclinic.core.QrCode
 import com.drbadr.myclinic.core.Presence
 import com.drbadr.myclinic.core.PresenceText
 import com.drbadr.myclinic.core.Role
@@ -191,6 +198,13 @@ fun SettingsPage(state: AppState) {
         // ---------- 11) سجل الأخطاء ----------
         DiagnosticsCard(state, ctx, say)
 
+        // ---------- 11ب) رمز التحميل: **اتشال من هنا** ----------
+        // الدكتور ٣٠/١٢ 12:12: «الكيو ار في الاعدادات مرتين مش مره وحده شيل وحده منهم».
+        // كان بيتنده مرتين: هنا، وتاني في آخر الصفحة تحت «منطقة خطر». فضل اللي في
+        // الآخر زي ما طلب، واللي هنا اتشال من الجذر — مش مخفي ورا شرط.
+        // (كارت تالت موجود في صفحة «رمز التحميل» اللي بتفتح من الدرج — دي شاشة تانية
+        // مش الإعدادات، ومطلوبة.)
+
         // ---------- 12) الإصدار ----------
         // سطر الإصدار كان **بعد** «منطقة خطر»، فالقسم ده ماكانش آخر حاجة في الشاشة.
         // قراره ٢٧/١٢: «منطقة خطر آخر حاجة ومفيش بعدها حاجة» — فالسطر طلع فوقها.
@@ -208,6 +222,10 @@ fun SettingsPage(state: AppState) {
 
         // ---------- 14) منطقة خطر (مدير) — آخر كارت، مفيش بعده حاجة ----------
         if (isAdmin) DangerCard(state, ctx, say)
+
+        // ---------- 14) رمز التحميل — آخر الإعدادات، تحت «منطقة خطر» (طلبه ٣٠/١٢) ----------
+        // محتاج صلاحية «إظهار رمز التحميل»: الدكتور دايماً، والمساعد لما الدكتور يفتحها له.
+        if (state.identity.can("qr")) QrCard(ctx, say)
     }
 }
 
@@ -966,4 +984,75 @@ private fun DangerCard(state: AppState, ctx: Context, say: (String) -> Unit) {
         },
         dismissButton = { TextButton(onClick = { step = 0 }) { Text("إلغاء") } }
     )
+}
+
+/**
+ * رمز QR للتحميل — طلب الدكتور ٣٠/١٢.
+ *
+ * الرمز بيتولّد من [DownloadLink.URL] جوه التطبيق (أوفلاين)، واللينك بيتفتح في
+ * **المتصفح** مش جوه التطبيق: `ACTION_VIEW` بـ`CATEGORY_BROWSABLE`، فالتنزيل
+ * بيشتغل زي أي لينك في المتصفح.
+ */
+@Composable
+fun QrCard(ctx: Context, say: (String) -> Unit) {
+    val p = LocalPalette.current
+    // مرة واحدة لكل شاشة: التوليد حساب مش رسم.
+    val matrix = remember { QrCode.encode(DownloadLink.URL) }
+
+    fun openInBrowser() {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(DownloadLink.URL))
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            ctx.startActivity(intent)
+        } catch (e: Exception) {
+            say("مفيش متصفح على الجهاز")
+        }
+    }
+
+    SettingsCard {
+        SectionTitle("نسخة التطبيق")
+        CardBody(DownloadLink.CAPTION)
+        Spacer(Modifier.height(8.dp))
+        // خلفية بيضا والرمز أسود: الماسح بيقرا التباين ده، ومش بيتغيّر مع الوضع الليلي.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(p.qrPaper)
+                .padding(12.dp)
+                .clickable { openInBrowser() },
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(Modifier.size(220.dp)) {
+                val n = matrix.size
+                val cell = size.minDimension / n
+                drawRect(p.qrPaper, size = size)
+                for (r in 0 until n) for (c in 0 until n) {
+                    if (matrix[r][c]) {
+                        drawRect(
+                            color = p.qrInk,
+                            topLeft = Offset(c * cell, r * cell),
+                            size = Size(cell + 0.5f, cell + 0.5f)
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        CardBody("الإصدار " + BuildConfig.VERSION_NAME)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GhostBtn("انسخ اللينك") {
+                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                cm?.setPrimaryClip(ClipData.newPlainText("لينك التحميل", DownloadLink.URL))
+                say("اتنسخ اللينك")
+            }
+            GhostBtn("افتح صفحة التحميل") { openInBrowser() }
+        }
+        Text(
+            DownloadLink.URL,
+            style = TextStyle(fontSize = TS.secondary, color = p.muted),
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+        )
+    }
 }

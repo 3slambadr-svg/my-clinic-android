@@ -1,0 +1,97 @@
+name: update-proof
+
+# إثبات التحديث من جوّه التطبيق على الأجهزة اللي الدكتور وأصحابه عليها:
+# Android 11 (api30) و12 (api31) و13 (api33). مش api35 — ده مش تليفونه.
+#
+# التست بيدّي `currentVersionCode = 1`، فلو الحوار ظهر يبقى التطبيق قرا الملف المنشور
+# وقارن فعلًا، ولو الزرار اتحوّل من «تحميل» لـ«تثبيت» يبقى الـ14 ميجا نزلوا والـmd5 طابق.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ 'ckupd/**' ]
+
+jobs:
+  proof:
+    name: update · api${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # api30 بس: الصورة والحوار اتحققوا خلاص على 30 و31 (رن 52807389631،
+        # Tests 2/2، 0 failed). الرن ده للصورة على تليفون الدكتور.
+        api: [30]
+        include:
+          - api: 30
+            profile: pixel_4
+          - api: 30
+            profile: pixel_4
+    concurrency:
+      group: update-proof-${{ github.ref }}-${{ matrix.api }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Say what is published right now
+        run: |
+          curl -s https://3slambadr-svg.github.io/clinic-app/download/app-version.json | head -10
+
+      - name: Boot the emulator and prove the update
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            # كود الخروج بيتقرا من جريدل نفسه: `| tail` لوحده كان بيبلع الفشل ويخلي
+            # الرن يبان أخضر وهو فاشل (شوف رن 52807189815).
+            # `|| RC=$?` مش `RC=$?` بعد السطر: الـrunner بيشغّل السكربت بـ-e،
+            # فجريدل الفاشل كان بيقتل السكربت قبل ما نطبع اللوج (رن 52809916031).
+            RC=0
+            gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.UpdateDialogTest > /tmp/upd-gradle.log 2>&1 || RC=$?
+            tail -n 80 /tmp/upd-gradle.log
+            # `adb ... run-as pkg sh -c 'cd files && tar ...'`: adb بيوصل الأمر للشيل على
+            # الجهاز من غير علامات التنصيص، فـ`&&` بتتنفّذ بره `-c` والـtar بيرجع فاضي —
+            # ده سبب «no frames on the device» في رن 52812694014 والتست كان أخضر.
+            mkdir -p /tmp/upd-shots
+            adb exec-out run-as com.drbadr.myclinic.demo tar -cf - files/update-shots > /tmp/upd.tar || true
+            tar -xf /tmp/upd.tar -C /tmp/upd-shots --strip-components=1 2>/dev/null || echo "no frames on the device"
+            ls -l /tmp/upd-shots || true
+            test -s /tmp/upd-shots/update-dialog.png || echo "THE DIALOG FRAME IS MISSING"
+            exit $RC
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-shots-${{ matrix.api }}-${{ github.sha }}
+          path: /tmp/upd-shots
+          if-no-files-found: warn
+          retention-days: 14

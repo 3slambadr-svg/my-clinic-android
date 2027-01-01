@@ -206,7 +206,12 @@ fun OrphanSupplyRow(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun StoreMoneyBlock(opening: Double, paid: Double, left: Double) {
+fun StoreMoneyBlock(t: com.drbadr.myclinic.core.StoreTotals) {
+    val carried = t.carried
+    val paid = t.paid
+    val left = t.left
+    val today = t.today
+    val total = t.total
     // **قياس على 768px/خط 2.0 (StoreMoneyWrapTest، صندوق 330dp):** الخلية لما تاخد
     // تلت الصندوق (200px) الرقم «1,200.00» محتاج 213px و«دفعت زيادة» 236px — يعني
     // `weight(1f)` مش كفاية، الرقم بيتقصّ. بعرض الصندوق كامل (660px) كل نص بيدخل
@@ -221,7 +226,9 @@ fun StoreMoneyBlock(opening: Double, paid: Double, left: Double) {
             Modifier.fillMaxWidth().padding(top = 6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            StoreMoneyCell("كان عليا", Fmt.money(opening), null, Modifier.fillMaxWidth())
+            StoreMoneyCell("كان عليا", Fmt.money(carried), null, Modifier.fillMaxWidth())
+            StoreMoneyCell("مصروف اليوم", Fmt.money(today), null, Modifier.fillMaxWidth())
+            StoreMoneyCell("الإجمالي", Fmt.money(total), null, Modifier.fillMaxWidth())
             StoreMoneyCell("دفعت", Fmt.money(paid), null, Modifier.fillMaxWidth())
             StoreLeftCell(left, Modifier.fillMaxWidth())
         }
@@ -231,7 +238,9 @@ fun StoreMoneyBlock(opening: Double, paid: Double, left: Double) {
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            StoreMoneyCell("كان عليا", Fmt.money(opening), null)
+            StoreMoneyCell("كان عليا", Fmt.money(carried), null)
+            StoreMoneyCell("مصروف اليوم", Fmt.money(today), null)
+            StoreMoneyCell("الإجمالي", Fmt.money(total), null)
             StoreMoneyCell("دفعت", Fmt.money(paid), null)
             StoreLeftCell(left)
         }

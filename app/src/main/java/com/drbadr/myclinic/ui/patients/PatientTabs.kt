@@ -94,7 +94,12 @@ fun PatientTabs(
         // شرايط التابات بعرض كلامها وبتتزحلق أفقيًا: الوزن الثابت كان بيقص
         // «المدفوعات» و«الخصومات» من أول حرف.
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberKeptScroll("patienttabs:1")),
+            // المفتاح بالمريض: تابات مريض تاني كانت بتفتح على نفس مكان التمرير الأفقي.
+            Modifier.fillMaxWidth().horizontalScroll(
+                rememberKeptScroll(
+                    com.drbadr.myclinic.ui.ScrollMemory.keyFor("patienttabs:1", patient.id)
+                )
+            ),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             // العدّاد على تاب مقفول بيقول «—» مش «0»: الصفر معناه «مفيش»، والشرطة

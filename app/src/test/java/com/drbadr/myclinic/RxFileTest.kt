@@ -7,6 +7,7 @@ import com.drbadr.myclinic.ui.RxFile
 import com.drbadr.myclinic.ui.RxPdf
 import com.drbadr.myclinic.ui.RxPaper
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -34,12 +35,17 @@ class RxFileTest {
     private val ctx: Context get() = RuntimeEnvironment.getApplication()
 
     @Test
-    fun theFileNameIsThePatientNameAndNothingThatBreaksAPath() {
-        assertEquals("روشتة-أحمد محمود.pdf", RxFile.fileName("أحمد محمود"))
-        assertEquals("روشتة-مريض.pdf", RxFile.fileName("   "))
-        assertEquals("روشتة-أحمد محمود.pdf", RxFile.fileName("أحمد/محمود".replace("/", " ")))
+    fun theFileNameIsTheStampAndTheIdAndNeverThePatientName() {
+        // القاعدة اتغيّرت (جرد الخصوصية ١/١ ٥:٠٥ ص): الاسم بقى «روشتة-<التاريخ>-<المعرّف>.pdf»
+        // من غير اسم المريض، لأن مجلد التنزيلات برّه صندوق التطبيق وأي مدير ملفات بيشوفه.
+        assertEquals("روشتة-20270101-1200-rx-1.pdf", RxFile.fileName("20270101-1200", "rx-1"))
         // الحروف اللي تكسر اسم ملف بتتشال
-        assertEquals("روشتة-ابودرة.pdf", RxFile.fileName("ابو" + "\\" + "درة"))
+        assertEquals("روشتة-20270101-ab.pdf", RxFile.fileName("2027/01/01", "a:b"))
+        assertEquals("روشتة-20270101-rx9.pdf", RxFile.fileName("2027/01/01", "rx9"))
+        // الاسم مافيهوش أي حرف من اسم المريض حتى لو المعرّف فاضي
+        val n = RxFile.fileName("20270101-1200", "rx-77")
+        assertFalse(n.contains("أحمد"))
+        assertTrue(n.endsWith(".pdf"))
     }
 
     @Test
@@ -73,8 +79,11 @@ class RxFileTest {
             notes = ""
         )
         val pdf = RxPdf.pdfFor(ctx, rx, age = null, notes = "")
-        val saved = RxFile.savePdf(ctx, pdf, rx.patientName)
-        assertEquals("روشتة-أحمد محمود.pdf", saved.name)
+        val saved = RxFile.savePdf(ctx, pdf, stamp = "2026-12-24", id = "ab12cd34")
+        // **اسم المريض مش في اسم الملف** (جرد الخصوصية ١/١ ٥:٠٥ ص): المجلد عام
+        // (التنزيلات/My clinic)، فأي اسم مريض فيه بيتشير مع الملف.
+        assertEquals("روشتة-2026-12-24-ab12cd34.pdf", saved.name)
+        assertTrue("اسم المريض داخل في اسم الملف", !saved.name.contains("أحمد"))
         assertTrue("مكان الحفظ مش متحدد: '${saved.where}'", saved.where.isNotBlank())
 
         // الملف لازم يكون موجود على القرص بالبايت اللي جواه — مش رد بس
@@ -90,7 +99,7 @@ class RxFileTest {
     @Test
     fun anEmptyPdfIsRefusedWithAReason() {
         try {
-            RxFile.savePdf(ctx, ByteArray(0), "أحمد")
+            RxFile.savePdf(ctx, ByteArray(0), stamp = "2026-12-24", id = "ab12cd34")
             fail("ملف فاضي اتحفظ — الدكتور هيدوّر على ملف مش موجود")
         } catch (e: IllegalStateException) {
             assertTrue("الرسالة مش بتقول السبب: ${e.message}", e.message!!.contains("فاضي"))

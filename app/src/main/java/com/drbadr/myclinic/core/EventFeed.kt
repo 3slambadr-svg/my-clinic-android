@@ -180,6 +180,9 @@ object EventFeed {
         start(ctx, uid)
     }
 
+    /** المستمعين شغالين دلوقتي؟ (بيسأل `SyncWorker`: الجولة مالهاش لازمة وهم شغالين.) */
+    fun isLive(): Boolean = running
+
     fun stop() {
         for (r in registrations) r.remove()
         registrations.clear()

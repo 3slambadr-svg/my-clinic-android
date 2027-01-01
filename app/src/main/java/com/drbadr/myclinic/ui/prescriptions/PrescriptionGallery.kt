@@ -18,13 +18,14 @@ import java.io.FileOutputStream
  */
 object RxGallery {
 
-    fun fileName(patientName: String, index: Int, total: Int): String {
-        val safe = patientName.trim().ifBlank { "مريض" }.replace(Regex("[\\\\/:*?\"<>|]+"), "")
+    /** نفس قاعدة الـPDF: التاريخ والمعرّف، مش اسم المريض (مجلد عام برّه صندوق التطبيق). */
+    fun fileName(stamp: String, id: String, index: Int, total: Int): String {
+        val safe = (stamp + "-" + id).replace(Regex("[\\\\/:*?\"<>|]+"), "").ifBlank { "روشتة" }
         return if (total <= 1) "روشتة-$safe.jpg" else "روشتة-$safe-${index + 1}.jpg"
     }
 
     /** بيرجع أسماء الملفات اللي اتحفظت. أي فشل بيطلع برسالة عربي فيها السبب الحقيقي. */
-    fun save(ctx: Context, pages: List<Bitmap>, patientName: String): List<String> {
+    fun save(ctx: Context, pages: List<Bitmap>, stamp: String, id: String): List<String> {
         if (pages.isEmpty()) throw IllegalStateException("مفيش ورق اترسم")
         val saved = mutableListOf<String>()
         // اللي اتحفظ فعلاً: لو ورقة وقعت في النص، اللي قبلها بيتشال — روشتة ناقصة
@@ -33,7 +34,7 @@ object RxGallery {
         val writtenFiles = mutableListOf<File>()
         try {
         pages.forEachIndexed { i, bmp ->
-            val name = fileName(patientName, i, pages.size)
+            val name = fileName(stamp, id, i, pages.size)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, name)

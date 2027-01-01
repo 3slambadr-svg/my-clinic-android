@@ -34,9 +34,30 @@ fun checkoutWrite(
     if (hideMoney) return CheckoutWrite(0.0, 0.0, 0.0, 0.0)
     val p = if (price > 0.0) price else 0.0
     val d = if (discount > 0.0) discount else 0.0
-    val gross = if (serviceGross > 0.0) serviceGross else p + d
+    // **الفرق بين `p` و`p + d` هو اللي كان بيبلع الخصم.**
+    //
+    // `p` هو الصافي اللي في خانة السعر. لو مفيش سعر خالص (`p = 0`) — زي حجز متابعة
+    // ماسعّرهاش حد — كانت `p + d` بتخلي الإجمالي = الخصم، فالخصم كله يدخل «خصم زيارة»
+    // على زيارة قيمتها صفر، ومايفضلش حاجة تخصمها: المريض بيدفع والخصم مايبانش.
+    // الدكتور ٣٠/١٢: «حطيت الفلوس اللي دفعها، وعملت له خصم ١٠٠ — اللي حطيتهم انحسبوا،
+    // بس الخصم ما اتحسبش». الإجمالي الحقيقي هو اللي في الخانة؛ صفر = مفيش خدمة تتسعّر،
+    // والخصم كله بيبقى على الحساب (`accountDiscount`).
+    val gross = if (serviceGross > 0.0) serviceGross else p
     val visitDiscount = if (d > gross) gross else d
     val net = if (p > 0.0) p else if (gross > d) gross - d else 0.0
     val excess = if (d > gross) d - gross else 0.0
     return CheckoutWrite(gross, visitDiscount, net, excess)
 }
+
+/**
+ * رصيد المريض **بعد** ما الحجز ده يتخلص: اللي عليه قبل + المطلوب − المدفوع.
+ *
+ * الدكتور ٣٠/١٢: «لازم يبقى في حاجة تعرفك هو عليه كم، وادفع كم، والخصم بكم، وكله
+ * بيتحسب». الشاشة كانت بتعرض سعر الحجز والمدفوع بس — والرصيد القديم كان مخفي،
+ * فكان بيفتح ملف المريض عشان يعرف.
+ *
+ * الدالة في `core` عشان تتفحص من غير شاشة: ٥٠٠ عليه + خدمة ٢٠٠ − خصم ١٠٠ − دفع ١٠٠
+ * = ٥٠٠ لسه عليه.
+ */
+fun balanceAfter(before: Long, charge: Double, paid: Double): Long =
+    before + piasters(charge) - piasters(paid)

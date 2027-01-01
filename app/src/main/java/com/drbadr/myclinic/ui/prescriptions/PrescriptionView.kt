@@ -115,8 +115,22 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
 
     // الأزرار قاعدة تحت الشاشة على طول، زي أزرار الشيت في القديم («الروشتة جاهزة»):
     // الورقة بتسكرول جوه، والأزرار مابتسكرولش معاها — مش تحت الطية.
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberKeptScroll("prescriptionview:1"))) {
+    // **حافة الشريط السفلي.** الصف الثابت تحت (واتساب · انسخ الروشتة · إغلاق) كان بيتحسب
+    // في آخر الشاشة كلها — يعني تحت شريط التنقل — والشريط يرسم فوقه فيدفنه وياخد الدوسة.
+    // الدكتور ٣٠/١٢: الشاشة اللي شافها فيها «حفظ PDF» و«طباعة» بس (وهما جوّه السكرول، فوق)
+    // ومفيش التلاتة اللي تحت. القياس على api30: الورقة بتخلص 1910، فراغ 87px، والبار عند
+    // 1997 — ولا عقدة بينهم. نفس الـinset اللي كل الشاشات التانية بتستخدمه.
+    Column(Modifier.fillMaxSize().screenBottomInset()) {
+        // **المفتاح بالروشتة، مش رقم ثابت.** كان `prescriptionview:1` لكل الروشتات،
+        // فروشتة مريض تاني كانت بتفتح على إزاحة اللي قبلها — والورقة طويلة، فالأزرار
+        // اللي تحت (طباعة/حفظ/واتساب) تبقى بره الشاشة من غير ما حد يشوفها.
+        Column(
+            Modifier.weight(1f).verticalScroll(
+                rememberKeptScroll(
+                    com.drbadr.myclinic.ui.ScrollMemory.keyFor("prescriptionview:1", rx.id)
+                )
+            )
+        ) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -146,7 +160,14 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                         val res = runCatching {
                             withContext(Dispatchers.Default) {
                                 val pdf = RxPdf.pdfFor(ctx, rx, age = age, notes = notes)
-                                RxFile.savePdf(ctx, pdf, rx.patientName)
+                                // **اسم المريض مش في اسم الملف** (جرد ١/١ ٥:٠٥ ص): التاريخ + معرّف قصير
+                                // مبني على الروشتة نفسها، فمفيش اسم ولا رقم تليفون في مجلد
+                                // عام يقراه أي مدير ملفات أو نسخ فوتو تلقائي.
+                                RxFile.savePdf(
+                                    ctx, pdf,
+                                    stamp = java.time.LocalDate.now().toString(),
+                                    id = Integer.toHexString(rx.id.hashCode())
+                                )
                             }
                         }
                         line = res.fold(

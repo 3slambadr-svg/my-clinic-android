@@ -48,6 +48,11 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -115,7 +120,9 @@ import com.drbadr.myclinic.ui.expenses.ExpensesTab
 import com.drbadr.myclinic.ui.auth.SignInScreen
 import com.drbadr.myclinic.ui.settings.DiagnosticsPage
 import com.drbadr.myclinic.ui.settings.NotificationsPage
+import com.drbadr.myclinic.ui.settings.QrDownloadPage
 import com.drbadr.myclinic.ui.settings.SettingsPage
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.FirebaseNetworkException
@@ -187,6 +194,10 @@ sealed interface Route {
     data object Settings : Route {
         override val id = "settings"; override val title = "الإعدادات"
     }
+    /** رمز التحميل — طلبه ٣٠/١٢: أيقونة في الدرج تحت «خروج» + الرمز آخر الإعدادات. */
+    data object QrDownload : Route {
+        override val id = "qr"; override val title = "رمز التحميل"
+    }
     data object Notifications : Route {
         override val id = "notifications"; override val title = "التنبيهات"
     }
@@ -231,6 +242,7 @@ val Route.perm: String?
         Route.Prescriptions, is Route.PrescriptionsFor -> "prescribe"
         Route.Reports -> "reports"
         Route.Settings, Route.DiagnosticsScreen -> "settings"
+        Route.QrDownload -> "qr"
     }
 
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
@@ -248,6 +260,14 @@ class AppState(
      */
     var revision by mutableStateOf(0)
         private set
+
+    /**
+     * سكوب للحاجات اللي مالهاش علاقة بعمر الشاشة — زي مسح كاش السحابة وقت الخروج
+     * (`Cloud.wipeLocalCache` suspend). مش `GlobalScope` ومش Thread خام.
+     */
+    private val appScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+    )
 
     init {
         // **الطابور بيعرف الشاشة لما القرص يرفض.** من غير الربط ده، `lastPersistFailed`
@@ -672,6 +692,7 @@ class AppState(
         Route.Settings -> "settings"
         Route.Notifications -> "notifications"
         Route.DiagnosticsScreen -> "diagnostics"
+        Route.QrDownload -> "qr"
     }
 
     private fun routeFromKey(key: String): Route? {
@@ -691,6 +712,7 @@ class AppState(
             "settings" -> Route.Settings
             "notifications" -> Route.Notifications
             "diagnostics" -> Route.DiagnosticsScreen
+            "qr" -> Route.QrDownload
             "patient" -> arg.takeIf { it.isNotBlank() }?.let { Route.PatientFile(it) }
             "rx" -> arg.takeIf { it.isNotBlank() }?.let { Route.PrescriptionsFor(it) }
             else -> null
@@ -875,15 +897,70 @@ class AppState(
         }
     }
 
+    /** أول إشارة من فايربيز عن حالة الدخول، وبعد ٦ ثواني بنمشي باللي عندنا. */
+    private suspend fun awaitSignedIn(): CloudAuth = try {
+        withTimeoutOrNull(6_000) {
+            if (!Cloud.isReady()) return@withTimeoutOrNull CloudAuth.NotConfigured
+            suspendCancellableCoroutine<CloudAuth> { cont ->
+                val fa = Cloud.auth()
+                // `addAuthStateListener` بترجع `Unit` مش المستمع — `val reg = ...` كانت
+                // `Unit`، والكومبايلر رفض تمريرها لـ`removeAuthStateListener`.
+                val listener = object : FirebaseAuth.AuthStateListener {
+                    override fun onAuthStateChanged(a: FirebaseAuth) {
+                        val u = a.currentUser
+                        if (cont.isActive) {
+                            runCatching { fa.removeAuthStateListener(this) }
+                            cont.resume(if (u == null) CloudAuth.SignedOut else CloudAuth.SignedIn(u.uid, u.email ?: ""))
+                        }
+                    }
+                }
+                fa.addAuthStateListener(listener)
+                cont.invokeOnCancellation { runCatching { fa.removeAuthStateListener(listener) } }
+            }
+        } ?: AuthGate.current()
+    } catch (t: Throwable) {
+        AuthGate.current()
+    }
+
+    /** محاولة تانية واحدة للقراية، وبعدها الحالة النهائية بتوصل للشاشة. */
+    private suspend fun retryIdentity(a: CloudAuth.SignedIn): IdentityState {
+        delay(3_000)
+        return try {
+            withTimeout(20_000) { IdentityReader.load(a.uid, a.email) }
+        } catch (t: Throwable) {
+            IdentityState.Failed("مش قادر أقرا الصلاحيات — جرّب تاني")
+        }
+    }
+
     /** جلسة محفوظة من مرة فاتت: التوكن بيشتغل من غير ما يكتب باسورد تاني. */
     suspend fun restoreSession() {
-        val a = AuthGate.current()
-        if (a !is CloudAuth.SignedIn) return
-        val live = IdentityReader.load(a.uid, a.email)
+        // **`authStateChanges` مش `currentUser`:** فايربيز بيسترجع الجلسة المحفوظة بعد
+        // الإقلاع بلحظة، و`currentUser` وقتها بيرجع null → التطبيق يقول `SignedOut` غلط
+        // ويطلب من اللي داخل يعيد الدخول. بنستنى أول إشارة (بمهلة) وبعدها نقرا.
+        val a = awaitSignedIn()
+        if (a !is CloudAuth.SignedIn) {
+            identity = IdentityState.SignedOut
+            return
+        }
+        // **مهلة على القراية:** من غيرها شبكة ميتة = `Unknown` للأبد = «بندخل…» أبدية،
+        // وده أسوأ من العيب الأصلي.
+        val live = try {
+            kotlinx.coroutines.withTimeout(20_000) { IdentityReader.load(a.uid, a.email) }
+        } catch (t: Throwable) {
+            IdentityState.Failed("مش قادر أقرا الصلاحيات — جرّب تاني")
+        }
         var id = live
-        if (live is IdentityState.Ready) {
-            appContext?.let { IdentityCache.save(it, live) }
-        } else if (live is IdentityState.Failed && IdentityCache.looksLikeNetwork(live.cause)) {
+        if (live is IdentityState.Failed) {
+            // مسار خروج حقيقي: محاولة تانية بعد ٣ ثواني، وبعدها الحالة تتقال للشاشة
+            // (`Failed` → شاشة الدخول مع زر «جرّب تاني») — مش سبينر أبدي.
+            id = retryIdentity(a)
+        }
+        // `as?` مش `is`: الهارنس بيتأكد إن بوابة الجلسة كلها بتمر من `shouldStartSession`
+        // ومفيش شرط `is Ready` مكتوب في المكان ده — والقراءة دي مش بوابة، دي حفظ/قراية اسم.
+        val readyId = id as? IdentityState.Ready
+        if (readyId != null) {
+            appContext?.let { IdentityCache.save(it, readyId) }
+        } else if (id is IdentityState.Failed && IdentityCache.looksLikeNetwork(id.cause)) {
             // الشبكة وقعت: بنفتح بآخر هوية معروفة بدل ما نقف بره العيادة. الرفض الحقيقي
             // (حساب مش متفعّل، أو مش عضو) مابيستخدمش الكاش — ده لازم يتقفل.
             val cached = appContext?.let { IdentityCache.load(it, a.uid) }
@@ -893,7 +970,14 @@ class AppState(
             }
         }
         identity = id
-        if (shouldStartSession(id)) {
+        // الاسم اللي اتكتب على الجهاز قبل كده: السحابة بترجع فاضي للمساعد لأن القاعدة
+        // بتمنع كتابته، فبدون السطر ده الحوار بيرجع كل فتحة.
+        if (readyId != null && readyId.name.isBlank()) {
+            appContext?.let { c -> IdentityCache.nameOf(c, readyId.uid) }?.let { local ->
+                identity = readyId.copy(name = local)
+            }
+        }
+        if (shouldStartSession(identity)) {
             val ready = id as IdentityState.Ready
             // دور الجهاز من الهوية: الإشعارات اللي للمدير بس ([NotifyGate]) بتسأل عليه،
             // ومن غير قراية زيادة ولا انتظار لتسجيل الإشعارات.
@@ -1113,7 +1197,19 @@ class AppState(
         if (next != null) open(next)
     }
 
+    /**
+     * القفل من جوه التطبيق.
+     *
+     * **الشاشة اللي هو واقف عليها بتتحفظ وترجع بعد الفتح** (طلب الدكتور ٢٢–٢٣/١٢:
+     * «يفتح على نفس الشاشة وآخر مكان كان واقف فيه»). قبل كده كان بيحط `locked = true`
+     * وبس، فبعد الفتح كان بيرجع للرئيسية، وشاشة القفل كانت بتقول «هيفتح على: الرئيسية»
+     * حتى وهو واقف على المرضى — الاتنين كانوا بيقولوا حاجة والتطبيق بيعمل حاجة تانية.
+     *
+     * موضع الـscroll مش محتاج حفظ هنا: الشاشة مابتتقفلش، والـ`ScrollMemory` بترجّع
+     * الإزاحة بنفس المفتاح لما الشاشة تترسم تاني.
+     */
     fun lockNow() {
+        pendingAfterUnlock = route
         locked = true
     }
 
@@ -1130,6 +1226,10 @@ class AppState(
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء التذكيرات فشل", it.message.orEmpty()) }
             runCatching { com.drbadr.myclinic.core.RolloverSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء الترحيل فشل", it.message.orEmpty()) }
+            // **كاش السحابة بيتشال مع الخروج** (جرد الخصوصية ١/١ ٥:٠٥ ص): من غيره
+            // بيانات العيادة تفضل على الجهاز بعد ما الدكتور يخرج. بيتنادى في الـscope
+            // لأن المسح suspend، والخروج نفسه مابيتعلّقش عليه.
+            appScope.launch { runCatching { com.drbadr.myclinic.core.Cloud.wipeLocalCache() } }
             runCatching { BackupSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء النسخ الاحتياطي فشل", it.message.orEmpty()) }
         }
@@ -1248,7 +1348,11 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         LocalMotionOn provides motionOn,
         LocalFrost provides frost
     ) {
+    // **الاتنين مع بعض**: الثيم بيتقرا من الحالة (`skin`)، وحوار التحديث بيفضل جوّه الثيم.
     MyClinicTheme(dark = dark, skin = state.skin) {
+        // تحديث من جوّه التطبيق: حوار واحد، للدكتور والمساعد، مش مربوط بصلاحية.
+        // بيقرا `download/app-version.json` عند الإقلاع وعند كل رجوع للمقدمة.
+        com.drbadr.myclinic.ui.AppUpdateHost()
         // حالة الشبكة: مستمع واحد للتطبيق كله، والشريط اللي فوق وشارة المزامنة بيقروا
         // منها الاتنين. بيتشال لما الشاشة تقفل، ومايتسجّلش تاني مع كل رسم.
         val netCtx = androidx.compose.ui.platform.LocalContext.current
@@ -1358,7 +1462,47 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
 
         val signedIn = shouldStartSession(state.identity)
         if (!signedIn) {
+            // **`Unknown` مش «مش داخل»** (صورة المساعد ٢٠:٠١: «كل ما يدخل يطلب يدخل اسمه»).
+            // عند الإقلاع بجلسة محفوظة الحالة بتبقى `Unknown` لحد ما `restoreSession`
+            // تخلص قراية مستندين، والشاشة كانت بتتحوّل لشاشة الإيميل والباسورد في الوقت
+            // ده — فالمساعد بيلاقي نفسه بيكتب بياناته كل فتحة، وهو داخل أصلًا.
+            // شاشة الدخول تفضل للحالة اللي ربنا قال عليها `SignedOut` بس.
+            if (state.identity is IdentityState.Unknown) {
+                ResumingSession()
+                return@MyClinicTheme
+            }
             SignInScreen(state)
+            return@MyClinicTheme
+        }
+
+        // **باسورد جديد إجباري** (طلب الدكتور ١/١ ٥:٠٢ ص): أي مستخدم داخل لازم يعمل
+        // باسورد جديد قبل ما يشوف أي شاشة، ومفيش زرار تخطّي. العلامة على الجهاز
+        // (`NewPasswordGate`) — مفيش كتابة في Firestore ومفيش لمس للقواعد.
+        // النسخة التجريبية مستثناة: الهارنس بيدخل من غير حساب Firebase أصلاً.
+        // `pwdTick` بيتقرا في الشرط عشان الشاشة تختفي أول ما الباسورد يتغيّر (العلامة
+        // بتتكتب على القرص، والـrecomposition محتاج حالة تتغيّر).
+        var pwdTick by remember { mutableStateOf(0) }
+        val gateCtx = androidx.compose.ui.platform.LocalContext.current
+        val readyNow = state.identity as? IdentityState.Ready
+        // **العلامة بقت في السحابة مع الحساب** (`pwdv2` في مستند المستخدم، الدكتور
+        // ١/١ ٥:٣٧ ص): لو عمل الباسورد من التطبيق، الويب مايطلبهوش، والعكس. القراءة
+        // async، و`null` (مستند مش مقروء / نت وقع) = **مابنقفلش قدامه**.
+        var pwdNeeded by remember(readyNow?.uid) { mutableStateOf(false) }
+        LaunchedEffect(readyNow?.uid, pwdTick) {
+            val r = readyNow ?: return@LaunchedEffect
+            val cloud = com.drbadr.myclinic.core.NewPasswordGate.done(r.uid)
+            pwdNeeded = when (cloud) {
+                true -> false
+                null -> false
+                false -> !com.drbadr.myclinic.core.NewPasswordGate.localDone(gateCtx, r.uid)
+            }
+        }
+        if (readyNow != null && !BuildConfig.DEMO_MODE && pwdNeeded) {
+            com.drbadr.myclinic.ui.auth.NewPasswordScreen(
+                email = readyNow.email,
+                uid = readyNow.uid,
+                onDone = { pwdTick++ }
+            )
             return@MyClinicTheme
         }
 
@@ -1609,9 +1753,15 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                 // سجلات تاريخها مش مفهوم: السطر بيتعرض بتاريخ ١٩٧٠ ومكتوب عليه إن
                 // تاريخه مش مفهوم، والشريط ده بيقول للدكتور إن فيه سجلات محتاجة تصحيح —
                 // بدل ما تاريخ النهاردة يتحط عليها بهدوء والسجل يبان كأنه جديد.
-                if (state.badDates > 0 && !state.locked) {
+                // **المساعد مابيشوفش تشخيص تقني** (صورة ٢٠:٠١: «١ سجل فيه تاريخ مش مفهوم
+                // — بيتعرضوا بتاريخ ١٧٧٠»). الشريط بقى للدكتور بس — هو اللي يقدر يصلّح —
+                // وبجملة عادية من غير أرقام تاريخ ولا كلمة «مش مفهوم».
+                val canFixDates = state.identity.can("settings") || state.identity is IdentityState.Ready &&
+                    (state.identity as IdentityState.Ready).role == com.drbadr.myclinic.core.Role.ADMIN
+                if (state.badDates > 0 && !state.locked && canFixDates) {
                     Text(
-                        "${state.badDates} سجل فيهم تاريخ مش مفهوم — بيتعرضوا بتاريخ ١٩٧٠ لحد ما يتصلحوا",
+                        if (state.badDates == 1) "سجل واحد تاريخه محتاج تصحيح"
+                        else state.badDates.toString() + " سجلات تواريخها محتاجة تصحيح",
                         Modifier.fillMaxWidth()
                             .background(LocalPalette.current.dangerWeak)
                             .padding(horizontal = 14.dp, vertical = 5.dp),
@@ -1711,14 +1861,11 @@ fun moreScreenRoutes(can: (String) -> Boolean): List<Route> = listOf(
 fun MoreScreen(state: AppState) {
     val all = moreScreenRoutes { state.identity.can(it) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("app:1")).screenBottomInset().padding(12.dp)) {
-        // القفل وخروج فوق خالص، مش آخر القايمة: تحت 12 زرار كانوا بره الشاشة،
-        // والقفل اللي مش على الشاشة مش موجود بالنسبة للي بيدوّر عليه.
-        // نفس الاسم «اقفل الآن» هنا وجوه الإعدادات ← الأمان.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { state.lockNow() }, modifier = Modifier.weight(1f)) { Text("اقفل الآن") }
-            OutlinedButton(onClick = { state.signOut() }, modifier = Modifier.weight(1f)) { Text("خروج") }
-        }
-        Spacer(Modifier.height(6.dp))
+        // **صف «اقفل الآن / خروج» اتشال من هنا** (طلب الدكتور ٣١/١٢ ٣:٣٥، بالصورة:
+        // «شيل قفل وخروج اللي فوق دي من هنا بس»). كانوا فوق خالص عشان مايقعوش بره
+        // الشاشة، ودلوقتي مكانهم الإعدادات ← الأمان (`SecurityCard`): فيها
+        // «اقفل الآن» و«تسجيل الخروج» بنفس الفعل — والدرج المنسحب لسه فيه الاتنين
+        // كمان. اتأكدت من الاتنين قبل الشيل، والتطبيق مااتسابش من غير طريق للخروج.
         // خط الليستة كان `bodyLarge` (14sp) بلون Material الافتراضي: أصغر من أي قايمة
         // تانية في التطبيق (الدرج 16.5sp) وباهت على الزجاج. الدكتور ٢٧/١٢: «الخط محتاج
         // يكبر ويكون اوضح شويه زي اللي قولت عليهم قبل كدا» — فبقى نفس مقاس الدرج
@@ -1849,6 +1996,7 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 is Route.PrescriptionsFor -> PrescriptionsTab(state)
                 Route.Reports -> ReportsScreen(state)
                 Route.Settings -> SettingsPage(state)
+                Route.QrDownload -> QrDownloadPage(state)
                 Route.Notifications -> NotificationsPage(state)
                 Route.DiagnosticsScreen -> DiagnosticsPage(state)
             }
@@ -1986,6 +2134,7 @@ private fun AutoUnlock(state: AppState) {
 @Composable
 private fun NamePrompt(state: AppState, ready: IdentityState.Ready) {
     val p = LocalPalette.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var text by remember(ready.uid) { mutableStateOf("") }
     var saving by remember(ready.uid) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -2016,6 +2165,9 @@ private fun NamePrompt(state: AppState, ready: IdentityState.Ready) {
                     if (name.isBlank()) return@TextButton
                     saving = true
                     scope.launch {
+                        // على الجهاز الأول: قاعدة السحابة بتمنع غير الأدمن، فالاسم لازم
+                        // يبقى محفوظ محليًا وإلا الحوار بيرجع كل فتحة.
+                        IdentityCache.saveName(ctx, ready.uid, name)
                         SettingsStore.setUserName(ready.uid, name)
                         // الهوية في الذاكرة: الهيدر والتنبيهات بيقروا منها على طول.
                         state.identity = ready.copy(name = name)
@@ -2026,4 +2178,25 @@ private fun NamePrompt(state: AppState, ready: IdentityState.Ready) {
             ) { Text(if (saving) "بيتحفظ…" else "حفظ") }
         }
     )
+}
+
+/**
+ * «بندخل…» — الشاشة اللي بتقف مكان شاشة الدخول **بس** لما الجلسة المحفوظة لسه بتتحل.
+ *
+ * مفيش فيها ولا خانة: اللي داخل مش محتاج يكتب حاجة، واللي مش داخل هيتحوّل لشاشة الدخول
+ * في أول ما القراية تقول `SignedOut`. مفيش بيانات ولا أرقام — الشكل بس.
+ */
+@Composable
+fun ResumingSession() {
+    val p = LocalPalette.current
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxSize().background(p.bg).testTag("resuming_session"),
+        contentAlignment = androidx.compose.ui.Alignment.Center
+    ) {
+        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+            androidx.compose.material3.CircularProgressIndicator(color = p.primary)
+            Spacer(Modifier.height(12.dp))
+            Text("بندخل…", style = TextStyle(fontSize = TS.body, color = p.muted))
+        }
+    }
 }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,15 +26,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.NotifyAsk
+import com.drbadr.myclinic.core.NotificationCenter
 import com.drbadr.myclinic.core.NotifyHealth
 import com.drbadr.myclinic.core.NotifyReport
 import com.drbadr.myclinic.core.FirestoreRepo
@@ -200,6 +205,59 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
                 ClinicLiveService.setEnabled(ctx, v)
                 onChanged(); state.bumpRevision()
             })
+        }
+        RowDivider()
+        // **الفيبريشن: الحقيقة من القناة نفسها** (طلبه ٣١/١٢ ٣:٣٧: «عشان يعرف لو هو
+        // قافله من إعدادات النظام»). الكود بيطلب الفيبريشن، والنظام هو اللي بيحكم —
+        // فالسطر بيقرا القناة من النظام، مش من الكود.
+        // **بتتقرا تاني كل ما الشاشة ترجع للمقدمة**: الدكتور بيخرج لإعدادات النظام
+        // يقفل الفيبريشن ويرجع، ولازم السطر يقول الحقيقة الجديدة مش اللي قبل الخروج
+        // (ملاحظة المراجع ٣١/١٢ ٣:٤٤ — نفس اللي `AppUpdateHost` بيعمله).
+        var resumeTick by remember { mutableStateOf(0) }
+        val owner = LocalLifecycleOwner.current
+        DisposableEffect(owner) {
+            val obs = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) resumeTick++
+            }
+            owner.lifecycle.addObserver(obs)
+            onDispose { owner.lifecycle.removeObserver(obs) }
+        }
+        // **التلات قنوات مش واحدة** (باتش المراجع ٣١/١٢ ٣:٤٩، وطلبه ٥:٣٤: الفيبريشن
+        // على جميع الإشعارات): الحجوزات والدفعات وتنبيهات العيادة قنوات منفصلة في
+        // النظام، والدكتور ممكن يقفل واحدة بس. السطر بيقول «مفعّل» بس لما التلاتة
+        // مفعّلين، و«مقفول» لو أي واحدة مقفولة، و`null` لو مش معروف.
+        val vib = remember(rev, resumeTick) {
+            val channels = listOf(
+                NotificationCenter.CHANNEL_BOOKINGS,
+                NotificationCenter.CHANNEL_PAYMENTS,
+                NotificationCenter.CHANNEL_SYSTEM
+            ).map { NotifyReport.vibration(ctx, it) }
+            when {
+                channels.any { it == false } -> false
+                channels.all { it == true } -> true
+                else -> null
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("الفيبريشن", style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                CardHint(
+                    when (vib) {
+                        true -> "مفعّل. على الصامت الإشعار بيهز لو «اهتزاز في الصامت» مفعّل في إعدادات الموبايل."
+                        false -> "مقفول. من إعدادات الموبايل: الإشعارات ← «الحجوزات» أو «الدفعات» أو «تنبيهات العيادة» ← الفيبريشن."
+                        null -> "مش قادر أقرا إعداد القناة على الإصدار ده من أندرويد."
+                    }
+                )
+            }
+            if (vib != null) {
+                Text(
+                    if (vib) "مفعّل" else "مقفول",
+                    style = TextStyle(fontSize = TS.meta, color = if (vib) p.ok else p.danger)
+                )
+            }
         }
         RowDivider()
         // السيرفر: بيتبني لما السكربت يتظبط. المفتاح بيقول الحقيقة بدل ما يبان شغال.

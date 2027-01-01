@@ -1,6 +1,7 @@
 package com.drbadr.myclinic
 
 import com.drbadr.myclinic.core.DayNumbers
+import com.drbadr.myclinic.core.DueFollowUp
 import com.drbadr.myclinic.core.EventDetails
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.NotifyText
@@ -110,18 +111,57 @@ class RemindersTest {
 
     // ---------- الصبح: المتابعات ----------
 
+    /**
+     * المتابعات بقى ميعادها **00:02** مش 12 الظهر (طلبه ٣٠/١٢ ٠٥:٤٣: «المتابعات تتنقل
+     * لجدول 00:02»)، والشرط «بعد الميعاد» عشان الـcatch-up: التطبيق اللي بيتفتح ١٠
+     * الصبح ولسه مابعتش متابعات النهاردة بيبعتها، والمفتاح هو اللي يمنع التكرار.
+     */
     @Test
-    fun follow_ups_wait_for_noon() {
-        val list = listOf("منى" to "مستحقة 24/12/2026")
-        assertTrue(Reminders.morning(at(2026, 12, 24, 11, 59), list).isEmpty())
-        val due = Reminders.morning(at(2026, 12, 24, 12), list)
-        assertEquals(1, due.size)
-        assertEquals("متابعات مستحقة النهاردة", due[0].title)
-        assertTrue(due[0].body.contains("1"))
-        // الأسماء بقت في النص نفسه (2ec6f22)، مش في السجل بس — التست ده كان لسه بيقيس العكس.
-        assertTrue("اسم صاحب المتابعة في النص: " + due[0].body, due[0].body.contains("منى"))
-        assertEquals("منى", due[0].details[0].first)
+    fun follow_ups_fire_after_their_own_slot() {
+        val list = listOf(due("f1", "منى"))
+        assertTrue(Reminders.morning(at(2026, 12, 24, 0, 1), list).isEmpty())
+        val sent = Reminders.morning(at(2026, 12, 24, 0, 2), list)
+        assertEquals(1, sent.size)
+        assertEquals("متابعة — منى", sent[0].title)
+        assertEquals("مستحقة 24/12/2026", sent[0].body)
+        assertEquals("منى", sent[0].details[0].first)
+        // والـcatch-up: نفس اليوم بعد الضهر لسه بيبعت اللي مابعتش.
+        assertEquals(1, Reminders.morning(at(2026, 12, 24, 10), list).size)
     }
+
+    /** «المتابعات كل شخص اشعار» — إشعار لكل متابعة باسمها ومفتاحها، مش إشعار مجمّع. */
+    @Test
+    fun every_follow_up_gets_its_own_notification() {
+        val sent = Reminders.morning(
+            at(2026, 12, 24, 12),
+            listOf(due("f1", "منى"), due("f2", "أحمد"), due("f3", "سارة"))
+        )
+        assertEquals(3, sent.size)
+        assertEquals(listOf("متابعة — منى", "متابعة — أحمد", "متابعة — سارة"), sent.map { it.title })
+        assertEquals("كل إشعار ليه مفتاحه: " + sent.map { it.key }, 3, sent.map { it.key }.toSet().size)
+        for (r in sent) {
+            assertFalse("إشعار فيه اسم حد تاني: " + r.body, r.body.contains("،"))
+            assertEquals(1, r.details.size)
+        }
+    }
+
+    @Test
+    fun the_same_follow_up_on_the_same_day_keeps_one_key() {
+        val first = Reminders.morning(at(2026, 12, 24, 0, 2), listOf(due("f1", "منى")))
+        val later = Reminders.morning(at(2026, 12, 24, 15), listOf(due("f1", "منى")))
+        assertEquals(first[0].key, later[0].key)
+        assertTrue("المفتاح فيه التاريخ والمعرّف: " + first[0].key, first[0].key == "fu-2026-12-24:f1")
+    }
+
+    @Test
+    fun a_follow_up_without_a_name_still_reads() {
+        val sent = Reminders.morning(at(2026, 12, 24, 12), listOf(due("f9", "")))
+        assertEquals("متابعة — من غير اسم", sent[0].title)
+        assertTrue(sent[0].body.isNotBlank())
+    }
+
+    private fun due(id: String, name: String, line: String = "مستحقة 24/12/2026") =
+        DueFollowUp(id = id, name = name, line = line)
 
     @Test
     fun no_follow_ups_no_notification() {
@@ -319,7 +359,7 @@ class RemindersTest {
     }
 
     @Test
-    fun weekly_report_only_on_saturday_and_monthly_only_on_the_first() {
+    fun weekly_report_only_on_saturday_and_the_month_is_whatever_the_worker_asks_for() {
         val week = PeriodNumbers(
             LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 26),
             "9,000 ج.م", "2,000 ج.م", "7,000 ج.م"
@@ -333,10 +373,19 @@ class RemindersTest {
             LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
             "40,000 ج.م", "9,000 ج.م", "31,000 ج.م"
         )
-        assertTrue(Reminders.evening(thursday, emptyList(), emptyList(), true, null, month)
-            .none { it.title == "تقرير الشهر" })
-        assertTrue(Reminders.evening(at(2027, 1, 1, 21), emptyList(), emptyList(), true, null, month)
-            .any { it.title == "تقرير الشهر" })
+        // **القاعدة اتغيّرت ٣١/١٢ (بلاغ المدقق، وأمر الدكتور):** تقرير الشهر والسنة
+        // مابقوش مربوطين بيوم جوه `Reminders.evening` — الـworker هو اللي بيقرر النافذة
+        // (يوم ١، أو أول ٣ أيام والمفتاح لسه مفتوح) عشان التقرير مايتفوتش لو جولة
+        // الـWorkManager وصلت قبل ٢١:٠٠. فـ`evening` بيبعت اللي جاله، ومابيخترعش.
+        assertTrue("الشهر جاي ومش بيتبعت",
+            Reminders.evening(thursday, emptyList(), emptyList(), true, null, month)
+                .any { it.title == "تقرير الشهر" })
+        assertTrue("مفيش شهر جاي وفيه تقرير شهر",
+            Reminders.evening(thursday, emptyList(), emptyList(), true, null, null)
+                .none { it.title == "تقرير الشهر" })
+        assertTrue("السنة جاية ومش بتبعت",
+            Reminders.evening(at(2027, 1, 2, 21), emptyList(), emptyList(), true, null, null, month)
+                .any { it.title == "تقرير السنة" })
     }
 
     /**

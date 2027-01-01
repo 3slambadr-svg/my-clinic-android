@@ -88,6 +88,8 @@ import com.drbadr.myclinic.core.PeriodPatients
 import com.drbadr.myclinic.ui.reports.CashNetCard
 import com.drbadr.myclinic.ui.reports.DailyChart
 import com.drbadr.myclinic.ui.reports.MonthChart
+import com.drbadr.myclinic.ui.reports.MonthPickDialog
+import com.drbadr.myclinic.ui.reports.MonthPicker
 import com.drbadr.myclinic.ui.reports.MethodBucketsCard
 import com.drbadr.myclinic.ui.reports.MonthTable
 import com.drbadr.myclinic.ui.reports.MoneyInCard
@@ -779,6 +781,11 @@ fun HomeScreen(state: AppState) {
                                     }
                                     if (live == null) {
                                         val fuService = repo.services().firstOrNull { it.name == "متابعة" }
+                                        // المساعد مابيشوفش أسعار (`serviceBrief` بترجّع صفر)،
+                                        // فالحجز بيتكتب **من غير سعر معروف** بدل ما يتكتب
+                                        // بصفر مخفي: جهاز الدكتور بيملّي السعر بعدين،
+                                        // والتحصيل بيتوقف لحد ما يتكتب.
+                                        val priceKnown = fuService != null && fuService.price > 0.0
                                         repo.addBooking(
                                             com.drbadr.myclinic.core.Booking(
                                                 id = com.drbadr.myclinic.core.newId("bk"),
@@ -789,7 +796,8 @@ fun HomeScreen(state: AppState) {
                                                 isFollowUp = true,
                                                 note = f.note,
                                                 serviceName = "متابعة",
-                                                price = fuService?.price ?: 0.0,
+                                                price = if (priceKnown) fuService!!.price else 0.0,
+                                                pricePending = !priceKnown,
                                                 status = com.drbadr.myclinic.core.BookingStatus.ARRIVED,
                                                 // الرابط اللي بيخلّي مسح الحجز يرجّع المتابعة،
                                                 // والحساب يسدّد باقيها بدل ما يحاسبها مرتين.
@@ -1463,6 +1471,11 @@ fun ReportsScreen(state: AppState) {
     }
     // نفس حقول التاريخ اللي الصفحة بتفلتر عليها: `date` في المدفوعات والمصروفات
     // والخصومات. قبل كده الأزرار مكنتش بتعمل حاجة والأرقام كانت من أول يوم في العيادة.
+    // **الشهر اللي الدكتور بيختاره** (طلبه ١/١ ١٢:٠٧ ص): كان «شهر» معناه الشهر الحالي
+    // وبس، ومكانش فيه طريق يغيّر السنة من الفلاتر. الاختيار ده بيمشي على `range`
+    // (فكل الكروت) وعلى الرسمة والجدول. الافتراضي الشهر الحالي من ساعة الجهاز.
+    var monthEnd by remember { mutableStateOf(YearMonth.now()) }
+    var monthPick by remember { mutableStateOf(false) }
     val range: Pair<java.time.LocalDate, java.time.LocalDate>? = when (period) {
         "النهاردة" -> today to today
         "أسبوع" -> today.minusDays(6) to today
@@ -1470,13 +1483,16 @@ fun ReportsScreen(state: AppState) {
         // في تبويب المصروفات. كان «من أول الشهر للنهاردة»، فمصروف بتاريخ لسه جاي في
         // نفس الشهر كان بيظهر في المصروفات ومش في التقرير: رقمين لنفس الشهر في نفس
         // اليوم، والالتباس في كلمة «شهر» هو اللي بيخلي الدكتور يقول «الأرقام مش مظبوطة».
-        "شهر" -> today.withDayOfMonth(1) to today.withDayOfMonth(today.lengthOfMonth())
+        // **«شهر» بقى الشهر اللي الدكتور بيختاره، مش الشهر الحالي** (طلبه ١/١ ١٢:٠٧ ص:
+        // «عاوز أقدر أغيّر السنة من هنا من الشهر»). كل الكروت اللي فوق بتقرا من `range`،
+        // فبتمشي ورا الاختيار هي كمان — مش الرسمة والجدول بس.
+        "شهر" -> monthEnd.atDay(1) to monthEnd.atEndOfMonth()
         else -> if (customFrom != null && customTo != null && !customTo.isBefore(customFrom)) customFrom to customTo else null
     }
     // عنوان الفترة زي الصفحة بالحرف («آخر 7 أيام» مش «أسبوع»).
     val periodLabel = when (period) {
         "أسبوع" -> "آخر 7 أيام"
-        "شهر" -> "الشهر ده"
+        "شهر" -> monthLabel(monthEnd)
         else -> period
     }
     fun inRange(at: java.time.Instant): Boolean {
@@ -1505,6 +1521,10 @@ fun ReportsScreen(state: AppState) {
     // «شوف كل N دفعة» بترجع مقفولة لما الفترة تتغير — قايمة مفتوحة من فترة تانية
     // بتخلي الشاشة تفتح على 98 سطر بدل ملخص.
     var paymentsExpanded by remember(period, range) { mutableStateOf(false) }
+    // **الشهر اللي الرسمة والجدول بياخدوه** (طلب الدكتور ٣١/١٢ ١١:٣٦ م): التنقّل كان
+    // مستحيل — آخر ١٠ شهور تنتهي بالنهاردة وبس. الافتراضي الشهر الحالي، والتنقّل حر
+    // لورا (أي سنة)، و«التالي» بيقف عند الشهر الحالي.
+
     val totals = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.periodTotals(range.first, range.second) else null
     }
@@ -1521,8 +1541,8 @@ fun ReportsScreen(state: AppState) {
     val daily = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.dailySeries(range.first, range.second) else null
     }
-    val months = remember(state.repo, revision, refreshTick, dataOk) {
-        if (dataOk) money.monthSeries() else emptyList()
+    val months = remember(state.repo, revision, refreshTick, dataOk, monthEnd) {
+        if (dataOk) money.monthSeries(today = monthEnd.atDay(1)) else emptyList()
     }
     val patientTable = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.periodPatientTable(range.first, range.second) else null
@@ -1556,7 +1576,19 @@ fun ReportsScreen(state: AppState) {
                     Text(p, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                 }
             }
+            // **منتقي الشهر والسنة في نفس صف الفلاتر** (طلبه ١/١ ١٢:٠٧ و١٢:١٢): نفس
+            // الأزرار ونفس المسافات، وكل الكروت تحت بتتحرك مع الاختيار.
+            if (period == "شهر") {
+                MonthPicker(
+                    end = monthEnd,
+                    canNext = monthEnd < YearMonth.now(),
+                    onPrev = { monthEnd = monthEnd.minusMonths(1) },
+                    onNext = { if (monthEnd < YearMonth.now()) monthEnd = monthEnd.plusMonths(1) },
+                    onOpen = { monthPick = true }
+                )
+            }
         }
+
         if (period == "فترة مخصصة") CardBox {
             Text("الفترة المخصصة", style = MaterialTheme.typography.titleMedium)
             // اختصارات الفترة (SPEC 4.10): تختار اليوم أو الفترة بضغطة بدل ما تكتب
@@ -1744,10 +1776,17 @@ fun ReportsScreen(state: AppState) {
                 if (period == "شهر") {
                     CardBox {
                         Text("الإيرادات والمصروفات شهريًا", style = MaterialTheme.typography.titleMedium)
+                        MonthChart(months, monthEnd)
                         Spacer(Modifier.height(6.dp))
-                        MonthChart(months, YearMonth.now())
-                        Spacer(Modifier.height(6.dp))
-                        MonthTable(months, YearMonth.now())
+                        MonthTable(months, monthEnd)
+                    }
+                    if (monthPick) {
+                        MonthPickDialog(
+                            end = monthEnd,
+                            thisYear = YearMonth.now().year,
+                            onPick = { monthEnd = it; monthPick = false },
+                            onDismiss = { monthPick = false }
+                        )
                     }
                 } else if (daily != null) {
                     CardBox {

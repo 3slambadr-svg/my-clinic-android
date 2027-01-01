@@ -43,7 +43,12 @@ class StoreMoneyWrapTest {
 
     private val opening = 1200.0
     private val paid = 300.0
-    private val left = 900.0
+    private val today = 500.0
+    // الإجمالي = كان عليا + مصروف اليوم، ويتبقى = الإجمالي − دفعت.
+    private val totals = com.drbadr.myclinic.core.StoreTotals(
+        carried = opening, today = today, total = opening + today, paid = paid,
+        left = opening + today - paid
+    )
 
     private fun assertWhole(text: String, maxWidthPx: Float) {
         val nodes = rule.onAllNodesWithText(text, substring = false).fetchSemanticsNodes()
@@ -94,7 +99,7 @@ class StoreMoneyWrapTest {
             CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = 2f)) {
                 MaterialTheme {
                     Box(Modifier.width(330.dp)) {
-                        StoreMoneyBlock(opening = opening, paid = paid, left = left)
+                        StoreMoneyBlock(totals)
                     }
                 }
             }
@@ -102,8 +107,9 @@ class StoreMoneyWrapTest {
         rule.waitForIdle()
         val maxWidthPx = with(rule.density) { 330.dp.toPx() }
 
-        listOf("كان عليا", "دفعت", "يتبقى").forEach { assertWhole(it, maxWidthPx) }
-        listOf(Fmt.money(opening), Fmt.money(paid), Fmt.money(left)).forEach { assertWhole(it, maxWidthPx) }
+        listOf("كان عليا", "مصروف اليوم", "الإجمالي", "دفعت", "يتبقى").forEach { assertWhole(it, maxWidthPx) }
+        listOf(Fmt.money(opening), Fmt.money(today), Fmt.money(opening + today), Fmt.money(paid))
+            .forEach { assertWhole(it, maxWidthPx) }
 
         frame("supplies-money-f2.0-330dp")
     }

@@ -513,6 +513,15 @@ def _sliver(hit):
     if len(m) < 2:
         return False
     (x1, y1), (x2, y2) = [(int(a), int(c)) for a, c in m[:2]]
+    # **العقدة اللي بتبدأ عند حد البار أو تحته هي البار نفسه، مش محتوى مستخبي وراه.**
+    # من غير السطر ده، `min(y2, bar_top) - y1` بيطلع **سالب** لكل تاب في الشريط
+    # (y1 = 2238، bar_top = 2064 → ‎-174)، فكل تاب بيتقرا «شرطة»، و`find_scroll` تسحب
+    # أربع مرات وتقول «مش على الشاشة». ده بالظبط اللي وقع في 52762184182: C11
+    # «التقارير مش على الشاشة» وهي في الشجرة بحدود [332,2238][404,2286]، وC20a عمره ما
+    # وصل شاشة المريض. و`bar_probe` أثبت إن نفس التاب بينقل لما يتداس في مركزه.
+    _tol = max(2, int(round(8 * _density_dpi() / 160.0)))
+    if y1 >= bar_top - _tol:
+        return False
     seen = min(y2, bar_top) - y1
     floor_px = max(2, int(round(4 * _density_dpi() / 160.0)))
     return seen < floor_px
@@ -792,11 +801,22 @@ def wait_text_any(needles, timeout=8.0):
 
 # ---------------------------------------------------------------- expectations
 
+def _norm_ws(x):
+    """Collapse runs of whitespace so a label that wrapped still matches.
+
+    A tab or a card title that wraps onto two lines comes back from the tree as two lines:
+    «طابور النهاردة» was read as «طابور\nالنهاردة» on the font-1.3 lane and C08 called it
+    missing while it was on the screen (52986411040). The check asks whether the label is
+    there, not how the line broke.
+    """
+    return re.sub(r"\s+", " ", x or "").strip()
+
+
 def evaluate(xml, expect):
     t = texts(xml)
     missing, alias = [], {}
     for want in expect.get("all", []):
-        if any(want in x for x in t):
+        if any(_norm_ws(want) in _norm_ws(x) for x in t):
             continue
         alts = expect.get("aliases", {}).get(want, [])
         got = [a for a in alts if any(a in x for x in t)]
@@ -819,7 +839,7 @@ def evaluate_seen(seen, expect):
     """
     missing, alias = [], {}
     for want in expect.get("all", []):
-        if any(want in x for x in seen):
+        if any(_norm_ws(want) in _norm_ws(x) for x in seen):
             continue
         alts = expect.get("aliases", {}).get(want, [])
         got = [a for a in alts if any(a in x for x in seen)]
@@ -945,6 +965,16 @@ def contradiction(cid, verdict, xml_after, missing, alias, forb):
     return CONTRADICTIONS[-1]
 
 
+# **فحوصات اتقاعدت** — بتقيس حالة مش موجودة، فبتتسجّل هنا بدل ما تطلع «سقطت» أو «عدّت».
+# الشريط اللي كان تحت شاشة القفل اتشال بأمر الدكتور (٢٦/١٢)، وصف «اقفل الآن» خرج من
+# شاشة «المزيد» (٣١/١٢ ٣:٣٥)، فالقفل بقى في الدرج وفي الإعدادات ← الأمان.
+RETIRED = {
+    "C12b": "biometric_prompt — بيفترض تاب تحت شاشة القفل، والشريط اتشال بقرار الدكتور ٢٦/١٢",
+    "C12e": "lock_button_tap_unlocks_at_font_13 — بيدوّر على «اقفل الآن» على الشاشة نفسها، "
+            "والقفل بقى في الدرج/الإعدادات (٣١/١٢ ٣:٣٥)",
+}
+
+
 def check(cid, name, status, detail, evdir, synthetic=False, env=False):
     """Record one verdict. Also print how long the work since the previous verdict took,
     so a slow walk names the step that ate the minutes instead of being guessed at.
@@ -953,6 +983,9 @@ def check(cid, name, status, detail, evdir, synthetic=False, env=False):
     fingerprint that can enrol). It stays NOT-TESTED and it is named in the summary, but it does
     not redden the run — see the tally in main()."""
     global _LAST_MARK
+    if cid in RETIRED:
+        print("RETIRED %s %s — %s" % (cid, name, RETIRED[cid]), flush=True)
+        return
     now = time.monotonic()
     secs = 0.0 if _LAST_MARK is None else now - _LAST_MARK
     _LAST_MARK = now
@@ -989,11 +1022,35 @@ def check(cid, name, status, detail, evdir, synthetic=False, env=False):
         for f in os.listdir(evdir):
             if f.endswith(".png"):
                 try:
-                    if os.path.getsize(os.path.join(evdir, f)) >= 1024:
-                        frames.append(f)
+                    # **أي صورة = صورة.** شاشة القفل سودا، والـPNG بتاعتها بتتضغط لحد
+                    # ٧٠٠ بايت، فالشرط القديم (١٠٢٤ بايت) كان بيقول «مافيش صورة» ويحوّل
+                    # حكم C29 الصحيح إلى NOT-TESTED. الحجم بيتكتب في الرد عشان صورة
+                    # صغيرة جدًا تبان إنها صغيرة، مش تتحسب كأنها صورة كاملة.
+                    size_b = os.path.getsize(os.path.join(evdir, f))
+                    if size_b > 0:
+                        frames.append((f, size_b))
                 except OSError:
                     pass
-        if not frames:
+        if frames:
+            tiny = [f for f, sz in frames if sz < 1024]
+            if tiny:
+                print("FRAME-TINY %s %s — %s" % (cid, name, ", ".join(
+                    "%s=%dB" % (f, sz) for f, sz in frames if sz < 1024)[:200]), flush=True)
+        refused = [f for f in os.listdir(evdir) if f.endswith(".png.failed")] if os.path.isdir(evdir) else []
+        if not frames and refused:
+            # **شاشة القفل بترفض التصوير**: نافذة آمنة، فـ`screencap` بيرجع فاضي والملف
+            # بيتكتب `.png.failed`. ده مش «الفحص ماصوّرش» — ده النظام رفض. الحكم بيفضل
+            # زي ما هو، والسبب بيتكتب في التفصيل، ومفيش صورة بتدّعي إنها موجودة.
+            why = ""
+            try:
+                with open(os.path.join(evdir, refused[0]), encoding="utf-8") as f:
+                    why = f.read().strip()[:120]
+            except Exception:
+                pass
+            detail = ("%s (no frame: the window refused screencap — %s; %d refused capture(s))"
+                      % (detail, why or "secure window", len(refused)))
+            RESULTS[-1]["detail"] = detail
+        elif not frames:
             detail = ("NO-FRAME-AT-VERDICT: the check reached %s but not one frame was "
                       "captured, so there is no picture of the verdict (%s)" % (status, detail))
             status = "NOT-TESTED"
@@ -1108,19 +1165,39 @@ def go_tab(label, timeout=12.0):
     # الضغطة بتروح على المحتوى والشاشة مبتتغيرش — والفحص كان بيقول "مش شغال" من غير
     # ما يقول ضرب فين. دلوقتي بنجرّب سلم راسي حوالين المكان، وبنكتب كل نقطة اتضربت.
     hh = screen_height()
-    offsets = ((0, -int(hh * 0.02), int(hh * 0.02), -int(hh * 0.04), int(hh * 0.04))
-               if h0.get("synthetic") else (0, 0))
+    # **السلم بقى جوّه الشريط مش حواليه**: على الشاشات الضيقة (768×1280) التاب اتضرب
+    # على y=1156 والنص نفسه عند [1160..1190] — الدوسة وقعت فوق الشريط بسنة بكسل،
+    # فالشاشة ماتغيّرتش والفحص قال «مش على الشاشة» والتطبيق سليم (53006680014:
+    # C10 وC25 على api29، C11 على api34-small/small-card/font2). فبنجرّب من أعمق
+    # نقطة في الشريط وطلوعًا، وأول نقطة بتغيّر الشاشة هي اللي بتتحسب.
+    _vb = visible_rect()
+    _deep = max(0, _vb[3] - int(round(6 * _density_dpi() / 160.0)))
+    _step = int(round(12 * _density_dpi() / 160.0))
+    offsets = (0, -_step, -2 * _step, _step) if h0.get("synthetic") else (0, 0)
+    deep_ys = (_deep, _deep - _step, _deep - 2 * _step)
     ime_before = ime_shown()
     if ime_before:
         close_ime()
         time.sleep(0.6)
     tried = []
+    candidates = [(None, y) for y in deep_ys]
     for dy in offsets:
         _th = tappable(find(ui(), label)) or tappable(hits)
         if not _th:
             return False, "NO-TAPPABLE-HIT «%s»" % label
         h = max(_th, key=lambda x: x["tap"][1])
-        x, y = h["tap"][0], h["tap"][1] + dy
+        candidates.append((h["tap"][0], h["tap"][1] + dy))
+    seen = set()
+    for cx, cy in candidates:
+        _th = tappable(find(ui(), label)) or tappable(hits)
+        if not _th:
+            return False, "NO-TAPPABLE-HIT «%s»" % label
+        h = max(_th, key=lambda x: x["tap"][1])
+        x = h["tap"][0] if cx is None else cx
+        y = cy
+        if (x, y) in seen:
+            continue
+        seen.add((x, y))
         tried.append((x, y))
         tap(x, y)
         ok, ms, _ = wait_text([label], timeout)
@@ -1147,8 +1224,13 @@ def open_app_from_launcher(label, tries=3):
     for t in range(tries):
         sh("input", "keyevent", "KEYCODE_HOME")
         time.sleep(2)
-        for attempt, opener in enumerate(("drawer", "workspace", "drawer_scrolled")):
-            if opener == "drawer":
+        for attempt, opener in enumerate(("drawer", "workspace", "drawer_scrolled", "all_apps")):
+            if opener == "all_apps":
+                # على api29 (pixel_2) السحبة من تحت مابتفتحش الدرج دايمًا، والمفتاح بيرجّعه
+                # على طول. نفس الشيء اللي بيعمله الإصبع، بمفتاح النظام بدل السحبة.
+                sh("input", "keyevent", "KEYCODE_ALL_APPS")
+                time.sleep(2)
+            elif opener == "drawer":
                 sh("input", "swipe", str(screen_width() // 2), str(int(screen_height() * 0.81)), str(screen_width() // 2), str(int(screen_height() * 0.21)), "250")
                 time.sleep(2)
             elif opener == "drawer_scrolled":
@@ -1520,6 +1602,33 @@ def run_path(cfg, phase, round_no):
                 f.write(xml_before)
             shot(os.path.join(d, "shot_before.png"))
         if not hits:
+            # **التاب وقع على تاب تاني**: على api29 «الحجوزات» نزلت على «المزيد» و«المزيد»
+            # على «الرئيسية»، فالفحص قال «مش على الشاشة» والتطبيق سليم (52986411040،
+            # C22 وC25). هندسة الشريط المحسوبة (tab_geometry) هي اللي بتتضرب لما الشجرة
+            # مبتعرضش الشريط، فبتتجرّب هنا كإصلاح مسار — التوقّع مااتغيّرش.
+            retried = []
+            for pre in cfg.get("pre", []):
+                if not pre.startswith("tab:"):
+                    continue
+                tab_label = pre[4:]
+                g = tab_geometry(tab_label)
+                if not g:
+                    continue
+                tap(*g)
+                time.sleep(1.2)
+                retried.append({"tab": tab_label, "at": list(g)})
+                hits, more = find_scroll(cfg["tap"])
+                swipes += more
+                if hits:
+                    break
+            if retried:
+                rec["pre_retry"] = retried
+                xml_before = ui()
+                with open(os.path.join(d, "ui_before.xml"), "w", encoding="utf-8") as f:
+                    f.write(xml_before)
+                rec["texts_before"] = texts(xml_before)[:40]
+                shot(os.path.join(d, "shot_before.png"))
+        if not hits:
             shot(os.path.join(d, "shot_no_label.png"))
             check(cid, cfg["name"], "FAIL",
                   "«%s» is not on the screen we arrived at, and not after %d swipe(s) of the "
@@ -1559,6 +1668,21 @@ def run_path(cfg, phase, round_no):
     # فمش لازم يكون في أول شاشة. الفحص بيقيس إن المحتوى موجود على الشاشة اللي بيوصلها
     # الدكتور، فبيتسحب لها. السحب بقى في read_below_fold، وعدد السحبات بيتكتب في الـverdict
     # مع الفرق بين «مش موجود قبل السحب» و«مش موجود بعده» — الاتنين مش نفس الحاجة عن التطبيق.
+    # **الصفحة اللي بتفتح على إزاحة محفوظة**: ملف المريض بيرجع لل مكان اللي سابه آخر مرة
+    # (ScrollMemory)، وعنوانه وزر «مسح الملف بالكامل» فوق الطية. الفحص بيقرا من غير ما
+    # يرجع لفوق، فقال «ناقص: مسح الملف بالكامل» على ٩ مسارات والتطبيق سليم (52986411040).
+    # الإعداد scrollToTop بيرجّع الصفحة لفوق قبل الحكم — التوقّع نفسه مااتغيّرش.
+    tops = int(cfg.get("scrollToTop") or 0)
+    if tops:
+        for _ in range(tops):
+            swipe_down()
+        xml_top = ui()
+        with open(os.path.join(d, "ui_after_top.xml"), "w", encoding="utf-8") as f:
+            f.write(xml_top)
+        shot(os.path.join(d, "shot_after_top.png"))
+        rec["scrolled_to_top"] = tops
+        rec["texts_after_top"] = texts(xml_top)[:40]
+
     walk = int(cfg.get("scrollToExpect", cfg.get("scrollToFind", 0)) or 0)
     ok, ms, xml_after, missing, alias, forb, edits = wait_expect(
         cfg["expect"], cfg.get("timeoutMs", 20000), max_swipes=walk)
@@ -1649,26 +1773,44 @@ _SCREEN_CACHE = {}
 
 
 def _screen_size():
-    """(width, height) read once: parse() needs it on every dump and `wm size` is a shell call."""
+    """(width, height) read once: parse() needs it on every dump and `wm size` is a shell call.
+
+    **الـOverride قبل الـPhysical** — نفس سبب [wm_size]: الشاشة اللي التطبيق شغال عليها
+    هي اللي العقد بتتقاس بيها، مش مقاس الجهاز الأصلي.
+    """
     if not _SCREEN_CACHE:
-        out = sh("wm", "size")
-        m = re.search(r"(\d+)x(\d+)", out)
-        if m:
-            _SCREEN_CACHE["w"], _SCREEN_CACHE["h"] = int(m.group(1)), int(m.group(2))
+        size = wm_size()
+        if size:
+            _SCREEN_CACHE["w"], _SCREEN_CACHE["h"] = size
         else:
             _SCREEN_CACHE["w"], _SCREEN_CACHE["h"] = 1080, 2400
     return _SCREEN_CACHE["w"], _SCREEN_CACHE["h"]
 
 
+def wm_size():
+    """حجم الشاشة اللي التطبيق شغال عليه فعلاً.
+
+    **الـOverride قبل الـPhysical**: على api29 الشاشة معرّفة 1080×1920 والمحاكي شغال
+    768×1280، فـ`wm size` بيرجّع سطرين. أول رقم كان بيتاخد (1920)، والتابات بتتضرب
+    على y=1776 — بره الشاشة المرئية — فالدوسة مابتوصّلش حاجة والفحص يقول «مش على
+    الشاشة» والتطبيق سليم (52996956608: C10 وC25 وC11 على api29 والشاشتين الصغيرة).
+    """
+    out = sh("wm", "size") or ""
+    m = re.search(r"Override size:\s*(\d+)x(\d+)", out)
+    if not m:
+        m = re.search(r"(\d+)x(\d+)", out)
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
 def screen_height():
-    out = sh("wm", "size")
-    m = re.search(r"(\d+)x(\d+)", out)
-    return int(m.group(2)) if m else 2400
+    size = wm_size()
+    return size[1] if size else 2400
 
 
 def screen_width():
     """عرض الشاشة الحقيقي — عشان السحبات والأحجام ماتكونش مكتوبة على مقاس جهاز واحد."""
-    out = sh("wm", "size")
+    size = wm_size()
+    out = "%dx%d" % size if size else ""
     m = re.search(r"(\d+)x(\d+)", out)
     return int(m.group(1)) if m else 1080
 
@@ -1740,25 +1882,69 @@ def check_nav():
 
 # ---------------------------------------------------------------- the lock
 
-def lock_app(cfg):
-    """Bring the app into its locked state from a real control.
+def find_lock_control(cfg):
+    """Find «اقفل الآن» and say which way reached it.
 
-    SPEC 2.6 puts the lock action in the drawer footer next to the sign-out, so the
-    gate opens the drawer first when the control is not on the screen already.
-    Returns (True|False|None, why): None means the control is not in this build yet,
-    which is a missing button, not a broken lock.
+    The row left the More screen (doctor's order, 31/12 3:35: «شيل قفل وخروج اللي فوق دي من
+    هنا بس»). The control still exists twice: in the drawer footer (Shell.kt) and in
+    Settings → Security (SettingsPage.kt, SecurityCard). The old chain tapped «المزيد» and
+    gave up, so all nine lanes read «the lock control is not in this build» while both
+    controls were on the phone (52986411040). This walks the routes that exist:
+    on screen → the drawer («القائمة») → «المزيد» → «الإعدادات».
+
+    Returns (hits, swipes, route). hits is empty when none of the routes showed it.
     """
-    hits, swipes = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
-    if not hits and cfg.get("drawerOpener"):
-        opener, oswipes = find_scroll(cfg["drawerOpener"])
+    total = 0
+    hits, s = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+    total += s
+    if hits:
+        return hits, total, "on screen"
+
+    menu = cfg.get("drawerMenuButton")
+    if menu:
+        opener, os_ = find_scroll(menu)
+        total += os_
         if opener:
             tap(*opener[0]["tap"])
             time.sleep(1.5)
-            hits, swipes = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
-            swipes += oswipes
+            hits, s = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+            total += s
+            if hits:
+                return hits, total, "in the drawer, after «%s»" % menu
+
+    ensure_home()
+    more = cfg.get("drawerOpener")
+    settings_row = cfg.get("settingsRow") or "الإعدادات"
+    if more:
+        tab, ts = find_scroll(more)
+        total += ts
+        if tab:
+            tap(*tab[0]["tap"])
+            time.sleep(1.5)
+            row, rs = find_scroll(settings_row)
+            total += rs
+            if row:
+                tap(*row[0]["tap"])
+                time.sleep(1.8)
+                hits, s = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+                total += s
+                if hits:
+                    return hits, total, "in Settings, after «%s» → «%s»" % (more, settings_row)
+    return [], total, "not on screen, not in the drawer after «%s», not in Settings" % (menu or "—")
+
+
+def lock_app(cfg):
+    """Bring the app into its locked state from a real control.
+
+    SPEC 2.6 puts the lock action in the drawer footer next to the sign-out, and the same
+    action sits in Settings → Security, so [find_lock_control] walks both routes.
+    Returns (True|False|None, why): None means the control is not in this build yet,
+    which is a missing button, not a broken lock.
+    """
+    hits, swipes, route = find_lock_control(cfg)
     if not hits:
-        return None, ("no control labelled «%s» on screen, and not after %d swipes of the "
-                      "container it lives in" % (cfg["lockButton"], swipes))
+        return None, ("no control labelled «%s»: %s, and not after %d swipes of the "
+                      "container it lives in" % (cfg["lockButton"], route, swipes))
     tap(*hits[0]["tap"])
     ok, ms, _ = wait_text([cfg["lockedText"]], 8.0)
     if ok:
@@ -3253,7 +3439,20 @@ def patient_balance(name, d, tag):
     if not hits:
         return None
     tap(*hits[0]["tap"])
-    time.sleep(2.0)
+    # **مش نوم ثابت**: الملف بيفتح بعد الدوسة، والقراية من شاشة الليستة بترجّع None.
+    # على api34-small وapi34-small-card رجعت None مرتين في نفس الرن، وفي محاولة تانية على
+    # نفس الجهاز قرأت «200 ج.م» — يعني الأداة سألت قبل ما الشاشة تفتح (52986411040).
+    # فبنسأل: «ملف المريض» ظهر؟ ولو ما ظهرش، دوسة تانية واحدة بعد مهلة.
+    arrived, waited, _ = wait_text(["ملف المريض"], 6.0)
+    if not arrived:
+        print("BALANCE-ARRIVE missing after %dms — tapping «%s» once more" % (waited, name),
+              flush=True)
+        again, _s2 = find_scroll(name)
+        if again:
+            tap(*again[0]["tap"])
+            arrived, waited, _ = wait_text(["ملف المريض"], 6.0)
+    print("BALANCE-ARRIVE ok=%s waited=%dms" % (arrived, waited), flush=True)
+    time.sleep(0.8)
     shot(os.path.join(d, "shot_balance_%s.png" % tag))
 
     def _parse(lines):
@@ -4758,7 +4957,20 @@ def run_lock_fix():
     if len(drawn) >= 3:
         return stop("the bottom bar is still drawn on the lock screen: %s" % ", ".join(drawn))
 
+    # **برومبت البصمة بيغطي شاشة القفل.** لما يكون فيه بصمة متسجلة، التطبيق بيفتح برومبت
+    # النظام لوحده، ودوسة «بالباسورد» بتاعته هي أول حاجة المستخدم بيشوفها — وزرار
+    # التطبيق نفسه («دخول بالباسورد») مستخبي ورا البرومبت. الفحص كان بيدوّر على زرار
+    # التطبيق في الشاشة اللي فوق، فقال «مفيش زرار» على شاشة شغالة (api29-pixel2،
+    # ٣١/١٢ ٩:١٥ م: الشاشة كانت `افتح My clinic | بصمة أو وش | بالباسورد`).
+    # بنقفل البرومبت بدوسة «بالباسورد» بتاعته، وبعدها بنكمل زي الأول — الشرط ما اتليّنش:
+    # لسه لازم خانة باسورد وكيبورد وزرار دخول.
     hits, _ = find_scroll(cfg["passwordRoute"])
+    if not hits and any("بصمة أو وش" in x or "Touch the fingerprint sensor" in x for x in t0):
+        neg = tap_first(["بالباسورد"], wait=1.8, swipes=0,
+                        exclude_any=[cfg["passwordRoute"]])
+        if neg:
+            print("C28 prompt-dismissed with «بالباسورد»", flush=True)
+            hits, _ = find_scroll(cfg["passwordRoute"])
     if not hits:
         return stop("no «%s» control on the lock screen, so the password route could not open"
                     % cfg["passwordRoute"])
@@ -5027,13 +5239,7 @@ def run_biometric_armed():
     # the prompt on top of the very text the wait was looking for. So the evidence here is any of
     # the three states that mean the app is not open: its lock text, its own biometric control, or
     # the system prompt.
-    hits, _ = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
-    if not hits and cfg.get("drawerOpener"):
-        opener, _ = find_scroll(cfg["drawerOpener"])
-        if opener:
-            tap(*opener[0]["tap"])
-            time.sleep(1.5)
-            hits, _ = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+    hits, _lock_swipes, _lock_route = find_lock_control(cfg)
     if not hits:
         save()
         check(cid, "biometric_offered_once_armed", "NOT-TESTED",

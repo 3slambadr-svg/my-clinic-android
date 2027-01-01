@@ -122,6 +122,12 @@ data class Booking(
     val serviceId: String = "",
     /** سعر الخدمة وقت الحجز (`price` في المستند)، والخصم لو فيه (`discount`). */
     val price: Double = 0.0,
+    /**
+     * السعر **لسه مش معروف** — الحجز اتكتب من جهاز مساعد، والمساعد مابيشوفش أسعار
+     * (`serviceBrief` بترجّع `price = 0.0`). صفر مخفي ≠ صفر حقيقي: الحجز ده بيتحاسب
+     * بالسعر الحقيقي أول ما جهاز الدكتور يفتح (`SweepWorker`)، والتحصيل بيتوقف عليه.
+     */
+    val pricePending: Boolean = false,
     val discount: Double = 0.0,
     /**
      * سعر الخدمة **قبل** الخصم (`serviceGross`). `price` هو الصافي بعد الخصم، فلما
@@ -295,7 +301,14 @@ data class Store(
     val name: String,
     val phone: String = "",
     /** «كان عليا» وقت ما الاستور اتضاف. */
-    val opening: Double = 0.0
+    val opening: Double = 0.0,
+    /**
+     * مصروفات الاستور — «مصروف اليوم» بيتجمع منها، والرصيد بيرحّل بيها.
+     *
+     * مصفوفة على مستند الاستور نفسه، مش مجموعة جديدة: `firestore.rules` بتسمح
+     * بالكتابة في `stores`، ومجموعة جديدة كانت هتحتاج تعديل في ملف ممنوع نلمسه.
+     */
+    val buys: List<StoreBuy> = emptyList()
 )
 
 /**
@@ -618,6 +631,15 @@ interface ClinicRepo {
     fun loadStores(onDone: (Boolean) -> Unit = {}) = onDone(false)
 
     fun addStore(s: Store): WriteReceipt = WriteReceipt("stores", s.id, WriteState.FAILED)
+
+    /**
+     * مصروف على حساب استور — «مصروف اليوم» في الكارت.
+     *
+     * **مابيعملش مصروف في «المصروفات»** عن قصد: دفعة الاستور هي الفلوس الخارجة، والمصروف
+     * ده هو اللي اتأخر على الدكتور. لو اتحسب في الاتنين كان الحساب عدّ الفلوس مرتين.
+     */
+    fun addStoreBuy(storeId: String, amount: Double, date: String): WriteReceipt =
+        WriteReceipt("stores", storeId, WriteState.FAILED)
 
     /**
      * دفعة استور = مصروف مربوط بيها، زي `addStorePay` عند الصفحة: بيكتب `storePays`
@@ -1037,6 +1059,18 @@ class DemoRepo(
         return WriteReceipt("stores", s.id, WriteState.QUEUED)
     }
 
+    override fun addStoreBuy(storeId: String, amount: Double, date: String): WriteReceipt {
+        val store = storeList.firstOrNull { it.id == storeId }
+            ?: return WriteReceipt("stores", storeId, WriteState.FAILED)
+        if (amount <= 0.0) return WriteReceipt("stores", storeId, WriteState.FAILED)
+        val at = runCatching { Instant.parse(date) }.getOrNull() ?: Instant.now()
+        val buy = StoreBuy("buy-" + System.currentTimeMillis(), amount, at)
+        storeList.removeAll { it.id == storeId }
+        storeList.add(Store(store.id, store.name, store.phone, store.opening, store.buys + buy))
+        queue("stores", storeId)
+        return WriteReceipt("stores", storeId, WriteState.QUEUED)
+    }
+
     override fun saveSupply(s: Supply): WriteReceipt {
         supplyList.removeAll { it.id == s.id }
         supplyList.add(s)
@@ -1257,3 +1291,24 @@ class DemoRepo(
         discountList.removeAll { it.patientId == id }
     }
 }
+
+/**
+ * اللي بيتكتب على حجز سعره «لسه مش معروف» لما السعر الحقيقي يبقى معروف.
+ *
+ * `null` = لسه مش معروف (مفيش سعر، أو صفر) — والحجز بيفضل موقوف. الدالة في `core`
+ * عشان تتفحص من غير جهاز ولا Firestore.
+ */
+fun pendingPricePatch(serviceId: String, serviceName: String, price: Double?): Map<String, Any?>? {
+    val real = price?.takeIf { it > 0.0 } ?: return null
+    return mapOf(
+        "price" to real,
+        "serviceGross" to real,
+        "items" to listOf(
+            mapOf("serviceId" to serviceId, "name" to serviceName, "price" to real, "qty" to 1)
+        ),
+        "pricePending" to false
+    )
+}
+
+/** التحصيل بيتوقف على السعر: صفر مخفي مش صفر حقيقي. */
+fun bookingPriceKnown(b: Booking): Boolean = !b.pricePending

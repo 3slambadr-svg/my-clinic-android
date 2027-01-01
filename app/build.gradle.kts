@@ -1,3 +1,16 @@
+/** عدد الكوميتات على الفرع — رقم بيتزايد لوحده مع كل كوميت. */
+fun gitCommitCount(): Int = try {
+    val p = ProcessBuilder("git", "rev-list", "--count", "HEAD")
+        .directory(rootDir)
+        .redirectErrorStream(true)
+        .start()
+    val out = p.inputStream.bufferedReader().readText().trim()
+    p.waitFor()
+    out.toIntOrNull() ?: 1
+} catch (e: Exception) {
+    1
+}
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -17,6 +30,13 @@ android {
         ?: System.getenv("MYCLINIC_FB_PROJECT_ID") ?: ""
     val fbAppId = (project.findProperty("MYCLINIC_FB_APP_ID") as String?)
         ?: System.getenv("MYCLINIC_FB_APP_ID") ?: ""
+
+    // **بابين للاختبار بس، والافتراضي هو الحقيقي.** السايكل القديم→الجديد لازم يتجرّب
+    // من غير ما حد ياخد بايت من `/dl`: بنبني نسختين برقمين مصطنعين (٤٩٩ و٥٠٠) وبمسار
+    // ملف تجريبي. من غير الخواص دي، الرقم = عدد الكوميتات والمسار = أصل `/dl` نفسه.
+    val forcedVcode: Int? = (project.findProperty("vcode") as String?)?.toIntOrNull()
+    val updateManifest: String = (project.findProperty("updateManifest") as String?)
+        ?: "https://3slambadr-svg.github.io/clinic-app/download/app-version.json"
 
     // **مفتاح توقيع واحد ثابت.** كل نسخة بتوصل تليفونه لازم تكون موقّعة بنفس المفتاح،
     // وإلا مفيش نسخة تتركب فوق اللي قبلها غير بمسح — والمسح بيمسح الطابور اللي لسه
@@ -43,8 +63,17 @@ android {
         applicationId = "com.drbadr.myclinic"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // **`versionCode` بيتغيّر مع كل بيلد** — من غيره التحديث من جوّه التطبيق ما
+        // بيشتغلش أبدًا: كل نسخة بتحمل ١، والتطبيق بيشوف كل حاجة «زي اللي عندي».
+        // الرقم = عدد الكوميتات على الفرع (تراكمي، ومش بيتكرر). `ship-apk.sh` بيرفض
+        // تسليم رقمه أقل من المنشور، فالحارس على الريباس في التسليم مش هنا.
+        versionCode = forcedVcode ?: gitCommitCount()
+        // **رقم النسخة بيقول أي بيلد بالظبط** — `DeviceRegistry` بيكتب `appVersion` في
+        // السحابة، ولما كل النسخ تقول «1.0.0» محدش يعرف محمود على أنهي واحدة. الرقم
+        // اللي في القوس هو نفسه `versionCode`، فاللي في السحابة يتطابق مع اللي في الـAPK.
+        versionName = "1.0.0 (" + (forcedVcode ?: gitCommitCount()) + ")"
+        // مسار ملف التحديث اللي التطبيق بيقراه — نفس القيمة اللي فوق، مقروءة من الكود.
+        buildConfigField("String", "UPDATE_MANIFEST", "\"" + updateManifest + "\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // اختبارات الجهاز بتتبني على demo، مش على debug. debug بيحمل مفاتيح
         // السحابة الحقيقية، واختبار بيكتب على مشروع الدكتور مش اختبار — ده حادث.

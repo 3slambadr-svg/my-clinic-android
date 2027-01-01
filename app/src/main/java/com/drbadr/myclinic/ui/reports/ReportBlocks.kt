@@ -244,11 +244,9 @@ fun MonthTable(rows: List<MonthMovement>, currentMonth: YearMonth) {
     }
     HorizontalDivider(color = p.line)
     rows.forEachIndexed { i, m ->
-        val profitColor = when {
-            m.profit < 0L -> p.danger
-            m.profit > 0L -> p.ok
-            else -> p.muted
-        }
+        // **الربح أحمر في الجدول كمان** (طلب الدكتور ٣١/١٢ ٨:٥٨: «الجدول فيه ربح أخضر —
+        // خليه أحمر عشان يطابق العمود»). الخسارة أحمر برضه، والصفر رمادي.
+        val profitColor = if (m.profit != 0L) p.danger else p.muted
         Row(
             Modifier.fillMaxWidth().padding(vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically

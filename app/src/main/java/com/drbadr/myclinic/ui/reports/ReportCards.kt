@@ -16,9 +16,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
@@ -44,6 +50,7 @@ import com.drbadr.myclinic.core.MonthMovement
 import com.drbadr.myclinic.core.PayerRow
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.PeriodPatientRow
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
 import java.time.LocalDate
@@ -341,6 +348,88 @@ fun MoneyInCard(totals: MethodTotals) {
  * شارت الشهور فوق جدول العشر شهور: عمودين لكل شهر (إيراد ومصروف)، وأرقام الشهور
  * تحت الأعمدة زي الصفحة. الأرقام على المحور نسبة من أعلى شهر، مش مبلغ.
  */
+/**
+ * منتقي الشهر اللي الرسمة والجدول بيعرضوه.
+ *
+ * **ليه:** الرسمة والجدول كانوا نافذة متحركة (آخر ١٠ شهور تنتهي بالنهاردة) ومفيش أي تنقّل،
+ * فشهور ٢٠٢٦ كانت هتخرج شهر بشهر ومفيش طريق يرجّع لها (طلب الدكتور ٣١/١٢ ١١:٣٦ م:
+ * «لازم يرجع لـ3/2026 وأي شهر قديم»). الافتراضي الشهر الحالي، و«التالي» بيقف عنده —
+ * المستقبل مش تقرير.
+ */
+@Composable
+fun MonthPicker(
+    end: YearMonth,
+    canNext: Boolean,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onOpen: () -> Unit
+) {
+    // **نفس شكل أزرار الفترة اللي جنبه بالحرف** (طلب الدكتور ١/١ ١٢:١٢ ص: «اعملها زجاجي
+    // زي التطبيق وشكل متناسق»): نفس الـButton/OutlinedButton ونفس الـtypography ونفس
+    // maxLines/softWrap، ومابيتلفّش في Row خاص — بيتحط جوه نفس الـFlowRow بتاع الفلاتر،
+    // فالارتفاع والمسافات والالتفاف بيجوا من نفس المكان.
+    OutlinedButton(onClick = onPrev) {
+        Text("السابق", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+    }
+    Button(onClick = onOpen) {
+        Text(
+            monthLabel(end),
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+    OutlinedButton(onClick = onNext, enabled = canNext) {
+        Text("التالي", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+    }
+}
+
+/** حوار السنة/الشهر: سنة بأزرار، وتحتها ١٢ شهر — أي شهر في أي سنة. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MonthPickDialog(
+    end: YearMonth,
+    thisYear: Int,
+    onPick: (YearMonth) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var year by remember(end) { mutableStateOf(end.year) }
+    GlassAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("اختار الشهر") },
+        text = {
+            Column {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = { year -= 1 }) { Text("سنة قبل") }
+                    Text(
+                        year.toString(),
+                        style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold)
+                    )
+                    TextButton(onClick = { if (year < thisYear) year += 1 }) { Text("سنة بعد") }
+                }
+                Spacer(Modifier.height(6.dp))
+                FlowRow(maxItemsInEachRow = 4) {
+                    for (m in 1..12) {
+                        val ym = YearMonth.of(year, m)
+                        val chosen = ym == end
+                        val future = ym > YearMonth.of(thisYear, 12)
+                        Button(
+                            onClick = { if (!future) onPick(ym) },
+                            enabled = !future,
+                            modifier = Modifier.padding(3.dp).testTag("month_${year}_$m")
+                        ) { Text(m.toString(), style = TextStyle(fontSize = TS.meta)) }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("إغلاق") } }
+    )
+}
+
 @Composable
 fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
     val p = LocalPalette.current
@@ -348,7 +437,10 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
         Text("مفيش شهور في الجدول.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
         return
     }
-    val maxValue = max(1L, rows.maxOf { max(it.collected, it.expenses) })
+    // **الربح داخل المقياس**: عمود الربح بيترسم على نفس المحور، فالمقياس لازم يشيله
+    // وإلا العمود يطلع بره الرسمة. الخسارة (ربح سالب) مابترسمش عمود — بتفضل «خسارة»
+    // حمرا في الجدول تحتها، وعمودها بصفر.
+    val maxValue = max(1L, rows.maxOf { max(max(it.collected, it.expenses), max(0L, it.profit)) })
     Row(Modifier.fillMaxWidth()) {
         // محور النسب — نفس فكرة الصفحة (0/25/50/75/100%) بدل مبالغ على المحور.
         Column(Modifier.height(120.dp), verticalArrangement = Arrangement.SpaceBetween) {
@@ -371,18 +463,28 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
                         strokeWidth = 1.dp.toPx()
                     )
                     rows.forEachIndexed { i, m ->
-                        val x = i * slotPx + slotPx * 0.18f
+                        val x = i * slotPx + slotPx * 0.10f
                         val revH = (m.collected.toFloat() / maxValue.toFloat()) * size.height
                         val expH = (m.expenses.toFloat() / maxValue.toFloat()) * size.height
+                        val profit = if (m.profit > 0L) m.profit else 0L
+                        val proH = (profit.toFloat() / maxValue.toFloat()) * size.height
                         if (revH > 0f) drawRect(p.primary, topLeft = Offset(x, size.height - revH), size = Size(barW, revH))
                         if (expH > 0f) drawRect(p.accent, topLeft = Offset(x + barW + gap, size.height - expH), size = Size(barW, expH))
+                        // **عمود الربح أحمر** (طلب الدكتور ٣١/١٢ ٨:٥٧) — تالت عمود في نفس
+                        // المقياس، بنفس عرض الاتنين اللي قبله.
+                        if (proH > 0f) drawRect(p.danger, topLeft = Offset(x + 2 * (barW + gap), size.height - proH), size = Size(barW, proH))
                     }
                 }
                 Row(Modifier.fillMaxWidth().height(16.dp)) {
                     rows.forEach { m ->
                         Box(Modifier.width(slot), contentAlignment = Alignment.TopCenter) {
+                            // **رقم الشهر بس**: «3/2026» كامل مابيدخلش في خانة واحدة (خانة
+                            // الشهر في الرسمة ~٣٠dp، والتسمية الكاملة بتتقصّ لـ«3/20» — باين
+                            // في صورة الجهاز). الترتيب هو ترتيب الجدول، والاسم الكامل جنبه
+                            // في الجدول نفسه، فالسطر اللي تحت الرسمة بيقول كده.
                             Text(
                                 m.month.monthValue.toString(),
+                                maxLines = 1,
                                 style = TextStyle(
                                     fontSize = TS.meta,
                                     fontWeight = if (m.month == currentMonth) FontWeight.Bold else FontWeight.Normal,
@@ -400,6 +502,8 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         LegendSquare("إيراد", p.primary)
         LegendSquare("مصروف", p.accent)
+        // الليجند بيقول التلاتة، وواحد منهم بلون العمود بالظبط.
+        LegendSquare("ربح", p.danger)
     }
 }
 

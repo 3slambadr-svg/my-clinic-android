@@ -10,12 +10,14 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/** استور كما بتعرضه الشاشة: اسم + رقم واتساب + رصيد افتتاحي «كان عليا». */
+/** استور كما بتعرضه الشاشة: اسم + رقم واتساب + رصيد افتتاحي «كان عليا» + مصروفاته. */
 class StoreDoc(
     val id: String,
     val name: String,
     val whatsapp: String,
-    val opening: Double
+    val opening: Double,
+    /** مصروفات الاستور — منها «مصروف اليوم» ورحّل الرصيد. */
+    val buys: List<com.drbadr.myclinic.core.StoreBuy> = emptyList()
 )
 
 /** دفعة للاستور كما بتعرضها الشاشة: مبلغ + تاريخ. */
@@ -61,7 +63,7 @@ const val DEFAULT_SUPPLY_TEMPLATE = "مساء الخير، عايز أطلب:\n{
 class SuppliesLocal(private val repo: ClinicRepo) {
 
     val stores: List<StoreDoc>
-        get() = repo.stores().map { StoreDoc(it.id, it.name, it.phone, it.opening) }
+        get() = repo.stores().map { StoreDoc(it.id, it.name, it.phone, it.opening, it.buys) }
 
     /**
      * كل الدفعات — للعرض بس؛ الحساب بيتعمل لكل استور لوحده.
@@ -85,11 +87,37 @@ class SuppliesLocal(private val repo: ClinicRepo) {
     fun paid(storeId: String): Double = repo.storePaysOf(storeId).sumOf { it.amount }
 
     /**
-     * «يتبقى» = كان عليا − دفعت، نفس `storeLeft` في الصفحة (app.js:4370).
-     * سالب يعني دفع زيادة، والشاشة بتكتبها كده مش بعلامة سالب.
+     * الأرقام الخمسة بتاعة الكارت — الحساب كله في [StoreAccount.of]، دالة نقية بتتفحص
+     * على الـJVM. الشاشة بتعرض، والحساب مكان واحد.
+     *
+     * «الإجمالي» = كان عليا + كل المصروفات (الرحّل)، و«مصروف اليوم» = اللي تاريخه
+     * النهاردة بس. أول يوم الاتنين بيتساووا، وبعدها الإجمالي بيكبر والرصيد بيرحّل.
      */
-    fun left(storeId: String): Double =
-        (repo.stores().firstOrNull { it.id == storeId }?.opening ?: 0.0) - paid(storeId)
+    fun totals(storeId: String, zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+               today: java.time.LocalDate = java.time.LocalDate.now(zone)): com.drbadr.myclinic.core.StoreTotals {
+        val store = repo.stores().firstOrNull { it.id == storeId }
+        // الدفعات بتاريخها: «دفعت» في الكارت مدفوع **النهاردة** بس، واللي قبل النهاردة
+        // بينزل من «كان عليا». مجموع واحد من غير تواريخ كان بيخصم المدفوع مرتين.
+        val pays = repo.storePaysOf(storeId).map { it.amount to it.at }
+        return com.drbadr.myclinic.core.StoreAccount.of(
+            store?.opening ?: 0.0, store?.buys ?: emptyList(), pays, zone, today
+        )
+    }
+
+    /**
+     * «يتبقى» = الإجمالي − دفعت. سالب يعني دفع زيادة، والشاشة بتكتبها كده مش بعلامة سالب.
+     */
+    fun left(storeId: String): Double = totals(storeId).left
+
+    /** «مصروف اليوم» — مصروفات النهاردة بس. */
+    fun todaySpend(storeId: String): Double = totals(storeId).today
+
+    /** «الإجمالي» — كان عليا + المصروفات المرحّلة. */
+    fun total(storeId: String): Double = totals(storeId).total
+
+    /** تسجيل مصروف على الاستور — مش مصروف في «المصروفات»، عشان مايتحسبش مرتين. */
+    fun addBuy(storeId: String, amount: Double, date: String): WriteReceipt =
+        repo.addStoreBuy(storeId, amount, date)
 
     fun storeName(id: String): String = stores.firstOrNull { it.id == id }?.name ?: ""
 
@@ -163,8 +191,14 @@ class SuppliesLocal(private val repo: ClinicRepo) {
 
     fun deletePay(id: String): WriteReceipt = repo.deleteStorePay(id)
 
-    /** قراءة الاستورات ودفعاتها مرة واحدة عند فتح الشاشة — مش مع فتح التطبيق. */
-    fun load(onDone: () -> Unit) = repo.loadStores { onDone() }
+    /**
+     * قراءة الاستورات ودفعاتها مرة واحدة عند فتح الشاشة — مش مع فتح التطبيق.
+     *
+     * **بترجّع نجحت ولا لأ**، والشاشة محتاجة الرقم ده: قايمة فاضية من المستودع
+     * معناها حاجتين مختلفتين — «مفيش استورات» و«القراية فشلت». من غير الإشارة دي
+     * الاتنين بيتكتبوا «0 استور» على الشاشة، والدكتور مايعرفش يفرّق.
+     */
+    fun load(onDone: (Boolean) -> Unit) = repo.loadStores(onDone)
 
     /** نص رسالة الطلب: `supplyTemplate` من مستند العيادة، والافتراضي زي الصفحة (SPEC ح11). */
     fun template(): String = repo.supplyTemplate().ifBlank { DEFAULT_SUPPLY_TEMPLATE }

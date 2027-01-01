@@ -40,9 +40,27 @@ import com.drbadr.myclinic.R
  */
 object NotificationCenter {
 
-    const val CHANNEL_BOOKINGS = "bookings"
-    const val CHANNEL_PAYMENTS = "payments"
-    const val CHANNEL_SYSTEM = "system"
+    /**
+     * **`_v2` مش تسمية شكلية** (عيب الدكتور ٣١/١٢ ٥:٠٣، على جهازين: سطر الفيبريشن
+     * بيقول «مقفول»).
+     *
+     * القنوات القديمة اتكريت **قبل** ما إذن `VIBRATE` يدخل الـmanifest، وأندرويد
+     * بيقفل إعدادات القناة بعد إنشائها — فالقنوات اللي على أجهزته قعدت على «اهتزاز
+     * مقفول» ومفيش كود يقدر يغيّرها (المستخدم بس من إعدادات النظام). الحل الصح:
+     * قنوات جديدة بمعرّف جديد بتتكريت بـ`enableVibration(true)` من أول لحظة،
+     * والقديمة بتتمسح بعدها عشان ماتفضلش قناتين في إعدادات الموبايل.
+     */
+    const val CHANNEL_BOOKINGS = "bookings_v2"
+    const val CHANNEL_PAYMENTS = "payments_v2"
+    /** **`system_v2`** بنفس السبب: الدكتور طلب (٣١/١٢ ٥:٣٤) «فعّله على جميع الإشعارات»،
+     *  وقناة تنبيهات العيادة كانت `DEFAULT` من غير فيبريشن صريح — والقناة اللي على
+     *  أجهزته اتكريت خلاص بإعدادها القديم، فمفيش كود يغيّرها. معرّف جديد = إعداد جديد. */
+    const val CHANNEL_SYSTEM = "system_v2"
+
+    /** المعرّفات القديمة — بتتمسح مرة واحدة عند أول إنشاء للجديدة. */
+    const val CHANNEL_BOOKINGS_OLD = "bookings"
+    const val CHANNEL_PAYMENTS_OLD = "payments"
+    const val CHANNEL_SYSTEM_OLD = "system"
 
     /** المسار اللي الشاشة بتقراه لما الإشعار يتضغط (SPEC 12.8). */
     const val EXTRA_ROUTE = "clinic.route"
@@ -71,13 +89,35 @@ object NotificationCenter {
         channel(mgr, CHANNEL_BOOKINGS, "الحجوزات", "حجز جديد — من غير بيانات مريض")
         channel(mgr, CHANNEL_PAYMENTS, "الدفعات", "دفعة جديدة — من غير بيانات مريض")
         channel(mgr, CHANNEL_SYSTEM, "تنبيهات العيادة", "مستلزمات، مديونيات، تقرير اليوم، وحالة النسخ الاحتياطي")
+        // **بعد** ما الجديدة اتكريت: القديمة بتتمسح. لو مسحناها قبل، إشعار جاي في
+        // اللحظة دي كان هيقع على قناة مش موجودة. والمسح مش بيرجع في التحديث —
+        // `createNotificationChannel` مابيعيدش قناة اتشالت بنفس المعرّف بنفس الإعدادات.
+        runCatching { mgr.deleteNotificationChannel(CHANNEL_BOOKINGS_OLD) }
+        runCatching { mgr.deleteNotificationChannel(CHANNEL_PAYMENTS_OLD) }
+        runCatching { mgr.deleteNotificationChannel(CHANNEL_SYSTEM_OLD) }
     }
 
     private fun channel(mgr: NotificationManager, id: String, name: String, about: String) {
         if (mgr.getNotificationChannel(id) != null) return
         val importance = if (id == CHANNEL_SYSTEM) NotificationManager.IMPORTANCE_DEFAULT
         else NotificationManager.IMPORTANCE_HIGH
-        mgr.createNotificationChannel(NotificationChannel(id, name, importance).apply { description = about })
+        mgr.createNotificationChannel(
+            NotificationChannel(id, name, importance).apply {
+                description = about
+                // **الفيبريشن صريح على كل قنوات التنبيه التلاتة** — الحجوزات والدفعات
+                // وتنبيهات العيادة (طلبه ٣١/١٢ ٣:٣٧، وبعده ٥:٣٤: «فعّله على جميع
+                // الإشعارات»). كان ماشي على افتراضي أندرويد، وده مايتعوّلش عليه في
+                // حاجة الدكتور سأل عنها بالنص.
+                //
+                // **الاستثناء الوحيد** قناة الخدمة الدايمة (`IMPORTANCE_LOW` في
+                // [ClinicLiveService]): شريط ثابت طول اليوم، وهزّه مزعج ومش مفيد —
+                // وهي أصلاً مش بتتكريت هنا.
+                //
+                // **ومهم:** إعدادات القناة بتتقفل بعد إنشائها — التغيير ده بيسري على
+                // التثبيتات الجديدة بس، واللي على أجهزته اتكريت خلاص محتاج معرّف جديد.
+                enableVibration(true)
+            }
+        )
     }
 
     /**

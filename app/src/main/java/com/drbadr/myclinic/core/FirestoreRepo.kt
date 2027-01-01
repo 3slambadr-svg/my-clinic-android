@@ -266,7 +266,11 @@ class FirestoreRepo(
             "bookings", BOOKING_BRIEF -> bookingList.removeAll { it.id !in ids && it.date >= from }
             "followups" -> followUpList.removeAll { it.id !in ids && it.due >= from }
             "visits" -> visitList.removeAll { it.id !in ids && it.at >= fromInstant }
-            "payments" -> paymentList.removeAll { it.id !in ids && it.at >= fromInstant }
+            // صف تاريخه مش مقروء (١٩٧٠) بره النافذة، فكان مايتشالش أبدًا: المستند
+            // اتمسح من السحابة وفضل على التليفون. التاريخ المجهول بيتشال لو مش في اللقطة.
+            "payments" -> paymentList.removeAll {
+                it.id !in ids && (it.at >= fromInstant || it.at == unknownTime)
+            }
             "discounts" -> discountList.removeAll {
                 it.id !in ids && (localDate(it.date) ?: unknownDay) >= from
             }
@@ -288,6 +292,15 @@ class FirestoreRepo(
      * من ادعاء إن السحابة خدته.
      */
     private val loadedIds = mutableMapOf<String, MutableSet<String>>()
+
+    /**
+     * كام صف جه من الكاش في آخر تحميل، لكل مجموعة.
+     *
+     * **مش إحصائية للعرض** — ده الحارس اللي بيمنع قراية السيرفر للمجموعات اللي ليها
+     * مستمع: صفر معناها «الجهاز ده لسه ماشافش تاريخ العيادة»، وساعتها القراية الكاملة
+     * لازم تحصل. أكبر من صفر معناها إن المستمع يكفي (شوف [loadFromServer]).
+     */
+    private val cacheRowsByName = mutableMapOf<String, Int>()
 
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
@@ -424,6 +437,7 @@ class FirestoreRepo(
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
         unreadableDates = 0
         deniedCollections.clear()
+        cacheRowsByName.clear()
         val collections = readableCollections()
         // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتحدّث لحظياً من `watchClinic`.
         clinic.get().addOnSuccessListener { d -> applyClinic(ClinicSettings.from(d.getData())) }
@@ -444,6 +458,7 @@ class FirestoreRepo(
             clinic.collection(name).limit(2000).get(Source.CACHE)
                 .addOnSuccessListener { snap ->
                     cacheRows += snap.documents.size
+                    cacheRowsByName[name] = snap.documents.size
                     fill(name, snap.documents, snap.metadata.isFromCache)
                 }
                 .addOnCompleteListener {
@@ -470,11 +485,30 @@ class FirestoreRepo(
      * والـrevision بيزيد، فالشاشة تتحدّث لوحدها من غير ما ترجع لأصفار ولا تعرض «بيحمّل».
      */
     private fun loadFromServer(collections: List<String>, rowsBefore: Int) {
+        // **المجموعة اللي ليها مستمع مابتتقراش تاني من السيرفر.**
+        //
+        // الدكتور ٣٠/١٢: حصة فايرستور خلصت ٠٩:٠٠. السبب الأكبر إن كل فتحة كانت بتقرا
+        // نفس المستندات **مرتين**: مرة هنا (`get()` على المجموعة)، ومرة في أول لقطة من
+        // المستمع اللي بيتفتح بعد `loaded` — نفس النافذة ونفس المستندات.
+        //
+        // **الحارس:** لو الكاش فاضي للمجموعة دي (جهاز جديد أو أول تشغيل بعد مسح
+        // البيانات) القراية الكاملة بتفضل. المستمع بيسحب **نافذته بس** (مرضى ١٤ يوم،
+        // حجوزات ٧…)، فمن غير القراية دي جهاز جديد كان هيشوف آخر أسبوعين بس من تاريخ
+        // العيادة. الكاش اللي فيه صفوف معناه إن التاريخ موجود على الجهاز خلاص، والنافذة
+        // هي اللي بتتحدّث — وهي اللي الشاشات بتشتغل عليها.
+        val listened = liveWindows().map { it.name }.toSet()
+        val skip = collections.filter {
+            skipServerRead(it, listened, cacheRowsByName, onLiveChange != null)
+        }.toSet()
         var remaining = collections.size
         var failed: String? = null
         var anyFromServer = false
         var rows = rowsBefore
         for (name in collections) {
+            if (name in skip) {
+                remaining--
+                continue
+            }
             clinic.collection(name).limit(2000).get()
                 .addOnSuccessListener { snap ->
                     if (!snap.metadata.isFromCache) anyFromServer = true
@@ -1116,6 +1150,8 @@ class FirestoreRepo(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+        // علامة صريحة في الداتا: صفر مخفي (المساعد) مش صفر حقيقي.
+        "pricePending" to b.pricePending,
             "discount" to b.discount,
             "serviceGross" to gross,
             "items" to listOf(
@@ -1345,8 +1381,18 @@ class FirestoreRepo(
             "date" to dayOf(v.at), "createdAt" to v.at.toString(),
             "bookingId" to v.bookingId,
             // `items` زي الصفحة بالحرف (SPEC 5.10): البنود قبل الخصم، و`price` الصافي.
+            //
+            // **زيارة بسعر صفر من غير «الحسابات»** (المراجع ١/١ ٦:٠٧ ص): القواعد
+            // (`pricedFromList`) بتقبل الزيارة الصفرية بس لو `serviceId` فاضي
+            // و`items[0].serviceId` فاضي كمان. قبل كده البند كان بيروح بـ`serviceId`
+            // بتاع الخدمة، والسحابة كانت بترفض الزيارة كلها — يعني المساعد مايقدرش
+            // يسجّل متابعة. الاسم والسعر بيفضلوا، اللي بيتشال هو معرّف الخدمة بس.
             "items" to v.services.map {
-                mapOf("serviceId" to it.serviceId, "name" to it.name, "price" to it.price, "qty" to it.qty)
+                val keepId = v.total > 0.0 || actor?.canSeeMoney() == true
+                mapOf(
+                    "serviceId" to (if (keepId) it.serviceId else ""),
+                    "name" to it.name, "price" to it.price, "qty" to it.qty
+                )
             },
             "followUp" to v.isFollowUp,
             // الفاكت اللي القاعدة بتتحقق منه بدل ما تخمّن سعر من `items[0]`:
@@ -1633,6 +1679,32 @@ class FirestoreRepo(
         return write("stores", s.id, mapOf(
             "name" to s.name, "phone" to s.phone, "opening" to s.opening,
             "createdAt" to Instant.now().toString(),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    /**
+     * مصروف على حساب الاستور — بيضاف لمصفوفة `buys` على مستند الاستور.
+     *
+     * **مش مصروف في «المصروفات»**: الدفعة هي الفلوس الخارجة، والمصروف ده اللي اتأخر على
+     * الدكتور. الكتابة على `stores` مسموحة لمن عنده صلاحية المصروفات، فمفيش مجموعة
+     * جديدة ومفيش لمس لـ`firestore.rules`.
+     */
+    override fun addStoreBuy(storeId: String, amount: Double, date: String): WriteReceipt {
+        refuseWrite("تسجيل مصروف استور")
+        val store = storeList.firstOrNull { it.id == storeId }
+            ?: return WriteReceipt("stores", storeId, WriteState.FAILED)
+        if (amount <= 0.0) return WriteReceipt("stores", storeId, WriteState.FAILED)
+        val at = runCatching { Instant.parse(date) }.getOrNull() ?: Instant.now()
+        val buy = StoreBuy("buy-" + System.currentTimeMillis(), amount, at)
+        val updated = Store(store.id, store.name, store.phone, store.opening, store.buys + buy)
+        storeList.removeAll { it.id == storeId }
+        storeList.add(updated)
+        return write("stores", storeId, mapOf(
+            "name" to updated.name, "phone" to updated.phone, "opening" to updated.opening,
+            "buys" to updated.buys.map {
+                mapOf("id" to it.id, "amount" to it.amount, "date" to it.at.toString())
+            },
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
@@ -2253,7 +2325,10 @@ internal fun rowOf(
     f: RowFields,
     /** بيتنده لما تاريخ في المستند مايتقراش. المستودع بيعدّهم؛ الاختبار بيسيبها فاضية. */
     onUnreadableDate: () -> Unit = {}
-): Any? = when (collection) {
+): Any? {
+    // جسم بلوك مش تعبير: فرع `payments` بيرجع `null` للمستند الناقص، و`return` ممنوع
+    // في جسم تعبير (الهارنس مسكها: `returns are prohibited for functions with an expression body`).
+    return when (collection) {
     "patients" -> Patient(
         id = id,
         name = f.str("name"),
@@ -2293,6 +2368,9 @@ internal fun rowOf(
         serviceName = f.str("serviceName"),
         serviceId = f.str("serviceId"),
         price = f.num("price"),
+        // مستند قديم من غير العلامة = سعره حقيقي (السلوك القديم). العلامة بتتكتب
+        // بس لما الحجز يتولد من جهاز مابيشوفش أسعار.
+        pricePending = f.bool("pricePending", false),
         discount = f.num("discount"),
         serviceGross = f.num("serviceGross"),
         status = f.str("status").ifBlank { BookingStatus.BOOKED },
@@ -2357,7 +2435,13 @@ internal fun rowOf(
             bookingId = f.str("bookingId")
         )
     }
-    "payments" -> Payment(
+    "payments" -> {
+        // **مستند ناقص مش دفعة.** مستند فيه `alerted` وبس (من غير `date` ومن غير
+        // `amount`) كان بيتقرا دفعة بتاريخ ١٩٧٠: بيرسم صف غلط، وبيطلع شريط أحمر
+        // للدكتور، وبيوقّع صفحة الحسابات على الويب. القارئ بيتجاهله من أصله — مش
+        // بيتصلّح بالتاريخ النهاردة، ومش بيتحسب في أي رقم.
+        if (f.str("date").isBlank() || !f.has("amount")) return null
+        Payment(
         id = id,
         patientId = f.str("patientId"),
         amount = f.num("amount"),
@@ -2369,6 +2453,7 @@ internal fun rowOf(
         voidedAt = instant(f.str("voidedAt")),
         voidedBy = f.str("voidedBy")
     )
+    }
     "followups" -> FollowUp(
         id = id,
         patientId = f.str("patientId"),
@@ -2448,13 +2533,28 @@ internal fun rowOf(
     }
     // الاستورات ودفعاتها بتتقري لوحدها (`loadStores`) مش مع `loadAll`، وليها نفس
     // المسار: السحابة الأول وبعدها الطابور.
-    "stores" -> Store(id, f.str("name"), f.str("phone"), f.num("opening"))
+    "stores" -> Store(
+        id, f.str("name"), f.str("phone"), f.num("opening"),
+        // مصروفات الاستور: مصفوفة على المستند. الصفوف القديمة مالهاش الحقل ده،
+        // فبترجع قايمة فاضية والكارت بيقول «مصروف اليوم: 0».
+        itemRows(f.any("buys")).mapNotNull { raw ->
+            val b = ItemFields(raw)
+            val amount = b.num("amount")
+            if (amount <= 0.0) return@mapNotNull null
+            StoreBuy(
+                b.str("id").ifBlank { "buy-" + b.str("date") },
+                amount,
+                instant(b.str("date")) ?: unknownInstant("stores/$id.buys.date", onUnreadableDate)
+            )
+        }
+    )
     "storePays" -> StorePay(
         id, f.str("storeId"), f.num("amount"),
         instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
         f.str("note"), f.str("expenseId").ifBlank { null }
     )
     else -> null
+}
 }
 
 /**
@@ -2545,3 +2645,21 @@ internal fun bookingFields(
         "updatedBy" to by, "updatedAt" to now.toString()
     )
 }
+
+/**
+ * المجموعة دي تتخطى قراية السيرفر في المرحلة ٢؟
+ *
+ * دالة نقية (مش محتاجة أندرويد ولا فايرستور) عشان الفحص يقيس القرار نفسه. التخطي
+ * بيحصل بس لو التلاتة كلهم صح:
+ *  - **ليها مستمع** (`listened`): لو لأ، مفيش حاجة تانية بتجيب المجموعة.
+ *  - **والكاش فيها صفوف**: صفر معناها جهاز جديد ماشافش تاريخ العيادة، والمستمع
+ *    بيسحب نافذته بس (مرضى ١٤ يوم) — فمن غير القراية دي المريض القديم ماكانش يظهر.
+ *  - **والمستمع فعلًا هيتفتح** (`liveWired`): شاشة/فحص من غير مستمعين (زيه زي
+ *    الهارنس) لازم تفضل تقرا من السيرفر، وإلا البيانات مابتتحدّثش خالص.
+ */
+internal fun skipServerRead(
+    name: String,
+    listened: Set<String>,
+    cacheRows: Map<String, Int>,
+    liveWired: Boolean
+): Boolean = liveWired && name in listened && (cacheRows[name] ?: 0) > 0

@@ -1,0 +1,83 @@
+name: qr-proof
+
+# إطارات رمز التحميل للمساعد، على رنر لوحده.
+#
+# الاختبار الوحيد اللي بيتشغّل هنا هو `AssistantQrDrawerTest`: بيفتح الدرج بحساب
+# مساعد `qr = true` و`settings = false` (محمود على السيرفر ٣٠/١٢ ١٣:١٨:١٥)،
+# بيصوّر الدرج، بيصوّر شاشة الرمز، وبيصوّر الدرج تاني و`qr` مقفول.
+#
+# الإطارات بتتكتب في نفس مجلد باقي الصور (`files/layout-evidence/layout-shots`)
+# وبتتسحب بنفس طريقة `shots.yml` — بالسؤال (find) مش بتخمين المسار.
+on:
+  workflow_dispatch:
+  # التوكن اللي معايا مابيقدرش يعمل dispatch (403 من الـAPI)، فالإطلاق من فرع:
+  # ادفع أي فرع اسمه `qr-proof/...` وهو بياخد الإطارات بنفسه.
+  push:
+    branches: [ 'qr-proof/**' ]
+
+jobs:
+  proof:
+    name: qr-proof · api34-pixel_7
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: qr-proof-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the demo APK and the test APK
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon
+
+      - name: Boot the emulator and take the frames
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: >-
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.AssistantQrDrawerTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; echo "=== PNGs written in the last 20 minutes ==="; adb shell 'find /data/user/0 /data/data /sdcard/Android/data /storage/emulated/0 -name "*.png" -newermt "-20 minutes" 2>/dev/null | head -50'; mkdir -p /tmp/qr; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/qr/layout-evidence; find /tmp/qr -type f | sed -n '1,60p'; exit $RC
+
+      - name: Count the frames
+        if: always()
+        run: |
+          echo "frames on the runner: $(find /tmp/qr -type f 2>/dev/null | wc -l)"
+          find /tmp/qr -type f 2>/dev/null | sed -n '1,40p'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qr-proof-${{ github.sha }}
+          path: /tmp/qr
+          if-no-files-found: error
+          retention-days: 14

@@ -45,6 +45,7 @@ import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.rememberKeptScroll
+import com.drbadr.myclinic.ui.screenBottomInset
 
 /**
  * ملف المريض — ترتيب التطبيق القديم (PatientActivity): صف الهيد، مربعات الفلوس التلاتة،
@@ -64,7 +65,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
             "روح للرئيسية",
             state.diag
         )
-        Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:1")).padding(16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:1")).screenBottomInset().padding(16.dp)) {
             ClinicCard {
                 Text("مش مسموح", style = MaterialTheme.typography.titleMedium)
                 Text(refusal.cause, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge)
@@ -80,7 +81,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         // كانت بتقول «المريض مش موجود» على مريض موجود. الجملة دي بتتقال بعد قراءة
         // ناجحة بس؛ وقبلها الشاشة بتقول إنها بتجيب، ولو القراءة فشلت بتقول السبب.
         val waiting = !state.loadedOnce && !state.readFailed
-        Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:2")).padding(16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:2")).screenBottomInset().padding(16.dp)) {
             ClinicCard {
                 Text(
                     if (waiting) "بنجيب ملف المريض…" else "المريض مش موجود",
@@ -171,7 +172,18 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         )
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:3"))) {
+    // **المفتاح بالمريض، مش رقم ثابت** (إصلاح ٣٠/١٢): كان `patientscreen:3` لكل المرضى،
+    // فملف مريض جديد بيفتح على إزاحة المريض اللي قبله — الاسم وزرار «مسح الملف بالكامل»
+    // فوق بره الشاشة (مقاس في الران 52690059211، C09r2).
+    // **و`screenBottomInset()` كمان** (باتش الوكيل، كوميت 226f8df8): الملف بيحجز ارتفاع
+    // الشريط زي أي شاشة بتسكرول. الاتنين مش متعارضين: واحد مكان التمرير، والتاني مساحته.
+    Column(
+        Modifier.fillMaxSize()
+            .verticalScroll(
+                rememberKeptScroll(com.drbadr.myclinic.ui.ScrollMemory.keyFor("patientscreen:3", patientId))
+            )
+            .screenBottomInset()
+    ) {
         HeadRow(
             p = p,
             canMoney = canMoney,

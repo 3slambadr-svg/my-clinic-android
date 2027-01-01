@@ -119,6 +119,24 @@ object NotifyReport {
         line("  " + name + ": " + state)
     }
 
+    /**
+     * الفيبريشن على قناة معيّنة زي ما **النظام** شايفها دلوقتي. `null` = مش معروف.
+     *
+     * ليه من النظام مش من الكود: الكود بيطلب `enableVibration(true)`، والنظام هو اللي
+     * بيحكم — المستخدم ممكن يقفلها من إعدادات الموبايل، والقناة بتتقفل بعد إنشائها.
+     * الدكتور طلب (٣١/١٢ ٣:٣٧) يعرف لو هو قافلها.
+     */
+    fun vibration(ctx: Context, id: String): Boolean? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        val mgr = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return null
+        val ch = try {
+            mgr.getNotificationChannel(id)
+        } catch (e: Exception) {
+            null
+        } ?: return null
+        return ch.shouldVibrate()
+    }
+
     private fun battery(ctx: Context): String {
         val pm = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return "مش معروف"
         return try {

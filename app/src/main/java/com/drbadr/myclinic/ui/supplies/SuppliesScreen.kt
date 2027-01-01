@@ -75,8 +75,43 @@ fun SuppliesTab(state: AppState) {
     val canPay = money
     val canDelete = money && ready.can("delete")
     val items = state.repo.supplies()
-    // القراءة مرة واحدة عند فتح الشاشة — مش مع فتح التطبيق، ومفيش مستمعين.
-    LaunchedEffect(Unit) { local.load { } }
+    // -----------------------------------------------------------------------------
+    // **القراية لازم تعيد رسم الشاشة** (عيب الدكتور ٣١/١٢ ١:٤٦: «الاستور مش بيظهر غير
+    // لما اعمل إضافة نقص جديد»).
+    //
+    // الاستورات ودفعاتها **مش** جزء من `loadAll` — بيتقروا مرة واحدة عند فتح الشاشة
+    // عشان حصة فايربيز (`FirestoreRepo.loadStores`). يعني في أول فريم القايمة فاضية
+    // بحق، واللي فيها بيوصل بعد كده من الشبكة.
+    //
+    // والقراية كانت `local.load { }` — إمضاء فاضي: الرد بيوصل، والمستودع بيتلي، ومفيش
+    // أي حالة Compose بتتغير. فالشاشة بتفضل على الفريم الأول للأبد: «0 استور» ومفيش
+    // كارت استور، مع إن الأصناف ظاهرة (دي بتيجي من `loadAll`). وأول ما الدكتور يضيف
+    // نقص، `newItem = false` بيعمل recomposition، فالشاشة بتقرا المستودع من جديد —
+    // والاستور بيبان «بعد الإضافة». ده مش شرط في الاستور، ده كان الرسم متأخر.
+    //
+    // **وقراية `revision` في جسم الشاشة هي نص الإصلاح التاني** (اتقاس في رن
+    // 52867056842 على api29/30/33): لما الرد كان بيسجّل حالته في كارت الأرقام بس،
+    // الـlambda بتاعة الكارت هي اللي كانت بتتعاد (مجموعة restartable لوحدها)، فالشاشة
+    // طلعت «2 استور» فوق و«الاستورات (0)» تحت وكله في «أصناف من غير استور» في نفس
+    // الفريم. القايمة دي قايمة عادية مش observable، فاللي بيخلي الشاشة كلها تعيد
+    // الرسم هو قراية العدّاد هنا — نفس قاعدة Screens.kt:234.
+    val rev = state.revision
+    val stores = remember(rev) { local.stores }
+
+    var storesLoading by remember { mutableStateOf(true) }
+    var storesFailed by remember { mutableStateOf(false) }
+    var loadTry by remember { mutableStateOf(0) }
+    LaunchedEffect(loadTry) {
+        storesLoading = true
+        storesFailed = false
+        local.load { ok ->
+            storesLoading = false
+            storesFailed = !ok
+            // الشاشات التانية بتقرا `revision` (الشارة والتنبيهات)، والكتابة هنا
+            // بتخلّيها تشوف القراية الجديدة في نفس اللحظة.
+            state.bumpRevision()
+        }
+    }
 
     var message by remember { mutableStateOf<String?>(null) }
     var newItem by remember { mutableStateOf(false) }
@@ -86,6 +121,7 @@ fun SuppliesTab(state: AppState) {
     var editStore by remember { mutableStateOf<StoreDoc?>(null) }
     var deleteStore by remember { mutableStateOf<StoreDoc?>(null) }
     var payStore by remember { mutableStateOf<StoreDoc?>(null) }
+    var buyStore by remember { mutableStateOf<StoreDoc?>(null) }
     var logStore by remember { mutableStateOf<StoreDoc?>(null) }
     var moveItem by remember { mutableStateOf<Supply?>(null) }
     var arriveAllAt by remember { mutableStateOf<StoreDoc?>(null) }
@@ -136,7 +172,7 @@ fun SuppliesTab(state: AppState) {
         // النهاردة يوم طلب؟ نفس كارت الصفحة (`supplyBannerHTML`، app.js:4421)، بس من غير
         // زرار: الزرار هناك كان بينقلك للمستلزمات وانت فيها. الأرقام من نفس اللي تحت.
         if (Reminders.suppliesDayNow() && pendingAll.isNotEmpty()) {
-            val counts = local.stores.map { s -> s to local.pending(local.itemsOf(items, s.id)).size }
+            val counts = stores.map { s -> s to local.pending(local.itemsOf(items, s.id)).size }
                 .filter { it.second > 0 }
             SupplyCard {
                 Text(
@@ -156,7 +192,16 @@ fun SuppliesTab(state: AppState) {
         // كارت الأرقام + التنبيه الجاي + «+ استور جديد».
         SupplyCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SupplyStat("مطلوب طلبه", pendingAll.size.toString(), "${local.stores.size} استور", Modifier.weight(1f))
+                SupplyStat(
+                    "مطلوب طلبه", pendingAll.size.toString(),
+                    when {
+                        // لسه بتقرا: مفيش رقم يتقال. «0 استور» وقت القراية كذب.
+                        storesLoading -> "بيقرا الاستورات…"
+                        storesFailed -> "الاستورات ماقريتش"
+                        else -> "${stores.size} استور"
+                    },
+                    Modifier.weight(1f)
+                )
                 SupplyStat("اتطلب", orderedAll.size.toString(), "مستني يوصل", Modifier.weight(1f))
                 SupplyStat(
                     "وصل", arrivedAll.size.toString(),
@@ -168,8 +213,21 @@ fun SuppliesTab(state: AppState) {
             OutlinedButton(onClick = { newStore = true }) { Text("+ استور جديد") }
         }
 
+        // القراية فشلت: «مفيش استورات» و«مش قادر أقرا» مش نفس الحاجة، والفرق بينهم
+        // هو اللي بيقول للدكتور يعيد المحاولة ولا لأ.
+        if (storesFailed) {
+            SupplyCard {
+                Text(
+                    "قراءة الاستورات فشلت — الشبكة أو الصلاحية. الاستورات وأرصدتها مش على الشاشة دلوقتي.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { loadTry++ }) { Text("جرّب تاني") }
+            }
+        }
+
         // كارت لكل استور.
-        local.stores.forEach { s ->
+        stores.forEach { s ->
             val storeItems = local.itemsOf(items, s.id)
             val notArrived = storeItems.filter { SupplyState.of(it.status) != SupplyState.ARRIVED }
             val need = local.pending(storeItems)
@@ -198,7 +256,7 @@ fun SuppliesTab(state: AppState) {
                         Text(s.whatsapp, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                if (money) StoreMoneyBlock(s.opening, local.paid(s.id), local.left(s.id))
+                if (money) StoreMoneyBlock(local.totals(s.id))
                 SupplyDivider()
                 FlowRow(
                     Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -220,6 +278,10 @@ fun SuppliesTab(state: AppState) {
                         )
                     }
                     if (canPay) {
+                        // «+ مصروف» — مصروف النهاردة على حساب الاستور. بيتجمع على اللي قبله،
+                        // والرصيد بيرحّل بيه (طلب الدكتور ٣١/١٢ ٦:٥٠). مابيعملش مصروف في
+                        // «المصروفات» عشان مايتحسبش مرتين.
+                        if (canPay) OutlinedButton(onClick = { buyStore = s }) { Text("+ مصروف") }
                         OutlinedButton(onClick = { payStore = s }) { Text("+ دفعة") }
                     }
                     // «الدفعات (N)» سجل، مش دفعة جديدة — نفس زرار الصفحة (app.js:4529).
@@ -363,7 +425,7 @@ fun SuppliesTab(state: AppState) {
         SupplyCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "الاستورات (${local.stores.size})",
+                    "الاستورات (${stores.size})",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
@@ -400,7 +462,7 @@ fun SuppliesTab(state: AppState) {
             state = state, local = local, existing = null, canSetOpening = money,
             onClose = { newStore = false },
             onSaved = { line ->
-                message = line; newStore = false; state.bumpRevision(); local.load { }
+                message = line; newStore = false; state.bumpRevision(); local.load { state.bumpRevision() }
             }
         )
     }
@@ -409,11 +471,14 @@ fun SuppliesTab(state: AppState) {
             state = state, local = local, existing = s, canSetOpening = money,
             onClose = { editStore = null },
             onSaved = { line ->
-                message = line; editStore = null; state.bumpRevision(); local.load { }
+                message = line; editStore = null; state.bumpRevision(); local.load { state.bumpRevision() }
             }
         )
     }
 
+    buyStore?.let { s ->
+        StoreBuyDialog(local, s, onClose = { buyStore = null })
+    }
     payStore?.let { s ->
         StorePayDialog(local, s, money, canPay = canPay, canDelete = canDelete, onClose = { payStore = null })
     }
@@ -448,7 +513,7 @@ fun SuppliesTab(state: AppState) {
 
     deleteStore?.let { s ->
         val its = local.itemsOf(items, s.id)
-        val other = local.stores.firstOrNull { it.id != s.id }
+        val other = stores.firstOrNull { it.id != s.id }
         GlassAlertDialog(
             onDismissRequest = { deleteStore = null },
             title = { Text("مسح الاستور") },
@@ -459,7 +524,7 @@ fun SuppliesTab(state: AppState) {
                     its.forEach { item -> local.carryOver(item, other?.id ?: "") }
                     local.deleteStore(s.id)
                     state.bumpRevision()
-                    local.load { }
+                    local.load { state.bumpRevision() }
                     val movedPays = local.paysOf(s.id).size
                     message = when {
                         its.isEmpty() -> "الاستور اتشال" +
