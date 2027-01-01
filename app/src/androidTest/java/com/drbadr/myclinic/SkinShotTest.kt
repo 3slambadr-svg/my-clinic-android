@@ -46,7 +46,7 @@ class SkinShotTest {
      * صورة رئيسية). الحل: ناخد لقطات ورا بعض لحد ما لقطتين متتاليتين يتطابقوا — ساعتها
      * الشاشة قفلت فعلًا — ونكتب الأخيرة.
      */
-    private fun shot(name: String) {
+    private fun shot(name: String, elapsedMs: Long? = null) {
         runCatching {
             val inst = InstrumentationRegistry.getInstrumentation()
             inst.waitForIdleSync()
@@ -82,7 +82,9 @@ class SkinShotTest {
             File(dir, "$name.png").writeBytes(bytes)
             val md5 = java.security.MessageDigest.getInstance("MD5").digest(bytes)
                 .joinToString("") { "%02x".format(it) }
-            File(dir, "$name.status.txt").writeText("ok $size md5=$md5")
+            File(dir, "$name.status.txt").writeText(
+                "ok $size md5=$md5" + (elapsedMs?.let { " ms=$it" } ?: "")
+            )
         }.onFailure { e ->
             val dir = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
             File(dir, "$name.status.txt").writeText("failed: ${e.javaClass.simpleName}: ${e.message}")
@@ -115,6 +117,10 @@ class SkinShotTest {
         rule.waitForIdle()
         for (skin in skins) {
             state.skinId = skin.id
+            // **زمن الرئيسية** — من `open(Home)` لحد ما الشاشة تستقر واللقطة تتكتب.
+            // بيتسجل في `skin-<id>-home.status.txt` كـ`ms=`، عشان مقارنة «قبل/بعد»
+            // الضباب على الكروت تبقى رقم من نفس الهارنس مش إحساس.
+            val homeStarted = System.nanoTime()
             state.open(com.drbadr.myclinic.ui.Route.Home)
             rule.waitForIdle()
             // **نتأكد إننا على الرئيسية فعلًا** قبل اللقطة. `open` بيغيّر المسار، بس
@@ -128,7 +134,7 @@ class SkinShotTest {
             rule.waitUntil(10_000) {
                 rule.onAllNodesWithText("حجوزات النهاردة").fetchSemanticsNodes().isNotEmpty()
             }
-            shot("skin-" + skin.id + "-home")
+            shot("skin-" + skin.id + "-home", (System.nanoTime() - homeStarted) / 1_000_000)
             // الإعدادات: فيها كارت الثيم
             state.open(com.drbadr.myclinic.ui.Route.Settings)
             rule.waitForIdle()
