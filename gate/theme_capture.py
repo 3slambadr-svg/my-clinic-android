@@ -30,7 +30,23 @@ import sys
 import time
 
 OUT = os.environ.get("THEME_OUT", "/tmp/theme-shots")
-MODE = (os.environ.get("THEME_MODE") or "dark").strip().lower()
+def _mode():
+    """الوضع من الـenv، وإلا من `.github/shots-mode.txt` في المستودع (ديال سريع
+    لتغيير الوضع من غير ما ألمس الوركفلو)، وإلا dark."""
+    env = (os.environ.get("THEME_MODE") or "").strip().lower()
+    if env:
+        return env
+    for base in (".", ".."):
+        f = os.path.join(base, ".github", "shots-mode.txt")
+        if os.path.exists(f):
+            try:
+                return open(f, encoding="utf-8").read().strip().lower() or "dark"
+            except Exception:
+                pass
+    return "dark"
+
+
+MODE = _mode()
 VIDEO_S = int(os.environ.get("THEME_VIDEO_SECONDS") or "14")
 APK = (os.environ.get("THEME_APK") or "").strip()
 SKIP_INSTALL = os.environ.get("THEME_SKIP_INSTALL", "") == "1"
@@ -54,8 +70,14 @@ STATE = {"pkg": "", "mode": "", "files": {}, "hashes": {}, "fail": [], "video": 
 
 
 def log(msg):
-    print(str(msg), flush=True)
-    LOG.append(str(msg))
+    line = "%s %s" % (time.strftime("%H:%M:%S", time.gmtime()), msg)
+    print(line, flush=True)
+    LOG.append(line)
+    try:
+        with open(os.path.join(OUT, "run.log"), "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except Exception:
+        pass
 
 
 def adb(*a, timeout=240, binary=False):
@@ -164,17 +186,34 @@ def clear_anr():
 # ---------------------------------------------------------------- الواجهة
 
 
-def ui():
-    """شجرة الواجهة.
+_UI = {"how": "", "last": ""}
 
-    `uiautomator dump /dev/tty` هو الطريق اللي بيسحب الشجرة كاملة على النسخ
-    الجديدة؛ `dump` لملف + `cat` بيرجع فاضي أحيانًا فكل ضغطة بتضيع على لا شيء.
+
+def ui():
+    """شجرة الواجهة — بتلات طرق، وبتقول أي واحدة اشتغلت.
+
+    `dump /dev/tty` مش مضمون على كل نسخة، و`dump` لملف + `cat` بيرجع فاضي
+    أحيانًا. من غير الشجرة كل ضغطة بتضيع على لا شيء، والرن بيفشل بسبب مش واضح.
     """
-    out = adb("exec-out", "uiautomator", "dump", "/dev/tty", timeout=90)
-    if "<hierarchy" in (out or ""):
-        return out[out.index("<?xml"):] if "<?xml" in out else out
+    for _ in range(2):
+        out = adb("exec-out", "uiautomator", "dump", "/dev/tty", timeout=90)
+        if "<hierarchy" in (out or ""):
+            _UI["how"] = "tty"
+            return out[out.index("<?xml"):] if "<?xml" in out else out
+        _UI["last"] = " ".join((out or "").split())[:160]
+
     adb("shell", "uiautomator", "dump", "/sdcard/theme_ui.xml", timeout=90)
-    return adb("exec-out", "cat", "/sdcard/theme_ui.xml", timeout=90)
+    out = adb("exec-out", "cat", "/sdcard/theme_ui.xml", timeout=60)
+    if "<hierarchy" in (out or ""):
+        _UI["how"] = "file+exec-out"
+        return out
+    out = sh("cat", "/sdcard/theme_ui.xml", timeout=60)
+    if "<hierarchy" in (out or ""):
+        _UI["how"] = "file+shell"
+        return out
+    _UI["how"] = "FAILED"
+    log("UI dump failed. last adb output: %s" % (_UI["last"] or "(empty)"))
+    return ""
 
 
 def nodes(xml):
@@ -245,6 +284,24 @@ def tap_label(label, exact=True, tries=2):
 
 def tap_xy(x, y):
     sh("input", "tap", str(int(x)), str(int(y)))
+
+
+def diag(tag):
+    """بصمة الحالة: إيه اللي في المقدمة، والشجرة اشتغلت ولا لأ، وأول التسميات.
+
+    ده اللي بيخلّي فشل زي «مش قادر أفتح الإعدادات» يتشخّص من غير ما أشوف الجهاز.
+    """
+    fg = foreground()
+    xml = ui()
+    ns = nodes(xml)
+    labs = []
+    for n in ns:
+        if n["label"] and n["label"] not in labs:
+            labs.append(n["label"])
+    log("DIAG[%s] how=%s xml=%d nodes=%d fg=%s" %
+        (tag, _UI["how"], len(xml or ""), len(ns), " ".join((fg or "").split())[:120]))
+    log("DIAG[%s] labels: %s" % (tag, " | ".join(labs[:18])))
+    return ns
 
 
 def home_ready():
@@ -530,9 +587,18 @@ def main():
         return finish(False, "the app never came to the foreground")
 
     time.sleep(2.0)
+    diag("after-launch")
     if login_screen():
         return finish(False, "NEEDS_LOGIN: %s stops at the sign-in screen" % STATE["pkg"])
-    log("nodes on screen: %d" % len(nodes(ui())))
+
+    if MODE == "diag":
+        # تشغيل سريع للتشخيص بس: يشوف الشجرة ويقول إيه اللي على الشاشة، ويخلص.
+        if not tap_label("القائمة"):
+            log("DIAG: the menu button was not found")
+        else:
+            time.sleep(1.2)
+            diag("drawer-open")
+        return finish(None, "")
 
     modes = ["dark"] if MODE == "dark" else ["light"] if MODE == "light" else ["dark", "light"]
 
@@ -605,6 +671,10 @@ def main():
 
 def finish(ok, why):
     animations_off()
+    if MODE == "diag":
+        # تشغيل تشخيصي: مفيش صور مطلوبة، الحكم إن الشجرة اتقرت والتطبيق في المقدمة.
+        good = _UI["how"] != "FAILED" and bool(STATE["pkg"])
+        return _write(bool(good), why if not good else "", diag=good)
     # كل ثيم لازم يكون له صورة رئيسية وإعدادات، وكل صورة غير اللي قبلها.
     want = []
     modes = ["dark"] if MODE == "dark" else ["light"] if MODE == "light" else ["dark", "light"]
@@ -626,7 +696,16 @@ def finish(ok, why):
         ok = False
         why = why or "the home frames are byte-identical across themes — the theme never changed"
 
+    return _write(ok, why)
+
+
+def _write(ok, why, diag=None):
+    missing = STATE.get("_missing", [])
+    too_small = STATE.get("_small", [])
+    identical = STATE.get("_identical", False)
+    STATE["_missing"], STATE["_small"], STATE["_identical"] = missing, too_small, identical
     manifest = {
+        "diag": diag,
         "package": STATE["pkg"],
         "mode": MODE,
         "skins": [s for s, _ in SKINS],
