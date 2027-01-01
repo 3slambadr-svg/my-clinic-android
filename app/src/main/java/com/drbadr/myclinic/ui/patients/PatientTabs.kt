@@ -186,6 +186,7 @@ fun PatientTabs(
                 }
                 askDelete?.let { id ->
                     GlassAlertDialog(
+                        destructive = true,
                         onDismissRequest = { askDelete = null },
                         title = { Text("تحذف الخصم؟") },
                         text = { Text("الخصم هيتشال من كشف الحساب والرصيد هيرجع زي ما كان.") },

@@ -104,6 +104,7 @@ fun MedicinePicker(
 
     askDelete?.let { m ->
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { askDelete = null },
             title = { Text("تحذف الدواء ده؟") },
             text = { Text("تحذف «${m.name}» من قائمة الأدوية؟ مش هيرجع تاني.") },

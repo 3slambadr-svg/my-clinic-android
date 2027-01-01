@@ -293,6 +293,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         "money" -> EditMoneyDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }, allowed = canMoney)
         "data" -> EditPatientDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
         "delete" -> GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { dialog = null },
             title = { Text("مسح الملف بالكامل؟") },
             text = { Text("ملف ${p.name} وكل زياراته ومدفوعاته هيتشالوا. مش هينفع يرجعوا.") },

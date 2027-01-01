@@ -2157,6 +2157,7 @@ private fun NamePrompt(state: AppState, ready: IdentityState.Ready) {
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = text,
                     onValueChange = { text = it },
                     singleLine = true,

@@ -178,6 +178,7 @@ fun PrescriptionsTab(state: AppState) {
 
     askDelete?.let { rx ->
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { askDelete = null },
             title = { Text("تحذف الروشتة دي؟") },
             text = { Text("تحذف روشتة ${rx.patientName}؟") },

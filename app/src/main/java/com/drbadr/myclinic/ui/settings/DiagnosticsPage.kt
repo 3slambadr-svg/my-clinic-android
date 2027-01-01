@@ -109,6 +109,7 @@ fun DiagnosticsPage(state: AppState) {
     }
 
     if (confirmClear) GlassAlertDialog(
+        destructive = true,
         onDismissRequest = { confirmClear = false },
         title = { Text("مسح السجل") },
         text = { Text("تمسح كل سطور السجل من الجهاز ده؟ مفيش حاجة على السحابة بتتأثر.") },

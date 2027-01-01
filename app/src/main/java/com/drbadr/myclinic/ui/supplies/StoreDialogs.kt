@@ -119,6 +119,7 @@ fun MoveSupplyDialog(
                 }
                 options.forEach { s ->
                     OutlinedButton(
+                        shape = dialogButtonShape(),
                         onClick = {
                             // `setStore` وحده بيرجّعه «مطلوب» وبيفضّي تاريخ الإرسال ويسجّل
                             // الاستور اللي اتساب (`SupplyMove`) — نداء `back` تاني كان كتابة زيادة.

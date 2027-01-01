@@ -147,6 +147,7 @@ fun ConflictScreen(
         confirm = {
             Column(Modifier.fillMaxWidth()) {
                 Button(
+                    shape = dialogButtonShape(),
                     onClick = onBothAreRight,
                     modifier = Modifier.fillMaxWidth().testTag("conflict.both")
                 ) { Text("الدفعتين صح") }
@@ -156,10 +157,12 @@ fun ConflictScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
+                        shape = dialogButtonShape(),
                         onClick = onKeepFirst,
                         modifier = Modifier.weight(1f).testTag("conflict.keepFirst")
                     ) { Text("احتفظ بالأول") }
                     OutlinedButton(
+                        shape = dialogButtonShape(),
                         onClick = onKeepSecond,
                         modifier = Modifier.weight(1f).testTag("conflict.keepSecond")
                     ) { Text("احتفظ بالتاني") }

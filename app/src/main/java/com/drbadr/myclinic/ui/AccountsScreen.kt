@@ -376,11 +376,13 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
     val pendingDelete = deleteToday
     if (pendingDelete != null) {
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { deleteToday = null },
             title = { Text("احذف الدفعة") },
             text = { Text("الدفعة هتتشال من الحساب. متأكد؟", style = MaterialTheme.typography.bodyLarge) },
             confirmButton = {
-                Button(onClick = {
+                Button(
+                    shape = dialogButtonShape(), onClick = {
                     val receipt = state.repo.deletePayment(pendingDelete)
                     deleteToday = null
                     state.bumpRevision()

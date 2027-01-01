@@ -105,6 +105,7 @@ fun StorePayDialog(
                 }
                 if (!logOnly && canPay) {
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = amount,
                         onValueChange = { amount = it },
                         label = { Text("مبلغ الدفعة") },
@@ -112,6 +113,7 @@ fun StorePayDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = note,
                         onValueChange = { note = it },
                         label = { Text("ملاحظات") },
@@ -207,6 +209,7 @@ fun DeleteStorePayDialog(
     onConfirm: () -> Unit
 ) {
     GlassAlertDialog(
+        destructive = true,
         onDismissRequest = onCancel,
         title = { Text("مسح الدفعة") },
         text = {
@@ -254,6 +257,7 @@ fun StoreBuyDialog(
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = amount,
                     onValueChange = { amount = it },
                     label = { Text("مصروف اليوم") },

@@ -203,6 +203,7 @@ fun AppUpdateHost(
         confirmButton = {
             val ready = downloaded
             Button(
+                shape = dialogButtonShape(),
                 onClick = {
                     if (ready != null) {
                         // لو المثبّت مافتحش، الملف **مايتمسحش** والمستخدم يشوف السبب —

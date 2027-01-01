@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -28,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -469,7 +472,12 @@ fun GlassDialog(
     title: @Composable () -> Unit,
     body: @Composable ColumnScope.() -> Unit,
     confirm: @Composable () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /**
+     * الحوار بيمسح/يحذف/يلغي حاجة. زرار الفعل بياخد لون الخطر بدل الأكسنت —
+     * ده اللي بيفرّق بين «كمّل» و«ده بيشيل حاجة». الافتراضي `false`.
+     */
+    destructive: Boolean = false
 ) {
     Dialog(onDismissRequest = onDismiss) {
         // `Surface` شفاف بره الزجاج: بوابة S27 بتتأكد إن كل حوار بيفتح على `Surface`
@@ -514,7 +522,14 @@ fun GlassDialog(
             shape = panelShape
         ) {
             Column(Modifier.padding(horizontal = chrome.innerHorizontal, vertical = chrome.innerVertical)) {
-                title()
+                // **العنوان من الثيم.** الوزن والمقاس من خط الثيم والحبر من اللوحة؛
+                // في الأساسي `dialogTitleStyle()` بترجّع null فمفيش ستايل بيتفرض.
+                val titleStyle = dialogTitleStyle()
+                if (titleStyle != null) {
+                    CompositionLocalProvider(LocalTextStyle provides titleStyle) { title() }
+                } else {
+                    title()
+                }
                 Spacer(Modifier.height(chrome.titleGap))
                 // **الجسم بيتحرّك، والأزرار ثابتة.** على خط ٢.٠ حوار «دفعة متعارضة»
                 // كان بيطلع برة الشاشة من تحت و«بعدين» ماكانش موجود خالص — مفتاح
@@ -526,7 +541,21 @@ fun GlassDialog(
                     body()
                 }
                 Row(Modifier.fillMaxWidth().padding(top = chrome.buttonGap), horizontalArrangement = Arrangement.End) {
-                    confirm()
+                    // **زرار الفعل بلون أكسنت الثيم.** بنلوّن `primary` جوه الصف ده بس،
+                    // فزرار Material اللي جوه الحوار بياخد أكسنت الثيم بدل أكسنت Material،
+                    // وحبره أقرا لون من اللوحة عليه. الأساسي: `dialogAccent()` بترجّع null
+                    // فالصف زي ما هو بالحرف.
+                    val accent = dialogAccent(destructive)
+                    if (accent != null) {
+                        MaterialTheme(
+                            colorScheme = MaterialTheme.colorScheme.copy(
+                                primary = accent.fill,
+                                onPrimary = accent.ink
+                            )
+                        ) { confirm() }
+                    } else {
+                        confirm()
+                    }
                 }
             }
         }
@@ -556,7 +585,11 @@ fun GlassAlertDialog(
     modifier: Modifier = Modifier,
     dismissButton: (@Composable () -> Unit)? = null,
     title: (@Composable () -> Unit)? = null,
-    text: (@Composable () -> Unit)? = null
+    text: (@Composable () -> Unit)? = null,
+    /**
+     * الحوار هدّام (مسح/حذف/إلغاء). بيتحدد في مواقع الحذف بس — مش علامة على كل حوار.
+     */
+    destructive: Boolean = false
 ) {
     GlassDialog(
         onDismiss = onDismissRequest,
@@ -566,6 +599,7 @@ fun GlassAlertDialog(
             dismissButton?.invoke()
             confirmButton()
         },
-        modifier = modifier
+        modifier = modifier,
+        destructive = destructive
     )
 }

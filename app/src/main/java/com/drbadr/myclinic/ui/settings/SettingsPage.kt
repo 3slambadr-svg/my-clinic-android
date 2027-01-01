@@ -682,6 +682,7 @@ internal fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (Strin
 
     removeFor?.let { m ->
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { removeFor = null },
             title = { Text("مسح المستخدم") },
             text = { Text("تمسح ${m.name.ifBlank { m.email }} من العيادة؟ مش هيشوف بياناتها، ولو دخل تاني هيطلب انضمام من جديد.") },
@@ -901,6 +902,7 @@ fun MedicinesCard(state: AppState, rev: Int, say: (String) -> Unit) {
 
     askDelete?.let { d ->
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { askDelete = null },
             title = { Text("تحذف الدواء ده؟") },
             text = { Text("«${d.name}» هيتشال من قائمة الأدوية، ومش هيرجع تاني.") },
@@ -964,6 +966,7 @@ private fun DangerCard(state: AppState, ctx: Context, say: (String) -> Unit) {
     }
 
     if (step == 1) GlassAlertDialog(
+        destructive = true,
         onDismissRequest = { step = 0 },
         title = { Text("مسح البيانات من الجهاز") },
         text = { Text("ده هيمسح بيانات العيادة من الجهاز ده بس. البيانات على السحابة مش هتتمسح. متأكد؟") },
@@ -972,6 +975,7 @@ private fun DangerCard(state: AppState, ctx: Context, say: (String) -> Unit) {
     )
 
     if (step == 2) GlassAlertDialog(
+        destructive = true,
         onDismissRequest = { step = 0 },
         title = { Text("آخر تأكيد") },
         text = { Text("مسح نهائي من الجهاز؟") },

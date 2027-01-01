@@ -1026,6 +1026,7 @@ fun HomeScreen(state: AppState) {
     val doomedFollowUp = cancelFollowUp
     if (doomedFollowUp != null) {
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { cancelFollowUp = null },
             title = { Text("إلغاء المتابعة") },
             text = {
@@ -1039,7 +1040,8 @@ fun HomeScreen(state: AppState) {
                     state.repo.addFollowUp(doomedFollowUp.copy(cancelled = true))
                     cancelFollowUp = null
                     state.bumpRevision()
-                }) { Text("الغي المتابعة") }
+                },
+                    shape = dialogButtonShape()) { Text("الغي المتابعة") }
             },
             dismissButton = {
                 TextButton(onClick = { cancelFollowUp = null }) { Text("رجوع") }
@@ -1065,14 +1067,16 @@ fun HomeScreen(state: AppState) {
                         singleLine = true,
                         label = { Text("الميعاد الجاي (بتحدده بإيدك)") },
                         placeholder = { Text("يوم/شهر/سنة مثال 16/12/2026", style = TextStyle(fontSize = TS.secondary)) },
-                        modifier = Modifier.fillMaxWidth().testTag("fu_date")
+                        modifier = Modifier.fillMaxWidth().testTag("fu_date"),
+                        shape = dialogFieldShape()
                     )
                     OutlinedTextField(
                         value = fuNote,
                         onValueChange = { fuNote = it },
                         singleLine = true,
                         label = { Text("ملاحظات") },
-                        modifier = Modifier.fillMaxWidth().testTag("fu_note")
+                        modifier = Modifier.fillMaxWidth().testTag("fu_note"),
+                        shape = dialogFieldShape()
                     )
                     Text(
                         "الميعاد ده هو الميعاد الجاي بس — مفيش تكرار تلقائي.",
@@ -1091,7 +1095,8 @@ fun HomeScreen(state: AppState) {
                         editFollowUp = null
                         state.bumpRevision()
                     }
-                }) { Text("حفظ") }
+                },
+                    shape = dialogButtonShape()) { Text("حفظ") }
             },
             dismissButton = {
                 TextButton(onClick = { editFollowUp = null }) { Text("إلغاء") }
@@ -1139,6 +1144,7 @@ fun HomeScreen(state: AppState) {
         val visitsFromIt = state.repo.visitsOf(doomed.patientId).filter { it.bookingId == doomed.id }
         val paysOnThem = state.repo.paymentsOf(doomed.patientId).count { pay -> visitsFromIt.any { it.id == pay.visitId } }
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { bookingToDelete = null },
             title = { Text("حذف الحجز") },
             text = {
@@ -1181,7 +1187,8 @@ fun HomeScreen(state: AppState) {
                     state.repo.deleteBooking(doomed.id)
                     bookingToDelete = null
                     state.bumpRevision()
-                }) { Text("امسح الحجز") }
+                },
+                    shape = dialogButtonShape()) { Text("امسح الحجز") }
             },
             dismissButton = {
                 TextButton(onClick = { bookingToDelete = null }) { Text("رجوع") }
@@ -1421,14 +1428,17 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
             Column {
                 OutlinedTextField(value = category, onValueChange = { category = it },
                     label = { Text("التصنيف (كهربا، إيجار، مستلزمات…)") }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth())
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = dialogFieldShape())
                 OutlinedTextField(value = amount, onValueChange = { amount = it },
                     label = { Text("المبلغ") }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth())
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = dialogFieldShape())
                 OutlinedTextField(value = note, onValueChange = { note = it },
                     label = { Text("ملاحظة") }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth())
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = dialogFieldShape())
                 line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }
         },

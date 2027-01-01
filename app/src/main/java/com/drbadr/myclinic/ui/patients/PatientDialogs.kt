@@ -1,6 +1,8 @@
 package com.drbadr.myclinic.ui.patients
 
 import com.drbadr.myclinic.ui.screenBottomInset
+import com.drbadr.myclinic.ui.dialogButtonShape
+import com.drbadr.myclinic.ui.dialogFieldShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -126,6 +128,7 @@ fun AddVisitDialog(
                 services.forEach { s ->
                     val on = s.id in picked.value
                     OutlinedButton(
+                        shape = dialogButtonShape(),
                         onClick = {
                             picked.value = if (on) picked.value - s.id else picked.value + s.id
                         },
@@ -139,7 +142,8 @@ fun AddVisitDialog(
                     { discText = it },
                     label = { Text("خصم (اختياري)") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    shape = dialogFieldShape()
                 )
                 Text("السعر الإجمالي بعد الخصم: " + Fmt.money(net), Modifier.padding(top = 4.dp))
                 // نفس سطر التوضيح اللي تحت المحرّر في الصفحة (svcRecalc)
@@ -226,6 +230,7 @@ fun AddPaymentDialog(
         text = {
             Column {
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = amount,
                     onValueChange = { amount = it },
                     label = { Text("المبلغ") },
@@ -288,8 +293,8 @@ fun AddDiscountDialog(
         title = { Text("خصم") },
         text = {
             Column {
-                OutlinedTextField(amount, { amount = it }, label = { Text("المبلغ") }, singleLine = true)
-                OutlinedTextField(note, { note = it }, label = { Text("ملاحظة") }, singleLine = true)
+                OutlinedTextField(amount, { amount = it }, label = { Text("المبلغ") }, singleLine = true, shape = dialogFieldShape())
+                OutlinedTextField(note, { note = it }, label = { Text("ملاحظة") }, singleLine = true, shape = dialogFieldShape())
             }
         },
         confirmButton = {
@@ -378,7 +383,8 @@ fun AddFollowUpDialog(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     presets.forEach { (d, label) ->
-                        OutlinedButton(onClick = {
+                        OutlinedButton(
+                            shape = dialogButtonShape(), onClick = {
                             days = d
                             picked = true
                             manual = Fmt.date(today.plusDays(d.toLong()))
@@ -392,7 +398,8 @@ fun AddFollowUpDialog(
                     { manual = it; picked = false },
                     label = { Text("أو تاريخ") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("followup_date")
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("followup_date"),
+                    shape = dialogFieldShape()
                 )
                 // السطر بيقول الميعاد اللي هيتحفظ فعلًا: التاريخ اللي في الخانة لو
                 // مقروء، وإلا المدة المختارة.
@@ -819,7 +826,7 @@ fun EditPaymentDialog(
             text = {
                 Column {
                     Text("دفعة " + Fmt.money(payment.amount) + " · " + payment.method.label)
-                    OutlinedTextField(amountText, { amountText = it }, label = { Text("المبلغ") }, singleLine = true)
+                    OutlinedTextField(amountText, { amountText = it }, label = { Text("المبلغ") }, singleLine = true, shape = dialogFieldShape())
                     PayMethodList(method) { method = it }
                 }
             },
@@ -890,7 +897,7 @@ fun EditDiscountDialog(
             text = {
                 Column {
                     Text("خصم " + Fmt.money(discount.amount))
-                    OutlinedTextField(amountText, { amountText = it }, label = { Text("المبلغ") }, singleLine = true)
+                    OutlinedTextField(amountText, { amountText = it }, label = { Text("المبلغ") }, singleLine = true, shape = dialogFieldShape())
                 }
             },
             confirmButton = {
@@ -952,10 +959,10 @@ fun EditPatientDialog(
         title = { Text("تعديل البيانات") },
         text = {
             Column {
-                OutlinedTextField(name, { name = it }, label = { Text("الاسم") }, singleLine = true)
-                OutlinedTextField(phone, { phone = it }, label = { Text("التليفون") }, singleLine = true)
-                OutlinedTextField(address, { address = it }, label = { Text("العنوان") }, singleLine = true)
-                OutlinedTextField(note, { note = it }, label = { Text("ملاحظة") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text("الاسم") }, singleLine = true, shape = dialogFieldShape())
+                OutlinedTextField(phone, { phone = it }, label = { Text("التليفون") }, singleLine = true, shape = dialogFieldShape())
+                OutlinedTextField(address, { address = it }, label = { Text("العنوان") }, singleLine = true, shape = dialogFieldShape())
+                OutlinedTextField(note, { note = it }, label = { Text("ملاحظة") }, singleLine = true, shape = dialogFieldShape())
             }
         },
         confirmButton = {
@@ -1012,6 +1019,7 @@ internal fun NewPatientDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = name,
                     onValueChange = { name = it; error = null },
                     label = { Text("الاسم") },
@@ -1022,6 +1030,7 @@ internal fun NewPatientDialog(
                     modifier = Modifier.fillMaxWidth().testTag("new_patient_name")
                 )
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = phone,
                     onValueChange = { phone = it },
                     label = { Text("رقم الموبايل / واتساب") },
@@ -1029,6 +1038,7 @@ internal fun NewPatientDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = address,
                     onValueChange = { address = it },
                     label = { Text("العنوان (اختياري)") },
@@ -1036,6 +1046,7 @@ internal fun NewPatientDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    shape = dialogFieldShape(),
                     value = note,
                     onValueChange = { note = it },
                     label = { Text("ملاحظات طبية") },

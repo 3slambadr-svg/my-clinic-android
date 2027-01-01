@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.dialogButtonShape
+import com.drbadr.myclinic.ui.dialogCardShape
 import com.drbadr.myclinic.ui.dialogFieldShape
 import com.drbadr.myclinic.ui.GlassBackdrop
 import androidx.compose.material3.Button
@@ -511,7 +512,7 @@ fun BookingsPage(state: AppState) {
             title = { Text("محتاج حاجة كمان") },
             text = { Text(r.cause, style = TextStyle(fontSize = TS.body)) },
             confirmButton = {
-                Button(onClick = { state.refusal = null }) { Text(r.fixLabel) }
+                Button(shape = dialogButtonShape(), onClick = { state.refusal = null }) { Text(r.fixLabel) }
             }
         )
     }
@@ -755,6 +756,7 @@ internal fun CancelBookingDialog(
     onConfirm: (String, String) -> Unit
 ) {
     GlassAlertDialog(
+        destructive = true,
         onDismissRequest = onClose,
         title = { Text("إلغاء الحجز") },
         text = {
@@ -800,6 +802,7 @@ internal fun DeleteBookingDialog(
     val visits = state.repo.visitsOf(booking.patientId).filter { it.bookingId == booking.id }
     val fromFollowUp = booking.isFollowUp || state.repo.followUps().any { it.bookingId == booking.id }
     GlassAlertDialog(
+        destructive = true,
         onDismissRequest = onClose,
         title = { Text("حذف الحجز") },
         text = {
@@ -1116,7 +1119,7 @@ internal fun CheckoutDialog(
             onDismissRequest = onClose,
             title = { Text("خلص الحجز") },
             text = { Text("هيتسجل زيارة بالخدمات. الفلوس والحساب عند المدير.", style = TextStyle(fontSize = TS.body)) },
-            confirmButton = { Button(onClick = { submit(true) }) { Text("خلص") } },
+            confirmButton = { Button(shape = dialogButtonShape(), onClick = { submit(true) }) { Text("خلص") } },
             dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
         )
         return
@@ -1157,6 +1160,7 @@ internal fun CheckoutDialog(
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
+                                shape = dialogFieldShape(),
                                 value = priceText,
                                 onValueChange = { setPrice(it) },
                                 label = { Text("السعر", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1177,6 +1181,7 @@ internal fun CheckoutDialog(
                             // سعر الخدمة اللي اختارها من القايمة: بيتعدّل هنا **للزيارة دي بس** —
                             // اللي بيتحفظ سطر الزيارة، وقايمة الأسعار مابتتغيّرش.
                             OutlinedTextField(
+                                shape = dialogFieldShape(),
                                 value = extraRawPrice(index),
                                 onValueChange = { setExtraPrice(index, it) },
                                 label = { Text("السعر", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1206,6 +1211,7 @@ internal fun CheckoutDialog(
                         ) {
                             priceList.forEach { s ->
                                 OutlinedButton(
+                                    shape = dialogButtonShape(),
                                     onClick = { addExtra(s.id, s.name, s.price); error = null },
                                     modifier = Modifier.testTag("checkout_pick_" + s.id)
                                 ) {
@@ -1221,6 +1227,7 @@ internal fun CheckoutDialog(
                     // قايمة الأسعار فوق بس، واللي مش في القايمة بيتضاف من الإعدادات.
                     Spacer(Modifier.height(10.dp))
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = discountText,
                         onValueChange = { setDiscount(it) },
                         label = { Text("خصم (اختياري)", style = TextStyle(fontSize = TS.fieldLabel)) },
@@ -1248,7 +1255,7 @@ internal fun CheckoutDialog(
                         // جديد، والأرقام زي ما هي.
                         GlassPanel(
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                            shape = RoundedCornerShape(22.dp)
+                            shape = dialogCardShape()
                         ) {
                             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                                 Text(
@@ -1293,6 +1300,7 @@ internal fun CheckoutDialog(
                     }
                     Text("المبلغ المدفوع", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
                     OutlinedTextField(
+                        shape = dialogFieldShape(),
                         value = paidField,
                         onValueChange = { paidField = it; paidTouched = true; error = null },
                         singleLine = true,
@@ -1315,9 +1323,9 @@ internal fun CheckoutDialog(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         CheckoutMethods.forEach { m ->
-                            if (m == method) Button(onClick = { method = m }) {
+                            if (m == method) Button(shape = dialogButtonShape(), onClick = { method = m }) {
                                 Text(m.label, style = TextStyle(fontSize = TS.secondary), maxLines = 1, softWrap = false)
-                            } else OutlinedButton(onClick = { method = m }) {
+                            } else OutlinedButton(shape = dialogButtonShape(), onClick = { method = m }) {
                                 Text(m.label, style = TextStyle(fontSize = TS.secondary), maxLines = 1, softWrap = false)
                             }
                         }
@@ -1342,6 +1350,7 @@ internal fun CheckoutDialog(
                         )
                         Spacer(Modifier.height(6.dp))
                         OutlinedTextField(
+                            shape = dialogFieldShape(),
                             value = fuText,
                             onValueChange = { fuText = it; fuClear = false; error = null },
                             singleLine = true,
@@ -1355,7 +1364,8 @@ internal fun CheckoutDialog(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             checkoutFollowUpDays.forEach { (days, label) ->
-                                OutlinedButton(onClick = {
+                                OutlinedButton(
+                                    shape = dialogButtonShape(), onClick = {
                                     fuText = Fmt.date(today.plusDays(days.toLong()))
                                     fuClear = false
                                     error = null
@@ -1363,7 +1373,8 @@ internal fun CheckoutDialog(
                                     Text(label, style = TextStyle(fontSize = TS.secondary), maxLines = 1, softWrap = false)
                                 }
                             }
-                            OutlinedButton(onClick = {
+                            OutlinedButton(
+                                shape = dialogButtonShape(), onClick = {
                                 fuText = ""
                                 fuClear = openFu != null
                                 error = null
@@ -1389,7 +1400,7 @@ internal fun CheckoutDialog(
                 }
                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("إلغاء") }
-                    Button(onClick = { submit(false) }, modifier = Modifier.weight(2f)) { Text("حفظ") }
+                    Button(shape = dialogButtonShape(), onClick = { submit(false) }, modifier = Modifier.weight(2f)) { Text("حفظ") }
                 }
             }
             }

@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.ui.skins.LocalShapes
@@ -114,3 +115,56 @@ internal fun dialogCardShape(): Shape =
 @Composable
 internal fun dialogChipShape(): Shape =
     if (themedDialog()) RoundedCornerShape(LocalShapes.current.chip) else RoundedCornerShape(99.dp)
+
+/** زرار الفعل في الحوار: تعبئته وحبره. */
+internal data class DialogAccent(val fill: Color, val ink: Color)
+
+/**
+ * نسبة التباين بين لونين — نفس معادلة WCAG (من ١ لـ٢١).
+ *
+ * بنستخدمها بدل ما نفترض إن «حبر الأكسنت» لون معيّن: ألوان الحبر في الثيمات مختلفة
+ * (بعضها أبيض وبعضها غامق)، والافتراض الغلط بيطلع كلام مش مقروء على الزرار.
+ */
+internal fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance()
+    val lb = b.luminance()
+    val hi = maxOf(la, lb)
+    val lo = minOf(la, lb)
+    return (hi + 0.05f) / (lo + 0.05f)
+}
+
+/** الحبر اللي بيتقرا على لون: أحسن ألوان اللوحة تباينًا، مش لون مفترض. */
+internal fun bestInkOn(fill: Color, vararg candidates: Color): Color =
+    candidates.maxByOrNull { contrastRatio(fill, it) } ?: candidates.first()
+
+/**
+ * ستايل عنوان الحوار. `null` = الأساسي: مفيش ستايل بيتفرض على العنوان، زي ما هو.
+ *
+ * في الثيمات: الوزن والمقاس من خط الثيم (`titleMedium` — نفس الخط اللي الثيم بيحطه
+ * في `MaterialTheme`)، والحبر من اللوحة. العنوان هو أول حاجة بتبان في الحوار، ولو
+ * سايبه على افتراضي Material بيبان حوار Material وسط شاشة بشكل تاني.
+ */
+@Composable
+internal fun dialogTitleStyle(): TextStyle? =
+    if (themedDialog()) MaterialTheme.typography.titleMedium.copy(color = LocalPalette.current.text)
+    else null
+
+/**
+ * لون زرار الفعل في الحوار. `null` = الأساسي: لون Material زي ما هو.
+ *
+ * في الثيمات: أكسنت الثيم، والحبر أقرا لون من اللوحة عليه (مش `onFill` على طول —
+ * في ثيمات `onFill` أصفر على أكسنت مرجاني، وده ١٫٨:١ يعني مش مقروء).
+ */
+@Composable
+internal fun dialogAccent(destructive: Boolean = false): DialogAccent? {
+    if (!themedDialog()) return null
+    val p = LocalPalette.current
+    // **الهدّام أحمر.** الحذف والمسح والإلغاء بلون الخطر مش بلون الأكسنت: الأكسنت
+    // بيقول «كمّل»، والحمرة بتقول «ده بيشيل حاجة». الحبر بيتحسب على اللون اللي
+    // هيترسم تحته، مش على الأكسنت.
+    val fill = if (destructive) p.danger else p.accent
+    return DialogAccent(
+        fill = fill,
+        ink = bestInkOn(fill, p.onFill, p.text, p.bg, p.surface)
+    )
+}

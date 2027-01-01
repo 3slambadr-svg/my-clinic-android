@@ -73,6 +73,7 @@ fun TransferRestButton(
                 Spacer(Modifier.height(8.dp))
                 others.forEach { s ->
                     OutlinedButton(
+                        shape = dialogButtonShape(),
                         onClick = {
                             rest.forEach { item -> local.setStore(item, s.id) }
                             open = false

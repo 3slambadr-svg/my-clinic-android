@@ -51,6 +51,7 @@ import com.drbadr.myclinic.core.PayerRow
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.PeriodPatientRow
 import com.drbadr.myclinic.ui.GlassAlertDialog
+import com.drbadr.myclinic.ui.dialogButtonShape
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
 import java.time.LocalDate
@@ -418,6 +419,7 @@ fun MonthPickDialog(
                         val chosen = ym == end
                         val future = ym > YearMonth.of(thisYear, 12)
                         Button(
+                            shape = dialogButtonShape(),
                             onClick = { if (!future) onPick(ym) },
                             enabled = !future,
                             modifier = Modifier.padding(3.dp).testTag("month_${year}_$m")

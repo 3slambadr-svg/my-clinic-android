@@ -337,6 +337,7 @@ fun ExpensesTab(state: AppState) {
 
     confirmDelete?.let { rec ->
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { confirmDelete = null },
             title = { Text("حذف المصروف") },
             text = { Text("تحذف المصروف ده؟") },
@@ -358,6 +359,7 @@ fun ExpensesTab(state: AppState) {
 
     confirmDeleteCat?.let { name ->
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { confirmDeleteCat = null },
             title = { Text("شيل النوع") },
             text = { Text("تشيل نوع «$name» من القايمة؟ المصروفات المسجلة بيه مش هتتأثر.") },

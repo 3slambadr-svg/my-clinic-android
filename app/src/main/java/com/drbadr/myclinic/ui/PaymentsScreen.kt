@@ -298,6 +298,7 @@ fun PaymentsScreen(state: AppState) {
     val pendingDelete = deleting
     if (pendingDelete != null) {
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { deleting = null },
             title = { Text("مسح الدفعة") },
             text = {
@@ -307,7 +308,8 @@ fun PaymentsScreen(state: AppState) {
                 )
             },
             confirmButton = {
-                Button(onClick = {
+                Button(
+                    shape = dialogButtonShape(), onClick = {
                     val receipt = state.repo.deletePayment(pendingDelete.first)
                     deleting = null
                     state.bumpRevision()

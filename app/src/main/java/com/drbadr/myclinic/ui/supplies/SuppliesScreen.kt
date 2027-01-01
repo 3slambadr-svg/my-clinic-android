@@ -496,6 +496,7 @@ fun SuppliesTab(state: AppState) {
 
     deleteItem?.let { item ->
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { deleteItem = null },
             title = { Text("حذف الصنف") },
             text = { Text("تشيل «${item.name}» من النواقص؟") },
@@ -515,6 +516,7 @@ fun SuppliesTab(state: AppState) {
         val its = local.itemsOf(items, s.id)
         val other = stores.firstOrNull { it.id != s.id }
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { deleteStore = null },
             title = { Text("مسح الاستور") },
             confirmButton = {
@@ -559,6 +561,7 @@ fun SuppliesTab(state: AppState) {
 
     if (clearArrived) {
         GlassAlertDialog(
+            destructive = true,
             onDismissRequest = { clearArrived = false },
             title = { Text("شيل اللي وصل") },
             text = { Text(if (arrivedAll.size == 1) "تشيل صنف واحد وصل من القايمة؟" else "تشيل ${Ar.items(arrivedAll.size)} وصلوا من القايمة؟") },
