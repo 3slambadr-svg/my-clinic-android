@@ -414,16 +414,17 @@ private fun ThemedCard(
                 when {
                     cardShadow == null -> Modifier
                     hardShadow -> Modifier.drawBehind {
-                        val off = cardShadow.dp.dp.toPx()
+                        val offX = cardShadow.offsetX.dp.toPx()
+                        val offY = cardShadow.offsetY.dp.toPx()
                         drawRoundRect(
                             color = cardShadow.color,
-                            topLeft = Offset(off, off),
+                            topLeft = Offset(offX, offY),
                             size = size,
                             cornerRadius = CornerRadius(radii.card.toPx())
                         )
                     }
                     else -> Modifier.shadow(
-                        elevation = cardShadow.dp.dp,
+                        elevation = cardShadow.blur.dp,
                         shape = shape,
                         clip = false,
                         ambientColor = cardShadow.color,

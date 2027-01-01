@@ -727,16 +727,17 @@ private fun InvoiceCard(
     val shaded = when {
         shadowSpec == null -> base
         skin.cardStyle == CardStyle.HARD -> base.drawBehind {
-            val off = shadowSpec.dp.dp.toPx()
+            val offX = shadowSpec.offsetX.dp.toPx()
+        val offY = shadowSpec.offsetY.dp.toPx()
             drawRoundRect(
                 color = shadowSpec.color,
-                topLeft = Offset(off, off),
+                topLeft = Offset(offX, offY),
                 size = size,
                 cornerRadius = CornerRadius(skin.shapes.card.toPx(), skin.shapes.card.toPx())
             )
         }
         else -> base.shadow(
-            elevation = shadowSpec.dp.dp,
+            elevation = shadowSpec.blur.dp,
             shape = shape,
             clip = false,
             ambientColor = shadowSpec.color,

@@ -465,10 +465,11 @@ private fun PtCard(onClick: (() -> Unit)? = null, content: @Composable () -> Uni
             .fillMaxWidth()
             .then(
                 if (hard && shadow != null) Modifier.drawBehind {
-                    val off = shadow.dp.dp.toPx()
+                    val offX = shadow.offsetX.dp.toPx()
+                        val offY = shadow.offsetY.dp.toPx()
                     drawRoundRect(
                         color = shadow.color,
-                        topLeft = Offset(off, off),
+                        topLeft = Offset(offX, offY),
                         size = Size(size.width, size.height),
                         cornerRadius = CornerRadius(shapes.card.toPx(), shapes.card.toPx())
                     )
@@ -476,7 +477,7 @@ private fun PtCard(onClick: (() -> Unit)? = null, content: @Composable () -> Uni
             )
             .then(
                 if (hard || shadow == null) Modifier else Modifier.shadow(
-                    elevation = shadow.dp.dp,
+                    elevation = shadow.blur.dp,
                     shape = shape,
                     clip = false,
                     ambientColor = shadow.color,

@@ -240,16 +240,17 @@ private class Bk(val skin: Skin, val p: Palette, val dark: Boolean) {
 private fun Modifier.bkCardShadow(bk: Bk, shape: Shape): Modifier {
     val sh = bk.cardShadow ?: return this
     if (bk.hardShadow) return drawBehind {
-        val off = sh.dp.dp.toPx()
+        val offX = sh.offsetX.dp.toPx()
+        val offY = sh.offsetY.dp.toPx()
         drawRoundRect(
             color = sh.color,
-            topLeft = Offset(off, off),
+            topLeft = Offset(offX, offY),
             size = Size(size.width, size.height),
             cornerRadius = CornerRadius(bk.cardRadius.toPx(), bk.cardRadius.toPx())
         )
     }
     return shadow(
-        elevation = sh.dp.dp,
+        elevation = sh.blur.dp,
         shape = shape,
         clip = false,
         ambientColor = sh.color,

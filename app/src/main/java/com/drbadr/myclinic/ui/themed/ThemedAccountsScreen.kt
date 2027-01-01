@@ -778,16 +778,17 @@ private fun InvoiceRow(look: Look, content: @Composable ColumnScope.() -> Unit) 
 private fun Modifier.cardShadowOf(look: Look, shape: Shape): Modifier {
     val sh = look.cardShadow ?: return this
     if (look.hard) return drawBehind {
-        val off = sh.dp.dp.toPx()
+        val offX = sh.offsetX.dp.toPx()
+        val offY = sh.offsetY.dp.toPx()
         drawRoundRect(
             color = sh.color,
-            topLeft = Offset(off, off),
+            topLeft = Offset(offX, offY),
             size = Size(size.width, size.height),
             cornerRadius = CornerRadius(look.cardRadius.toPx(), look.cardRadius.toPx())
         )
     }
     return shadow(
-        elevation = sh.dp.dp,
+        elevation = sh.blur.dp,
         shape = shape,
         clip = false,
         ambientColor = sh.color,

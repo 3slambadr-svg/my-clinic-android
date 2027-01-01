@@ -200,9 +200,10 @@ private fun ThemedCard(
     val hard = skin.cardStyle == CardStyle.HARD
     if (hard && sh != null) {
         // الظل الصلب بيتزح بمقدار الثيم (`Skin.cardShadow`) لبرّه، فالحاوية بتسيب له المساحة.
-        val off = sh.dp.dp
-        Box(modifier.padding(end = off, bottom = off)) {
-            Box(Modifier.matchParentSize().offset(off, off).background(sh.color, shape))
+        val offX = sh.offsetX.dp
+        val offY = sh.offsetY.dp
+        Box(modifier.padding(end = offX, bottom = offY)) {
+            Box(Modifier.matchParentSize().offset(offX, offY).background(sh.color, shape))
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -219,7 +220,7 @@ private fun ThemedCard(
             modifier
                 .then(
                     if (sh != null) Modifier.shadow(
-                        elevation = sh.dp.dp,
+                        elevation = sh.blur.dp,
                         shape = shape,
                         clip = false,
                         ambientColor = sh.color,

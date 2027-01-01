@@ -287,16 +287,17 @@ private fun dsp(v: Float): TextUnit = with(LocalDensity.current) { v.dp.toSp() }
 private fun Modifier.cardShadow(skin: Skin, shape: Shape): Modifier {
     val sh = skin.cardShadow ?: return this
     if (skin.cardStyle == CardStyle.HARD) return drawBehind {
-        val off = sh.dp.dp.toPx()
+        val offX = sh.offsetX.dp.toPx()
+        val offY = sh.offsetY.dp.toPx()
         drawRoundRect(
             color = sh.color,
-            topLeft = Offset(off, off),
+            topLeft = Offset(offX, offY),
             size = size,
             cornerRadius = CornerRadius(skin.shapes.card.toPx())
         )
     }
     return shadow(
-        elevation = sh.dp.dp,
+        elevation = sh.blur.dp,
         shape = shape,
         clip = false,
         ambientColor = sh.color,

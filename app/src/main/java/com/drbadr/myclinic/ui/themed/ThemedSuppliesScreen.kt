@@ -701,16 +701,17 @@ private fun TCard(
             .then(
                 if (shadowSpec == null) Modifier
                 else if (hard) Modifier.drawBehind {
-                    val off = shadowSpec.dp.dp.toPx()
+                    val offX = shadowSpec.offsetX.dp.toPx()
+                        val offY = shadowSpec.offsetY.dp.toPx()
                     drawRoundRect(
                         color = shadowSpec.color,
-                        topLeft = Offset(off, off),
+                        topLeft = Offset(offX, offY),
                         size = Size(size.width, size.height),
                         cornerRadius = CornerRadius(sh.card.toPx(), sh.card.toPx())
                     )
                 }
                 else Modifier.shadow(
-                    elevation = shadowSpec.dp.dp,
+                    elevation = shadowSpec.blur.dp,
                     shape = shape,
                     clip = false,
                     ambientColor = shadowSpec.color,
