@@ -1,0 +1,50 @@
+name: pay-open
+on:
+  push:
+    branches: [ 'one/pay*' ]
+  workflow_dispatch:
+jobs:
+  measure:
+    name: payments open + idle frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Build the demo APK
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: gradle :app:assembleDemo --no-daemon
+      - name: Weak emulator: payments
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: Nexus 4
+          cores: 2
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          script: |
+            adb install -r app/build/outputs/apk/demo/*.apk && bash .github/tour/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pay-open
+          path: /tmp/tour
+      - name: Print the numbers in the log too
+        if: always()
+        run: cat /tmp/tour/numbers.txt || true
