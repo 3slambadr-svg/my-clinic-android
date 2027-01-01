@@ -386,7 +386,7 @@ def shot(name, why=""):
 # ---------------------------------------------------------------- الدرج والوضع
 
 
-DRAWER_MARKS = ("سجل الأخطاء", "الإعدادات", "الوضع الليلي", "الوضع النهاري")
+DRAWER_MARKS = ("مستلزمات العيادة", "الروشتات", "رمز التحميل")
 
 
 def drawer_is_open():
@@ -434,28 +434,53 @@ def close_drawer():
     return False
 
 
-def drawer_offers_day():
-    return "الوضع النهاري" in set(labels_now())
+def screen_luma():
+    """متوسط سطوع الشاشة من سكرين شوت خام — دليل إن الوضع اتغيّر فعلًا."""
+    data = adb("exec-out", "screencap", timeout=90, binary=True)
+    if len(data) < 16:
+        return None
+    w = int.from_bytes(data[0:4], "little")
+    h = int.from_bytes(data[4:8], "little")
+    for hdr in (12, 16):
+        if len(data) >= hdr + w * h * 4:
+            px = data[hdr:hdr + w * h * 4]
+            total = 0
+            n = 0
+            for y in range(0, h, 24):
+                row = y * w * 4
+                for x in range(0, w, 24):
+                    i = row + x * 4
+                    total += (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) // 1000
+                    n += 1
+            return (total / n) if n else None
+    return None
 
 
 def set_mode(dark):
-    """نهار/ليل من صف الدرج، بتأكيد — الصورة اللي اسمها «نهار» وهي ليل بتكدب."""
+    """نهار/ليل من شيبس «المظهر» جوه الإعدادات.
+
+    **مش من صف الدرج**: صف الدرج والقمر اللي في البار الاتنين بيتسموا «الوضع
+    الليلي»، فالسكربت كان بيضغط القمر ويحسب إنه فتح الدرج. (التشغيل ٦:
+    «WARN: could not switch to dark mode» وبعدها «MISS tap: القائمة».)
+    """
+    want = "ليلي" if dark else "فاتح"
     for _ in range(3):
-        if not open_drawer():
-            ensure_app()
-            continue
-        if drawer_offers_day() == dark:
-            close_drawer()
-            return True
-        # الصف بيعرض الوضع اللي هيروح له، مش الوضع الحالي.
-        tap_label("الوضع الليلي" if dark else "الوضع النهاري")
-        time.sleep(2.0)
-        if not drawer_is_open():
-            open_drawer()
-        if drawer_offers_day() == dark:
-            close_drawer()
-            return True
-    close_drawer()
+        best = None
+        for n in nodes(ui()):
+            lab = n["label"]
+            if want in lab and len(lab) <= 14:   # «الوضع الليلي» في البار أطول من كده
+                if best is None or n["area"] < best["area"]:
+                    best = n
+        if best:
+            sh("input", "tap", str(best["cx"]), str(best["cy"]))
+            time.sleep(1.6)
+            luma = screen_luma()
+            log("mode=%s after tap: luma=%s" % (want, "?" if luma is None else int(luma)))
+            if luma is None or (dark and luma < 120) or ((not dark) and luma > 140):
+                return True
+        else:
+            log("MISS mode chip: %s" % want)
+        time.sleep(1.0)
     return False
 
 
@@ -623,10 +648,11 @@ def main():
 
     for mi, mode in enumerate(modes):
         dark = mode == "dark"
-        if not set_mode(dark):
-            log("WARN: could not switch to %s mode" % mode)
         if not open_settings():
             return finish(False, "could not open Settings")
+        if not set_mode(dark):
+            log("WARN: could not switch to %s mode" % mode)
+            STATE["fail"].append("mode %s not confirmed" % mode)
         if not scroll_to_theme():
             return finish(False, "the theme card never appeared in Settings")
 
