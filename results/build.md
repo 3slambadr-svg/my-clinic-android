@@ -1,8 +1,8 @@
 # Build
 
-- commit: e8b0b79cabd554543069e3f9334e3460bd363a35
-- run: 53085789163
-- at: 2027-01-01T04:03:51Z
+- commit: 978d95b00e222abc573b7a28c1405f1b8f990afe
+- run: 53086018770
+- at: 2027-01-01T04:05:45Z
 - result: success
 
 ```
@@ -56,7 +56,7 @@ Daemon will be stopped at the end of the build
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 19, with a result file: 19
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798776191109.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798776305945.json
 
 BUILD SUCCESSFUL in 21s
 38 actionable tasks: 15 executed, 23 from cache
@@ -101,13 +101,13 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeReadonlyJavaResource
 > Task :app:validateSigningReadonly
 > Task :app:writeReadonlyAppMetadata
-> Task :app:writeReadonlySigningConfigVersions
-> Task :app:preDemoBuild UP-TO-DATE
-> Task :app:mergeDemoNativeDebugMetadata NO-SOURCE
 
 > Task :app:stripReadonlyDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
+> Task :app:writeReadonlySigningConfigVersions
+> Task :app:preDemoBuild UP-TO-DATE
+> Task :app:mergeDemoNativeDebugMetadata NO-SOURCE
 > Task :app:generateDemoBuildConfig UP-TO-DATE
 > Task :app:checkDemoAarMetadata UP-TO-DATE
 > Task :app:generateDemoResValues UP-TO-DATE
@@ -134,13 +134,9 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:dexBuilderDemo FROM-CACHE
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
-> Task :app:checkDemoDuplicateClasses
 > Task :app:packageReadonly
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
-> Task :app:mergeProjectDexDemo FROM-CACHE
 > Task :app:mergeDemoJniLibFolders
 > Task :app:mergeDemoNativeLibs
 > Task :app:validateSigningDemo
@@ -150,11 +146,15 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
+> Task :app:checkDemoDuplicateClasses
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:mergeProjectDexDemo FROM-CACHE
 > Task :app:mergeDemoJavaResource
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798776210505.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798776326286.json
 
 BUILD SUCCESSFUL in 19s
 74 actionable tasks: 26 executed, 28 from cache, 20 up-to-date
