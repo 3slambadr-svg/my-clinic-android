@@ -27,6 +27,9 @@ median() { sort -n | awk '{a[NR]=$1} END{if(NR==0){print "not measured"; exit} i
 p95() { sort -n | awk '{a[NR]=$1} END{if(NR==0){print "not measured"; exit} i=int(NR*0.95+0.999); if(i<1)i=1; if(i>NR)i=NR; print a[i]}'; }
 
 adb wait-for-device
+# root عشان `/data/anr` (المحاكي بيسمح). من غيره مفيش ستاك وقت التعليق.
+adb root >/dev/null 2>&1 || true
+adb wait-for-device
 say "device: api $(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r') · cores $(adb shell cat /proc/cpuinfo 2>/dev/null | grep -c processor) · $(adb shell cat /proc/meminfo 2>/dev/null | head -1 | tr -d '\r')"
 say ""
 
@@ -47,8 +50,32 @@ starts() {
     t=$(adb shell am start -W -n "$ACT" -e demoSeed "$seed" -e skin "$skin" 2>/dev/null \
         | tr -d '\r' | sed -n 's/^TotalTime: //p')
     [ -n "$t" ] && echo "$t" >> "$tmp"
+    # **ستاك وقت التعليق** (٢/١): فتحة بطيئة أو فاشلة = بنسحب ستاك المين ثريد
+    # بالظبط. `kill -3` بيكتب ترييس كل الثريدات، والملف الأحدث في `/data/anr` هو
+    # اللي بيتسحب. ده مش استنتاج — ده اللي المين ثريد واقف عليه.
+    if [ -z "$t" ] || [ "$t" -gt 4000 ]; then
+      say "  !! slow/failed start (${t:-no TotalTime}) — grabbing the stack"
+      local pid; pid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
+      if [ -n "$pid" ]; then
+        adb shell kill -3 "$pid" >/dev/null 2>&1
+        sleep 3
+        local f; f=$(adb shell ls -t /data/anr/ 2>/dev/null | head -1 | tr -d '\r')
+        if [ -n "$f" ]; then
+          adb pull "/data/anr/$f" "$OUT/stack-$label-$(date +%s).txt" >/dev/null 2>&1 \
+            && say "  stack: $(basename "$OUT"/stack-$label-*.txt 2>/dev/null | tail -1)"
+        else
+          say "  stack: not measured — no file in /data/anr"
+        fi
+      else
+        say "  stack: not measured — process was gone"
+      fi
+    fi
     sleep 2
   done
+  adb shell dumpsys activity lastanr > "$OUT/lastanr-$label.txt" 2>/dev/null || true
+  if [ -s "$OUT/lastanr-$label.txt" ] && grep -qi "$PKG" "$OUT/lastanr-$label.txt"; then
+    say "  ANR record saved: lastanr-$label.txt"
+  fi
   local anr; anr=$(adb logcat -d 2>/dev/null | grep -c "ANR in $PKG")
   local fatal; fatal=$(adb logcat -d 2>/dev/null | grep -c "FATAL EXCEPTION")
   say "$label | seed=$seed skin=$skin | runs=$runs | median=$(median <"$tmp") ms | p95=$(p95 <"$tmp") ms | all=$(tr '\n' ' ' <"$tmp")| ANR=$anr FATAL=$fatal"
@@ -90,6 +117,11 @@ for s in default royal_gold glass bubbly neon minimal brutal base; do
 done
 
 say ""
+say ""
+say "== ANR (لو حصل) =="
+adb shell dumpsys activity lastanr 2>/dev/null | head -40 | tee -a "$NUM"
+adb shell ls -t /data/anr/ 2>/dev/null | head -5 | tee -a "$NUM"
+
 say "== صورة =="
 adb shell am force-stop "$PKG" >/dev/null 2>&1
 adb shell am start -W -n "$ACT" -e demoSeed 100 -e skin default >/dev/null 2>&1
