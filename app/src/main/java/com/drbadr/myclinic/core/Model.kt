@@ -726,6 +726,12 @@ interface ClinicRepo {
         throw UnsupportedOperationException("retryWrite مش متنفذ في المستودع ده")
 
     /** `overdueDays` من مستند العيادة، والافتراضي 7 (SPEC 4.5). */
+    /**
+     * الترحيل من السيرفر (١/١). الافتراضي مقفول: العميل بيرحّل بنفسه زي ما كان.
+     * اللي بيفتحها هو مستند العيادة (`settings.rolloverOnServer`).
+     */
+    fun clinicRolloverOnServer(): Boolean = false
+
     fun clinicOverdueDays(): Long = 7L
 
     /**

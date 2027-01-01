@@ -186,6 +186,37 @@ class RolloverWiringTest {
     }
 
     @Test
+    fun theClientStopsRollingWhenTheServerOwnsIt() {
+        // (١/١) وضع «الترحيل من السيرفر»: لو الحارس ده اتشال من مكان واحد بس، الجهاز
+        // يرحّل جنب السيرفر — وده بالظبط الكتابة المزدوجة اللي البند كله بيتكلم عنها.
+        val appSrc = flat(source(app))
+        val now = bodyOf(appSrc, "fun rolloverNow(): Int")
+        assertTrue(
+            "الشاشة لازم تسأل المفتاح قبل أي حساب",
+            Regex("if \\(repo\\.clinicRolloverOnServer\\(\\)\\) return 0").containsMatchIn(now)
+        )
+        assertTrue(
+            "والحارس قبل `rolloverDue` (مش بعده)",
+            now.indexOf("clinicRolloverOnServer") < now.indexOf("rolloverDue(")
+        )
+
+        val worker = flat(source("src/main/java/com/drbadr/myclinic/core/ReminderWorker.kt"))
+        val withRepo = bodyOf(worker, "suspend fun rolloverWith(")
+        assertTrue(
+            "والشغل الخلفي كمان",
+            Regex("if \\(repo\\.clinicRolloverOnServer\\(\\)\\) return true").containsMatchIn(withRepo)
+        )
+
+        // والطابور: الحجز اللي السيرفر لسه مالحقهوش يفضل ظاهر
+        val screens = flat(source(screens))
+        assertTrue(
+            "الرئيسية بتستخدم الدالة اللي بتحط الفايت في الطابور",
+            screens.contains("queueBookings(today, state.repo.bookings(), serverRoll)")
+        )
+        assertTrue("والمفتاح بيتقري من المستودع", screens.contains("state.repo.clinicRolloverOnServer()"))
+    }
+
+    @Test
     fun applyRolloverGoesThroughThePatch() {
         val src = flat(source(rollover))
         val apply = bodyOf(src, "fun applyRollover(repo: ClinicRepo, roll: Rollover): Rollover")

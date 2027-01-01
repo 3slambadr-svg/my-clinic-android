@@ -169,6 +169,9 @@ object ReminderSchedule {
     suspend fun rolloverWith(ctx: Context, repo: ClinicRepo, now: ZonedDateTime): Boolean {
         val uid = (AuthGate.current() as? CloudAuth.SignedIn)?.uid ?: return false
         if (!canBook(uid)) return true
+        // الترحيل من السيرفر: الشغل الخلفي بيسيب النقلة للسكريبت (نفس حارس الشاشة في
+        // `AppState.rolloverNow`). `true` = «مفيش شغل»، مش فشل، فمفيش إعادة محاولة.
+        if (repo.clinicRolloverOnServer()) return true
         val roll = runCatching {
             rolloverDue(repo.bookings(), repo.followUps(), now.toLocalDate(), now.toInstant())
         }.getOrElse { return false }

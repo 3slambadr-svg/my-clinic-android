@@ -246,8 +246,13 @@ fun HomeScreen(state: AppState) {
     // فالصف بيفضل على حالته والدوسة تبان ميتة، والمستودع بيتقدّم في كل دوسة من غير
     // ما حد شايف. ده اللي الدكتور شافه: «مش شغالين».
     val rev = state.revision
-    val bookings = remember(rev, today, state.repo) {
-        state.repo.bookingsOn(today).filter {
+    // **وضع «الترحيل من السيرفر»** (١/١): الطابور بيضم الحجوزات اللي فاتت ومحدش علّمها.
+    // لما العميل يبطل يرحّل، الحجز اللي امبارح بيقعد على تاريخه لحد ما السكريبت يلحقه —
+    // ولو السكريبت وقف أسبوع، من غير السطر ده الطابور يبقى فاضي والمريض واقف. الدالة
+    // نفسها متحاكمة لوحدها (`queueBookings`)، والشاشة بتختار بس.
+    val serverRoll = state.repo.clinicRolloverOnServer()
+    val bookings = remember(rev, today, state.repo, serverRoll) {
+        com.drbadr.myclinic.core.queueBookings(today, state.repo.bookings(), serverRoll).filter {
             it.status != com.drbadr.myclinic.core.BookingStatus.CANCELLED
         }
     }

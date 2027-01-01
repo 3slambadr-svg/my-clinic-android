@@ -829,6 +829,10 @@ class AppState(
      */
     fun rolloverNow(): Int {
         if (!identity.can("book")) return 0
+        // **الترحيل من السيرفر** (١/١): الشاشة مابتحسبش «النهاردة» من ساعة التليفون.
+        // سكريبت السيرفر بينقل بتاريخه هو، والعميل بيقرا اللي اتكتب. من غير الحارس ده
+        // كان كل جهاز هيرحّل لوحده تاني جنب السيرفر — وهو نفس السبب اللي فتح البند.
+        if (repo.clinicRolloverOnServer()) return 0
         val now = java.time.Instant.now()
         val today = java.time.LocalDate.now()
         val roll = com.drbadr.myclinic.core.rolloverDue(repo.bookings(), repo.followUps(), today, now)

@@ -197,6 +197,31 @@ internal fun followUpRollFields(
     )
 }
 
+/**
+ * طابور الرئيسية: حجوزات النهاردة، **ومعاهم اللي فات ومحدش علّمه** في وضع «الترحيل من السيرفر».
+ *
+ * ليه محتاجينها: لما العميل يبطل يرحّل، الترحيل بقى مسؤولية سكريبت السيرفر. لو السكريبت
+ * وقف (تريجر اتفصل، الحصة خلصت، السحابة وقعت)، الحجز اللي امبارح كان هيختفي من الطابور
+ * خالص — الدكتور يفتح الصبح يلاقي الطابور فاضي ومريض واقف. الدالة دي بتخلي الحجز الفايت
+ * يفضل ظاهر لحد ما حد يعلّمه أو السيرفر يلحقه.
+ *
+ * **بترجّع النهاردة الأول** (بترتيب الوقت)، وبعدهم الفايت (الأقدم الأول) — عشان اللي
+ * واقف دلوقتي مايتزحلقش لتحت. المعلّم (وصل/في الكرسي/خلص/ملغي) مابيتضافش: اللي فات
+ * ومتعلّم خلص خلاص، ومابيرجعش للطابور.
+ */
+fun queueBookings(
+    today: LocalDate,
+    bookings: List<Booking>,
+    includeOverdue: Boolean
+): List<Booking> {
+    val todayList = bookings.filter { it.date == today }
+    if (!includeOverdue) return todayList
+    val overdue = bookings.filter {
+        it.status == BookingStatus.BOOKED && it.date.isBefore(today)
+    }
+    return todayList + overdue.sortedWith(compareBy({ it.date }, { it.at }))
+}
+
 /** بيكتب نتيجة [rolloverDue] في المستودع، وبيرجّع عدد اللي اتحوّل. */
 fun applyRollover(repo: ClinicRepo, roll: Rollover): Rollover {
     // اللي السحابة رفضته مش بيتحسب في الإشعار: الإشعار بيقول اللي اتحوّل فعلًا.

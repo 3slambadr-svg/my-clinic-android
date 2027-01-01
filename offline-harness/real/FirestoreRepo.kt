@@ -316,6 +316,8 @@ class FirestoreRepo(
      */
     private val cloudPending = mutableMapOf<String, Boolean>()
     private var overdueDaysCache: Long = 7L
+    /** `settings.rolloverOnServer` — الترحيل من السيرفر (١/١). */
+    private var rolloverOnServerCache: Boolean = false
     /** أنواع المصروفات اللي الدكتور ضافها — `expenseCats` على مستند العيادة. */
     private var expenseCatsCache: List<String> = emptyList()
     /** نص رسالة طلب المستلزمات — `supplyTemplate` على مستند العيادة. */
@@ -380,6 +382,7 @@ class FirestoreRepo(
         clinicAddressCache = v.address
         clinicHoursCache = v.hours
         if (v.overdueDays != null) overdueDaysCache = v.overdueDays
+        rolloverOnServerCache = v.rolloverOnServer
         expenseCatsCache = v.expenseCats
         supplyTemplateCache = v.supplyTemplate
     }
@@ -932,6 +935,8 @@ class FirestoreRepo(
             .map { Discount(it.id, it.patientId, it.amount, it.date, it.note, it.createdAt) }
 
     override fun clinicOverdueDays(): Long = overdueDaysCache
+
+    override fun clinicRolloverOnServer(): Boolean = rolloverOnServerCache
 
     // الحقل الفاضي بيرجع null، مش نص فاضي: الورقة بتشيله بدل ما تطبع سطر فاضي.
     override fun clinicName(): String? = clinicNameCache.ifBlank { null }

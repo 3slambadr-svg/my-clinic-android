@@ -1323,6 +1323,36 @@ fun main() {
     println("ROLL-LIMIT|roll.clock_case.ahead_device_writes|app=" + afterAhead +
         "|want=2027-01-01|why=الجهاز اللي ساعته مقدّمة يوم بيكتب بكره — مفيش ساعة موثوقة على العميل")
 
+    // ---------------------------------------------------------------- SRV
+    // الترحيل من السيرفر (١/١): المفتاح في مستند العيادة، والعميل بيقرا بس. الفحص هنا
+    // بيقيس حاجتين: المفتاح بيوصل من السحابة للمستودع، والحجز اللي السكريبت لسه مالحقهوش
+    // (السيرفر متأخر) بيفضل ظاهر في الطابور بدل ما يختفي.
+    hdr("SRV", "server rollover: the flag from the clinic doc, and a booking the script has not reached")
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.docs["$CLINIC"] = mutableMapOf(
+        "name" to "عيادة", "settings" to mutableMapOf("rolloverOnServer" to true)
+    )
+    FakeServer.docs["$CLINIC/bookings/bk-s"] = mutableMapOf(
+        "patientId" to "p1", "patientName" to "سارة", "date" to "2026-12-30",
+        "time" to "10:00", "at" to "2026-12-30T08:00:00Z", "price" to 300.0,
+        "status" to "booked", "rollCount" to 0, "serviceName" to "حشو"
+    )
+    val srvRepo = FirestoreRepo("uid-doctor", readOnly = false)
+    srvRepo.loadAll { _, _ -> }
+    pcheck("srv.flag.from_cloud", srvRepo.clinicRolloverOnServer().toString(), "true")
+    val srvQueue = queueBookings(LocalDate.of(2027, 1, 1), srvRepo.bookings(), srvRepo.clinicRolloverOnServer())
+    pcheck("srv.queue.keeps_unrolled_booking", srvQueue.count { it.id == "bk-s" }.toString(), "1")
+    pcheck("srv.no_client_write", FakeServer.docs["$CLINIC/bookings/bk-s"]?.get("date")?.toString() ?: "MISSING", "2026-12-30")
+    // والسيرفر لما يشتغل: الحجز بيبقى على تاريخ النهاردة، والطابور فيه زي ما هو
+    FakeServer.docs["$CLINIC/bookings/bk-s"]?.set("date", "2027-01-01")
+    val srvRepo2 = FirestoreRepo("uid-doctor", readOnly = false)
+    srvRepo2.loadAll { _, _ -> }
+    val srvQueue2 = queueBookings(LocalDate.of(2027, 1, 1), srvRepo2.bookings(), true)
+    pcheck("srv.queue.after_server_run", srvQueue2.count { it.id == "bk-s" }.toString(), "1")
+    // والمفتاح مقفول = السلوك القديم بالحرف (الحجز الفايت مايتضافش)
+    val offQueue = queueBookings(LocalDate.of(2027, 1, 1), srvRepo.bookings(), false)
+    pcheck("srv.flag_off.old_behaviour", offQueue.count { it.id == "bk-s" }.toString(), "0")
+
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
 
