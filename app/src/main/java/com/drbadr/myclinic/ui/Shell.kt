@@ -919,6 +919,17 @@ fun ClinicBottomBar(
                 else -> barSkin.pillFill ?: LocalSkin.current.barBg
                     ?: com.drbadr.myclinic.ui.skins.DEFAULT_PILL_FILL
             }
+            // **الشريط بيقيس نفسه، مش الصفحة.** ستة ثيمات عندهم شريط غامق في الوضع
+            // النهاري كمان (`barBg` أسود/غامق على صفحة فاتحة). الحبر كان بيتاخد من
+            // `dark` = سواد **الصفحة**، فالتابات الغير نشطة كانت بتطلع بحبر غامق على
+            // شريط أسود — مش مقروءة خالص في royal_gold وbrutal ونيون. القرار بقى من
+            // سطوع تعبئة الشريط نفسه، والحبر من بالِت الثيم الغامق لما الشريط غامق.
+            // الأساسي: تعبئته E4E7E3 نهارًا (فاتحة → نفس المسار القديم بالحرف)،
+            // و1C2126 ليلًا (غامقة → بالِت الليل، وهو نفسه `p` في الليل) — يعني
+            // الشكل الحالي مابيتغيّرش ولا بكسل.
+            val barDark = pillFill.luminance() < 0.35f
+            val barInk = if (barDark) LocalSkin.current.dark else p
+
             // ---- **الظل اتشال خالص** (طلبه ٢٩/١٢، رابع مرة: «في شريط ضبابي فوق الأيقون»).
             // كان ١٢dp ثم ٢dp، والهالة فضلت. الطبقة كانت بترسم ظل الحباية **برّاها**
             // (قصّ `ClipOp.Difference`)، وأي ظل على خلفية فاتحة بيقرا ضباب مش عمق.
@@ -1109,7 +1120,7 @@ fun ClinicBottomBar(
                             val pillBorder = if (dark) (LocalSkin.current.bar.activePillBorderDark ?: LocalSkin.current.bar.activePillBorder)
                             else LocalSkin.current.bar.activePillBorder
                             val ink = if (active) (pillInk ?: (if (dark) (LocalSkin.current.bar.iconInkDark ?: p.accent) else LocalSkin.current.bar.iconInkLight))
-                            else p.iconInk
+                            else barInk.iconInk
                             // مقاس الأيقونة من الثيم (`SkinIcons.sizeDp`)، والافتراضي ١٩.
                             val iconSize = if (degraded && !active) 22
                             else LocalSkin.current.icons.sizeDp
@@ -1177,7 +1188,7 @@ fun ClinicBottomBar(
                                     // بينزل عليها لـ2.96:1: كلمة 11sp مش بتتقرا. فالليل
                                     // بياخد ذهبي اللوحة D9B25C = 8.09:1 على نفس الكبسولة.
                                     color = if (active) (if (dark) (LocalSkin.current.bar.labelInkDark ?: p.accent) else LocalSkin.current.bar.labelInkLight)
-                                    else p.text,
+                                    else barInk.text,
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),
                                 maxLines = 1,
