@@ -1402,7 +1402,18 @@ class FirestoreRepo(
         // (أو من الصفحة بس)، فيه وقت بيبقى فيه حجز بلا brief — والمساعد على الشاشة
         // اللي بتقرا الـbrief بس بيشوف طابور ناقص من غير ما يعرف ليه.
         write(BOOKING_BRIEF, b.id, bookingBriefFields(b, phone, hhmm(b.at), now))
-        InstantPoll.ping("booking-new")
+        InstantPoll.ping(
+            "booking-new",
+            InstantPollEvent.booking(
+                id = b.id,
+                at = now.toString(),
+                by = uid,
+                patient = patient(b.patientId)?.name ?: b.patientName,
+                service = b.serviceName,
+                amount = b.price,
+                time = hhmm(b.at)
+            )
+        )
     }
 
     /**
@@ -1705,7 +1716,17 @@ class FirestoreRepo(
             "visitId" to p.visitId,
             "by" to p.recordedBy, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
-        InstantPoll.ping("payment-new")
+        InstantPoll.ping(
+            "payment-new",
+            InstantPollEvent.payment(
+                id = p.id,
+                at = p.at.toString(),
+                by = p.recordedBy,
+                patient = patient(p.patientId)?.name ?: "",
+                amount = p.amount,
+                method = p.method.label
+            )
+        )
         return receipt
     }
 

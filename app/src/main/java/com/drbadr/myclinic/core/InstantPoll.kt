@@ -100,26 +100,77 @@ object InstantPoll {
      * السطر ده هو كل اللي بيحصل على خيط الواجهة: قراية حقل و`launch`. مفيش شبكة،
      * ومفيش انتظار، ومفيش استثناء بيطلع منه — اللي جوه الكوروتين بيتلقط كله.
      */
-    fun ping(reason: String) {
+    fun ping(reason: String, event: PingEvent? = null) {
         if (app == null) return
         lastReason = reason
-        scope.launch { send() }
+        scope.launch { send(event) }
     }
 
-    private suspend fun send() {
+/** بناء حدث الحجز والدفعة — نفس الحقول اللي في العقد، وكل واحد في مكانه. */
+object InstantPollEvent {
+    fun booking(
+        id: String, at: String, by: String, patient: String,
+        service: String, amount: Double, time: String
+    ): PingEvent = PingEvent(
+        ev = "booking", id = id, at = at, by = by, patient = patient,
+        service = service, amount = if (amount > 0.0) amount.toString() else "", time = time
+    )
+
+    fun payment(
+        id: String, at: String, by: String, patient: String, amount: Double, method: String
+    ): PingEvent = PingEvent(
+        ev = "payment", id = id, at = at, by = by, patient = patient,
+        amount = amount.toString(), method = method
+    )
+}
+
+/**
+ * بيانات الحدث اللي بتتبعت مع نفس الـping (نفس الـURL ونفس السر — بارامترات زيادة بس).
+ *
+ * **اللي مش متاح بيتبعت فاضي**، مش بيتشال: السيرفر بيفرّق بين «الحقل مش موجود» و«الحقل
+ * فاضي»، وممنوع نخترع قيمة. `ev` فاضي = الحدث مش من النوعين، والسيرفر بيرجع للاستعلام.
+ */
+data class PingEvent(
+    val ev: String,
+    val id: String = "",
+    val at: String = "",
+    val by: String = "",
+    val patient: String = "",
+    val service: String = "",
+    val amount: String = "",
+    val time: String = "",
+    val method: String = "",
+) {
+    /** الترتيب هو ترتيب العقد: ev · id · at · by · patient · service · amount · time · method. */
+    fun params(): List<Pair<String, String>> = listOf(
+        "ev" to ev, "id" to id, "at" to at, "by" to by, "patient" to patient,
+        "service" to service, "amount" to amount, "time" to time, "method" to method
+    )
+}
+
+    private suspend fun send(event: PingEvent? = null) {
         val ctx = app ?: return
         if (denied) return
         if (!Cloud.isReady()) return
         if (!onlineNow(ctx)) return
         val c = config ?: loadConfig() ?: return
-        runCatching { transport(endpoint(c)) }
+        runCatching { transport(endpoint(c, event)) }
     }
 
     private fun onlineNow(ctx: Context): Boolean = runCatching { online(ctx) }.getOrDefault(false)
 
-    private fun endpoint(c: Config): String {
+    private fun endpoint(c: Config, event: PingEvent? = null): String {
         val sep = if (c.url.contains('?')) "&" else "?"
-        return c.url + sep + "k=" + URLEncoder.encode(c.secret, "UTF-8")
+        val head = c.url + sep + "k=" + URLEncoder.encode(c.secret, "UTF-8")
+        // **الحدث بيتضاف، والشكل القديم مابيتغيّرش.** النداء اللي مالوش حدث (خصم، تعديل،
+        // مسح) بيروح بنفس الـ`?k=` بالحرف زي الأول، فالسيرفر القديم والجديد بيفهموه.
+        if (event == null) return head
+        val sb = StringBuilder(head)
+        for ((k, v) in event.params()) {
+            sb.append('&').append(k).append('=')
+            sb.append(URLEncoder.encode(v, "UTF-8"))
+        }
+        return sb.toString()
     }
 
     /**

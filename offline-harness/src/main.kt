@@ -1200,8 +1200,17 @@ fun main() {
     val assistSaveMs = (System.nanoTime() - tAssist) / 1_000_000
     pcheck("ip.assistant.save_returns_before_the_call", (assistSaveMs < 150).toString(), "true")
     pcheck("ip.assistant.call_lands", reached(mark, 1).toString(), "true")
-    pcheck("ip.assistant.endpoint_comes_from_the_clinic_doc", mark.firstOrNull().orEmpty(),
-        "https://script.google.com/macros/s/CLINIC/exec?k=k-CLINIC")
+    // **العقد زاد (١/١ ٩:٠٧)**: الدفعة بقت تبعث بيانات الحدث مع نفس الـping، فالعنوان
+    // مابقاش ينتهي عند `?k=`. اللي **مهم** لسه زي ما هو: العنوان نفسه من مستند العيادة
+    // والسر منه — فالفحص بيتأكد من البداية بالحرف، ومن إن `ev=payment` راكب معاه.
+    // التغيير في القارئ مش في التوقع: لو الحدث مش بيروح، الفحص بيفشل زي الأول.
+    val pingUrl = mark.firstOrNull().orEmpty()
+    pcheck(
+        "ip.assistant.endpoint_comes_from_the_clinic_doc",
+        (pingUrl.startsWith("https://script.google.com/macros/s/CLINIC/exec?k=k-CLINIC") &&
+            pingUrl.contains("&ev=payment")).toString(),
+        "true"
+    )
     pcheck("ip.assistant.the_save_is_acked",
         (FakeServer.docs.containsKey("$CLINIC/payments/pay-ip7")).toString(), "true")
     FakeServer.denyPaths.clear()
