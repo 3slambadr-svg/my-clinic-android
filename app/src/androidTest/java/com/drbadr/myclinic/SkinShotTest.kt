@@ -142,6 +142,20 @@ class SkinShotTest {
                 rule.onAllNodesWithText("الثيم").fetchSemanticsNodes().isNotEmpty()
             }
             shot("skin-" + skin.id + "-settings")
+            // **ليل**: نفس الشاشة بنفس الثيم في الوضع الليلي — الظل الليلي أرقامه
+            // مختلفة في النموذج، فالمقارنة بتحتاجه. الأساسي مستثنى بقصد.
+            if (skin.id != Skins.DEFAULT_ID) {
+                state.dark = true
+                state.open(com.drbadr.myclinic.ui.Route.Home)
+                rule.waitForIdle()
+                rule.waitUntil(10_000) {
+                    rule.onAllNodesWithText("حجوزات النهاردة").fetchSemanticsNodes().isNotEmpty()
+                }
+                shot("skin-" + skin.id + "-home-dark")
+                state.dark = false
+                state.open(com.drbadr.myclinic.ui.Route.Settings)
+                rule.waitForIdle()
+            }
         }
     }
 
