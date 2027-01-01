@@ -391,9 +391,13 @@ fun HomeScreen(state: AppState) {
                         androidx.compose.ui.graphics.Brush.linearGradient(
                             colors = listOfNotNull(hero.start, hero.mid, hero.end),
                             start = androidx.compose.ui.geometry.Offset.Zero,
+                            // **تحويل زاوية CSS مش cos/sin عادي:** في CSS الزاوية من فوق
+                            // وبتلف مع عقارب الساعة، فالاتجاه = (sin θ, −cos θ).
+                            // cos/sin كان بيطلّع 135° = شمال-تحت بدل يمين-تحت، يعني
+                            // تدرّج الافتراضي كان هيتقلب.
                             end = androidx.compose.ui.geometry.Offset(
-                                kotlin.math.cos(Math.toRadians(hero.angleDeg.toDouble())).toFloat(),
-                                kotlin.math.sin(Math.toRadians(hero.angleDeg.toDouble())).toFloat()
+                                kotlin.math.sin(Math.toRadians(hero.angleDeg.toDouble())).toFloat(),
+                                -kotlin.math.cos(Math.toRadians(hero.angleDeg.toDouble())).toFloat()
                             ),
                             tileMode = androidx.compose.ui.graphics.TileMode.Clamp
                         )
