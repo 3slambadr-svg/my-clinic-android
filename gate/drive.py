@@ -2381,7 +2381,8 @@ def run_lock():
             check(cfg["id"], "lock_holds_without_password", "FAIL",
                   "a tap in the middle of the locked screen left the locked state; the screen "
                   "now says: %s" % " | ".join(after_tap[:12]), d)
-        # **السؤال مفتوح للدكتور، والفحص مش مقاس — ومش بيحمرّ الرن.**
+        # **مقرر من الدكتور ١/١: البار مش على شاشة القفل والتطبيق شغال بلا عليه.**
+        # فالفحص مش مقاس — ومش بيحمرّ الرن، وبيظهر بالاسم في التقرير.
         # البار مش على شاشة القفل، فالفرضية اللي C12b/C12c/C12d بيقيسوا عليها (تاب تحت
         # القفل، ودوسة عليه، وباسورد صح بيفتح الشاشة اللي اتلمست) مش موجودة في البناء ده.
         # الحلين الوحيدين: نضيف بار على شاشة القفل من دماغنا (قرار تصميم مش بتاعنا)،
@@ -2392,9 +2393,9 @@ def run_lock():
                          (cfg["id"] + "d", "right_password_opens_tapped_screen")):
             check(cid2, nm, "NOT-TESTED",
                   "the bar is not on the lock screen, so the tapped-screen premise does not "
-                  "exist in this build. OPEN QUESTION FOR THE DOCTOR: should the bottom bar "
-                  "show on the lock screen at all? Until he answers, this check is not "
-                  "measured — it is not a pass and it is not a failure", d, env=True)
+                  "exist in this build. DECIDED BY THE DOCTOR 1/1: the bar is not on the lock "
+                  "screen, and the app is meant to work without it. This check is not measured "
+                  "on purpose — it is not a pass and it is not a failure", d, env=True)
         return
     if not hits:
         # تاب تحت القفل مش في الشجرة = مفيش دوسة. بعدها C12 بينجح لأنه «مادوسش حاجة
