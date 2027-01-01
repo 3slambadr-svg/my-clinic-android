@@ -18,7 +18,7 @@ GATE S17 assistant_reach_is_gated PASS  the patient file and the shared-data set
 GATE S18 braces_balanced PASS  373 kotlin file(s), every brace and paren closes
 GATE S19 dark_mode_can_follow_the_phone PASS  the root reads the phone's night setting, and Settings offers it as a third choice
 GATE S20 header_search_uses_the_patient_matcher PASS  the header search is the app's one folded patient matcher, not a raw contains()
-GATE S21 no_fixed_colour_ignores_the_dark_palette FAIL  these keep their light-mode colour in the dark theme: app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:399 White; app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:843 0xFF1C2126; app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:844 0xFFE4E7E3
+GATE S21 no_fixed_colour_ignores_the_dark_palette FAIL  these keep their light-mode colour in the dark theme: app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:399 White; app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:845 0xFF1C2126; app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:846 0xFFE4E7E3
 GATE S22 dark_palette_is_legible PASS  34 ink/fill pairs used by the screens; the gold accent on the dark capsule is 8.09:1, and the darkest ink on it is 5.58:1
 GATE S23 dark_tab_ink_is_the_palette_gold PASS  the open tab's icon and label both read the palette's gold in dark mode (2 use(s))
 GATE S24 screen_outside_the_shell_paints_its_background PASS  the sign-in screen and the lock screen paint the palette's own background
