@@ -1444,7 +1444,9 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         LocalFrost provides frost
     ) {
     // **الاتنين مع بعض**: الثيم بيتقرا من الحالة (`skin`)، وحوار التحديث بيفضل جوّه الثيم.
-    MyClinicTheme(dark = dark, skin = state.skin) {
+    // **٢٢٧٦:** البالِت الافتراضي بس — الثيم المختار على الجهاز ما بيتغيّرش (مفيش كتابة)،
+    // بس الشاشة بترسم بألوان الافتراضي زي ١٧٦١. `Skins.byId(null)` = `DefaultSkin`.
+    MyClinicTheme(dark = dark, skin = com.drbadr.myclinic.ui.skins.Skins.byId(null)) {
         // تحديث من جوّه التطبيق: حوار واحد، للدكتور والمساعد، مش مربوط بصلاحية.
         // بيقرا `download/app-version.json` عند الإقلاع وعند كل رجوع للمقدمة.
         com.drbadr.myclinic.ui.AppUpdateHost()
@@ -2117,8 +2119,12 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
           screenStates.SaveableStateProvider(target.id) {
             // **بوابة واحدة لكل الشاشات المتثيمة**: الثيم الافتراضي بيروح للشاشات القديمة
             // بالحرف، وأي ثيم تاني بيروح للنسخة المتثيمة. مفيش شاشة بتعرف نفسها بالاسم.
-            val themed = com.drbadr.myclinic.ui.skins.LocalSkin.current.id !=
-                com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID
+            // **نسخة ٢٢٧٦ (تجربة، ٢/١): الشاشات المتثيمة مقفولة بالكامل.**
+            // الدكتور قال التعليق بدأ «من وقت ما ضفنا الثيمات»، و٢٢١١ هي أول نسخة فيها
+            // `ui/themed/`. النسخة دي بتشغّل الشاشات القديمة **بالحرف** (اللي كانت شغالة
+            // في ١٧٦١ وما بتعلقش) من غير أي لمس للتشفير ولا للطابور.
+            // الرجوع لسطر واحد: `val themed = LocalSkin.current.id != Skins.DEFAULT_ID`.
+            val themed = false
             when (target) {
                 // **الرئيسية المتثيمة** لما فيه ثيم مختار. الافتراضي بيروح للشاشة القديمة
                 // بالحرف — نفس بوابة كل الشاشات المتثيمة التانية (`skin.id != DEFAULT_ID`).
