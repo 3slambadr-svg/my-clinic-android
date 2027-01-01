@@ -51,8 +51,12 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     return Result.success()
                 }
                 val fs = FirestoreRepo(uid, canBrowsePatients = true)
+                // **قراية كاملة بالقصد** (`loadFull` مش `loadAll`): الفتح العادي بقى
+                // بيقرا الشهر الحالي، ونسخة احتياطية من شهر واحد بتمسح تاريخ العيادة
+                // عند الاسترجاع — الاسترجاع بيمسح كل مجموعة النسخة فيها. نسخة ناقصة
+                // في صمت أسوأ من مفيش نسخة.
                 val loaded = suspendCancellableCoroutine { cont ->
-                    fs.loadAll { ok, _ -> if (cont.isActive) cont.resume(ok) }
+                    fs.loadFull { ok, _ -> if (cont.isActive) cont.resume(ok) }
                 }
                 if (!loaded) {
                     diag.record("BACKUP", "قراية السحابة فشلت", "مفيش نسخة احتياطية — الباكب بيحاول تاني")

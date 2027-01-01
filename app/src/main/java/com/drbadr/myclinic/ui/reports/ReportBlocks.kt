@@ -262,25 +262,41 @@ fun MonthTable(rows: List<MonthMovement>, currentMonth: YearMonth) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1.15f)
             )
-            NumCell(Money.numOf(m.collected), 1f)
-            NumCell(Money.numOf(m.expenses), 1f)
-            // الربح **رقم بلونه، من غير كلمة** (طلبه ٢٩/١٢: «شيل ربح دي أصلاً»). الأخضر
-            // بيقول إنه ربح، والكلمة كانت بتاكل مساحة الخانة وتزحمها.
+            // **الشهر اللي بياناته مش محمّلة مابيعرضش أصفار.** الفتح العادي بيقرا
+            // الشهر الحالي بس، و«0 / 0 / 0» في شهر قديم معناها «العيادة ماعملتش
+            // حاجة» وهي في الحقيقة ماتقرتش. السطر بيقول «بيتحمّل» لحد ما الدكتور
+            // يختار الشهر من المنتقي فوق، وساعتها الشهر بيتقري بالطلب.
             //
-            // «خسارة» سايبها: هي اللي بتقول الإشارة. الرقم السالب بيتعرض مطلق، فلو
-            // شيلت الكلمة كمان يبقى «300» أحمر ممكن يتقرا ٣٠٠ ليه — والفرق بين
-            // ربح وخسارة مش تفصيلة في جدول فلوس.
-            NumCell(
-                when {
-                    m.profit > 0L -> Money.numOf(m.profit)
-                    m.profit < 0L -> "خسارة " + Money.numOf(-m.profit)
-                    else -> "0"
-                },
-                1.35f,
-                color = profitColor,
-                ltr = false
-            )
-            NumCell(m.patients.toString(), 0.55f)
+            // `if/else` مش `return`: كومبايلر كومپوز مابيسمحش بـ`return` جوّه لامدا
+            // بترسم، وكان بيسقط (`Non-mapped local declaration` في IR lowering).
+            if (!m.loaded) {
+                Text(
+                    "بيتحمّل…",
+                    style = TextStyle(fontSize = TS.secondary, color = p.muted),
+                    maxLines = 1,
+                    modifier = Modifier.weight(3.9f)
+                )
+            } else {
+                NumCell(Money.numOf(m.collected), 1f)
+                NumCell(Money.numOf(m.expenses), 1f)
+                // الربح **رقم بلونه، من غير كلمة** (طلبه ٢٩/١٢: «شيل ربح دي أصلاً»). الأخضر
+                // بيقول إنه ربح، والكلمة كانت بتاكل مساحة الخانة وتزحمها.
+                //
+                // «خسارة» سايبها: هي اللي بتقول الإشارة. الرقم السالب بيتعرض مطلق، فلو
+                // شيلت الكلمة كمان يبقى «300» أحمر ممكن يتقرا ٣٠٠ ليه — والفرق بين
+                // ربح وخسارة مش تفصيلة في جدول فلوس.
+                NumCell(
+                    when {
+                        m.profit > 0L -> Money.numOf(m.profit)
+                        m.profit < 0L -> "خسارة " + Money.numOf(-m.profit)
+                        else -> "0"
+                    },
+                    1.35f,
+                    color = profitColor,
+                    ltr = false
+                )
+                NumCell(m.patients.toString(), 0.55f)
+            }
         }
         // فاصل رفيع بين الشهور — ومش بعد آخر شهر (مفيش صف إجمالي تحته هنا).
         if (i != rows.lastIndex) HorizontalDivider(color = p.line, thickness = 1.dp)

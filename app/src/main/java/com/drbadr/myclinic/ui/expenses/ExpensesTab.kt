@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import com.drbadr.myclinic.ui.GlassAlertDialog
+import com.drbadr.myclinic.core.coversRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -131,6 +133,16 @@ fun ExpensesTab(state: AppState) {
     }
     val cats = com.drbadr.myclinic.core.ExpenseCats.shown(custom)
 
+    // **الشهر المختار بيتقري بالطلب.** الفتح العادي بيقرا الشهر الحالي بس، والشاشة
+    // دي بتتنقّل بين الشهور — فشهر قديم بيتجاب لحظة اختياره، وقبل ما يوصل الشاشة
+    // بتقول «بيتحمّل» بدل ما تطبع إجمالي صفر (صفر معناها «مفيش مصروفات»، مش «مقرتش»).
+    LaunchedEffect(state.repo, month) {
+        (state.repo as? com.drbadr.myclinic.core.FirestoreRepo)
+            ?.ensureRange(month.atDay(1), month.atEndOfMonth()) { state.bumpRevision() }
+    }
+    val monthLoaded = remember(state.repo, state.revision, month) {
+        state.repo.coversRange(month.atDay(1), month.atEndOfMonth())
+    }
     val all = remember(state.revision) { state.repo.expenses() }
     val inMonth = remember(all, month) {
         all.filter { YearMonth.from(it.at.atZone(ZoneId.systemDefault())) == month }
@@ -203,7 +215,11 @@ fun ExpensesTab(state: AppState) {
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text("إجمالي الشهر", style = MaterialTheme.typography.bodyMedium)
-                    Text(
+                    if (!monthLoaded) Text(
+                        "بيتحمّل…",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    ) else Text(
                         Money.textOf(total),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold

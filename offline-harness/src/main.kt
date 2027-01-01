@@ -1352,6 +1352,116 @@ fun main() {
     // والمفتاح مقفول = السلوك القديم بالحرف (الحجز الفايت مايتضافش)
     val offQueue = queueBookings(LocalDate.of(2027, 1, 1), srvRepo.bookings(), false)
     pcheck("srv.flag_off.old_behaviour", offQueue.count { it.id == "bk-s" }.toString(), "0")
+    // ---------------------------------------------------------------- QUOTA
+    // الفتح العادي بيقرا الشهر الحالي بس، والتاريخ القديم بالطلب — وإيه اللي بيتكسر
+    // لو الشاشة عرضت رقم قبل ما التاريخ يوصل.
+    hdr("QUOTA", "cold open reads the current month; old history comes on demand")
+    FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
+    run {
+        val today = LocalDate.now()
+        val oldDay = today.minusMonths(2)
+        val oldFrom = oldDay.withDayOfMonth(1)
+        val oldTo = oldFrom.withDayOfMonth(oldFrom.lengthOfMonth())
+        val oldStamp = oldDay.toString() + "T10:00:00Z"
+        val curStamp = today.toString() + "T10:00:00Z"
+
+        seed("patients/p-old-1", "name" to "فاطمة عبد الله", "phone" to "01000000001", "createdAt" to "2025-01-01T09:00:00Z")
+        seed("patients/p-old-2", "name" to "منى سيد", "phone" to "01000000002", "createdAt" to "2025-02-01T09:00:00Z")
+        seed("patients/p-old-3", "name" to "هدى كامل", "phone" to "01000000003", "createdAt" to "2025-03-01T09:00:00Z")
+        seed("patients/p-new-1", "name" to "سارة فؤاد", "phone" to "01000000004", "createdAt" to curStamp)
+
+        // الزيارات والدفعات: خمسة في شهر قديم واتنين النهاردة — الرصيد بيتحسب من الكل.
+        for (i in 1..5) {
+            seed("visits/v-old-$i", "patientId" to listOf("p-old-1", "p-old-2", "p-old-3")[i % 3],
+                "date" to oldStamp, "price" to 200.0, "items" to emptyList<Any>())
+            seed("payments/pay-old-$i", "patientId" to listOf("p-old-1", "p-old-2", "p-old-3")[i % 3],
+                "amount" to 100.0, "method" to "كاش", "date" to oldStamp, "by" to "د/ إسلام")
+        }
+        for (i in 1..2) {
+            seed("visits/v-cur-$i", "patientId" to "p-new-1", "date" to curStamp, "price" to 200.0,
+                "items" to emptyList<Any>())
+            seed("payments/pay-cur-$i", "patientId" to "p-new-1", "amount" to 200.0,
+                "method" to "كاش", "date" to curStamp, "by" to "د/ إسلام")
+        }
+        for (i in 1..3) seed("bookings/bk-old-$i", "patientId" to "p-old-1", "patientName" to "فاطمة عبد الله",
+            "date" to oldDay.toString(), "time" to "10:00", "status" to BookingStatus.DONE)
+        seed("bookings/bk-cur-1", "patientId" to "p-new-1", "patientName" to "سارة فؤاد",
+            "date" to today.toString(), "time" to "11:00", "status" to BookingStatus.BOOKED)
+        for (i in 1..2) seed("prescriptions/rx-old-$i", "patientId" to "p-old-1",
+            "patientName" to "فاطمة عبد الله", "date" to oldStamp,
+            "items" to listOf(mapOf("name" to "Augmentin", "dose" to "قرص")))
+        seed("prescriptions/rx-cur-1", "patientId" to "p-new-1", "patientName" to "سارة فؤاد",
+            "date" to curStamp, "items" to listOf(mapOf("name" to "Brufen", "dose" to "قرص")))
+        for (i in 1..3) seed("expenses/ex-old-$i", "category" to "خامات", "amount" to 50.0, "date" to oldStamp)
+        seed("expenses/ex-cur-1", "category" to "خامات", "amount" to 70.0, "date" to curStamp)
+
+        val r = FirestoreRepo("uid-doctor", readOnly = false, canBrowsePatients = true)
+        FakeServer.log.clear()
+        r.loadAll { _, _ -> }
+        val openLog = FakeServer.log.toList()
+        val mirrorRows = r.patients().size + r.visits().size + r.payments().size +
+            r.bookings().size + r.prescriptions().size + r.expenses().size
+        println("cold open: mirror rows = $mirrorRows | queries = " + openLog.count { it.startsWith("Q ") })
+
+        // سجل المرضى كامل: البحث عن مريض قديم لازم يلاقيه (شرط ١).
+        pcheck("quota.open.patients_registry_complete", r.patients().size.toString(), "4")
+        pcheck("quota.open.search_old_patient",
+            PatientSearch.patients(r.patients(), "فاطمة").map { it.id }.joinToString(","), "p-old-1")
+        // الرصيد على كل التاريخ: الزيارات والدفعات كلها موجودة (شرط ٢).
+        pcheck("quota.open.ledger_complete", r.visits().size.toString() + "|" + r.payments().size.toString(), "7|7")
+        pcheck("quota.open.balance_old_patient", Money(r).balance("p-old-1").toString(), "10000")
+        // الجداول اليومية: الشهر الحالي بس.
+        pcheck("quota.open.bookings_month_only", r.bookings().size.toString(), "1")
+        pcheck("quota.open.prescriptions_month_only", r.prescriptions().size.toString(), "1")
+        pcheck("quota.open.expenses_month_only", r.expenses().size.toString(), "1")
+        pcheck("quota.open.bookings_query_is_windowed",
+            openLog.any { it.contains("Q $CLINIC/bookings") && it.contains("date >=") }.toString(), "true")
+        pcheck("quota.open.expenses_query_is_windowed",
+            openLog.any { it.contains("Q $CLINIC/expenses") && it.contains("date >=") }.toString(), "true")
+        pcheck("quota.open.visits_query_not_windowed",
+            openLog.filter { it.contains("Q $CLINIC/visits") }.none { it.contains("date >=") }.toString(), "true")
+
+        // الشهر الحالي: محمّل، والأرقام صح من غير أي قراية زيادة.
+        pcheck("quota.report.current_month_covered", r.coversRange(today, today).toString(), "true")
+        val cur = Money(r).periodTotals(today, today)
+        pcheck("quota.report.current_month_totals",
+            cur.charged.toString() + "|" + cur.collected.toString() + "|" + cur.expenses.toString(),
+            "40000|40000|7000")
+
+        // شهر قديم: المصروف مش محمّل — الشاشة لازم تقول «بيتحمّل» مش صفر (شرط ٣).
+        pcheck("quota.report.old_month_not_covered", r.coversRange(oldFrom, oldTo).toString(), "false")
+        val oldBefore = Money(r).periodTotals(oldFrom, oldTo)
+        pcheck("quota.report.old_month_flagged_not_zero",
+            oldBefore.expenses.toString() + "|" + r.coversRange(oldFrom, oldTo).toString(), "0|false")
+
+        // بالطلب: الفترة تتقرا، والأرقام تطلع بالظبط.
+        FakeServer.log.clear()
+        r.ensureRange(oldFrom, oldTo) { }
+        pcheck("quota.report.old_month_covered_after", r.coversRange(oldFrom, oldTo).toString(), "true")
+        val oldAfter = Money(r).periodTotals(oldFrom, oldTo)
+        pcheck("quota.report.old_month_totals",
+            oldAfter.charged.toString() + "|" + oldAfter.collected.toString() + "|" + oldAfter.expenses.toString(),
+            "100000|50000|15000")
+        pcheck("quota.report.old_month_movements",
+            Money(r).periodMovements(oldFrom, oldTo).total.toString(), "13")
+        // نفس الفترة تاني: مفيش قراية جديدة (الحارس اللي بيمنع القراية المكررة).
+        FakeServer.log.clear()
+        r.ensureRange(oldFrom, oldTo) { }
+        pcheck("quota.report.no_second_read", FakeServer.log.count { it.startsWith("Q ") }.toString(), "0")
+
+        // ملف مريض قديم: روشتاته القديمة بتيجي بالطلب، والفلوس محمّلة أصلًا.
+        pcheck("quota.file.old_patient_not_ready", r.patientHistoryReady("p-old-1").toString(), "false")
+        FakeServer.log.clear()
+        r.ensurePatientHistory("p-old-1") { }
+        pcheck("quota.file.old_prescriptions_loaded",
+            r.prescriptions().count { it.patientId == "p-old-1" }.toString(), "2")
+        pcheck("quota.file.old_bookings_loaded",
+            r.bookings().count { it.patientId == "p-old-1" }.toString(), "3")
+        pcheck("quota.file.query_by_patient",
+            FakeServer.log.any { it.contains("prescriptions") && it.contains("patientId == p-old-1") }.toString(), "true")
+        pcheck("quota.file.ready_after", r.patientHistoryReady("p-old-1").toString(), "true")
+        pcheck("quota.file.visits_still_complete", r.visits().size.toString(), "7")
+    }
 
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()

@@ -465,16 +465,20 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
                         strokeWidth = 1.dp.toPx()
                     )
                     rows.forEachIndexed { i, m ->
-                        val x = i * slotPx + slotPx * 0.10f
-                        val revH = (m.collected.toFloat() / maxValue.toFloat()) * size.height
-                        val expH = (m.expenses.toFloat() / maxValue.toFloat()) * size.height
-                        val profit = if (m.profit > 0L) m.profit else 0L
-                        val proH = (profit.toFloat() / maxValue.toFloat()) * size.height
-                        if (revH > 0f) drawRect(p.primary, topLeft = Offset(x, size.height - revH), size = Size(barW, revH))
-                        if (expH > 0f) drawRect(p.accent, topLeft = Offset(x + barW + gap, size.height - expH), size = Size(barW, expH))
-                        // **عمود الربح أحمر** (طلب الدكتور ٣١/١٢ ٨:٥٧) — تالت عمود في نفس
-                        // المقياس، بنفس عرض الاتنين اللي قبله.
-                        if (proH > 0f) drawRect(p.danger, topLeft = Offset(x + 2 * (barW + gap), size.height - proH), size = Size(barW, proH))
+                        // شهر مش محمّل مابيرسمش عمود بصفر — العمود الصفري في رسمة
+                        // فلوس معناه «مفيش شغل»، والحقيقة إن الشهر ماتقراش.
+                        if (m.loaded) {
+                            val x = i * slotPx + slotPx * 0.10f
+                            val revH = (m.collected.toFloat() / maxValue.toFloat()) * size.height
+                            val expH = (m.expenses.toFloat() / maxValue.toFloat()) * size.height
+                            val profit = if (m.profit > 0L) m.profit else 0L
+                            val proH = (profit.toFloat() / maxValue.toFloat()) * size.height
+                            if (revH > 0f) drawRect(p.primary, topLeft = Offset(x, size.height - revH), size = Size(barW, revH))
+                            if (expH > 0f) drawRect(p.accent, topLeft = Offset(x + barW + gap, size.height - expH), size = Size(barW, expH))
+                            // **عمود الربح أحمر** (طلب الدكتور ٣١/١٢ ٨:٥٧) — تالت عمود في نفس
+                            // المقياس، بنفس عرض الاتنين اللي قبله.
+                            if (proH > 0f) drawRect(p.danger, topLeft = Offset(x + 2 * (barW + gap), size.height - proH), size = Size(barW, proH))
+                        }
                     }
                 }
                 Row(Modifier.fillMaxWidth().height(16.dp)) {
@@ -500,6 +504,12 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
             }
         }
     }
+    val missing = rows.count { !it.loaded }
+    if (missing > 0) Text(
+        "$missing شهر مش محمّل — اختار الشهر من فوق عشان يتقري، والأرقام مش أصفار",
+        style = TextStyle(fontSize = TS.meta, color = p.muted),
+        modifier = Modifier.padding(top = 4.dp)
+    )
     Spacer(Modifier.height(4.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         LegendSquare("إيراد", p.primary)

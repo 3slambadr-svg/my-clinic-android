@@ -300,8 +300,11 @@ object ReminderSchedule {
             signedIn.uid,
             canBrowsePatients = MembershipGate.canBrowsePatients(signedIn.uid)
         )
+        // **قراية كاملة بالقصد**: المديونية = كل الزيارات − كل الدفعات − كل الخصومات،
+        // ومحسوبة من الشهر الحالي بس بتطلع رقم أقل من الحقيقة في صمت — وإشعار «عليه
+        // كذا» بيتبعت للمريض الغلط.
         val loaded = suspendCancellableCoroutine { cont ->
-            fs.loadAll { ok, _ -> if (cont.isActive) cont.resume(ok) }
+            fs.loadFull { ok, _ -> if (cont.isActive) cont.resume(ok) }
         }
         return if (loaded) fs else null
     }

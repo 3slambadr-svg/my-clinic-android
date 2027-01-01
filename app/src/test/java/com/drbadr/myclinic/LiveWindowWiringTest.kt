@@ -64,9 +64,12 @@ class LiveWindowWiringTest {
     @Test
     fun theListenersAreBoundedWindows() {
         val repo = flat(source())
+        // النافذة بتبدأ من «النهاردة − N» أو من أول الشهر (`fromMonthStart`) — الاتنين
+        // نوافذ، والمهم إن فيه N ومفيش مجموعة كاملة. النافذة الشهرية هي نطاق الفتح
+        // العادي نفسه (`openStart`)، فاللي بيتقرا واللي بيتحدّث نفس الحاجة.
         assertTrue(
             "الحجوزات لازم يكون لها نافذة أيام — مش المجموعة كاملة: LiveWindow(\"bookings\", \"date\", N)",
-            Regex("LiveWindow\\(\"bookings\", \"date\", \\d+\\)").containsMatchIn(repo)
+            Regex("LiveWindow\\(\"bookings\", \"date\", \\d+(, fromMonthStart = true)?\\)").containsMatchIn(repo)
         )
         assertTrue(
             "الدفعات كمان: LiveWindow(\"payments\", \"date\", N)",
@@ -76,6 +79,13 @@ class LiveWindowWiringTest {
         assertTrue(
             "الاستعلام نفسه لازم يفلتر على النافذة (whereGreaterThanOrEqualTo)، مش limit وبس",
             query.contains("whereGreaterThanOrEqualTo(")
+        )
+        // وبداية النافذة من نفس دالة الفتح: نافذة أوسع بتقرا تاريخ مش محمّل في كل
+        // لقطة، وأضيق بتسيب صفوف محمّلة من غير تحديث.
+        // `windowStart` جسمها تعبير مش بلوك، فبنقيس الملف كله بعد التطبيع.
+        assertTrue(
+            "بداية النافذة لازم تيجي من openStart زي قراية الفتح",
+            repo.contains("if (w.fromMonthStart) openStart(w.name)")
         )
     }
 

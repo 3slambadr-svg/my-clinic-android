@@ -51,8 +51,12 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     return Result.success()
                 }
                 val fs = FirestoreRepo(uid, canBrowsePatients = true)
+                // **قراية كاملة بالقصد** (`loadFull` مش `loadAll`): الفتح العادي بقى
+                // بيقرا الشهر الحالي، ونسخة احتياطية من شهر واحد بتمسح تاريخ العيادة
+                // عند الاسترجاع — الاسترجاع بيمسح كل مجموعة النسخة فيها. نسخة ناقصة
+                // في صمت أسوأ من مفيش نسخة.
                 val loaded = suspendCancellableCoroutine { cont ->
-                    fs.loadAll { ok, _ -> if (cont.isActive) cont.resume(ok) }
+                    fs.loadFull { ok, _ -> if (cont.isActive) cont.resume(ok) }
                 }
                 if (!loaded) {
                     diag.record("BACKUP", "قراية السحابة فشلت", "مفيش نسخة احتياطية — الباكب بيحاول تاني")
@@ -64,6 +68,17 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                         "settings"
                     )
                     return Result.retry()
+                }
+                // **الاستورات ودفعاتها مش جزء من `loadAll`** — بتتقري عند فتح شاشة
+                // المستلزمات بس (`loadStores`)، وتوفيرًا لحصة فايربيز. والنسخة بتحمل
+                // المجموعتين دول، والاسترجاع عند الصفحة بيمسح أي مجموعة النسخة فاضية
+                // منها — فنسخة من غير السطر ده كانت بتمسح استورات العيادة ودفعاتها.
+                // فشل القراية مايوقفش النسخة: اللي اتقري بيتنسخ، والسبب بيتسجل.
+                val storesLoaded = suspendCancellableCoroutine { cont ->
+                    fs.loadStores { ok -> if (cont.isActive) cont.resume(ok) }
+                }
+                if (!storesLoaded) {
+                    diag.record("BACKUP", "قراية الاستورات فشلت", "النسخة اتعملت من غير استورات")
                 }
                 fs
             }
@@ -101,7 +116,16 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val json = BackupPayload.build(repo, now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
         return when (val r = DriveBackup(tokens, applicationContext).backupNow(json, "clinic-backup-$stamp.json")) {
             is DriveBackup.Result.Ok<BackupFile> -> {
-                diag.record("BACKUP", "تم", "نسخة احتياطية: ${r.value.name} (${r.value.size} بايت)")
+                // **ممنوع اسم الملف في السطر ده.** الاسم فيه الساعة 24
+                // («clinic-backup-2026-12-29-1842.json») وده سطر بيتعرض للدكتور في
+                // «سجل الأخطاء» زي ما هو — فالتطبيق اللي كله بيقول «6:42 م» كان
+                // بيقول «1842» في المكان اللي بيدوّر فيه على سبب عطل.
+                // السطر بيقول الوقت بنفس دالة التطبيق (`Fmt.stamp`، 12 ساعة بص/م) —
+                // نفس اللي قايمة الاسترجاع بتعرض بيه النسخة. والاسم نفسه مابتلمسش:
+                // الاسترجاع بيتعرف على الملف بالـ`id` مش بالاسم.
+                val whenText = Fmt.stamp(r.value.modifiedTime)
+                    .ifBlank { Fmt.dateTime(java.time.Instant.now()) }
+                diag.record("BACKUP", "تم", "نسخة احتياطية: $whenText (${r.value.size} بايت)")
                 // علامة الفحص الدوري: «آخر نجاح» مش «آخر محاولة». من غيرها الفحص
                 // مايعرفش يفرّق بين باكب بيفشل (وبيقول) وباكب مابقاش بيتشغّل أصلاً.
                 HealthState.backupOk(applicationContext)
