@@ -101,7 +101,7 @@ private fun PillInActions(state: SupplyState) {
 }
 
 /** «× الكمية · الملاحظات · الحد الأدنى · اتبعت التاريخ» — نفس `.sup-id small`. */
-private fun supplyLine(item: Supply): String = buildString {
+internal fun supplyLine(item: Supply): String = buildString {
     append("× ")
     append(item.qty)
     // الملاحظة بعد الكمية زي الصفحة (`app.js:4495`: «× qty · note · اتبعت …»).
