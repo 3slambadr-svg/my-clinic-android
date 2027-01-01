@@ -63,6 +63,13 @@ jobs:
           done
           git --no-pager diff --stat -- offline-harness/real || true
 
+      # القايمة المكتوبة بالإيد كسرت الهارنس لما اتضاف `EncryptedPrefs.kt` (١/١):
+      # `Identity.kt` و`Outbox.kt` بقوا بينادوا عليه ومفيش نسخة في real/.
+      # `--fix` بينسخ الملف اللي بيتنده أوتوماتيك، فالفحص اللي بعده بيبقى تأكيد
+      # مش شبكة الإنقاذ الوحيدة.
+      - name: Complete the mirror from this branch
+        run: python3 gate/harness_mirror.py . --fix
+
       # الملف اللي في core ومش في real بيتنده من real = كومبايل بيسقط برسالة
       # مش بتقول السبب. حصلت تلات مرات في ليلة ٢٩/١٢.
       - name: The mirror is complete
