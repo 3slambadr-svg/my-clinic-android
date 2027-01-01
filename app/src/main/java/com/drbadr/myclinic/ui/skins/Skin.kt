@@ -42,9 +42,11 @@ data class Skin(
 data class SkinBarColors(
     val pill: Color = Color(0xFF8F6F20),
     val iconInkLight: Color = Color(0xFFA67F26),
-    val iconInkDark: Color = Color(0xFFD9B25C),
+    // `null` = ذهبي اللوحة (`p.accent`) — نفس قيمة الافتراضي بالحرف، والبوابة S23
+    // بتشترط إن حبر التاب في الليل ييجي من البالِت.
+    val iconInkDark: Color? = null,
     val labelInkLight: Color = Color(0xFF7F6119),
-    val labelInkDark: Color = Color(0xFFD9B25C)
+    val labelInkDark: Color? = null
 )
 
 /** الحواف والحدود. أرقام الافتراضي هي نفس أرقام التطبيق الحالية بالحرف. */

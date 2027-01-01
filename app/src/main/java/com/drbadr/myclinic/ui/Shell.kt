@@ -995,7 +995,7 @@ fun ClinicBottomBar(
                                 icon, if (degraded && !active) 22 else 19,
                                 // والذهبي الغامق على كبسولة الليل = 4.65:1 للأيقونة، والتسمية
                                 // 2.96:1 — تحت حد القراية. ففي الليل بياخد ذهبي اللوحة.
-                                if (active) (if (dark) LocalSkin.current.bar.iconInkDark else LocalSkin.current.bar.iconInkLight)
+                                if (active) (if (dark) (LocalSkin.current.bar.iconInkDark ?: p.accent) else LocalSkin.current.bar.iconInkLight)
                                 else p.iconInk,
                                 label
                             )
@@ -1033,7 +1033,7 @@ fun ClinicBottomBar(
                                     // وفي الليل الكبسولة غامقة (١C2126)، ونفس الذهبي الغامق
                                     // بينزل عليها لـ2.96:1: كلمة 11sp مش بتتقرا. فالليل
                                     // بياخد ذهبي اللوحة D9B25C = 8.09:1 على نفس الكبسولة.
-                                    color = if (active) (if (dark) LocalSkin.current.bar.labelInkDark else LocalSkin.current.bar.labelInkLight)
+                                    color = if (active) (if (dark) (LocalSkin.current.bar.labelInkDark ?: p.accent) else LocalSkin.current.bar.labelInkLight)
                                     else p.text,
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),
