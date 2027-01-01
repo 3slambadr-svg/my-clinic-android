@@ -107,31 +107,15 @@ class MainActivity : FragmentActivity() {
 
         // نسخة القراءة فقط: الكتابة بترمي من المستودع، والرمية دي متوقعة. بدل ما التطبيق
         // يقفل في إيده، بنقول له السبب ونكمّل. أي استثناء تاني بيمشي زي ما هو.
-        // **كل كراش بيتكتب في سجل الأخطاء** (٢/١): الدكتور قعد يقول «التطبيق بيقفل
-        // لوحده» وأنا ماعنديش `stack trace` واحد منه — لا هو بيشيل لابتوب ولا
-        // إحنا عندنا حسابه على إموليتور. من غير الـtrace أي إصلاح بيبقى تخمين،
-        // وده اللي خلّى «المدفوعات» تتصلح مرتين وتفضل بتقع.
-        //
-        // السطر ده بيسجّل **نوع الاستثناء وأول ١٢ إطار** (المكان اللي وقع فيه)
-        // قبل ما النظام يقفل التطبيق. بعدها الدكتور بيفتح «سجل الأخطاء» ويبعت
-        // الصورة، والسبب بيبقى مكتوب بالحرف.
-        val previousCrash = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            runCatching {
-                val frames = e.stackTrace.take(12)
-                    .joinToString(" ← ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
-                com.drbadr.myclinic.core.Diag.record(
-                    guard = com.drbadr.myclinic.core.Guards.CRASH,
-                    cause = "${e.javaClass.simpleName}: ${e.message ?: ""} @ $frames",
-                    action = "التطبيق قفل — الأثر محفوظ للسجل"
-                )
+        if (BuildConfig.READ_ONLY) {
+            val previous = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler { t, e ->
+                if (e is com.drbadr.myclinic.core.ReadOnlyWriteRefused) {
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        android.widget.Toast.makeText(applicationContext, e.message ?: "نسخة قراءة فقط", android.widget.Toast.LENGTH_LONG).show()
+                    }
+                } else previous?.uncaughtException(t, e)
             }
-            if (BuildConfig.READ_ONLY && e is com.drbadr.myclinic.core.ReadOnlyWriteRefused) {
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    android.widget.Toast.makeText(applicationContext, e.message ?: "نسخة قراءة فقط", android.widget.Toast.LENGTH_LONG).show()
-                }
-            }
-            previousCrash?.uncaughtException(t, e)
         }
 
         // الباكب والمزامنة والتذكيرات مابيتجدولوش هنا: جلسة مسجّلة مش عضوية مفعّلة.

@@ -692,9 +692,6 @@ object Guards {
     const val DATA = "data"
     const val SCREEN = "screen"
 
-    /** كراش اتقفل بيه التطبيق — الأثر اللي بيتكتب في سجل الأخطاء (٢/١). */
-    const val CRASH = "crash"
-
     /**
      * اسم البوابة اللي بيتكتب في سجل الأخطاء — بالعربي.
      *
@@ -704,7 +701,6 @@ object Guards {
      * عشان أي حاجة بتقارن عليه.
      */
     fun label(code: String): String = when (code.trim().lowercase()) {
-        CRASH -> "التطبيق قفل"
         IDENTITY -> "الهوية"
         SYNC -> "المزامنة"
         NETWORK -> "الشبكة"
