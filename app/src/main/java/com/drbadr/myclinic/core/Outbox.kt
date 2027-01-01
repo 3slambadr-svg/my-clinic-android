@@ -188,9 +188,26 @@ object Outbox {
      * وبترجّع النص العادي لو موجود.
      */
     private fun readQueue(p: android.content.SharedPreferences): String {
+        // **الكاش هنا، مش في الشاشة** (٢/١): مفتاحه النص المشفّر المخزّن نفسه. لو هو
+        // هو، مفيش Keystore خالص — لا `Cipher.getInstance` ولا `init` ولا `doFinal`.
+        // أي كتابة (`enqueue`، `enqueueDelete`، `remove`، `clear`) بتغيّر النص، فأول
+        // قراية بعدها بتفك من جديد لوحدها؛ مفيش مكان تاني ممكن ينسى يبلّغ.
+        //
+        // وكل قارئ للطابور بيمر من هنا: `all()` (ومنها `pendingIds`/`pendingDeletes`)،
+        // و`overlayPending` في المستودع، و`refreshQueue` في الحالة — فالتلاتة بياخدوا
+        // نفس الكاش بدل ما كل واحد يفك لوحده.
+        val raw = p.getString(KEY, "[]") ?: "[]"
+        if (raw == cachedRaw) return cachedText
         reads.incrementAndGet()
-        return EncryptedPrefs.read(ctx, p, KEY, EncryptedPrefs.KeystoreSealer) ?: "[]"
+        val plain = EncryptedPrefs.read(ctx, p, KEY, EncryptedPrefs.KeystoreSealer) ?: "[]"
+        cachedRaw = raw
+        cachedText = plain
+        return plain
     }
+
+    /** آخر نص مشفّر مقروء، وآخر نتيجة مفكوكة — كاش [readQueue]. */
+    private var cachedRaw: String? = null
+    private var cachedText: String = "[]"
 
     /**
      * عدّاد القرايات — كل قراية من القرص، وكل واحدة فيهم فك تشفير لما الطابور مشفّر.
@@ -495,8 +512,8 @@ object Outbox {
         EncryptedPrefs.write(ctx, p, KEY, out.toString(), EncryptedPrefs.KeystoreSealer, false)
     }
 
-    /** مفتاح الكاش: النص المخزّن زي ما هو، والنتيجة المفكوكة بتاعته. */
-    private var cachedRaw: String? = null
+    /** كاش التحليل: النص المفكوك اللي اتبنى منه، والقايمة الناتجة. */
+    private var cachedParsedFrom: String? = null
     private var cachedQueue: List<JSONObject> = emptyList()
 
     /**
@@ -515,12 +532,12 @@ object Outbox {
     @Synchronized
     fun all(): List<JSONObject> {
         val p = prefs() ?: return emptyList()
-        val raw = p.getString(KEY, "[]") ?: "[]"
-        if (raw == cachedRaw) return cachedQueue
-        val arr = JSONArray(readQueue(p))
+        val text = readQueue(p)
+        if (text == cachedParsedFrom) return cachedQueue
+        val arr = JSONArray(text)
         val out = mutableListOf<JSONObject>()
         for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { out.add(it) }
-        cachedRaw = raw
+        cachedParsedFrom = text
         cachedQueue = out.toList()
         return cachedQueue
     }

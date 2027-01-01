@@ -21,6 +21,8 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Unit tests (including the Keystore-opens measurement)
+        run: gradle :app:testDemoUnitTest --no-daemon --tests 'com.drbadr.myclinic.KeystoreOpensTest' --tests 'com.drbadr.myclinic.OutboxQueueCacheTest'
       - name: Build the demo APK
         env:
           MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
