@@ -134,8 +134,8 @@ internal fun contrastRatio(a: Color, b: Color): Float {
 }
 
 /** الحبر اللي بيتقرا على لون: أحسن ألوان اللوحة تباينًا، مش لون مفترض. */
-internal fun bestInkOn(fill: Color, vararg candidates: Color): Color =
-    candidates.maxByOrNull { contrastRatio(fill, it) } ?: candidates.first()
+internal fun bestInkOn(fill: Color, candidates: List<Color>): Color =
+    candidates.maxByOrNull { contrastRatio(fill, it) } ?: fill
 
 /**
  * ستايل عنوان الحوار. `null` = الأساسي: مفيش ستايل بيتفرض على العنوان، زي ما هو.
@@ -165,6 +165,6 @@ internal fun dialogAccent(destructive: Boolean = false): DialogAccent? {
     val fill = if (destructive) p.danger else p.accent
     return DialogAccent(
         fill = fill,
-        ink = bestInkOn(fill, p.onFill, p.text, p.bg, p.surface)
+        ink = bestInkOn(fill, listOf(p.onFill, p.text, p.bg, p.surface))
     )
 }
