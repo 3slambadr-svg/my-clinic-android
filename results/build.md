@@ -1,101 +1,70 @@
 # Build
 
-- commit: e46012efbcecd4f803d1c7dbcc8e5a5130494430
-- run: 53185880968
-- at: 2027-01-01T19:12:32Z
+- commit: cbf6d79143ba286932bd96d37e3d1053032ca57f
+- run: 53187436938
+- at: 2027-01-01T19:25:15Z
 - result: failure
 
 ```
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPatientFileScreen.kt:250:44 Overload resolution ambiguity between candidates:
-fun Dp.toPx(): Float
-fun TextUnit.toPx(): Float
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPatientFileScreen.kt:261:40 None of the following candidates is applicable:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPatientFileScreen.kt:261:43 Overload resolution ambiguity between candidates:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPatientsScreen.kt:468:38 None of the following candidates is applicable:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPatientsScreen.kt:468:41 Overload resolution ambiguity between candidates:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPatientsScreen.kt:468:44 Overload resolution ambiguity between candidates:
-fun Dp.toPx(): Float
-fun TextUnit.toPx(): Float
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPatientsScreen.kt:479:40 None of the following candidates is applicable:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPatientsScreen.kt:479:43 Overload resolution ambiguity between candidates:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPaymentsScreen.kt:203:22 None of the following candidates is applicable:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPaymentsScreen.kt:203:25 Overload resolution ambiguity between candidates:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPaymentsScreen.kt:222:40 None of the following candidates is applicable:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedPaymentsScreen.kt:222:43 Overload resolution ambiguity between candidates:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSettingsScreen.kt:417:46 None of the following candidates is applicable:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSettingsScreen.kt:417:49 Overload resolution ambiguity between candidates:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSettingsScreen.kt:417:52 Overload resolution ambiguity between candidates:
-fun Dp.toPx(): Float
-fun TextUnit.toPx(): Float
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSettingsScreen.kt:426:48 None of the following candidates is applicable:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSettingsScreen.kt:426:51 Overload resolution ambiguity between candidates:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSuppliesScreen.kt:704:42 None of the following candidates is applicable:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSuppliesScreen.kt:704:45 Overload resolution ambiguity between candidates:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSuppliesScreen.kt:704:48 Overload resolution ambiguity between candidates:
-fun Dp.toPx(): Float
-fun TextUnit.toPx(): Float
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSuppliesScreen.kt:713:44 None of the following candidates is applicable:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/themed/ThemedSuppliesScreen.kt:713:47 Overload resolution ambiguity between candidates:
-val Double.dp: Dp
-val Float.dp: Dp
-val Int.dp: Dp
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDemoBuild UP-TO-DATE
+> Task :app:generateDemoBuildConfig FROM-CACHE
+> Task :app:generateDemoResValues FROM-CACHE
+> Task :app:checkDemoAarMetadata
+> Task :app:mapDemoSourceSetPaths
+> Task :app:generateDemoResources FROM-CACHE
+> Task :app:mergeDemoResources FROM-CACHE
+> Task :app:packageDemoResources FROM-CACHE
+> Task :app:parseDemoLocalResources FROM-CACHE
+> Task :app:createDemoCompatibleScreenManifests
+> Task :app:extractDeepLinksDemo FROM-CACHE
+> Task :app:processDemoMainManifest FROM-CACHE
+> Task :app:processDemoManifest FROM-CACHE
+> Task :app:processDemoManifestForPackage FROM-CACHE
+> Task :app:processDemoResources FROM-CACHE
+> Task :app:javaPreCompileDemo FROM-CACHE
+> Task :app:preDemoAndroidTestBuild SKIPPED
+> Task :app:processDemoAndroidTestManifest
+> Task :app:generateDemoAndroidTestBuildConfig FROM-CACHE
+> Task :app:checkDemoAndroidTestAarMetadata
+> Task :app:generateDemoAndroidTestResValues FROM-CACHE
+> Task :app:mapDemoAndroidTestSourceSetPaths
+> Task :app:generateDemoAndroidTestResources FROM-CACHE
+> Task :app:mergeDemoAndroidTestResources FROM-CACHE
+> Task :app:processDemoAndroidTestResources FROM-CACHE
+> Task :app:preDemoUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDemoUnitTest FROM-CACHE
+> Task :app:mergeDemoShaders
+> Task :app:compileDemoShaders NO-SOURCE
+> Task :app:generateDemoAssets UP-TO-DATE
+> Task :app:mergeDemoAssets
+> Task :app:packageDemoUnitTestForUnitTest
+> Task :app:generateDemoUnitTestConfig
 
 > Task :app:compileDemoKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798830713046.json
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/FirestoreRepo.kt:1407:13 Unresolved reference 'InstantPollEvent'.
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/FirestoreRepo.kt:1721:13 Unresolved reference 'InstantPollEvent'.
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:155:50 None of the following candidates is applicable:
+val Double.dp: Dp
+val Float.dp: Dp
+val Int.dp: Dp
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:155:54 Overload resolution ambiguity between candidates:
+val Double.dp: Dp
+val Float.dp: Dp
+val Int.dp: Dp
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:235:46 None of the following candidates is applicable:
+val Double.dp: Dp
+val Float.dp: Dp
+val Int.dp: Dp
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Shell.kt:235:50 Overload resolution ambiguity between candidates:
+val Double.dp: Dp
+val Float.dp: Dp
+val Int.dp: Dp
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/settings/NotificationsPage.kt:303:79 Argument type mismatch: actual type is 'kotlin.Long', but 'kotlin.String' was expected.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798831476446.json
 
 FAILURE: Build failed with an exception.
 
@@ -304,6 +273,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 42s
-29 actionable tasks: 17 executed, 12 from cache
+BUILD FAILED in 41s
+29 actionable tasks: 11 executed, 18 from cache
 ```
