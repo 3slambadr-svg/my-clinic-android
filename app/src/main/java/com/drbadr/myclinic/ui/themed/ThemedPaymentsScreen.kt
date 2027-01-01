@@ -99,6 +99,7 @@ import com.drbadr.myclinic.ui.skins.iconFor
 import com.drbadr.myclinic.ui.skins.skinClickable
 import com.drbadr.myclinic.ui.writeLabel
 import com.drbadr.myclinic.ui.writeStateOf
+import com.drbadr.myclinic.ui.writeStatesOf
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.delay
@@ -405,6 +406,14 @@ fun ThemedPaymentsScreen(
     val writeStates = remember(state.revision, refresh, checks) {
         writeStatesOf(state.repo, "payments", rows.map { it.second.id })
     }
+
+    // **التعارضات مرة واحدة للشاشة** (٢/١): كانت `PaymentConflicts.all(context)` بتتنادى
+    // جوه كل صف — ١٢٠ قراية SharedPreferences و١٢٠ `JSONArray` لنفس النص. الخريطة هنا
+    // بتتحسب مرة، والصفوف بتسأل منها.
+    val context = LocalContext.current
+    val conflictIds = remember(state.revision) {
+        PaymentConflicts.all(context).mapTo(HashSet()) { it.paymentId }
+    }
     val recorded = rows.count { !it.second.isVoided }
 
     // نفس مراجعة الكتابة اللي في الطابور: كام مرة محدودة وبعدها بتقف لوحدها.
@@ -570,6 +579,7 @@ fun ThemedPaymentsScreen(
                 patientName = patient?.name ?: "—",
                 pay = pay,
                 write = writeStates[pay.id] ?: writeStateOf(state.repo, "payments", pay.id),
+                conflicted = conflictIds.contains(pay.id),
                 onRetry = { state.bumpRevision(); refresh++ },
                 onDelete = { deleting = pay.id to (patient?.name ?: "—") }
             )
@@ -631,15 +641,11 @@ private fun ThemedPaymentRow(
     patientName: String,
     pay: Payment,
     write: WriteState,
+    conflicted: Boolean,
     onRetry: () -> Unit,
     onDelete: () -> Unit
 ) {
     val p = LocalPalette.current
-    val context = LocalContext.current
-    // قراية `revision` بتخلي الصف يتمرّس لما الطابور يتغيّر.
-    val conflicted = remember(state.revision, pay.id) {
-        PaymentConflicts.all(context).any { it.paymentId == pay.id }
-    }
     val diskFailed = Outbox.lastPersistFailed && write != WriteState.ACKED
     val queuedNow = write != WriteState.ACKED
 
