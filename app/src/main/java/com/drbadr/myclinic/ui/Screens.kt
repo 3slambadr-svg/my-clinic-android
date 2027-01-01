@@ -464,7 +464,10 @@ fun HomeScreen(state: AppState) {
             if (canMoney) HomeTile(
                 Modifier.weight(1f), "محصّل النهاردة", money.text(income),
                 hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else Ar.payments(paymentsToday.size),
-                tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.AccountsToday) }
+                // **أكسنت الثيم مش أخضر الحالة** (قرار الأب ١/١): الكارت ده أبرز كارت في
+                // الرئيسية، ولما يفضل أخضر في كل ثيم بيخلّي الثيم يبان لون واحد. المعنى
+                // لسه مقروء من النص («مفيش تحصيل لسه» / «٣ دفعات»)، و`ok` فاضل للحالة.
+                tint = p.primaryWeak, stroke = p.primary, onClick = { state.open(Route.AccountsToday) }
             )
             if (canSeeMoney) HomeTile(
                 Modifier.weight(1f), "إجمالي المديونيات", money.text(debts),
