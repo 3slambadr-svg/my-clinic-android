@@ -1313,6 +1313,43 @@ def main():
           "runQuery posts to clinics/main2:runQuery with a parent, and a failed read is logged"
           if not sender_why else "; ".join(sender_why))
 
+    # S35 الفحص التقاطعي: الأخطاء اللي بتكسر البناء بعد ١٥ دقيقة في الطابور
+    #
+    # الكومبايلر بيلقطهم، بس بعد رَن كامل. الفحص ده بيلقطهم في ثواني:
+    #   A  private على المستوى الأعلى بيتنادى من ملف تاني
+    #   B  internal بيكشف نوع private في توقيعه
+    #   C  پاراميتر كونستراكتور من غير val بيتقرا جوه دالة
+    # D (استيراد مش مستخدم) وE (إكستنشن من غير مستقبِل) تحذيرات، مش أخطاء.
+    # **نقاطه العمياء:** المستقبِل الضمني من لامدا (`Row { }` · `drawBehind { }`)،
+    # والمستقبِل من `interface`، وأي حاجة محتاجة استنتاج أنواع. مش بديل عن البناء.
+    cross_script = os.path.join(root, "gate/static_cross_check.py")
+    cross_why = []
+    cross_note = ""
+    if not os.path.exists(cross_script):
+        cross_why.append("gate/static_cross_check.py is gone")
+    else:
+        import subprocess
+        try:
+            out = subprocess.run(
+                [sys.executable, cross_script, os.path.join(root, "app/src/main/java")],
+                capture_output=True, text=True, timeout=120
+            ).stdout
+            counts = dict(re.findall(r"^== ([A-E]): (\d+)$", out, re.M))
+            if not counts:
+                cross_why.append("the cross check printed no summary")
+            else:
+                for cid, what in (("A", "a private declaration called from another file"),
+                                  ("B", "an internal declaration exposing a private type"),
+                                  ("C", "a constructor parameter without val read inside a method")):
+                    if int(counts.get(cid, "0")) > 0:
+                        cross_why.append("%d %s" % (int(counts[cid]), what))
+                cross_note = ("A/B/C are zero (D %s unused imports, E %s extension receivers, "
+                              "both warnings)" % (counts.get("D", "?"), counts.get("E", "?")))
+        except Exception as e:
+            cross_why.append("the cross check did not run: %s" % e)
+    check("S35", "cross_file_visibility_is_sound", "PASS" if not cross_why else "FAIL",
+          cross_note if not cross_why else "; ".join(cross_why))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
