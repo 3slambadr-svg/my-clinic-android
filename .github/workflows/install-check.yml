@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - fix/patient-name-and-lane-script
 
 jobs:
@@ -22,7 +23,12 @@ jobs:
       group: install-check-${{ github.sha }}
       cancel-in-progress: false
     steps:
+      # **تاريخ كامل**: `versionCode` = عدد الكوميتات (`gitCommitCount()`)، والـcheckout
+      # الضيق بيرجّعه ١ — فكل نسخة بتتسلّم كانت هتحمل ١ والتحديث من جوّه التطبيق
+      # مايشتغلش أبدًا.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
 
       - name: Free disk space
         run: |
