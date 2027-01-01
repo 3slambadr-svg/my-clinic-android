@@ -309,7 +309,7 @@ fun PaymentsScreen(state: AppState) {
                     HorizontalDivider()
                 }
                 if (rows.size > shown) {
-                    TextButton(onClick = { shown += PAGE }, modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = { shown += PAGE_SIZE }, modifier = Modifier.fillMaxWidth()) {
                         Text("عرض دفعات أقدم (" + (rows.size - shown) + ")")
                     }
                 }

@@ -597,7 +597,7 @@ fun ThemedPaymentsScreen(
             ThemedButton(
                 skin,
                 "عرض دفعات أقدم (" + (rows.size - shown) + ")",
-                onClick = { shown += PAGE },
+                onClick = { shown += PAGE_SIZE },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = sidePad),
                 kind = PayBtnKind.GHOST
             )
