@@ -82,8 +82,8 @@ val BrutalSkin = Skin(
         border = null, shadow = Color(0xD9000000)
     ),
     // النموذج: `--card-shadow` للنهار و`[data-mode=dark]` لليل — الأرقام منقولة بالحرف.
-    cardShadow = SkinShadow(5, 0, 0, Color(0xFF0F0F0F)),
-    cardShadowDark = SkinShadow(5, 0, 0, Color(0xD9000000)),
+    cardShadow = SkinShadow(5, 5, 0, 0, Color(0xFF0F0F0F)),
+    cardShadowDark = SkinShadow(5, 5, 0, 0, Color(0xD9000000)),
     button = SkinButton(bg = Color(0xFFFF4D2E), ink = Color(0xFFFFFFFF), border = Color(0xFF0F0F0F), shadow = Color(0xFF0F0F0F), shadowKind = ButtonShadowKind.OFFSET, shadowDp = 3),
     cardFillAlpha = 1f,
     ghostButton = SkinButton(bg = Color(0x1FFF4D2E), ink = Color(0xFFFFFFFF), border = Color(0x4DFF4D2E), shadow = null),

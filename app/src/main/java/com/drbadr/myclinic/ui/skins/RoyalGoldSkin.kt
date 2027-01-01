@@ -82,8 +82,8 @@ val RoyalGoldSkin = Skin(
         border = null, shadow = Color(0x0FE0B85C)
     ),
     // النموذج: `--card-shadow` للنهار و`[data-mode=dark]` لليل — الأرقام منقولة بالحرف.
-    cardShadow = SkinShadow(12, 30, -26, Color(0xB3A67C1F)),
-    cardShadowDark = SkinShadow(22, 40, -30, Color(0x80E0B85C), ring = Color(0x0FE0B85C)),
+    cardShadow = SkinShadow(0, 12, 30, -26, Color(0xB3A67C1F)),
+    cardShadowDark = SkinShadow(0, 22, 40, -30, Color(0x80E0B85C), ring = Color(0x0FE0B85C)),
     button = SkinButton(bg = Color(0xFFE0B85C), ink = Color(0xFF14120C), border = null, shadow = Color(0x59E0B85C), shadowKind = ButtonShadowKind.GLOW, shadowDp = 22),
     cardFillAlpha = 1f,
     // `.t-gold[data-mode=dark] .chip-ok/.chip-wait`: شفاف بحد ذهبي ٤٥٪ وحبر ذهبي.

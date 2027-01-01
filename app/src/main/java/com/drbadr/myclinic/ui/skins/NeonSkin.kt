@@ -82,8 +82,8 @@ val NeonSkin = Skin(
         border = null, shadow = Color(0x2422E1FF)
     ),
     // النموذج: `--card-shadow` للنهار و`[data-mode=dark]` لليل — الأرقام منقولة بالحرف.
-    cardShadow = SkinShadow(12, 26, -24, Color(0x99143C8C), ring = Color(0x241478C8)),
-    cardShadowDark = SkinShadow(0, 30, -18, Color(0x99FF3DCB), ring = Color(0x2422E1FF)),
+    cardShadow = SkinShadow(0, 12, 26, -24, Color(0x99143C8C), ring = Color(0x241478C8)),
+    cardShadowDark = SkinShadow(0, 0, 30, -18, Color(0x99FF3DCB), ring = Color(0x2422E1FF)),
     button = SkinButton(bg = Color(0xFF22E1FF), ink = Color(0xFF04121A), border = Color(0xFF22E1FF), shadow = Color(0x9922E1FF), shadowKind = ButtonShadowKind.GLOW, shadowDp = 16),
     cardFillAlpha = 1f, cardFillMixAccent = 0.08f,
     ghostButton = SkinButton(bg = Color(0x1F22E1FF), ink = Color(0xFF04121A), border = Color(0x4D22E1FF), shadow = null),

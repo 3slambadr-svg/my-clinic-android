@@ -170,6 +170,8 @@ data class SkinButton(
  * والنيون (الاتنين)، ومَرِح بيحط بدالها طبقة مسطحة `0 6px 0 -2px`.
  */
 data class SkinShadow(
+    /** الإزاحة الأفقية — النموذج `5px 5px 0` للجريء، وصفر في الباقي. من النموذج، مش مشتق. */
+    val offsetX: Int,
     val offsetY: Int,
     val blur: Int,
     val spread: Int,

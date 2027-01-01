@@ -294,35 +294,46 @@ private class Th(val skin: Skin, val p: Palette, val dark: Boolean) {
  * بـ`android.graphics.Canvas` (software) مدعوم دايمًا، وبيتعمل مرة واحدة لكل مقاس.
  */
 private object CardShadow {
+    /**
+     * نص المقاس. التمويه ناعم فالتكبير عند اللصق مابيبانش، والذاكرة بتنزل ٤ أضعاف
+     * (قرار الوالد ١/١ بعد ما قاس التكلفة).
+     */
+    private const val SCALE = 0.5f
+
     private val cache = LinkedHashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
 
-    /** هامش اللقطة حول الكارت: التمويه + الامتداد السالب + الإزاحة. */
-    fun pad(blur: Float, spread: Float, offsetY: Float): Int =
-        (blur * 2f + kotlin.math.abs(spread) + kotlin.math.abs(offsetY)).toInt().coerceAtLeast(1)
+    /** هامش اللقطة حول الكارت: التمويه + الامتداد السالب + الإزاحة (على المحورين). */
+    fun pad(blur: Float, spread: Float, dx: Float, dy: Float): Int =
+        (blur * 2f + kotlin.math.abs(spread) + kotlin.math.abs(dx) + kotlin.math.abs(dy))
+            .toInt().coerceAtLeast(1)
 
     fun of(
-        w: Int, h: Int, radius: Float, blur: Float, spread: Float, offsetY: Float, color: Int
+        w: Int, h: Int, radius: Float, blur: Float, spread: Float,
+        dx: Float, dy: Float, color: Int
     ): androidx.compose.ui.graphics.ImageBitmap {
-        val key = "$w|$h|${radius.toInt()}|${blur.toInt()}|${spread.toInt()}|${offsetY.toInt()}|$color"
+        val key = "$w|$h|${radius.toInt()}|${blur.toInt()}|${spread.toInt()}|" +
+            "${dx.toInt()}|${dy.toInt()}|$color"
         cache[key]?.let { return it }
-        val pad = pad(blur, spread, offsetY)
+        val pad = pad(blur, spread, dx, dy)
+        val bw = ((w + pad * 2) * SCALE).toInt().coerceAtLeast(1)
+        val bh = ((h + pad * 2) * SCALE).toInt().coerceAtLeast(1)
         val bmp = android.graphics.Bitmap.createBitmap(
-            w + pad * 2, h + pad * 2, android.graphics.Bitmap.Config.ARGB_8888
+            bw, bh, android.graphics.Bitmap.Config.ARGB_8888
         )
         val canvas = android.graphics.Canvas(bmp)
         val paint = android.graphics.Paint().apply {
             this.color = color
             isAntiAlias = true
             maskFilter = android.graphics.BlurMaskFilter(
-                blur.coerceAtLeast(0.1f), android.graphics.BlurMaskFilter.Blur.NORMAL
+                (blur * SCALE).coerceAtLeast(0.1f), android.graphics.BlurMaskFilter.Blur.NORMAL
             )
         }
-        // `spread` بيوسّع المستطيل (سالب بيضيّقه)، و`offsetY` بيزحلقه لتحت — زي CSS.
-        canvas.drawRoundRect(
-            pad - spread, pad - spread + offsetY,
-            pad + w + spread, pad + h + spread + offsetY,
-            radius, radius, paint
-        )
+        // `spread` بيوسّع المستطيل (سالب بيضيّقه)، والإزاحات بتزحلقه — زي CSS.
+        val l = (pad - spread + dx) * SCALE
+        val t = (pad - spread + dy) * SCALE
+        val r = (pad + w + spread + dx) * SCALE
+        val b = (pad + h + spread + dy) * SCALE
+        canvas.drawRoundRect(l, t, r, b, radius * SCALE, radius * SCALE, paint)
         val img = bmp.asImageBitmap()
         if (cache.size > 24) cache.clear()
         cache[key] = img
@@ -334,7 +345,7 @@ private object CardShadow {
 private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
     val sh = th.cardShadow ?: return this
     // **الأرقام من النموذج:** `x y blur spread color` — النموذج بيستخدم نفس الرقم للـx
-    // والـy، فالتوكن بيحمل `offsetY` وبس.
+    // والـy في معظم الثيمات، بس الجريء `5px 5px` فالتوكن بيحمل المحورين.
     return drawBehind {
         val w = size.width.toInt()
         val h = size.height.toInt()
@@ -342,14 +353,15 @@ private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
         val r = th.cardRadius.toPx()
         val blur = sh.blur.dp.toPx()
         val spread = sh.spread.dp.toPx()
+        val dx = sh.offsetX.dp.toPx()
         val dy = sh.offsetY.dp.toPx()
-        val pad = CardShadow.pad(blur, spread, dy)
-        val img = CardShadow.of(w, h, r, blur, spread, dy, sh.color.toArgb())
-        // الطبقة اللي فوق (مَرِح نهارًا): نفس الرسم بأرقامها هي.
-        val overImg = sh.over?.let { o ->
-            CardShadow.of(
-                w, h, r, o.blur.dp.toPx(), o.spread.dp.toPx(), o.offsetY.dp.toPx(), o.color.toArgb()
-            ) to CardShadow.pad(o.blur.dp.toPx(), o.spread.dp.toPx(), o.offsetY.dp.toPx())
+        val pad = CardShadow.pad(blur, spread, dx, dy)
+        val img = CardShadow.of(w, h, r, blur, spread, dx, dy, sh.color.toArgb())
+        val over = sh.over?.let { o ->
+            val ob = o.blur.dp.toPx(); val os = o.spread.dp.toPx()
+            val ox = o.offsetX.dp.toPx(); val oy = o.offsetY.dp.toPx()
+            CardShadow.of(w, h, r, ob, os, ox, oy, o.color.toArgb()) to
+                CardShadow.pad(ob, os, ox, oy)
         }
         drawIntoCanvas { canvas ->
             val outline = androidx.compose.ui.graphics.Path().apply {
@@ -362,10 +374,19 @@ private fun Modifier.thCardShadow(th: Th, shape: Shape): Modifier {
             canvas.save()
             // الظل مابيرسمش تحت الكارت نفسه (CSS كده): الفرق بيقصّ الداخل.
             canvas.clipPath(outline, androidx.compose.ui.graphics.ClipOp.Difference)
-            drawImage(img, dstOffset = androidx.compose.ui.unit.IntOffset(-pad, -pad))
-            if (overImg != null) {
-                val (oimg, opad) = overImg
-                drawImage(oimg, dstOffset = androidx.compose.ui.unit.IntOffset(-opad, -opad))
+            val full = androidx.compose.ui.unit.IntSize(w + pad * 2, h + pad * 2)
+            drawImage(
+                img,
+                dstOffset = androidx.compose.ui.unit.IntOffset(-pad, -pad),
+                dstSize = full
+            )
+            if (over != null) {
+                val (oimg, opad) = over
+                drawImage(
+                    oimg,
+                    dstOffset = androidx.compose.ui.unit.IntOffset(-opad, -opad),
+                    dstSize = androidx.compose.ui.unit.IntSize(w + opad * 2, h + opad * 2)
+                )
             }
             canvas.restore()
             // طبقة الحد `0 0 0 1px` (ذهبي غامق ونيون).

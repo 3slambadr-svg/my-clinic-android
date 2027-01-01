@@ -183,7 +183,8 @@ private fun ThemeCardRow(
     val soft = cardShadow != null && !hard
     val shadowColor = cardShadow?.color ?: p.glassShadow
     val hardShadow = cardShadow?.color ?: p.line
-    val hardOff = (cardShadow?.offsetY ?: 0).dp
+    val hardOffY = (cardShadow?.offsetY ?: 0).dp
+    val hardOffX = (cardShadow?.offsetX ?: 0).dp
 
     Box(
         Modifier
@@ -191,10 +192,11 @@ private fun ThemeCardRow(
             .drawBehind {
                 // ظل صلب بإزاحة (جريء): مستطيل مدوّر بلون الحد، من غير أي تمويه.
                 if (hard) {
-                    val off = hardOff.toPx()
+                    val offX = hardOffX.toPx()
+                    val offY = hardOffY.toPx()
                     drawRoundRect(
                         color = hardShadow,
-                        topLeft = Offset(off, off),
+                        topLeft = Offset(offX, offY),
                         size = Size(size.width, size.height),
                         cornerRadius = CornerRadius(radius.toPx(), radius.toPx())
                     )
