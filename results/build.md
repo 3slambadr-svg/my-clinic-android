@@ -1,8 +1,8 @@
 # Build
 
-- commit: 0e942c7806c112f70f53e5e4dde8f138d91872b4
-- run: 53135024532
-- at: 2027-01-01T11:57:34Z
+- commit: 99ce6ba804eceb2ab076cbdf40483306ba08c949
+- run: 53135209092
+- at: 2027-01-01T12:00:01Z
 - result: failure
 
 ```
@@ -29,8 +29,8 @@ Daemon will be stopped at the end of the build
 > Task :app:preDemoAndroidTestBuild SKIPPED
 > Task :app:processDemoAndroidTestManifest
 > Task :app:generateDemoAndroidTestBuildConfig FROM-CACHE
-> Task :app:generateDemoAndroidTestResValues FROM-CACHE
 > Task :app:checkDemoAndroidTestAarMetadata
+> Task :app:generateDemoAndroidTestResValues FROM-CACHE
 > Task :app:mapDemoAndroidTestSourceSetPaths
 > Task :app:generateDemoAndroidTestResources FROM-CACHE
 > Task :app:mergeDemoAndroidTestResources FROM-CACHE
@@ -44,9 +44,11 @@ Daemon will be stopped at the end of the build
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
 
-> Task :app:compileDemoKotlin FAILED
+> Task :app:compileDemoKotlin
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/PasswordChange.kt:119:25 Unresolved reference 'e'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798804625046.json
+
+> Task :app:compileDemoKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798804762477.json
 
 FAILURE: Build failed with an exception.
 
@@ -255,6 +257,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 32s
+BUILD FAILED in 42s
 29 actionable tasks: 11 executed, 18 from cache
 ```
