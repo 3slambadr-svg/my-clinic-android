@@ -203,9 +203,9 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
             val second = if (darkNow) (g.secondDark ?: g.secondLight) else (g.secondLight ?: g.secondDark)
             Box(
                 Modifier.fillMaxSize().drawBehind {
-                    drawGlow(first, g.centerXPct, g.centerYPct, g.radiusPct, g.radiusYPct)
+                    drawGlow(first, g.centerXPct, g.centerYPct, g.radiusPct, g.radiusYPct, g.stopPct)
                     second?.let {
-                        drawGlow(it, g.secondXPct, g.secondYPct, g.secondRadiusPct, g.secondRadiusYPct)
+                        drawGlow(it, g.secondXPct, g.secondYPct, g.secondRadiusPct, g.secondRadiusYPct, g.stopPct)
                     }
                 }
             )
@@ -266,7 +266,15 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
  * بالنسبة بين النصفين حوالين نفس المركز. من غير كده توهج البروتوتايب (`60% 40%`)
  * بيطلع دايرة كبيرة بتغطي الشاشة.
  */
-private fun DrawScope.drawGlow(color: Color, cxPct: Float, cyPct: Float, rxPct: Float, ryPct: Float) {
+private fun DrawScope.drawGlow(
+    color: Color,
+    cxPct: Float,
+    cyPct: Float,
+    rxPct: Float,
+    ryPct: Float,
+    /** وقفة الخفوت: النموذج بيقف عند ٦٠–٦٢٪، والافتراضي ١ = خفوت على طول القطر. */
+    stopPct: Float = 1f
+) {
     val cx = size.width * cxPct
     val cy = size.height * cyPct
     val rx = size.width * rxPct
@@ -277,7 +285,12 @@ private fun DrawScope.drawGlow(color: Color, cxPct: Float, cyPct: Float, rxPct: 
             brush = Brush.radialGradient(
                 colors = listOf(color, Color.Transparent),
                 center = Offset(cx, cy),
-                radius = rx
+                radius = rx,
+                // **`stops` مش رفاهية.** من غيرها الألفا بتنزل لصفر عند ١٠٠٪ من
+                // القطر — فالتوهج بيفضل شغال لغاية آخر بكسل ويقرا «غسيل لون» على
+                // الشاشة كلها. النموذج بيقف عند ٦٠–٦٢٪ (ذهبي ٦٢٪، زجاجي/مرح ٦٠٪).
+                // القياس: ذهبي غامق في نص الشاشة — النموذج ألفا ٠، التطبيق ٠٫٠٨٢.
+                stops = floatArrayOf(0f, stopPct.coerceIn(0.05f, 1f), 1f)
             ),
             topLeft = Offset(cx - rx, cy - rx),
             size = Size(rx * 2f, rx * 2f)

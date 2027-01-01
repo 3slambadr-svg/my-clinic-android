@@ -42,7 +42,7 @@ val GlassSkin = Skin(
     ),
     shapes = SkinShapes(
         card = 24.dp, button = 18.dp, chip = 14.dp,
-        bar = 14.dp, barItem = 7.dp,
+        bar = 22.dp, barItem = 16.dp,
         borderWidth = 1.dp, cardPadding = 13.dp,
         bodyTop = 12.dp, bodySide = 14.dp, bodyBottom = 20.dp, bodyGap = 12.dp,
         hairline = Color(0x92CDD8FF)
@@ -59,8 +59,16 @@ val GlassSkin = Skin(
         shadowDp = 20, shadowAlpha = 0.26f, cardTopLine = Color(0x40FFFFFF)
     ),
     bar = SkinBarColors(
-        activePill = Color(0xFF1D284E), activePillInk = Color(0xFF8FA8FF),
-        activePillBorder = Color(0xFF8FA8FF), pillFill = Color(0x17FFFFFF), pillFillDark = Color(0x17FFFFFF)
+        labelSp = 9.5f,
+        // **مفيش ذهبي في الزجاجي.** التوكنات دي كانت بتاخد افتراضي `SkinBarColors`
+        // الذهبي (`8F6F20` / `7A5C15` / `7F6119`) فتتسرّب لكل الثيمات. النموذج:
+        // تاب شفاف أبيض ٢٠٪ + حلقة `rgba(255,255,255,.45)` + نص أزرق `#4F6BFF`.
+        pill = Color(0x33FFFFFF), footLine = Color(0x14FFFFFF),
+        iconInkLight = Color(0xFF4F6BFF), labelInkLight = Color(0xFF4F6BFF),
+        activePill = Color(0x33FFFFFF), activePillInk = Color(0xFF4F6BFF),
+        activePillBorder = Color(0x73FFFFFF),
+        // نهارًا حباية لبني واضحة (النموذج `rgba(255,255,255,.6)`) — كانت ٩٪.
+        pillFill = Color(0x99FFFFFF), pillFillDark = Color(0x1AFFFFFF)
     ),
     hero = SkinHero(
         start = Color(0xFF000000), mid = null, end = Color(0xFF000000),
@@ -87,10 +95,15 @@ val GlassSkin = Skin(
     button = SkinButton(bg = Color(0xFF8FA8FF), ink = Color(0xFF161A3C), border = Color(0x73FFFFFF), shadow = null, shadowKind = ButtonShadowKind.NONE, shadowDp = 0),
     cardFillAlpha = 1f,
     ghostButton = SkinButton(bg = Color(0x1F8FA8FF), ink = Color(0xFF161A3C), border = Color(0x4D8FA8FF), shadow = null),
-    bgGlow = SkinGlow(colorLight = Color(0x407896FF), colorDark = Color(0x597896FF)),
+    // النموذج: `at 15% 0%`, rx 80% ry 50%, وقفة ٦٠٪ (كان at 50% 12% بنسبة ٧٠٪).
+    bgGlow = SkinGlow(
+        colorLight = Color(0x407896FF), colorDark = Color(0x597896FF),
+        centerXPct = 0.15f, centerYPct = 0.00f,
+        radiusPct = 0.80f, radiusYPct = 0.50f, stopPct = 0.60f
+    ),
     barBg = Color(0x0FFFFFFF), barBgDark = Color(0x1AFFFFFF),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
-    icons = SkinIcons(set = IconSet.OUTLINE, selectedRotationDeg = -8f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = -8f),
     fontKey = "tajawal"
 )
 
