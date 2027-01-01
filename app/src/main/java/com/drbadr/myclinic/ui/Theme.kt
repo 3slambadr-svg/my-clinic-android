@@ -101,6 +101,19 @@ private fun schemeFrom(p: Palette, dark: Boolean) = if (dark) darkColorScheme(
 )
 
 /** الخط بمقاسات التطبيق القديم. */
+/** نفس الـTypography بخط الثيم. */
+private fun Typography.withFamily(f: androidx.compose.ui.text.font.FontFamily): Typography =
+    Typography(
+        displayLarge = displayLarge.copy(fontFamily = f), displayMedium = displayMedium.copy(fontFamily = f),
+        displaySmall = displaySmall.copy(fontFamily = f), headlineLarge = headlineLarge.copy(fontFamily = f),
+        headlineMedium = headlineMedium.copy(fontFamily = f), headlineSmall = headlineSmall.copy(fontFamily = f),
+        titleLarge = titleLarge.copy(fontFamily = f), titleMedium = titleMedium.copy(fontFamily = f),
+        titleSmall = titleSmall.copy(fontFamily = f), bodyLarge = bodyLarge.copy(fontFamily = f),
+        bodyMedium = bodyMedium.copy(fontFamily = f), bodySmall = bodySmall.copy(fontFamily = f),
+        labelLarge = labelLarge.copy(fontFamily = f), labelMedium = labelMedium.copy(fontFamily = f),
+        labelSmall = labelSmall.copy(fontFamily = f)
+    )
+
 private val ClinicType = Typography(
     titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold),
     titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold),
@@ -136,7 +149,10 @@ fun MyClinicTheme(
     ) {
         MaterialTheme(
             colorScheme = schemeFrom(palette, dark),
-            typography = ClinicType
+            // **الخط من الثيم** (`Skin.fontKey`). `null` = خط التطبيق الحالي،
+            // فالأساسي مايتغيّرش.
+            typography = com.drbadr.myclinic.ui.skins.SkinFonts.text(skin)
+                ?.let { ClinicType.withFamily(it) } ?: ClinicType
         ) {
             // لون النص الافتراضي جوه أي Surface. Surface بيحسب contentColorFor
             // من اللون اللي اتبنى بيه، وألواننا فيها شفافية فمش بتلاقي تطابق
