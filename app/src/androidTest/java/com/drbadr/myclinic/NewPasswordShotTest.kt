@@ -53,7 +53,7 @@ class NewPasswordShotTest {
         rule.setContent {
             MyClinicTheme(dark = false) {
                 Box(Modifier.fillMaxSize()) {
-                    NewPasswordScreen(email = "doctor@clinic.test", uid = "u-shot", onDone = {})
+                    NewPasswordScreen(email = "doctor@clinic.test", uid = "u-shot", onDone = {}, onSkip = {})
                 }
             }
         }
