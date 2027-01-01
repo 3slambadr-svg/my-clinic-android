@@ -18,7 +18,7 @@ GATE S17 assistant_reach_is_gated PASS  the patient file and the shared-data set
 GATE S18 braces_balanced PASS  372 kotlin file(s), every brace and paren closes
 GATE S19 dark_mode_can_follow_the_phone PASS  the root reads the phone's night setting, and Settings offers it as a third choice
 GATE S20 header_search_uses_the_patient_matcher PASS  the header search is the app's one folded patient matcher, not a raw contains()
-GATE S21 no_fixed_colour_ignores_the_dark_palette PASS  every surface and ink in 68 ui file(s) is read from the palette or gated by darkness (translucent highlights and the reviewed hero aside)
+GATE S21 no_fixed_colour_ignores_the_dark_palette FAIL  these keep their light-mode colour in the dark theme: app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:395 White
 GATE S22 dark_palette_is_legible PASS  34 ink/fill pairs used by the screens; the gold accent on the dark capsule is 8.09:1, and the darkest ink on it is 5.58:1
 GATE S23 dark_tab_ink_is_the_palette_gold PASS  the open tab's icon and label both read the palette's gold in dark mode (2 use(s))
 GATE S24 screen_outside_the_shell_paints_its_background PASS  the sign-in screen and the lock screen paint the palette's own background
@@ -28,6 +28,6 @@ GATE S29 glass_is_real_frost PASS  the panel paints a quarter-scale box-blurred 
 GATE S28 signing_pin_guards_the_apk PASS  the APK is signed by the pinned certificate (5885dbc0939070ff…)
 GATE S30 instant_poll_is_reachable_and_off_the_caller_thread PASS  18 ping site(s), each one reachable, and ping() only launches
 GATE S31 audit_write_pings_the_script_on_success PASS  Audit.put() calls InstantPoll.ping() after the document is written
-::notice::static checks: 30, failed: 0, not applicable yet: 0
+::notice::static checks: 30, failed: 1, not applicable yet: 0
 
-static checks exit 0
+static checks exit 1
