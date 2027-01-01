@@ -673,7 +673,7 @@ private fun BookingRowCard(
  * في حالته بس. تحريك الحجز ورا «تسجيل حضور»، والتعديل ورا «حجز»، والحذف ورا «حذف».
  */
 @Composable
-private fun BookingActionSheet(
+internal fun BookingActionSheet(
     state: AppState,
     booking: Booking,
     canCheckin: Boolean,
@@ -747,7 +747,7 @@ private fun SheetItem(label: String, danger: Boolean = false, onClick: () -> Uni
 
 /** إلغاء الحجز — كلام الصفحة بالحرف (`cancelBookingModal`). */
 @Composable
-private fun CancelBookingDialog(
+internal fun CancelBookingDialog(
     booking: Booking,
     onClose: () -> Unit,
     onConfirm: (String, String) -> Unit
@@ -789,7 +789,7 @@ private fun CancelBookingDialog(
  * والحجز الجديد بيتمسح خالص، والزيارة بتفضل في سجل المريض.
  */
 @Composable
-private fun DeleteBookingDialog(
+internal fun DeleteBookingDialog(
     state: AppState,
     booking: Booking,
     onClose: () -> Unit,
