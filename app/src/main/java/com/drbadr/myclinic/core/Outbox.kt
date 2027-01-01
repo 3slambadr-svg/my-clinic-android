@@ -187,8 +187,18 @@ object Outbox {
      * مش بيفك المشفر، [EncryptedPrefs] بتحتفط بنسخة جانبية **وماتمسحش الأصل**،
      * وبترجّع النص العادي لو موجود.
      */
-    private fun readQueue(p: android.content.SharedPreferences): String =
-        EncryptedPrefs.read(ctx, p, KEY, EncryptedPrefs.KeystoreSealer) ?: "[]"
+    private fun readQueue(p: android.content.SharedPreferences): String {
+        reads.incrementAndGet()
+        return EncryptedPrefs.read(ctx, p, KEY, EncryptedPrefs.KeystoreSealer) ?: "[]"
+    }
+
+    /**
+     * عدّاد القرايات — كل قراية من القرص، وكل واحدة فيهم فك تشفير لما الطابور مشفّر.
+     *
+     * **[all] بتكاش**، فالرقم ده هو اللي بيقول التكلفة الحقيقية لفتح شاشة: قبل الكاش
+     * كان ٢ × عدد السطور (نداء لكل صف، وكل نداء بيقرا مرتين)، وبعده ١ لكل تغيير.
+     */
+    val reads = java.util.concurrent.atomic.AtomicLong(0)
 
     /** آخر كتابة للطابور: متزامنة ولا لأ. للتست بس — الحقل نفسه مش بيأثر على حاجة. */
     @Volatile
@@ -485,13 +495,34 @@ object Outbox {
         EncryptedPrefs.write(ctx, p, KEY, out.toString(), EncryptedPrefs.KeystoreSealer, false)
     }
 
+    /** مفتاح الكاش: النص المخزّن زي ما هو، والنتيجة المفكوكة بتاعته. */
+    private var cachedRaw: String? = null
+    private var cachedQueue: List<JSONObject> = emptyList()
+
+    /**
+     * الطابور كله — **وفك التشفير مرة واحدة لكل نص**.
+     *
+     * القراءة من التفضيلات رخيصة (نسخة في الذاكرة)، لكن [readQueue] بتفك تشفير
+     * (Keystore: `Cipher.getInstance` + `init` بمفتاح الـKeystore + `doFinal`)، وكان
+     * ده بيتعمل في **كل** نداء. الشاشة اللي بترسم سطر لكل دفعة بتسأل عن حالة كل سطر،
+     * وكل سؤال كان بيفك الطابور مرتين (`pendingIds` + `pendingDeletes`) — ١٢٠ دفعة =
+     * ~٤٨٠ فك تشفير وانت بتفتح الشاشة، على الـmain thread.
+     *
+     * الكاش مفتاحه **النص المخزّن نفسه**: أي كتابة (`enqueue`، `enqueueDelete`،
+     * `remove`، `clear`) بتغيّر النص، فأول قراية بعدها بتفك من جديد لوحدها. مفيش
+     * مكان تاني ممكن ينسى يقول «اتغيّر» — وده أهم من إن الكاش يتصفّر بإيد.
+     */
     @Synchronized
     fun all(): List<JSONObject> {
         val p = prefs() ?: return emptyList()
+        val raw = p.getString(KEY, "[]") ?: "[]"
+        if (raw == cachedRaw) return cachedQueue
         val arr = JSONArray(readQueue(p))
         val out = mutableListOf<JSONObject>()
         for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { out.add(it) }
-        return out
+        cachedRaw = raw
+        cachedQueue = out.toList()
+        return cachedQueue
     }
 
     fun size(): Int = all().size
