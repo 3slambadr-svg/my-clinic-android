@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.skins.LocalShapes
 import com.drbadr.myclinic.ui.skins.Skin
@@ -60,6 +61,11 @@ fun ThemeCard(state: AppState) {
                     }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
+            }
+            // مدخل شاشة الثيمات (`ThemedThemePickerScreen`): الشاشة كانت مكتوبة ومش موصولة.
+            // نفس زرار «افتح الإشعارات» في كارت الإشعارات — الشكل واحد في القديم والمتثيم.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GhostBtn("افتح الثيمات") { state.open(Route.Themes) }
             }
         }
     }
