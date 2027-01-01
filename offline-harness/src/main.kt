@@ -132,6 +132,27 @@ fun main() {
     r3.loadAll { o, _ -> ok = o }
     println("next launch online: loadAll ok=$ok, payments on screen for p1 = ${r3.paymentsOf("p1").map { it.id }}")
 
+    // ---------------------------------------------------------------- QA
+    // **اختبار القبول للطابور** (٢/١): طيران → دفعة → إعادة تشغيل → لسه مستنية →
+    // الشبكة رجعت → تترفع **مرة واحدة**. الكاش اللي اتضاف في `Outbox.readQueue`
+    // مايخلّيش الشاشة تشوف «اتحفظ» ولا يخلي الدفعة تتبعت مرتين.
+    hdr("QA", "offline payment survives a restart and uploads exactly once")
+    FakeServer.reset(); Outbox.clear()
+    val qaRepo = loadedRepoWithPatient()
+    FakeServer.mode = FakeServer.Mode.ERROR
+    qaRepo.addPayment(Payment("pay-qa", "p1", 250.0, PayMethod.CASH, at, "د/ إسلام"))
+    println("1 offline  -> queue=${Outbox.size()} pending=${Outbox.pendingIds("payments")}")
+    println("2 screen   -> state=${FirestoreRepo("uid-doctor", readOnly = false).writeState("payments", "pay-qa")}")
+    // «إعادة تشغيل»: مستودع جديد على نفس التفضيلات — الذاكرة فاضية والطابور على القرص.
+    val afterRestart = FirestoreRepo("uid-doctor", readOnly = false)
+    println("3 restart  -> queue=${Outbox.size()} state=${afterRestart.writeState("payments", "pay-qa")}")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val before = FakeServer.log.count { it.contains("payments/pay-qa") }
+    val work = runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    val uploads = FakeServer.log.count { it.contains("payments/pay-qa") } - before
+    println("4 network  -> retry=${work.wantsRetry} queue=${Outbox.size()} uploads=$uploads (لازم ١)")
+    println("5 cloud    -> has pay-qa=${FakeServer.docs.containsKey("$CLINIC/payments/pay-qa")} state=${FirestoreRepo("uid-doctor", readOnly = false).writeState("payments", "pay-qa")}")
+
     // ---------------------------------------------------------------- D
     hdr("D", "visit (with service items) recorded offline, then the queue replays it")
     FakeServer.reset(); Outbox.clear()
