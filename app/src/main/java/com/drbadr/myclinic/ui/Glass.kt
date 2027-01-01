@@ -282,15 +282,19 @@ private fun DrawScope.drawGlow(
     if (rx <= 0f || ry <= 0f) return
     scale(scaleX = 1f, scaleY = ry / rx, pivot = Offset(cx, cy)) {
         drawRect(
+            // **الوقفة (`stop`) مش رفاهية.** من غيرها الألفا بتنزل لصفر عند ١٠٠٪ من
+            // القطر — فالتوهج بيفضل شغال لغاية آخر بكسل ويقرا «غسيل لون» على
+            // الشاشة كلها. النموذج بيقف عند ٦٠–٦٢٪ (ذهبي ٦٢٪، زجاجي/مرح ٦٠٪).
+            // القياس: ذهبي غامق في نص الشاشة — النموذج ألفا ٠، التطبيق ٠٫٠٨٢.
+            //
+            // **`Pair<Float, Color>` مش `stops = floatArray`**: مفيش overload في
+            // `Brush.radialGradient` بياخد `stops` كـFloatArray — الكومبايل رجّع
+            // «None of the following candidates is applicable» على السطر ده.
             brush = Brush.radialGradient(
-                colors = listOf(color, Color.Transparent),
+                0f to color,
+                stopPct.coerceIn(0.05f, 1f) to Color.Transparent,
                 center = Offset(cx, cy),
-                radius = rx,
-                // **`stops` مش رفاهية.** من غيرها الألفا بتنزل لصفر عند ١٠٠٪ من
-                // القطر — فالتوهج بيفضل شغال لغاية آخر بكسل ويقرا «غسيل لون» على
-                // الشاشة كلها. النموذج بيقف عند ٦٠–٦٢٪ (ذهبي ٦٢٪، زجاجي/مرح ٦٠٪).
-                // القياس: ذهبي غامق في نص الشاشة — النموذج ألفا ٠، التطبيق ٠٫٠٨٢.
-                stops = floatArrayOf(0f, stopPct.coerceIn(0.05f, 1f), 1f)
+                radius = rx
             ),
             topLeft = Offset(cx - rx, cy - rx),
             size = Size(rx * 2f, rx * 2f)
