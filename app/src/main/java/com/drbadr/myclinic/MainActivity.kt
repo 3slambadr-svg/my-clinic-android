@@ -123,9 +123,12 @@ class MainActivity : FragmentActivity() {
                     action = "التطبيق قفل — الأثر محفوظ"
                 )
             }
+            // نسخة القراءة فقط: الرمية متوقعة. توست عائم بدل توست النظام (٢/١).
             if (BuildConfig.READ_ONLY && e is com.drbadr.myclinic.core.ReadOnlyWriteRefused) {
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    android.widget.Toast.makeText(applicationContext, e.message ?: "نسخة قراءة فقط", android.widget.Toast.LENGTH_LONG).show()
+                    com.drbadr.myclinic.ui.FloatToast.show(
+                        applicationContext, e.message ?: "نسخة قراءة فقط", long = true
+                    )
                 }
             }
             previousCrash?.uncaughtException(t, e)
@@ -148,7 +151,15 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             LaunchedEffect(Unit) { state.start() }
-            MyClinicApp(state)
+            // السبلاش (ui/Splash.kt) غطاء فوق التطبيق: المحتوى بيتبني تحته من أول
+            // فريم، والغطاء بيشيل نفسه بعد ٩٠٠ms. بالِت الثيم المختار، مش شاشة
+            // النظام اللي مابتعرفش عن الثيم حاجة.
+            com.drbadr.myclinic.ui.SplashGate(
+                dark = state.darkFor(androidx.compose.foundation.isSystemInDarkTheme()),
+                skin = state.skin
+            ) {
+                MyClinicApp(state)
+            }
         }
     }
 
