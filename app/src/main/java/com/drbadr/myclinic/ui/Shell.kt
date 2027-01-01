@@ -187,7 +187,7 @@ fun ClinicCard(
     val shadowColor = p.glassShadow.copy(alpha = GlassSpec.CARD_SHADOW_ALPHA)
     // **حد الشعرة من الثيم** (`SkinShapes.hairline`) — وبيطبّق على مسار الزجاج كمان،
     // مش على الكارت المصمت بس. `null` = نفس الحد القديم بالحرف.
-    val hair = shapes.hairline
+    val hair = if (dark) (shapes.hairlineDark ?: shapes.hairline) else shapes.hairline
     val edge = borderColor ?: hair ?: p.glassEdge
     val edgeAlpha = when {
         borderColor != null -> GlassSpec.CARD_EDGE_TINTED
@@ -1006,8 +1006,10 @@ fun ClinicBottomBar(
                             // E8C77A على الأبيض بيسقط لـ1.9، فمينفعش هنا.
                             // **كبسولة مليانة حوالين التاب النشط** (الثيم اللي بيطلبها):
                             // الموك-أب فيها دائرة ذهبية مليانة، والمنفّذ كان بيلوّن الأيقونة بس.
-                            val pillColor = LocalSkin.current.bar.activePill
-                            val pillInk = LocalSkin.current.bar.activePillInk
+                            val pillColor = if (dark) (LocalSkin.current.bar.activePillDark ?: LocalSkin.current.bar.activePill)
+                            else LocalSkin.current.bar.activePill
+                            val pillInk = if (dark) (LocalSkin.current.bar.activePillInkDark ?: LocalSkin.current.bar.activePillInk)
+                            else LocalSkin.current.bar.activePillInk
                             val ink = if (active) (pillInk ?: (if (dark) (LocalSkin.current.bar.iconInkDark ?: p.accent) else LocalSkin.current.bar.iconInkLight))
                             else p.iconInk
                             val iconSize = if (degraded && !active) 22 else 19

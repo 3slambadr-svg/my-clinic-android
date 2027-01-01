@@ -32,7 +32,12 @@ data class Skin(
     val glass: SkinGlass = SkinGlass(),
     val cardStyle: CardStyle = CardStyle.GLASS,
     val bar: SkinBarColors = SkinBarColors(),
-    val hero: SkinHero = SkinHero()
+    val hero: SkinHero = SkinHero(),
+    /**
+     * هيرو الليل. `null` = نفس هيرو النهار — وده الافتراضي، فالثيم اللي مابيقولش
+     * نسخة ليلية بيفضل زي ما هو. الدكتور طلب نسخة نهارية ونسخة ليلية لكل ثيم.
+     */
+    val heroDark: SkinHero? = null
 )
 
 /**
@@ -70,7 +75,10 @@ data class SkinBarColors(
      */
     val activePill: Color? = null,
     /** حبر الأيقونة جوه الكبسولة المليانة. `null` = نفس حبر التاب النشط الحالي. */
-    val activePillInk: Color? = null
+    val activePillInk: Color? = null,
+    /** كبسولة الليل. `null` = نفس كبسولة النهار. */
+    val activePillDark: Color? = null,
+    val activePillInkDark: Color? = null
 )
 
 /** الحواف والحدود. أرقام الافتراضي هي نفس أرقام التطبيق الحالية بالحرف. */
@@ -85,7 +93,9 @@ data class SkinShapes(
      * لون حد الشعرة على الكروت — **ومسار الزجاج كمان**. `null` = مفيش حد من الثيم،
      * ومسار الزجاج بيرجع لحده القديم بالحرف.
      */
-    val hairline: Color? = null
+    val hairline: Color? = null,
+    /** حد الليل. `null` = نفس حد النهار. */
+    val hairlineDark: Color? = null
 )
 
 /**

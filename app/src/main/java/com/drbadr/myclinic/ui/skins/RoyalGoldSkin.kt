@@ -71,10 +71,11 @@ val RoyalGoldSkin = Skin(
     glassFoot = Color(0xFFFFFFFF),
     glassShadow = Color(0xFF000000)
 ),
-    shapes = SkinShapes(card = 22.dp, chip = 99.dp, bar = 30.dp, barItem = 22.dp, borderWidth = 1.dp, hairline = Color(0xFFC79A3F)),
+    shapes = SkinShapes(card = 22.dp, chip = 99.dp, bar = 30.dp, barItem = 22.dp, borderWidth = 1.dp, hairline = Color(0xFFA67F1F), hairlineDark = Color(0xFFC79A3F)),
     motion = SkinMotion(screenMs = 300, slideDp = 22, cardScale = 0.94f, pressScale = 0.96f, tabSpringDamping = 0.70f, tabSpringStiffness = 900f),
     glass = SkinGlass(strength = 1f, sheenMs = 320, sheenAlpha = 0.24f, edgeAlphaLight = 0.62f, edgeAlphaDark = 0.40f, shadowDp = 26, shadowAlpha = 0.34f, cardSheen = true),
     cardStyle = CardStyle.GLASS,
-    bar = SkinBarColors(activePill = Color(0xFFC79A3F), activePillInk = Color(0xFF1B1710)),
-    hero = SkinHero(start = Color(0xFFE0885C), end = Color(0xFFC79A3F), onHero = Color(0xFF231A08), dateInk = Color(0xFF4A3A12))
+    bar = SkinBarColors(activePill = Color(0xFFA67F1F), activePillInk = Color(0xFFFFFFFF), activePillDark = Color(0xFFC79A3F), activePillInkDark = Color(0xFF1B1710)),
+    hero = SkinHero(start = Color(0xFFE0885C), end = Color(0xFFC79A3F), onHero = Color(0xFF231A08), dateInk = Color(0xFF4A3A12)),
+    heroDark = SkinHero(start = Color(0xFFC79A3F), end = Color(0xFFA67C1F), onHero = Color(0xFF1B1710), dateInk = Color(0xFF3A2E12))
 )

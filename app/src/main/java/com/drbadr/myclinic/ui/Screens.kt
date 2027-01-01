@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.ui
 
+import androidx.compose.ui.graphics.luminance
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -361,7 +362,9 @@ fun HomeScreen(state: AppState) {
         ) {
             // **الهيرو بيقرا من الثيم** (`Skin.hero`): التدرّج وحبره. الافتراضي هو نفس
             // الأخضر المكتوب هنا قبل كده بالحرف (0F766E → 0B6B63)، فمفيش تغيير بصري.
-            val hero = com.drbadr.myclinic.ui.skins.LocalSkin.current.hero
+            val skinNow = com.drbadr.myclinic.ui.skins.LocalSkin.current
+            val hero = if (p.bg.luminance() < 0.35f)
+                (skinNow.heroDark ?: skinNow.hero) else skinNow.hero
             Box(
                 Modifier.background(
                     androidx.compose.ui.graphics.Brush.linearGradient(
