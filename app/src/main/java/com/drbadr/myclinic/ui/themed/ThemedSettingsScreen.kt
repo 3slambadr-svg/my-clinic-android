@@ -278,25 +278,22 @@ fun ThemedSettingsScreen(
             SecurityCard(state, ctx, say)
 
             // ---------- ٨) المستخدمين والصلاحيات (مدير) ----------
+            // مخفية عن المساعد بالكامل (الدكتور ١/١) — نفس قرار الشاشة الافتراضية.
             if (isAdmin) UsersCard(state, ctx, ready?.uid ?: "", say)
-            else if (canSettings) ReasonCard(skin, radii, "المستخدمين والصلاحيات", "المستخدمين والصلاحيات للدكتور بس.", state)
-            else ReasonCard(skin, radii, "المستخدمين والصلاحيات", null, state)
 
             // ---------- ٩) الخدمات والأسعار ----------
             // `canEdit` مش نفس `isAdmin || canPrices`: صلاحية `prices` بتشوف بس.
             if (isAdmin || canPrices) ServicesCard(state, ctx, state.revision, say, canEdit = isAdmin)
-            else ReasonCard(skin, radii, "الخدمات والأسعار", null, state)
 
             // ---------- ١٠) قائمة الأدوية ----------
             if (isAdmin || canPrices) MedicinesCard(state, state.revision, say)
-            else ReasonCard(skin, radii, "قائمة الأدوية", null, state)
 
             // ---------- ١١) النسخ الاحتياطي والدرايف ----------
             if (isAdmin || canSettings) BackupCard(state)
-            else ReasonCard(skin, radii, "النسخ الاحتياطي والاسترجاع", null, state)
 
             // ---------- ١٢) سجل الأخطاء ----------
-            ThemedCard(skin, radii) {
+            // نفس مفتاح الدرج (`settings`) زي الشاشة الافتراضية.
+            if (isAdmin || canSettings) ThemedCard(skin, radii) {
                 LinkRow(
                     title = "سجل الأخطاء",
                     hint = if (errors == 0) "مفيش أخطاء" else "$errors",

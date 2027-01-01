@@ -173,19 +173,24 @@ fun SettingsPage(state: AppState) {
         // ---------- 6) الأمان ----------
         SecurityCard(state, ctx, say)
 
+        // ---------- 6ب) الإشعارات ----------
+        // الدكتور ١/١: «يعرف الإشعارات شغالة إزاي؟» — الحالة من النظام نفسه، والمدخل
+        // لشاشة الإشعارات اللي فيها زرار السماح. متاح لكل حساب.
+        NotificationsCard(state)
+
         // ---------- 7) المستخدمين والصلاحيات (مدير) ----------
+        // **مخفية عن المساعد بالكامل** (الدكتور ١/١): «المفروض تكون صفحة الإعدادات
+        // عند المساعدين والمدير واحد، بس ميظهرش عن المساعدين الحاجات اللي المفروض
+        // يتحكم فيها المدير». قبل كده كانت بتظهر كارت رمادي «مش مسموح» — يعني الصف
+        // موجود والمساعد بيدوسه فيلاقي رفض. دلوقتي مفيش صف خالص.
         if (isAdmin) UsersCard(state, ctx, ready?.uid ?: "", say)
-        else if (canSettings) CardHint("المستخدمين والصلاحيات للدكتور بس.")
-        else AdminSectionReason(state, "المستخدمين والصلاحيات")
 
         // ---------- 8) الخدمات والأسعار ----------
         if (isAdmin || canPrices) ServicesCard(state, ctx, rev, say, canEdit = isAdmin)
-        else AdminSectionReason(state, "الخدمات والأسعار")
 
         // قايمة الأدوية قايمة مشتركة لكل العيادة، فمفتاحها هو نفس مفتاح الخدمات
         // والأسعار — مش مفتوح لكل حساب زي الأول.
         if (isAdmin || canPrices) MedicinesCard(state, rev, say)
-        else AdminSectionReason(state, "قائمة الأدوية")
 
         // ---------- 9) قائمة الأدوية (فوق، مع الخدمات والأسعار) ----------
 
@@ -193,10 +198,11 @@ fun SettingsPage(state: AppState) {
         // النسخ الاحتياطي والاسترجاع: الكارت ده بيقرا العيادة كلها ويرفعها، والاسترجاع
         // بيكتب على المرضى والحجوزات والدفعات والمصروفات. مش لكل حساب.
         if (isAdmin || canSettings) BackupCard(state)
-        else AdminSectionReason(state, "النسخ الاحتياطي والاسترجاع")
 
         // ---------- 11) سجل الأخطاء ----------
-        DiagnosticsCard(state, ctx, say)
+        // نفس مفتاح الدرج (`settings`): قبل كده الكارت كان بيترسم لكل حساب بينما
+        // الصف في الدرج محجوب بنفس المفتاح — تناقض بين مكانين لنفس الصلاحية.
+        if (isAdmin || canSettings) DiagnosticsCard(state, ctx, say)
 
         // ---------- 11ب) رمز التحميل: **اتشال من هنا** ----------
         // الدكتور ٣٠/١٢ 12:12: «الكيو ار في الاعدادات مرتين مش مره وحده شيل وحده منهم».
@@ -226,6 +232,38 @@ fun SettingsPage(state: AppState) {
         // ---------- 14) رمز التحميل — آخر الإعدادات، تحت «منطقة خطر» (طلبه ٣٠/١٢) ----------
         // محتاج صلاحية «إظهار رمز التحميل»: الدكتور دايماً، والمساعد لما الدكتور يفتحها له.
         if (state.identity.can("qr")) QrCard(ctx, say)
+    }
+}
+
+/**
+ * الإشعارات: حالتها الحقيقية على الجهاز + مدخلها.
+ *
+ * الحالة بتتقرا من النظام (`areNotificationsEnabled` + إذن POST_NOTIFICATIONS على
+ * أندرويد ١٣+)، مش من قيمة محفوظة في التطبيق — عشان تبقى حقيقة الجهاز اللي واقف
+ * قدامه، زي ما الدكتور طلب: «الإشعارات: حالتها + زرار تشغيلها».
+ *
+ * مفيش منطق إذن مكرر هنا: زرار السماح وتفاصيله في `NotificationsPage` وحدها.
+ */
+@Composable
+internal fun NotificationsCard(state: AppState) {
+    val ctx = LocalContext.current
+    val allowed = androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled() &&
+        (android.os.Build.VERSION.SDK_INT < 33 ||
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                ctx, android.Manifest.permission.POST_NOTIFICATIONS
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED)
+    SettingsCard {
+        SectionTitle("الإشعارات")
+        Line("الإشعارات على الجهاز", if (allowed) "شغالة ✅" else "مقفولة ⛔")
+        CardHint(
+            if (allowed) "التنبيهات بتوصل حتى لو التطبيق مقفول."
+            else "مقفولة من إعدادات الموبايل — افتحها من الشاشة اللي تحت."
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GhostBtn(if (allowed) "افتح الإشعارات" else "شغّل الإشعارات") {
+                state.open(Route.Notifications)
+            }
+        }
     }
 }
 

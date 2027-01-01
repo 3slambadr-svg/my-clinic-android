@@ -242,7 +242,11 @@ val Route.perm: String?
         Route.Expenses, Route.Supplies -> "expenses"
         Route.Prescriptions, is Route.PrescriptionsFor -> "prescribe"
         Route.Reports -> "reports"
-        Route.Settings, Route.DiagnosticsScreen -> "settings"
+        // **الإعدادات مفتوحة لأي حساب** (الدكتور ١/١): صفحة واحدة للمدير والمساعد،
+        // والصفوف اللي بيتحكم فيها المدير بس هي اللي بتختفي (SettingsPage). سجل
+        // الأخطاء فضل على مفتاح `settings` — ده سجل تقني مش إعداد شخصي.
+        Route.Settings -> null
+        Route.DiagnosticsScreen -> "settings"
         Route.QrDownload -> "qr"
     }
 
