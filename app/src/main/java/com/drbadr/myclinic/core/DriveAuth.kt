@@ -77,7 +77,20 @@ class DriveAuth(private val ctx: Context) : TokenSource {
 
         private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-        fun connected(c: Context): Boolean = prefs(c).getString(K_TOKEN, null) != null
+        /**
+         * التوكن، ومعاه ترقية لمرة واحدة: لو فيه قيمة نصية قديمة في `drive-connection`
+         * بتتشفر وتتشال من هناك في أول قراية.
+         */
+        fun tokenOf(c: Context): String? {
+            SecretVault.get(c, K_TOKEN)?.let { return it }
+            val legacy = prefs(c).getString(K_TOKEN, null) ?: return null
+            if (SecretVault.put(c, K_TOKEN, legacy)) {
+                prefs(c).edit().remove(K_TOKEN).apply()
+            }
+            return legacy
+        }
+
+        fun connected(c: Context): Boolean = tokenOf(c) != null
 
         fun lastRefresh(c: Context): Long = prefs(c).getLong(K_LAST_OK, 0L)
 
@@ -99,13 +112,13 @@ class DriveAuth(private val ctx: Context) : TokenSource {
         /** الصلاحية انتهت ومحتاجة توكن جديد (بياخده `renew` من غير شاشة). */
         fun expired(c: Context): Boolean {
             val p = prefs(c)
-            p.getString(K_TOKEN, null) ?: return false
+            tokenOf(c) ?: return false
             return p.getLong(K_EXPIRES, 0L) in 1..System.currentTimeMillis()
         }
 
         fun state(c: Context): State {
             val p = prefs(c)
-            val tok = p.getString(K_TOKEN, null)
+            val tok = tokenOf(c)
             val exp = p.getLong(K_EXPIRES, 0L)
             if (tok != null) {
                 return if (exp > System.currentTimeMillis()) State.CONNECTED else State.EXPIRED
@@ -121,8 +134,12 @@ class DriveAuth(private val ctx: Context) : TokenSource {
         }
 
         fun save(c: Context, token: String, expiresAtMs: Long) {
+            // **التوكن مش بيتخزن نص عادي** (جرد ١/١ ٥:٠٥ ص): كان في `drive-connection`
+            // زي ما هو، وأي نسخة احتياطية للتطبيق ترجّعه. دلوقتي مشفّر بمفتاح Keystore
+            // في [SecretVault]، والمفتاح القديم النصي بيتشال أول ما يتقري.
+            SecretVault.put(c, K_TOKEN, token)
             prefs(c).edit()
-                .putString(K_TOKEN, token)
+                .remove(K_TOKEN)
                 .putLong(K_EXPIRES, expiresAtMs)
                 .putLong(K_LAST_OK, System.currentTimeMillis())
                 .putBoolean(K_GRANTED, true)
@@ -135,7 +152,7 @@ class DriveAuth(private val ctx: Context) : TokenSource {
 
         private fun tokenOf(c: Context): String? {
             val p = prefs(c)
-            val tok = p.getString(K_TOKEN, null) ?: return null
+            val tok = tokenOf(c) ?: return null
             val exp = p.getLong(K_EXPIRES, 0L)
             if (exp in 1..System.currentTimeMillis()) return null   // انتهت — محتاجة تجديد
             return tok
