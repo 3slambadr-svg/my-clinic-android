@@ -802,13 +802,16 @@ private fun ThemedGhostButton(text: String, onClick: () -> Unit, modifier: Modif
     val p = LocalPalette.current
     val skin = LocalSkin.current
     val shape = RoundedCornerShape(skin.shapes.button)
-    val fill = blend(p.accent, p.surface, 0.12f)
+    // **الزرار الشبح من الثيم** (`Skin.ghostButton` = `.btn-ghost`): تعبئة أكسنت ١٢٪ ·
+    // حد ٣٠٪ · حبر أكسنت. `null` = نفس الحساب القديم من البالِت.
+    val gb = skin.ghostButton
+    val fill = gb?.bg ?: blend(p.accent, p.surface, 0.12f)
     Box(
         modifier
             .fillMaxWidth()
             .clip(shape)
             .background(fill)
-            .border(skin.shapes.borderWidth, p.accent.copy(alpha = 0.30f), shape)
+            .border(skin.shapes.borderWidth, gb?.border ?: p.accent.copy(alpha = 0.30f), shape)
             .skinClickable(onClick = onClick)
             .heightIn(min = 40.dp)
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -819,7 +822,7 @@ private fun ThemedGhostButton(text: String, onClick: () -> Unit, modifier: Modif
             style = TextStyle(
                 fontSize = fs(12.5f),
                 fontWeight = FontWeight.Bold,
-                color = readable(fill, p.accent, p.text)
+                color = gb?.ink ?: readable(fill, p.accent, p.text)
             )
         )
     }

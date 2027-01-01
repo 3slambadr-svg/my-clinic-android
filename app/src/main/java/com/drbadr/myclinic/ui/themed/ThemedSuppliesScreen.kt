@@ -850,14 +850,16 @@ private fun TBtn(text: String, skin: Skin, modifier: Modifier = Modifier, onClic
 @Composable
 private fun TGhost(text: String, skin: Skin, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = LocalPalette.current
+    // **الزرار الشبح من الثيم** (`Skin.ghostButton` = `.btn-ghost`) — كان حساب من البالِت.
+    val gb = skin.ghostButton
     OutlinedButton(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(skin.shapes.button),
-        border = BorderStroke(skin.shapes.borderWidth, p.primary.copy(alpha = 0.30f)),
+        border = BorderStroke(skin.shapes.borderWidth, gb?.border ?: p.primary.copy(alpha = 0.30f)),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = p.primary.copy(alpha = 0.12f),
-            contentColor = p.primary
+            containerColor = gb?.bg ?: p.primary.copy(alpha = 0.12f),
+            contentColor = gb?.ink ?: p.primary
         ),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
     ) {
