@@ -80,3 +80,32 @@ for skin in default royal_gold glass brutal neon; do
     fi
   done
 done
+
+# ---------------------------------------------------------------------------------
+# **هل فيه حاجة بتشتغل طول الوقت؟** (٢/١)
+#
+# الدكتور: «حصل من وقت ما ضفنا الثيمات». الجرد الساكن لقى **صفر** أنيميشن ما بيقفش
+# (`rememberInfiniteTransition`/`infiniteRepeatable`/`withInfiniteAnimationFrameMillis`
+# مش موجودين في الشجرة خالص). فالسؤال بقى يتقاس مش يتخمّن:
+#
+# `dumpsys gfxinfo` بيعدّ الفريمات **تراكميًا**. بنقرا العدّاد، ونسيب التطبيق ساكن
+# ٥ ثواني من غير أي لمس، ونقراه تاني. الفرق = فريمات اترسمت والتطبيق ساكن.
+# سكون حقيقي ≈ ٠–٢. أي رقم كبير معناه فيه حاجة بتعيد الرسم من غير أي إدخال.
+# ---------------------------------------------------------------------------------
+say ""
+say "== المدفوعات: زمن الفتح + فريمات السكون =="
+for i in 1 2 3; do
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  t=$(adb shell am start -W -n "$ACT" --es clinic.route payments 2>>"$OUT/am.log" | tr -d '\r' | sed -n 's/^TotalTime: //p' | head -1)
+  say "payments open run $i: ${t:-not measured} ms"
+  sleep 3
+  f1=$(adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | tr -d '\r' | sed -n 's/^Total frames rendered: //p' | head -1)
+  sleep 5
+  f2=$(adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | tr -d '\r' | sed -n 's/^Total frames rendered: //p' | head -1)
+  if [ -n "${f1:-}" ] && [ -n "${f2:-}" ]; then
+    say "idle frames in 5s (no input) run $i: $((f2 - f1))   [total $f1 -> $f2]"
+  else
+    say "idle frames in 5s run $i: not measured"
+  fi
+  adb logcat -d 2>/dev/null | grep -E "JANK\|phase=to-payments" | sed 's/^.*JANK|/JANK|/' | tail -1 | tee -a "$NUM"
+done
