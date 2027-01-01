@@ -92,6 +92,7 @@ import com.drbadr.myclinic.ui.skins.CardStyle
 import com.drbadr.myclinic.ui.skins.LocalMotion
 import com.drbadr.myclinic.ui.skins.LocalShapes
 import com.drbadr.myclinic.ui.skins.LocalSkin
+import com.drbadr.myclinic.ui.skins.skinClickable
 
 /**
  * الهيكل: الهيدر، الشريط السفلي، الدرج، والكارت — كلهم من التطبيق القديم بالحرف.
@@ -1065,7 +1066,10 @@ fun ClinicBottomBar(
                             // مش المؤشر. القصّ ده بيخليه جزء من الزجاج مش صندوق وراه.
                             (if (degraded) Modifier.width(widths[i]) else Modifier.weight(1f))
                                 .clip(RoundedCornerShape(LocalShapes.current.barItem))
-                                .clickable {
+                                // **الضغطة من الثيم** (`skinClickable`): تصغير أو نزول حسب
+                                // `SkinMotion.press`. الثيم الافتراضي بيرجع لـ`clickable` العادي
+                                // جوّه الدالة نفسها، فالشكل الحالي مابيتغيّرش.
+                                .skinClickable {
                                     if (route == null) onMore() else state.open(route)
                                 },
                             horizontalAlignment = Alignment.CenterHorizontally,
