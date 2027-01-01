@@ -598,11 +598,13 @@ TABS = [
 
 
 def icon_boxes():
-    """صندوق كل أيقونة تاب من شجرة الواجهة نفسها — مش تخمين مكان.
+    """صندوق كل أيقونة تاب، مشتق **بنفس الطريقة لكل الثيمات**.
 
-    الأيقونة والمكتوب عليها نفس التسمية في الشجرة، فبناخد أقرب صندوق لمربع
-    (الأيقونة مربعة، والنص عريض وقصير). لو مفيش، بنشتق الصندوق من النص: مربع
-    فوقه، لأنه مرسوم فوق المكتوب.
+    النسخة الأولى كانت بتاخد صندوق عقدة الأيقونة لو موجودة، وإلا تشتق من النص —
+    فكل ثيم اتقص بإطار مختلف، والمقارنة طلعت 0.478 على أيقونات هي هي. (اتشاف في
+    التشغيل ١٣: "mostly ink for royal_gold/bookings (72%)".)
+    فالتعريف بقى واحد: مربع فوق المكتوب، متمركز على مركزه، ضلعه ٣ أضعاف ارتفاع
+    النص — الأيقونة مرسومة فوق التسمية في كل الثيمات.
     """
     w, h = size()
     ns = [n for n in nodes(ui()) if on_screen(n, w, h)]
@@ -611,21 +613,12 @@ def icon_boxes():
         cands = [n for n in ns if n["label"] == label]
         if not cands:
             continue
-        def dims(n):
-            return n["x2"] - n["x1"], n["y2"] - n["y1"]
-        sq = [n for n in cands
-              if 16 <= dims(n)[0] <= 220 and 16 <= dims(n)[1] <= 220
-              and abs(dims(n)[0] - dims(n)[1]) <= max(6, 0.30 * min(dims(n)))]
-        if sq:
-            b = min(sq, key=lambda n: dims(n)[0] * dims(n)[1])
-            out[key] = (b["x1"], b["y1"], b["x2"], b["y2"])
-            continue
-        # احتياطي: مربع فوق النص، متمركز عليه
-        t = max(cands, key=lambda n: dims(n)[0])
-        tw, th = dims(t)
-        side = max(28, int(2.6 * th))
+        # أوسع عقدة = النص (المكتوب عريض)، والأيقونة أضيق منه.
+        t = max(cands, key=lambda n: n["x2"] - n["x1"])
+        th = max(8, t["y2"] - t["y1"])
+        side = int(3.0 * th)
         cx = t["cx"]
-        bottom = t["y1"] - 2
+        bottom = t["y1"] - int(0.3 * th)
         out[key] = (cx - side // 2, bottom - side, cx + side // 2, bottom)
     return out
 
@@ -648,9 +641,8 @@ def capture_icons(skin_id):
     im = Image.open(src).convert("RGB")
     saved = {}
     for key, (x1, y1, x2, y2) in boxes.items():
-        m = 2
-        box = (max(0, x1 - m), max(0, y1 - m), min(im.width, x2 + m), min(im.height, y2 + m))
-        if box[2] - box[0] < 8 or box[3] - box[1] < 8:
+        box = (max(0, x1), max(0, y1), min(im.width, x2), min(im.height, y2))
+        if box[2] - box[0] < 12 or box[3] - box[1] < 12:
             continue
         name = "icon-%s-%s.png" % (skin_id, key)
         im.crop(box).save(os.path.join(OUT, name))
@@ -660,12 +652,17 @@ def capture_icons(skin_id):
 
 
 def _mask(path, n=48):
-    """بصمة شكل الأيقونة: خريطة حبر بعد تكبيرها لمقاس واحد (اللون والمقاس بيتشالوا)."""
+    """بصمة الشكل: حبر مقابل خلفية، بعد تكبير لمقاس واحد (اللون والمقاس بيتشالوا).
+
+    الارتباط على الرمادي اتجرب الأول وفشل: الخلفية الساكنة هي أكبر جزء من الصورة،
+    فبتغرق الشكل (نفس الشكل بمقاسين طلع 0.58). الحبر الثنائي بيدّي 1.00 لنفس الشكل.
+    """
     from PIL import Image
     im = Image.open(path).convert("L").resize((n, n), Image.LANCZOS)
     px = list(im.getdata())
     med = sorted(px)[len(px) // 2]
-    return [1 if abs(v - med) > 26 else 0 for v in px], n
+    m = [1 if abs(v - med) > 26 else 0 for v in px]
+    return m, n, (sum(m) / float(n * n))
 
 
 def _dilate(m, n):
@@ -693,7 +690,7 @@ def _match(a, b, n):
 
 
 def compare_icons():
-    """هل الثيمات بترسم نفس شكل الأيقونة؟ ده اللي الدكتور بيقيسه مش بعينه."""
+    """هل الثيمات بترسم نفس شكل الأيقونة؟ ده اللي بيتقاس، مش بالعين."""
     res = {"measured": False, "per_tab": {}, "icons_identical": None, "reason": ""}
     skins = [k for k, v in STATE["icons"].items() if v]
     if len(skins) < 2:
@@ -702,17 +699,18 @@ def compare_icons():
     for _, key in TABS:
         masks = {}
         for skin in skins:
-            path = os.path.join(OUT, STATE["icons"][skin].get(key, ""))
-            if not STATE["icons"][skin].get(key) or not os.path.exists(path):
+            name = STATE["icons"][skin].get(key)
+            if not name:
                 continue
-            m, n = _mask(path)
-            ink = sum(m) / float(n * n)
-            if ink < 0.03:
-                res["reason"] = "icon crop is empty for %s/%s — the box is wrong" % (skin, key)
+            path = os.path.join(OUT, name)
+            if not os.path.exists(path):
+                continue
+            m, n, ink = _mask(path)
+            if ink < 0.02:
+                res["reason"] = "the %s/%s crop has no icon in it (%.0f%% ink)" % (skin, key, ink * 100)
                 return res
-            if ink > 0.45:
-                # قص واسع لدرجة إن الخلفية بقت هي «الحبر» — القياس مش موثوق
-                res["reason"] = "icon crop is mostly ink for %s/%s (%.0f%%) — the box is too tight" % (skin, key, ink * 100)
+            if ink > 0.60:
+                res["reason"] = "the %s/%s crop is mostly ink (%.0f%%) — the box is too tight" % (skin, key, ink * 100)
                 return res
             masks[skin] = (m, n)
         if len(masks) < 2:
@@ -729,7 +727,9 @@ def compare_icons():
         res["reason"] = "no tab icon could be compared"
         return res
     res["measured"] = True
-    res["icons_identical"] = all(v >= 0.93 for v in res["per_tab"].values())
+    # 0.85 مش رقم مزاج: على صور مصطنعة نفس الشكل بمقاس وسُمك مختلف طلع 0.957،
+    # ونفس الشكل مزحزح بكسلات 0.929، ومفرّغ مقابل مليان 0.629 و0.742. العتبة بينهم.
+    res["icons_identical"] = all(v >= 0.85 for v in res["per_tab"].values())
     return res
 
 
