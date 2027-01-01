@@ -265,9 +265,14 @@ fun HomeScreen(state: AppState) {
     // نفس رقم «إجمالي المديونيات» في الحسابات، من نفس الدالة.
     val money = Money(state.repo)
     val debts = money.totalDebt()
-    val paymentsToday = state.repo.patients()
-        .flatMap { state.repo.paymentsOf(it.id) }
-        .filter { Fmt.date(it.at) == Fmt.date(today) }
+    // **مرة واحدة لكل تحديث، مش كل رسمة** (١/١): كانت بتلف على كل المرضى وتقرا
+    // دفعات كل واحد في **كل recomposition** (مش جوه `remember`) — ودي كانت أغلى
+    // حاجة في الرئيسية.
+    val paymentsToday = remember(rev, today, state.repo) {
+        state.repo.patients()
+            .flatMap { state.repo.paymentsOf(it.id) }
+            .filter { Fmt.date(it.at) == Fmt.date(today) }
+    }
     // التحصيل من `Money` (قروش) مش مجموع Double في الشاشة: ١٫٠٠٥ كانت بتتعرض «١ ج.م» هنا
     // و«١٫٠١ ج.م» في شاشة المدفوعات (SPEC 5.1).
     // نفس الدالة اللي شارة المحفظة في الهيدر بتنادي عليها — رقم واحد مش رقمين.

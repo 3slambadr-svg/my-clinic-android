@@ -431,7 +431,19 @@ class Money(private val repo: ClinicRepo) {
     // ---------- الشاشات ----------
 
     /** صف لكل مريض عنده حركة فلوس. المريض اللي لسه محصلش عليه حساب مش بيظهر. */
+    // **لفة واحدة على المرضى لكل رسمة** (١/١، شكوى التقطيع): `rows()` بتمشي على كل
+    // المرضى وتنادي `balance`/`debt`/`openFollowUp`/`lastMovement`/`overdueDays`
+    // لكل واحد — وكل واحدة فيهم بتقرا الزيارات والدفعات تاني. الشاشة الواحدة
+    // بتنادي `totalDebt` و`debtInFollowUp` و`overdueRows` ورا بعض، فكانت بتلف على
+    // نفس البيانات **٤ مرات في الرسمة الواحدة**.
+    //
+    // الكاش هنا **جوه النسخة الواحدة من `Money`**: الشاشات بتعمل `Money(repo)` جوه
+    // الرسمة، فالنسخة عمرها رسمة واحدة — يعني مفيش بيانات قديمة بتفضل بعد تحديث،
+    // واللفة بتتعمل مرة واحدة بس لو أكتر من دالة طلبتها في نفس الرسمة.
+    private var cachedRows: Pair<LocalDate, List<AccountRow>>? = null
+
     fun rows(today: LocalDate = LocalDate.now()): List<AccountRow> {
+        cachedRows?.let { (d, r) -> if (d == today) return r }
         val out = mutableListOf<AccountRow>()
         for (p in repo.patients()) {
             val visits = repo.visitsOf(p.id)
@@ -448,6 +460,7 @@ class Money(private val repo: ClinicRepo) {
                 )
             )
         }
+        cachedRows = today to out
         return out
     }
 

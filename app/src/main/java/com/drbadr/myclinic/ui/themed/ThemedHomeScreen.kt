@@ -809,9 +809,14 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
     }
     val money = Money(state.repo)
     val debts = money.totalDebt()
-    val paymentsToday = state.repo.patients()
-        .flatMap { state.repo.paymentsOf(it.id) }
-        .filter { Fmt.date(it.at) == Fmt.date(today) }
+    // **مرة واحدة لكل تحديث، مش كل رسمة** (١/١): كانت بتلف على كل المرضى وتقرا
+    // دفعات كل واحد في **كل recomposition** (مش جوه `remember`) — ودي كانت أغلى
+    // حاجة في الرئيسية.
+    val paymentsToday = remember(rev, today, state.repo) {
+        state.repo.patients()
+            .flatMap { state.repo.paymentsOf(it.id) }
+            .filter { Fmt.date(it.at) == Fmt.date(today) }
+    }
     val income = money.collectedToday(today)
     val followUpDebt = money.debtInFollowUp(today)
     val canMoney = state.identity.can("accounts")
