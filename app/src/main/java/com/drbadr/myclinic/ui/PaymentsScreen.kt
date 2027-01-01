@@ -24,6 +24,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -347,12 +350,31 @@ fun PaymentsScreen(state: AppState) {
     }
 }
 
+/**
+ * **الطبقة ٢: الأشكال والحدود من الثيم** (٢/١، خطة الطبقات اللي الدكتور طلبها).
+ *
+ * القديمة كانت `Card` بشكل Material الافتراضي و`elevation = 1dp` — يعني مفيش شكل
+ * من الثيم خالص. هنا الشكل والحافة والحشو بقوا من `LocalShapes`/`LocalSkin`،
+ * **والألوان والخط زي ما هم** (الطبقة ١)، **ومفيش ظل ولا تدرّج** (الطبقة ٣ و٤).
+ *
+ * الأساسي (default) بيدّي نفس أرقام Material الافتراضية، فشكله مايتغيّرش.
+ */
 @Composable
 private fun PaymentBox(content: @Composable () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) { Column(Modifier.padding(14.dp)) { content() } }
+    val shapes = com.drbadr.myclinic.ui.skins.LocalShapes.current
+    val skin = com.drbadr.myclinic.ui.skins.LocalSkin.current
+    val p = LocalPalette.current
+    val radius = androidx.compose.foundation.shape.RoundedCornerShape(shapes.card)
+    androidx.compose.foundation.layout.Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .clip(radius)
+            .background(p.surface)
+            .border(shapes.borderWidth, skin.shapes.hairline ?: p.line, radius)
+    ) {
+        Column(Modifier.padding(shapes.cardPadding)) { content() }
+    }
 }
 
 /**
