@@ -663,12 +663,11 @@ private fun ThemedButton(
         AccBtnKind.MINI_DANGER ->
             Triple(look.dueChipFill, look.dueChipInk, look.dueChipLine)
     }
-    val shadowInk = if (accent) btn?.shadow else null
     Box(
         modifier
             // ظل الزرار من الثيم قبل القص عشان يبان بره (زي الرئيسية و«الفواتير»).
             .then(
-                skinButtonShadow(if (accent) btn else null, shape)
+                Modifier.skinButtonShadow(if (accent) btn else null, shape)
             )
             .clip(shape)
             .background(bg)

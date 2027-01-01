@@ -482,11 +482,10 @@ private fun ThemedButton(
     // ظل الزرار من `Skin.button`. شكل الظل (تموّيه/إزاحته) لسه مفيش له توكن، فبيترسم
     // `shadow(8.dp)` زي الرئيسية و«الفواتير»؛ هندسة `--btn-shadow` في النموذج
     // (٣px في «جريء» مثلًا) مستنية `ButtonShadow`.
-    val shadowInk = if (primary) btn?.shadow else null
     Box(
         Modifier
             .then(
-                skinButtonShadow(if (primary) btn else null, shape)
+                Modifier.skinButtonShadow(if (primary) btn else null, shape)
             )
             .clip(shape)
             .background(fill)
