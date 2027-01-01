@@ -36,11 +36,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.R
+import com.drbadr.myclinic.core.AuthMessages
 import com.drbadr.myclinic.core.BioArm
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.IdentityReader
 import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.NewPasswordRules
 import com.drbadr.myclinic.core.SettingsStore
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
@@ -161,7 +163,12 @@ fun SignInScreen(state: AppState) {
                         error = signIn(email.trim(), password) { id ->
                             // الدخول بالإيميل والباسورد هو اللي بيفتح البصمة للحساب ده
                             // (SPEC 239/249) — مش أي حساب بيدخل الجهاز.
-                            (id as? IdentityState.Ready)?.let { BioArm.arm(ctx, it.uid) }
+                            (id as? IdentityState.Ready)?.let { ready ->
+                                // حساب مختلف عن اللي كان على الجهاز: تنضيف اللي قبله
+                                // وكاش العيادة قبل ما المستودع الجديد يبدأ (مراجعة ١/١).
+                                state.beginAccount(ready.uid)
+                                BioArm.arm(ctx, ready.uid)
+                            }
                             state.onSignedIn(id)
                         }
                         busy = false
@@ -209,7 +216,7 @@ fun SignInScreen(state: AppState) {
  * دخول واحد. بترجع رسالة الخطأ أو `null` لو نجحت.
  * الأخطاء كلها جمل عربية واحدة مفهومة — ممنوع «حصل خطأ» من غير سبب (القديم: `authErrorMsg`).
  */
-private suspend fun signIn(email: String, password: String, onReady: (IdentityState) -> Unit): String? {
+private suspend fun signIn(email: String, password: String, onReady: suspend (IdentityState) -> Unit): String? {
     if (email.isBlank()) return "اكتب الإيميل"
     if (password.isBlank()) return "اكتب كلمة السر"
     if (!Cloud.isReady()) return "محتاج نت عشان تدخل أول مرة — النسخة دي مش مربوطة بالسحابة"
@@ -226,14 +233,11 @@ private suspend fun signIn(email: String, password: String, onReady: (IdentitySt
             null
         }
     } catch (e: Exception) {
-        when {
-            e.message?.contains("no user record", true) == true -> "الإيميل ده مش مسجل"
-            e.message?.contains("password is invalid", true) == true -> "كلمة السر غلط"
-            e.message?.contains("network", true) == true -> "مفيش نت — جرب تاني"
-            e.message?.contains("too many", true) == true -> "محاولات كتير — استنى شوية"
-            e.message?.contains("badly formatted", true) == true -> "الإيميل مش صحيح"
-            else -> SettingsStore.passwordError(e.message ?: "")
-        }
+        // **مفيش تفريق بين «الإيميل مش مسجل» و«الباسورد غلط»** (مراجعة ١/١):
+        // الرسالة القديمة كانت بتقول «الإيميل ده مش مسجل»، وده بيخلي شاشة الدخول أداة
+        // تسأل: الإيميل ده له حساب في العيادة؟ الرسالة بقت واحدة للاتنين، والقرار
+        // نفسه في [com.drbadr.myclinic.core.AuthMessages] عشان يتقاس في تست.
+        AuthMessages.signIn(e.message ?: "")
     }
 }
 
@@ -304,11 +308,14 @@ private fun SignupDialog(onDismiss: () -> Unit, onDone: (String) -> Unit) {
         },
         confirmButton = {
             TextButton(enabled = !busy, onClick = {
+                // **نفس سياسة الباسورد الإجبارية** ([NewPasswordRules]): ٨ حروف +
+                // حروف وأرقام. كان هنا شرط ٦ حروف بس، فالباسورد اللي الدكتور ظبّطه
+                // على الشاشة الإجبارية كان بيتلف من حوار التسجيل (مراجعة ١/١).
+                val policy = NewPasswordRules.problem("", pass, confirm)
                 when {
                     name.isBlank() -> err = "اكتب اسمك"
                     mail.isBlank() -> err = "اكتب إيميلك"
-                    pass.length < 6 -> err = "كلمة السر قصيرة (6 حروف على الأقل)"
-                    pass != confirm -> err = "كلمة السر مش زي التأكيد"
+                    policy != null -> err = policy
                     !Cloud.isReady() -> err = "محتاج نت عشان تعمل حساب"
                     else -> {
                         busy = true
@@ -340,11 +347,11 @@ private suspend fun createAssistant(name: String, email: String, password: Strin
     } catch (e: Exception) {
         val raw = e.message ?: ""
         when {
+            // الإيميل المستعمل: الحساب اتعمل ومش حاجة سرية، والمستخدم محتاج يعرف.
             raw.contains("already in use", true) -> "الإيميل ده معمول له حساب بالفعل"
-            raw.contains("badly formatted", true) -> "الإيميل مش صحيح"
-            raw.contains("network", true) -> "مفيش نت — جرب تاني"
-            raw.contains("weak", true) -> "كلمة السر ضعيفة (6 حروف على الأقل)"
-            else -> raw.ifBlank { "مش قادر أعمل الحساب — جرّب تاني" }
+            // الباسورد الضعيف ليه جملته هو: «مش عارفين ندخل» غلط في حوار تسجيل.
+            raw.contains("weak", true) -> AuthMessages.WEAK
+            else -> AuthMessages.signIn(raw)
         }
     }
 }

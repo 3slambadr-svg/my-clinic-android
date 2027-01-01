@@ -1212,6 +1212,71 @@ def main():
           "Audit.put() calls InstantPoll.ping() after the document is written"
           if not audit_why else "; ".join(audit_why))
 
+    # S32 كل ملف SharedPreferences في التطبيق متصنّف: بيتنضّف مع الحساب ولا بتاع التليفون
+    #
+    # العيب اللي الفحص ده بيحرسه (مراجعة أمان ١/١): الخروج كان بيسيب توكن درايف وكاش
+    # هوية وأسماء مرضى ومبالغ على القرص، لأن التنضيف كان بيعرف ملفين تلاتة وكل ملف جديد
+    # كان بيتضاف من غير ما حد يسأل «ده بيتنضّف ولا لأ؟». القرار دلوقتي في
+    # `core/SessionWipe.kt` (ACCOUNT_PREFS)، والفحص بيمنع ملف جديد يعدّي من غير قرار:
+    # يا في قايمة الحساب، يا في قايمة «بتاع التليفون» بسبب مكتوب هنا.
+    DEVICE_PREFS = {
+        "clinic": "الثيم والقفل بعد كام دقيقة؛ إزاحة الشاشة وآخر مسار بيتشالوا منهم بس",
+        "clinic_live": "مفتاح خدمة التنبيهات على الجهاز",
+        "clinic_bio": "البصمة مسلّحة ولا لأ (بتتقفل مع الخروج في AppState.signOut)",
+        "clinic_secrets": "خزنة Keystore لتوكن درايف؛ التوكن بيتشال من SessionWipe/DriveAuth",
+        "clinic_account": "آخر uid فتح على الجهاز — علامة صغيرة بتخلّي «حساب تاني» يتعرف",
+        "clinic_settings": "قرار المزامنة لكل حساب بيفضل، والباقي بيتشال (forgetAccountPrefs)",
+        "outbox": "دفعات اتاخدت ومش وصلت السحابة — مسحها = فلوس ضاعت، ومشفّرة عند الراحة",
+    }
+    wipe_path = os.path.join(root, "app/src/main/java/com/drbadr/myclinic/core/SessionWipe.kt")
+    if not os.path.exists(wipe_path):
+        check("S32", "every_prefs_file_is_classified", "FAIL",
+              "core/SessionWipe.kt is gone, so nothing says which files hold account data")
+    else:
+        wipe_body = strip_comments(read(wipe_path))
+        block = wipe_body.split("ACCOUNT_PREFS", 1)[1] if "ACCOUNT_PREFS" in wipe_body else ""
+        account = set(re.findall(r'"([a-z0-9_\-]+)"', block.split(")", 1)[0]))
+        found = set()
+        for p in src:
+            body = strip_comments(read(p))
+            for m in re.finditer(r'getSharedPreferences\(\s*"([^"]+)"', body):
+                found.add(m.group(1))
+            for m in re.finditer(r'const val (?:PREFS|PREFS_CLOUD)\w*\s*=\s*"([^"]+)"', body):
+                found.add(m.group(1))
+        unclassified = sorted(found - account - set(DEVICE_PREFS))
+        stale = sorted(account - found)
+        why = []
+        if unclassified:
+            why.append("no decision for: %s" % ", ".join(unclassified))
+        if stale:
+            why.append("SessionWipe clears files that do not exist: %s" % ", ".join(stale))
+        check("S32", "every_prefs_file_is_classified", "PASS" if not why else "FAIL",
+              ("%d prefs file(s): %d cleared with the account, %d device-only with a stated reason"
+               % (len(found), len(account & found), len(set(DEVICE_PREFS) & found)))
+              if not why else "; ".join(why))
+
+    # S33 سجل الأحداث: مقروء على جهاز المدير بس، وكل سطر ليه صاحبه
+    #
+    # القواعد في السحابة (clinic-app/firestore.rules) بقت `read: if isAdmin(cid)`،
+    # والكتابة باسم صاحبها (`byUid == request.auth.uid`) وبلا تعديل ولا مسح. الفحص ده
+    # بيحرس نصف التطبيق من نفس القاعدة، عشان التطبيق مايبقاش بيعرض السجل على مساعد
+    # حتى لو القاعدة اتغيّرت يوم، ومايبقاش بيكتب سطر من غير صاحبه.
+    audit_why = []
+    if not os.path.exists(audit_path):
+        audit_why.append("core/Audit.kt is gone")
+    else:
+        body = strip_comments(read(audit_path))
+        if "if (who == null) return null" not in body:
+            audit_why.append("Audit.write() accepts a missing actor, so a row can have no owner")
+        if re.search(r'"byUid"\s+to\s+uid', body) is None:
+            audit_why.append("the audit document no longer carries byUid, so the rule cannot name the writer")
+        feed = body.split("object AuditFeed", 1)[1] if "object AuditFeed" in body else ""
+        if "NotifyGate.isManager(ctx)" not in feed:
+            audit_why.append("AuditFeed no longer asks whether this is the manager's device")
+    check("S33", "audit_is_owned_and_manager_only", "PASS" if not audit_why else "FAIL",
+          "every audit row names its writer, and the feed only runs on the manager's device"
+          if not audit_why else "; ".join(audit_why))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red

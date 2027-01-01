@@ -72,6 +72,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.BioArm
+import com.drbadr.myclinic.core.SessionWipe
 import com.drbadr.myclinic.core.ClinicDoc
 import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.can
@@ -985,6 +986,8 @@ class AppState(
             // صلاحية الفلوس من الهوية، مش من تسجيل الإشعارات: تذكيرات ٩ بالليل
             // (مديونيات وتقارير) بتقراها، وكانت مربوطة بنجاح توكن FCM.
             appContext?.let { DeviceRegistry.rememberAccounts(it, ready.can("accounts")) }
+            // حساب تاني على نفس الجهاز: تنضيف اللي قبله وكاش العيادة قبل ما يبدأ.
+            beginAccount(ready.uid)
             session.signIn(ready.uid)
             bindScrollOwner()
             if (repo !is FirestoreRepo) {
@@ -1046,6 +1049,28 @@ class AppState(
                 }
             }
         }
+    }
+
+    /**
+     * **حساب مختلف على نفس الجهاز: تنضيف اللي قبله قبل ما يبدأ.**
+     *
+     * بينضّف بيانات الحساب ([SessionWipe.wipeAccount]) و**كاش العيادة**. الكاش تحديداً
+     * مهم هنا: قراية Firestore من الكاش المحلي مابتعدّيش على قواعد السحابة، فمن غير
+     * المسح كان حساب تاني يقدر يقرا مرضى ودفعات حساب قبله وهو أوفلاين.
+     *
+     * `suspend` عن قصد: `Cloud.wipeLocalCache` بيعمل `terminate` قبل `clearPersistence`،
+     * ولازم يخلص قبل ما المستودع الجديد يبدأ يقرا.
+     *
+     * بترجع `true` لو نضّفت (يعني الحساب اتغيّر).
+     */
+    suspend fun beginAccount(uid: String): Boolean {
+        val c = appContext ?: return false
+        if (!SessionWipe.onSessionStart(c, uid)) return false
+        diag.record(Guards.IDENTITY, "حساب تاني دخل على الجهاز", "اتمسح كاش الحساب اللي قبله")
+        runCatching { com.drbadr.myclinic.core.Cloud.wipeLocalCache() }
+        (repo as? FirestoreRepo)?.reset()
+        repo = DemoRepo(canBrowsePatients = true)
+        return true
     }
 
     /** بعد دخول ناجح: الجلسة، والمستودع الحقيقي، والقراءات اللي الشاشة الأولى محتاجاها. */
@@ -1226,10 +1251,16 @@ class AppState(
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء التذكيرات فشل", it.message.orEmpty()) }
             runCatching { com.drbadr.myclinic.core.RolloverSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء الترحيل فشل", it.message.orEmpty()) }
-            // **كاش السحابة بيتشال مع الخروج** (جرد الخصوصية ١/١ ٥:٠٥ ص): من غيره
-            // بيانات العيادة تفضل على الجهاز بعد ما الدكتور يخرج. بيتنادى في الـscope
-            // لأن المسح suspend، والخروج نفسه مابيتعلّقش عليه.
-            appScope.launch { runCatching { com.drbadr.myclinic.core.Cloud.wipeLocalCache() } }
+            // **تنضيف اللي بيسرّب من الجهاز** (مراجعة أمان ١/١): توكن درايف، كاش الهوية،
+            // ونصوص فيها أسماء مرضى ومبالغ (`clinic_payment_conflicts`،
+            // `clinic_reminder_fallback`، `clinic_alerts`). التفاصيل في [SessionWipe].
+            //
+            // **وكاش العيادة (Firestore) مابيتلمسش هنا بالقصد:** الدكتور بيخرج ويدخل
+            // بنفس الحساب وبيكمّل شغل من غير نت، والكاش بيتنضّف لما **حساب تاني** يدخل
+            // (`SessionWipe.onSessionStart`)، أو لما هو يدوس «امسح البيانات من الجهاز ده».
+            // قبل كده كان بيتنضّف مع كل خروج (جرد الخصوصية ١/١) — القرار اتغيّر ١/١
+            // ١٦:٣٥: بيانات العيادة تفضل ما دام نفس الحساب هو اللي بيرجع.
+            runCatching { SessionWipe.wipeAccount(c) }
             runCatching { BackupSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء النسخ الاحتياطي فشل", it.message.orEmpty()) }
         }
@@ -2121,6 +2152,7 @@ fun LoginScreen(state: AppState) {
                         } else {
                             val id = IdentityReader.load(user.uid, user.email ?: email.trim())
                             if (shouldStartSession(id)) {
+                                state.beginAccount(user.uid)
                                 state.onSignedIn(id)
                                 null
                             } else {
@@ -2129,13 +2161,11 @@ fun LoginScreen(state: AppState) {
                             }
                         }
                     } catch (e: Exception) {
-                        when (e) {
-                            // الباسورد الغلط والنت المقطوع جملتين مختلفين، لأن الفعل مختلف.
-                            is FirebaseAuthInvalidCredentialsException -> "الباسورد غلط — جرّب تاني"
-                            is FirebaseAuthInvalidUserException -> "مفيش حساب بالإيميل ده"
-                            is FirebaseNetworkException -> "مفيش نت — جرّب تاني"
-                            else -> "مش عارفين ندخل: " + (e.message ?: "سبب غير معروف")
-                        }
+                        // الشاشة دي مهجورة، لكن النسخة القديمة من الرسائل كانت لسه بتقول
+                        // «مفيش حساب بالإيميل ده» — نفس التسريب اللي اتصلّح في
+                        // `ui/auth/SignInScreen`. نسخة واحدة للرسائل، ومفيش فرع بيعلن
+                        // وجود حساب (مراجعة ١/١).
+                        com.drbadr.myclinic.core.AuthMessages.signIn(e.message ?: "")
                     }
                     error = failure
                     busy = false

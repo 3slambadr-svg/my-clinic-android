@@ -389,9 +389,10 @@ internal fun PasswordCard(
         note?.let { CardHint(it) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PrimaryBtn(if (busy) "بيغيّر…" else "تغيير كلمة السر", enabled = !busy) {
+                // **نفس سياسة الشاشة الإجبارية** — كانت هنا ٦ حروف بس (مراجعة ١/١).
+                val problem = SettingsStore.changeProblem(current, next, confirm)
                 when {
-                    next.length < 6 -> note = "كلمة السر قصيرة (6 حروف على الأقل)"
-                    next != confirm -> note = "الجديدة مش زي التأكيد"
+                    problem != null -> note = problem
                     else -> {
                         busy = true
                         scope.launch {
@@ -527,7 +528,11 @@ internal fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (Strin
     var note by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(reload, Cloud.isReady()) {
-        SettingsStore.loadMembers { list, err ->
+        // الكارت ده للمدير بس (`if (isAdmin)` عند الرسم)، والقايمة نفسها محمية كمان
+        // في `loadMembers` — أي باب جديد يفتح الاستعلام من غير ما يسأل بياخد رفض مفهوم
+        // بدل PERMISSION_DENIED من السحابة.
+        val admin = (state.identity as? IdentityState.Ready)?.role == Role.ADMIN
+        SettingsStore.loadMembers(admin) { list, err ->
             members = list
             error = err
         }

@@ -152,13 +152,57 @@ object SettingsStore {
         state.bumpRevision()
     }
 
+    /**
+     * تنضيف إعدادات الحساب من ملف `clinic_settings` — **من غير قرارات المزامنة**.
+     *
+     * بيتنادى من [SessionWipe] عند الخروج وعند دخول حساب تاني. اسم العيادة والتليفون
+     * والمواعيد بتاعة الحساب اللي كان داخل، وقرار «المزامنة شغالة/واقفة» بتاع الجهاز
+     * وصاحبه (نفس السبب اللي مكتوب في [clearLocal]).
+     */
+    fun forgetAccountPrefs(ctx: Context) {
+        val p = prefs(ctx)
+        val keep = p.all.filterKeys { it.startsWith(K_SYNC) }
+        p.edit().clear().apply()
+        if (keep.isEmpty()) return
+        val e = p.edit()
+        for ((key, value) in keep) {
+            when (value) {
+                is Boolean -> e.putBoolean(key, value)
+                is String -> e.putString(key, value)
+                is Int -> e.putInt(key, value)
+                is Long -> e.putLong(key, value)
+                is Float -> e.putFloat(key, value)
+                else -> Unit
+            }
+        }
+        e.apply()
+    }
+
     // ------------------------------------------------------------------ قراءة المستخدمين
+
+    /**
+     * قايمة الأعضاء للمدير بس — والرفض بيتقال قبل أي قراءة.
+     *
+     * السبب (١/١): قاعدة `users` بقت «أدمن أو صاحب المستند»، وقواعد Firestore مش فلاتر.
+     * يعني قراءة المجموعة كلها من حساب مساعد مش بترجع له مستنداته — بترجع
+     * PERMISSION_DENIED للاستعلام كله، والشاشة كانت هتقول «القراءة فشلت» بدل ما تقول
+     * الحقيقة: القايمة دي للمدير. الكارت أصلاً مابيترسمش لغير المدير
+     * (`SettingsPage.kt`)، والحاجز ده بيمنع أي باب جديد يفتح الاستعلام من غير ما يسأل.
+     *
+     * `null` = مسموح. الدالة نقية عشان تتقاس من غير Firebase.
+     */
+    fun membersRefusal(isAdmin: Boolean): String? =
+        if (isAdmin) null else "قايمة المستخدمين والصلاحيات للمدير بس"
 
     /**
      * كل الأعضاء من `clinics/main2/users`. `null` + سبب = القراءة فشلت، والشاشة بتقول
      * السبب — ممنوع تعرض «مفيش مستخدمين» لما اللي حصل إن القراءة فشلت.
      */
-    fun loadMembers(onDone: (List<Member>?, String?) -> Unit) {
+    fun loadMembers(isAdmin: Boolean, onDone: (List<Member>?, String?) -> Unit) {
+        membersRefusal(isAdmin)?.let { why ->
+            onDone(null, why)
+            return
+        }
         if (!Cloud.isReady()) {
             onDone(null, "السحابة مش مربوطة في النسخة دي")
             return
@@ -346,8 +390,20 @@ object SettingsStore {
         data class Failed(val message: String) : PasswordResult
     }
 
+    /**
+     * شرط الباسورد الجديد — **سياسة واحدة** ([NewPasswordRules]) للشاشة الإجبارية
+     * وللتغيير من الإعدادات. قبل كده الإعدادات كانت بتقبل ٦ حروف بس، والتسجيل كمان،
+     * فاللي الدكتور ظبّطه على الشاشة الإجبارية كان بيتلف من باب تاني (مراجعة ١/١).
+     *
+     * `null` = سليم. الدالة نقية عشان تتقاس من غير Firebase.
+     */
+    fun changeProblem(current: String, next: String, confirm: String = next): String? =
+        NewPasswordRules.problem(current, next, confirm)
+
     /** تغيير كلمة السر: تأكيد بالباسورد الحالي الأول، وبعدها التغيير. */
     suspend fun changePassword(current: String, next: String): PasswordResult {
+        // السياسة قبل أي نداء شبكة: الباسورد الضعيف مابيوصلش لفايربيز أصلاً.
+        changeProblem(current, next, next)?.let { return PasswordResult.Failed(it) }
         val auth = try { Cloud.auth() } catch (e: Exception) {
             return PasswordResult.Failed("السحابة مش مربوطة في النسخة دي")
         }
@@ -364,6 +420,13 @@ object SettingsStore {
         }
     }
 
+    /**
+     * لينك الاسترجاع.
+     *
+     * **الإيميل غير المسجل مش خطأ:** فايربيز بترفضه بـ`user-not-found`، والرد عليه
+     * بخطأ معناه إن الشاشة بقت أداة تقول مين له حساب في العيادة. الشاشة أصلاً بتوعد
+     * بـ«لو الإيميل مسجل، اللينك هيوصلك»، فالمسجل وغير المسجل بياخدوا نفس الرد.
+     */
     suspend fun sendResetLink(email: String): PasswordResult {
         val auth = try { Cloud.auth() } catch (e: Exception) {
             return PasswordResult.Failed("السحابة مش مربوطة في النسخة دي")
@@ -373,23 +436,20 @@ object SettingsStore {
             auth.sendPasswordResetEmail(email.trim()).await()
             PasswordResult.Ok
         } catch (e: Exception) {
-            PasswordResult.Failed(passwordError(e.message ?: ""))
+            val raw = e.message ?: ""
+            // `null` = اتعامل كإنه اتبعت (نفس الرد للمسجل وغير المسجل).
+            AuthMessages.resetLink(raw)?.let { return PasswordResult.Failed(it) }
+            PasswordResult.Ok
         }
     }
 
-    /** كود Firebase → جملة عربية واحدة مفهومة، زي `authErrorMsg` في القديم. */
-    fun passwordError(raw: String): String = when {
-        raw.contains("wrong-password", true) || raw.contains("INVALID_LOGIN_CREDENTIALS", true) ->
-            "كلمة السر غلط"
-        raw.contains("user-not-found", true) -> "الإيميل ده مش مسجل"
-        raw.contains("invalid-email", true) -> "الإيميل مش صحيح"
-        raw.contains("weak-password", true) -> "كلمة السر ضعيفة (6 حروف على الأقل)"
-        raw.contains("network-request-failed", true) || raw.contains("network", true) -> "مفيش نت — جرب تاني"
-        raw.contains("too-many-requests", true) -> "محاولات كتير — استنى شوية"
-        raw.contains("requires-recent-login", true) ->
-            "محتاج تأكيد حديث — اقفل التطبيق وافتحه، وادخل بالباسورد، وبعدها غيّرها"
-        else -> if (raw.isBlank()) "حصل خطأ في تسجيل الدخول" else raw
-    }
+    /**
+     * كود Firebase → جملة عربية واحدة مفهومة.
+     *
+     * الرسائل نفسها بقت في [AuthMessages]: نسخة واحدة للدخول والتغيير والاسترجاع،
+     * ومفيش فرع بيرجّع «الإيميل ده مش مسجل» (ده كان تسريب وجود الحساب).
+     */
+    fun passwordError(raw: String): String = AuthMessages.change(raw)
 
     // ------------------------------------------------------------------ المحرّك
 

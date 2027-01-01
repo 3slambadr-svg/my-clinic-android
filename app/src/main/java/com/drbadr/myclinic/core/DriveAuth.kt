@@ -129,7 +129,16 @@ class DriveAuth(private val ctx: Context) : TokenSource {
             return State.NOT_CONNECTED
         }
 
+        /**
+         * فصل درايف: **التوكن نفسه كمان**.
+         *
+         * كان بيمسح `drive-connection` بس، والتوكن بقى متخزن مشفّر في [SecretVault]
+         * (جرد ١/١) — يعني بعد «فصل درايف» `rawToken` كانت لسه بترجّعه، و`connected()`
+         * تفضل true، والزرار مايفصلش حاجة. وده كمان اللي كان بيخلّي مفتاح درايف يفضل
+         * على الجهاز بعد الخروج (مراجعة ١/١).
+         */
         fun disconnect(c: Context) {
+            SecretVault.remove(c, K_TOKEN)
             prefs(c).edit().clear().apply()
         }
 
