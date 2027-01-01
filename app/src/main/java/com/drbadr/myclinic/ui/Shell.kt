@@ -447,7 +447,17 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
         // اللمس: أي ضغطة تحته وهي الخانة مفتوحة = «ضغط بره» في SPEC 4.4.2.
         Modifier.onGloballyPositioned { state.headerBottomPx = it.boundsInRoot().bottom }
     ) {
-        Surface(color = p.surface.copy(alpha = p.surface.alpha * 0.58f), shadowElevation = 0.dp) {
+        // **خلفية الهيدر من الثيم، وشريط الحالة بياخد نفس اللون.**
+        //
+        // الدكتور ١/١ (بصورة من تليفونه): «الشريط اللي في البطارية والساعة فوق أسود عن
+        // التطبيق. لازم يتحسب كأنه جزء من التطبيق». السبب إن `SystemBarIcons` كانت
+        // **مفيش حد بينادي عليها**، فالنافذة فضلت بلونها الافتراضي (أسود).
+        // النموذج: `--bar-bg` بشفافية ٠٫٩٢–٠٫٩٦ (ذهبي `rgba(246,241,231,.94)`،
+        // جريء `#ffffff`)، مش ٠٫٥٨. الافتراضي (`barBg = null`) زي ما هو بالحرف.
+        val headerBg = (if (dark) (LocalSkin.current.barBgDark ?: LocalSkin.current.barBg)
+        else LocalSkin.current.barBg) ?: p.surface.copy(alpha = p.surface.alpha * 0.58f)
+        com.drbadr.myclinic.ui.SystemBarIcons(dark = dark, background = headerBg)
+        Surface(color = headerBg, shadowElevation = 0.dp) {
             Row(
                 // أندرويد 15 (targetSdk 35) بيمدد السطح تحت شريط الحالة: من غير
                 // الحجز ده زرار القائمة بيتغطى بشريط النظام والضغطة بتروحله.
