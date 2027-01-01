@@ -95,6 +95,21 @@ jobs:
           echo "frames on the runner: $(find /tmp/shots -type f 2>/dev/null | wc -l)"
           find /tmp/shots -type f 2>/dev/null | sed -n '1,40p'
 
+      # الإطارات على الفرع نفسه، عشان تتشاف من غير ما حد ينزّل أرتيفاكت.
+      - name: Publish the frames on the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          DEST="runs/shots-${GITHUB_RUN_ID}"
+          mkdir -p "$DEST"
+          cp -r /tmp/shots/. "$DEST"/ || true
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -f "$DEST"
+          if git diff --cached --quiet; then echo "no frames to publish"; exit 0; fi
+          git commit -q -m "ci: shots frames for ${GITHUB_SHA}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
