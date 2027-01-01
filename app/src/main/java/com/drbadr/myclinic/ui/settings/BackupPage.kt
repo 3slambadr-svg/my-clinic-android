@@ -254,6 +254,10 @@ fun BackupCard(state: AppState) {
                         ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
                     )
                     val res = withContext(Dispatchers.IO) {
+                        // **تجديد قبل الرفع اليدوي كمان.** التوكن بيعيش ساعة، والزرار
+                        // ده بيتداس بعد ما التطبيق يفضل مفتوح ساعات — كان بيرفض
+                        // «النسخة ماحصلتش» من غير ما يحاول يجيب توكن.
+                        DriveAuth.ensure(ctx)
                         DriveBackup(DriveAuth(ctx), ctx).backupNow(json, "clinic-backup-$stamp.json")
                     }
                     busy = false

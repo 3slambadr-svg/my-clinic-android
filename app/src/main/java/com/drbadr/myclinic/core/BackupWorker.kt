@@ -85,36 +85,33 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         }
 
         val tokens = DriveAuth(applicationContext)
-        if (tokens.accessToken() == null) {
-            // الموافقة موجودة بس التوكن (ساعة) انتهى: جوجل بتدّي توكن جديد
-            // لنفس الموافقة من غير شاشة، فبنجدّد بهدوء قبل ما نستسلم.
-            if (DriveAuth.granted(applicationContext)) {
-                runCatching { DriveAuth.renew(applicationContext) }
+        // **توكن صالح، وإلا تجديد هادي، وإلا السبب الحقيقي.**
+        // `ensure` بتسأل جوجل لو اللي متخزن منتهي — قبل كده `renew` كانت بترجّع
+        // «تم» على توكن منتهي من غير ما تطلب حاجة، فالباكب كان بيقول «درايف مش
+        // متوصل» كل ١٢ ساعة والنسخة مابتتعملش خالص.
+        if (DriveAuth.ensure(applicationContext) == null) {
+            // مفيش ربط، أو التجديد محتاج شاشة، أو جوجل رافضة إعداد التطبيق.
+            // مفيش رفع ومفيش ادعاء — وبرضه مفيش retry: مفيش حاجة هتتغير
+            // غير لما حد يفتح التطبيق، والـretry كان بيملا السجل بنفس السطر.
+            val why = when (DriveAuth.state(applicationContext)) {
+                DriveAuth.State.EXPIRED -> "صلاحية درايف انتهت — بتتجدد لما التطبيق يتفتح"
+                DriveAuth.State.BLOCKED -> "درايف مش متاح في النسخة دي — إعداد جوجل ناقص"
+                else -> "درايف مش متوصل"
             }
-            if (tokens.accessToken() == null) {
-                // مفيش ربط، أو التجديد محتاج شاشة، أو جوجل رافضة إعداد التطبيق.
-                // مفيش رفع ومفيش ادعاء — وبرضه مفيش retry: مفيش حاجة هتتغير
-                // غير لما حد يفتح التطبيق، والـretry كان بيملا السجل بنفس السطر.
-                val why = when (DriveAuth.state(applicationContext)) {
-                    DriveAuth.State.EXPIRED -> "صلاحية درايف انتهت — بتتجدد لما التطبيق يتفتح"
-                    DriveAuth.State.BLOCKED -> "درايف مش متاح في النسخة دي — إعداد جوجل ناقص"
-                    else -> "درايف مش متوصل"
-                }
-                diag.record("BACKUP", why, "مفيش نسخة احتياطية — النسخ التلقائي بيستنى الربط")
-                NotifyGate.once(
-                    applicationContext, DriveAuth.KEY_DRIVE, DriveAuth.DRIVE_GAP_MS,
-                    "النسخة الاحتياطية مش بتترفع",
-                    why,
-                    "settings"
-                )
-                return Result.success()
-            }
+            diag.record("BACKUP", why, "مفيش نسخة احتياطية — النسخ التلقائي بيستنى الربط")
+            NotifyGate.once(
+                applicationContext, DriveAuth.KEY_DRIVE, DriveAuth.DRIVE_GAP_MS,
+                "النسخة الاحتياطية مش بتترفع",
+                why,
+                "settings"
+            )
+            return Result.success()
         }
 
         val now = ZonedDateTime.now(ZoneId.of("Africa/Cairo"))
         val stamp = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm"))
         val json = BackupPayload.build(repo, now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
-        return when (val r = DriveBackup(tokens, applicationContext).backupNow(json, "clinic-backup-$stamp.json")) {
+        return when (val r = upload(tokens, json, "clinic-backup-$stamp.json")) {
             is DriveBackup.Result.Ok<BackupFile> -> {
                 // **ممنوع اسم الملف في السطر ده.** الاسم فيه الساعة 24
                 // («clinic-backup-2026-12-29-1842.json») وده سطر بيتعرض للدكتور في
@@ -143,6 +140,31 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 )
                 Result.retry()
             }
+        }
+    }
+    /**
+     * يرفع النسخة، ولو جوجل رفضت التوكن (401) بيجيب توكن جديد ويحاول **مرة واحدة**.
+     *
+     * ليه: التوكن ممكن يكون مرفوض قبل الـ٥٥ دقيقة — جوجل بتلغيه لو الباسورد اتغيّر
+     * أو الموافقة اتسحبت من جهاز تاني. قبل كده ده كان بيطلع «الرفع فشل» ومحاولة
+     * تانية بنفس التوكن المرفوض، يعني فشل مستمر لحد ضغطة يد الدكتور.
+     * السياسة نفسها (`مرة واحدة، وبتوكن جديد`) في [DriveTokenLife].
+     */
+    private suspend fun upload(
+        tokens: DriveAuth,
+        json: String,
+        name: String
+    ): DriveBackup.Result<BackupFile> {
+        var tries = 0
+        while (true) {
+            val r = DriveBackup(tokens, applicationContext).backupNow(json, name)
+            if (r !is DriveBackup.Result.Err || !DriveTokenLife.retryAfterAuthFailure(r.authFailed, tries)) {
+                return r
+            }
+            tries++
+            // التوكن نفسه هو المرفوض: نشيله ونجيب واحد جديد، والموافقة بتفضل.
+            DriveAuth.invalidate(applicationContext)
+            if (!DriveAuth.renew(applicationContext)) return r
         }
     }
 }

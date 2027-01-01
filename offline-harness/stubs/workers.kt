@@ -55,6 +55,13 @@ class DriveAuth(val ctx: Context) {
         fun granted(ctx: Context): Boolean = false
         fun state(ctx: Context): State = State.NOT_CONNECTED
         suspend fun renew(ctx: Context): Boolean = false
+        // الباكب (ملف حقيقي) بيمسح التوكن المرفوض ويجيب واحد جديد — البديل لازم
+        // يشيل نفس الاسمين وإلا الهارنس مايكومپايلش.
+        fun invalidate(ctx: Context) {}
+        // نفس سلوك `accessToken()` في البديل ("token"): الهارنس بيقيس إن الباكب
+        // **وصل** للرفع لما الحساب مدير (`backupworker.admin.uploads`)، فتجديد
+        // وهمي بيرجّع توكن هو اللي بيحافظ على المعنى ده.
+        suspend fun ensure(ctx: Context): String? = "token"
     }
 }
 
@@ -70,7 +77,9 @@ class BackupFile(val id: String, val name: String, val modifiedTime: String, val
 class DriveBackup(private val auth: DriveAuth, private val ctx: Context? = null) {
     sealed interface Result<out T> {
         data class Ok<T>(val value: T) : Result<T>
-        data class Err(val cause: String) : Result<Nothing>
+        // نفس شكل `core/Drive.kt` بالحرف: `authFailed` معناه «التوكن مرفوض» وبيقود
+        // محاولة واحدة بتوكن جديد في الباكب.
+        data class Err(val cause: String, val authFailed: Boolean = false) : Result<Nothing>
     }
     fun backupNow(json: String, name: String): Result<BackupFile> {
         Probe.uploads++

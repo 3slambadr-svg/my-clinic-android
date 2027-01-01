@@ -44,7 +44,11 @@ class DriveBackup(
 
     sealed interface Result<out T> {
         data class Ok<T>(val value: T) : Result<T>
-        data class Err(val cause: String) : Result<Nothing>
+        /**
+         * [authFailed] = جوجل رفضت **التوكن** (401)، مش الملف ومش الشبكة. اللي
+         * بينادي عليه بيجيب توكن جديد ويعيد مرة واحدة ([DriveTokenLife]).
+         */
+        data class Err(val cause: String, val authFailed: Boolean = false) : Result<Nothing>
     }
 
     private fun token(): String? = tokens.accessToken()
@@ -57,6 +61,16 @@ class DriveBackup(
         c.readTimeout = 30000
         return c
     }
+
+    /**
+     * جوجل رفضت التوكن نفسه (401) — مش الملف ومش الشبكة.
+     *
+     * الفرق مهم: 401 معناه «هات توكن جديد» (ونجدد مرة واحدة)، وأي فشل تاني معناه
+     * «الفولدر المثبّت مش موثوق» (فنشيل التثبيت). الخلط بينهم كان بيخلي فشل توكن
+     * يشيل تثبيت الفولدر كمان.
+     */
+    private fun rejected(c: HttpURLConnection): Boolean =
+        runCatching { c.responseCode }.getOrDefault(0) == 401
 
     private fun pinPrefs() = ctx?.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
 
@@ -80,8 +94,10 @@ class DriveBackup(
         // هي **أقدم** فولدر — يعني تثبيت فولدر قديم ودفن كل النسخ الجديدة فيه.
         // ومفيش ترتيب بيقول أي فولدر فيه بياناته: الفولدرين ممكن يكونوا اتعملوا في يومين
         // والبيانات في واحد منهم. فبنسأل: مين فيه أحدث ملف؟
+        // `c` بره الـtry بالقصد: الـcatch محتاج `responseCode` عشان يفرّق بين
+        // توكن مرفوض (401) وفشل تاني.
+        val c = conn("$API/files?q=$q&fields=files(id,name)&spaces=drive", "GET")
         val folders = try {
-            val c = conn("$API/files?q=$q&fields=files(id,name)&spaces=drive", "GET")
             try {
                 val body = c.inputStream.bufferedReader().use { it.readText() }
                 val files = JSONObject(body).optJSONArray("files") ?: JSONArray()
@@ -90,7 +106,10 @@ class DriveBackup(
                 c.disconnect()
             }
         } catch (e: Exception) {
-            return Result.Err("مقدرتش أوصل لـ Drive: ${e.message ?: e.javaClass.simpleName}")
+            return Result.Err(
+                "مقدرتش أوصل لـ Drive: ${e.message ?: e.javaClass.simpleName}",
+                authFailed = rejected(c)
+            )
         }
         if (folders.isEmpty()) return createFolder()
         if (folders.size == 1) {
@@ -182,10 +201,15 @@ class DriveBackup(
             prune()
             Result.Ok(file)
         } catch (e: Exception) {
-            // الفولدر المثبّت ممكن يكون اتمسح من Drive. الرفع فشل = التثبيت مش موثوق،
-            // فبيتشال عشان المرة الجاية يحل من الأول ويثبّت فولدر موجود فعلاً.
-            unpinFolder()
-            Result.Err("الرفع فشل: ${e.message ?: e.javaClass.simpleName}")
+            // **التوكن المرفوض مش فولدر بايظ.** 401 معناه «هات توكن جديد»، ومسح
+            // تثبيت الفولدر عليها كان بيخلّي كل مرة تفتح من الأول.
+            val auth = rejected(c)
+            if (!auth) {
+                // الفولدر المثبّت ممكن يكون اتمسح من Drive. الرفع فشل = التثبيت مش موثوق،
+                // فبيتشال عشان المرة الجاية يحل من الأول ويثبّت فولدر موجود فعلاً.
+                unpinFolder()
+            }
+            Result.Err("الرفع فشل: ${e.message ?: e.javaClass.simpleName}", authFailed = auth)
         } finally {
             c.disconnect()
         }
@@ -212,7 +236,10 @@ class DriveBackup(
             }
             Result.Ok(list)
         } catch (e: Exception) {
-            Result.Err("مقدرتش أقرا قايمة النسخ: ${e.message ?: e.javaClass.simpleName}")
+            Result.Err(
+                "مقدرتش أقرا قايمة النسخ: ${e.message ?: e.javaClass.simpleName}",
+                authFailed = rejected(c)
+            )
         } finally {
             c.disconnect()
         }
@@ -226,7 +253,10 @@ class DriveBackup(
         return try {
             Result.Ok(c.inputStream.bufferedReader().use { it.readText() })
         } catch (e: Exception) {
-            Result.Err("تنزيل النسخة فشل: ${e.message ?: e.javaClass.simpleName}")
+            Result.Err(
+                "تنزيل النسخة فشل: ${e.message ?: e.javaClass.simpleName}",
+                authFailed = rejected(c)
+            )
         } finally {
             c.disconnect()
         }

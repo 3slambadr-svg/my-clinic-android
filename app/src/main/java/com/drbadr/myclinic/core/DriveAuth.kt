@@ -159,6 +159,28 @@ class DriveAuth(private val ctx: Context) : TokenSource {
                 .apply()
         }
 
+        /**
+         * التوكن اترفض من جوجل (401) وهو لسه في وقته: بنشيل التوكن ونسيب الموافقة.
+         *
+         * **مش بنمسح `granted`** — ده مش خروج ولا فصل درايف، ده توكن بايظ. التجديد
+         * الجاي بيجيب واحد جديد بهدوء، والدكتور مايشوفش «اربط درايف» تاني.
+         */
+        fun invalidate(c: Context) {
+            SecretVault.remove(c, K_TOKEN)
+            prefs(c).edit().remove(K_TOKEN).remove(K_EXPIRES).apply()
+        }
+
+        /**
+         * توكن صالح دلوقتي، أو واحد جديد بعد تجديد هادي — أو `null` لو محتاج ضغطته.
+         *
+         * ده اللي بيتنادى قبل أي رفع: الفرق بينه وبين [rawToken] إنه مابيرضاش
+         * بتوكن منتهي، والفرق بينه وبين [renew] إنه بيرجّع التوكن نفسه مش «نجح/فشل».
+         */
+        suspend fun ensure(c: Context): String? {
+            tokenOf(c)?.let { return it }
+            return if (renew(c)) tokenOf(c) else null
+        }
+
         private fun tokenOf(c: Context): String? {
             val p = prefs(c)
             val tok = rawToken(c) ?: return null
@@ -208,7 +230,13 @@ class DriveAuth(private val ctx: Context) : TokenSource {
          */
         suspend fun renew(c: Context): Boolean = withContext(Dispatchers.IO) {
             if (!granted(c)) return@withContext false
-            if (rawToken(c) != null) return@withContext true
+            // **«فيه توكن متخزن» مش معناها «فيه توكن»** (١/١، عطل «درايف بيفصل كل شوية»).
+            // التوكن بيعيش ٥٥ دقيقة ويفضل متخزن بعدها، والشرط القديم كان
+            // `rawToken(c) != null` — يعني التجديد الصامت كان بيرجّع true من غير ما
+            // يطلب حاجة من جوجل. النتيجة: بعد أول ساعة `accessToken()` بترجع null
+            // للأبد، والباكب يقول «درايف مش متوصل»، والدكتور يدوس «إعادة ربط» كل شوية.
+            // القرار في [DriveTokenLife] عشان الاختبار يقيسه من غير جهاز.
+            if (!DriveTokenLife.needsFreshToken(tokenOf(c) != null)) return@withContext true
             // خدمات جوجل بلاي متقفلة أو محتاجة تحديث: التجديد الصامت هيفشل بكود 8
             // ويقول «خطأ مؤقت» — والسبب الحقيقي مش مؤقت. بنقوله صح من الأول.
             val ps = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(c)
@@ -218,7 +246,17 @@ class DriveAuth(private val ctx: Context) : TokenSource {
             }
             try {
                 val r = Identity.getAuthorizationClient(c).authorize(request0()).await()
-                if (r.hasResolution()) return@withContext false
+                if (r.hasResolution()) {
+                    // الموافقة موجودة، بس جوجل عايزة شاشة (أكتر من حساب على الموبايل مثلاً).
+                    // مابنفتحهاش من ورا ظهره — بس **بنقول السبب** بدل ما يفضل صامت
+                    // والباكب يقول «درايف مش متوصل» من غير ما حد يعرف ليه.
+                    recordError(
+                        c,
+                        null,
+                        "جوجل عايزة تتأكد من الحساب — افتح الإعدادات ← النسخ الاحتياطي واضغط «إعادة ربط درايف»"
+                    )
+                    return@withContext false
+                }
                 val tok = r.accessToken ?: return@withContext false
                 save(c, tok, System.currentTimeMillis() + TOKEN_LIFE_MS)
                 true

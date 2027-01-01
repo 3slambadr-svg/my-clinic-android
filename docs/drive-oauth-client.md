@@ -51,3 +51,29 @@ If Drive still refuses after the console step, the app says why on the card inst
 looking broken: `DriveAuth` records the Google status code and `DriveFailure` turns it
 into one sentence — code 10 is exactly "this build is not registered with Google", and
 the local export/import keeps working while Drive does not.
+
+## Why the link dropped every hour (found and fixed 1/1, 2027)
+
+The doctor's report: «درايف كل شوية يفصل في النسخه الجديده». It was not Google.
+
+`Identity.getAuthorizationClient().authorize()` hands back an **access token**, not a
+refresh token, and Google keeps the grant: calling `authorize()` again returns a fresh
+token with no screen. `DriveAuth` stores that token for 55 minutes
+(`TOKEN_LIFE_MS`) and refreshes it silently in `renew()`.
+
+`renew()` decided whether to ask Google with `if (rawToken(c) != null) return true` —
+and `rawToken()` returns whatever is in `SecretVault`, **expired or not**. So from
+minute 56 onward every call to `renew()` returned "done" without contacting Google,
+`accessToken()` kept returning `null` (it does check the expiry), and:
+
+* the 12-hour `BackupWorker` recorded «درايف مش متوصل» and skipped the upload,
+* the settings card said «صلاحية Drive انتهت — اضغط لإعادة الربط»,
+* the only way back was the doctor pressing the button, once an hour.
+
+The fix: the guard asks for a **valid** token (`DriveTokenLife.needsFreshToken`), the
+worker refreshes through `DriveAuth.ensure()` before it uploads, a 401 from Drive
+invalidates the token and retries once with a new one, and the app refreshes on session
+start instead of only when the Backup settings screen is opened.
+
+No console step is needed for this: the client, the scope and the consent are unchanged,
+and a build that carries the same signing key keeps the stored grant.
