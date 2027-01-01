@@ -130,10 +130,18 @@ fun PaymentsScreen(state: AppState) {
             .sortedByDescending { (_, pay) -> pay.at }
     }
 
+    // **حالة الكتابة لكل السطور بنداء واحد** (٢/١). كانت `writeStateOf` بتتنادى مرة لكل
+    // صف **جوه الرسم**، وكل نداء بيفك تشفير الطابور مرتين (`pendingIds` + `pendingDeletes`):
+    // ١٢٠ دفعة = ~٢٤٠ قراية و~٤٨٠ فك تشفير Keystore على الـmain thread وانت بتفتح
+    // الشاشة، وبتتكرر مع كل رسمة. الخريطة بتتحسب مرة واحدة لكل تغيير، والصفوف بتقرا منها.
+    val writeStates = remember(state.revision, refresh, checks) {
+        writeStatesOf(state.repo, "payments", rows.map { it.second.id })
+    }
+
     // الكتابة اللي لسه في الطابور بتتراجع كام مرة محدودة بعد الحفظ، وبعدها الشاشة بتسيب
     // الحالة زي ما هي لحد «تحديث». ده مش poll في الخلفية: بيقف لوحده بعد 6 مرات.
     LaunchedEffect(refresh, checks) {
-        val pending = rows.count { (_, pay) -> writeStateOf(state.repo, "payments", pay.id) != WriteState.ACKED }
+        val pending = rows.count { (_, pay) -> writeStates[pay.id] != WriteState.ACKED }
         if (pending > 0 && checks < 6) {
             delay(2500)
             checks++
@@ -228,7 +236,7 @@ fun PaymentsScreen(state: AppState) {
                     // semantics لوحده على نفس الـlayout، و`onNodeWithTag` بيقرا الشجرة
                     // المدمجة — ففصلهم بيسيب سؤال «العلامة على العقدة اللي بتتقاس ولا
                     // على عقدة تانية». بلوك واحد بيقفل السؤال من غير أي تغيير في الرسم.
-                    val queuedNow = writeStateOf(state.repo, "payments", pay.id) != WriteState.ACKED
+                    val queuedNow = (writeStates[pay.id] ?: writeStateOf(state.repo, "payments", pay.id)) != WriteState.ACKED
                     Column(
                         Modifier.fillMaxWidth()
                             .defaultMinSize(minHeight = 48.dp)
@@ -753,6 +761,13 @@ internal fun writeLabel(write: WriteState): String = when (write) {
  */
 internal fun writeStateOf(repo: ClinicRepo, collection: String, id: String): WriteState =
     repo.writeState(collection, id)
+
+/**
+ * نفس [writeStateOf] لمجموعة سطور في نداء واحد: المستودع بيقرا الطابور **مرة واحدة**
+ * بدل مرة لكل سطر. ده اللي بيخلّي فتح شاشة فيها ١٢٠ دفعة فتحة Keystore واحدة مش ٢٤٠.
+ */
+internal fun writeStatesOf(repo: ClinicRepo, collection: String, ids: List<String>): Map<String, WriteState> =
+    repo.writeStatesOf(collection, ids)
 
 /**
  * المسار الوحيد لتسجيل دفعة من الشاشات. ممنوع دفعة صفر، وممنوع دفعة من غير مريض،
