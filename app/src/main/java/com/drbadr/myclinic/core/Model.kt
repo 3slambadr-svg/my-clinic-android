@@ -738,6 +738,15 @@ interface ClinicRepo {
      */
     fun writeState(collection: String, id: String): WriteState = WriteState.FAILED
 
+    /**
+     * نفس [writeState] لمجموعة سطور في نداء واحد.
+     *
+     * الافتراضي بيلف على [writeState] — أي مستودع تاني بيفضل زي ما هو. المستودع اللي
+     * بيقرا الطابور من الجهاز بيغلّبها عشان يقراه **مرة واحدة** بدل مرة لكل سطر.
+     */
+    fun writeStatesOf(collection: String, ids: List<String>): Map<String, WriteState> =
+        ids.associateWith { writeState(collection, it) }
+
     /** إعادة إرسال سجل من الطابور. مستودع ماعندهوش طابور مايدّعيش إنه بيعيد. */
     fun retryWrite(collection: String, id: String): Unit =
         throw UnsupportedOperationException("retryWrite مش متنفذ في المستودع ده")

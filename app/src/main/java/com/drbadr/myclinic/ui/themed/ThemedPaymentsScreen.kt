@@ -397,11 +397,19 @@ fun ThemedPaymentsScreen(
             .map { pay -> byId[pay.patientId] to pay }
             .sortedByDescending { (_, pay) -> pay.at }
     }
+
+    // **حالة الكتابة لكل السطور بنداء واحد** (٢/١). كانت `writeStateOf` بتتنادى مرة لكل
+    // صف **جوه الرسم**، وكل نداء بيفك تشفير الطابور مرتين (`pendingIds` + `pendingDeletes`):
+    // ١٢٠ دفعة = ~٢٤٠ قراية و~٤٨٠ فك تشفير Keystore على الـmain thread وانت بتفتح
+    // الشاشة، وبتتكرر مع كل رسمة. الخريطة بتتحسب مرة واحدة لكل تغيير، والصفوف بتقرا منها.
+    val writeStates = remember(state.revision, refresh, checks) {
+        writeStatesOf(state.repo, "payments", rows.map { it.second.id })
+    }
     val recorded = rows.count { !it.second.isVoided }
 
     // نفس مراجعة الكتابة اللي في الطابور: كام مرة محدودة وبعدها بتقف لوحدها.
     LaunchedEffect(refresh, checks) {
-        val pending = rows.count { (_, pay) -> writeStateOf(state.repo, "payments", pay.id) != WriteState.ACKED }
+        val pending = rows.count { (_, pay) -> writeStates[pay.id] != WriteState.ACKED }
         if (pending > 0 && checks < 6) {
             delay(2500)
             checks++
@@ -561,6 +569,7 @@ fun ThemedPaymentsScreen(
                 sidePad = sidePad,
                 patientName = patient?.name ?: "—",
                 pay = pay,
+                write = writeStates[pay.id] ?: writeStateOf(state.repo, "payments", pay.id),
                 onRetry = { state.bumpRevision(); refresh++ },
                 onDelete = { deleting = pay.id to (patient?.name ?: "—") }
             )
@@ -621,12 +630,12 @@ private fun ThemedPaymentRow(
     sidePad: Dp,
     patientName: String,
     pay: Payment,
+    write: WriteState,
     onRetry: () -> Unit,
     onDelete: () -> Unit
 ) {
     val p = LocalPalette.current
     val context = LocalContext.current
-    val write = writeStateOf(state.repo, "payments", pay.id)
     // قراية `revision` بتخلي الصف يتمرّس لما الطابور يتغيّر.
     val conflicted = remember(state.revision, pay.id) {
         PaymentConflicts.all(context).any { it.paymentId == pay.id }
