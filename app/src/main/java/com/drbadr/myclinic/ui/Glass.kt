@@ -204,23 +204,29 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
         val dark = darkNow
         val soft = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(72.dp) else Modifier
         Box(Modifier.fillMaxSize().then(soft)) {
-            Box(
-                Modifier.fillMaxWidth(0.95f).height(300.dp).offset(y = 40.dp)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(p.primary.copy(alpha = if (dark) 0.20f else 0.42f), Color.Transparent)
-                        ), RoundedCornerShape(50)
-                    )
-            )
-            Box(
-                Modifier.fillMaxWidth(0.85f).height(260.dp).align(Alignment.BottomEnd)
-                    .offset(y = (-60).dp)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(p.accent.copy(alpha = if (dark) 0.30f else 0.55f), Color.Transparent)
-                        ), RoundedCornerShape(50)
-                    )
-            )
+            // **البقعتين للثيم الأساسي بس.** البروتوتايب (`clinic-themes-prototype`) مالوش
+            // بقع خالص في الستة: كل ثيم عنده `--bg-glow` واحد (تدرّج واحد لكل وضع)، والبقع
+            // دي من التصميم القديم. في ثيم غير الأساسي كانت بتترسم بلون البالِت فوق توهج
+            // الثيم — يعني لون زيادة مش في النموذج. الأساسي زي ما هو بالبكسل.
+            if (isDefault) {
+                Box(
+                    Modifier.fillMaxWidth(0.95f).height(300.dp).offset(y = 40.dp)
+                        .background(
+                            Brush.radialGradient(
+                                listOf(p.primary.copy(alpha = if (dark) 0.20f else 0.42f), Color.Transparent)
+                            ), RoundedCornerShape(50)
+                        )
+                )
+                Box(
+                    Modifier.fillMaxWidth(0.85f).height(260.dp).align(Alignment.BottomEnd)
+                        .offset(y = (-60).dp)
+                        .background(
+                            Brush.radialGradient(
+                                listOf(p.accent.copy(alpha = if (dark) 0.30f else 0.55f), Color.Transparent)
+                            ), RoundedCornerShape(50)
+                        )
+                )
+            }
             // بركة ظل: من غيرها الزجاج الفاتح بيفضل معلّق على نور مسطح
             Box(
                 Modifier.fillMaxWidth(0.9f).height(240.dp).align(Alignment.BottomStart)
