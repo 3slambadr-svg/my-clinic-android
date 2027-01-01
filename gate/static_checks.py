@@ -1350,6 +1350,31 @@ def main():
     check("S35", "cross_file_visibility_is_sound", "PASS" if not cross_why else "FAIL",
           cross_note if not cross_why else "; ".join(cross_why))
 
+    # S36 مقاس النص: الكثافة بتتضرب مرة واحدة، مش مرتين
+    #
+    # العنوان في شاشة المرضى كان مكتوب `(v * density.density / density.fontScale).sp`.
+    # الرقم ده بيتضرب في الكثافة بإيده، وبعدها `sp` بيتحول لبكسل بالكثافة تاني وقت
+    # الرسم — فالنص بيطلع density² بدل density. على جهاز كثافته ٢٫٥: عنوان 19sp
+    # اتّرسم ١١٩px بدل ٤٧px، والدكتور شاف الشاشة «مش متناسقة مع باقي التطبيق».
+    # كل شاشة تانية بتستخدم `dp.toSp()`، والفحص ده بيمنع رجوع الصيغة القديمة في أي ملف.
+    sp_bad = []
+    for f in sorted(_pl.Path(root, "app", "src").rglob("*.kt")):
+        if not f.is_file():
+            continue
+        try:
+            lines = strip_comments(f.read_text(encoding="utf-8", errors="replace")).splitlines()
+        except Exception:
+            continue
+        for i, line in enumerate(lines, 1):
+            if ".sp" in line and "density.density" in line:
+                sp_bad.append("%s:%d" % (f, i))
+            elif ".sp" in line and re.search(r"\bdensity\s*\*", line):
+                sp_bad.append("%s:%d" % (f, i))
+    check("S36", "text_size_multiplies_density_once", "PASS" if not sp_bad else "FAIL",
+          "every text size goes through dp.toSp(), so density is applied once"
+          if not sp_bad else "a text size multiplies density itself and then converts to sp: %s"
+          % ", ".join(sp_bad[:6]))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
