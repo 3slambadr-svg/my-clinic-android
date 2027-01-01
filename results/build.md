@@ -1,8 +1,8 @@
 # Build
 
-- commit: 1bc8df2c133ef414421b449443accedfc7655a41
-- run: 53085630887
-- at: 2027-01-01T04:02:11Z
+- commit: e8b0b79cabd554543069e3f9334e3460bd363a35
+- run: 53085789163
+- at: 2027-01-01T04:03:51Z
 - result: success
 
 ```
@@ -29,8 +29,8 @@ Daemon will be stopped at the end of the build
 > Task :app:javaPreCompileDemo FROM-CACHE
 > Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoAndroidTestBuild SKIPPED
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
 > Task :app:processDemoAndroidTestManifest
 > Task :app:generateDemoAndroidTestBuildConfig FROM-CACHE
 > Task :app:checkDemoAndroidTestAarMetadata
@@ -56,9 +56,9 @@ Daemon will be stopped at the end of the build
 
 > Task :app:robolectricClassesRan
 robolectric classes in sources: 19, with a result file: 19
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798776091687.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798776191109.json
 
-BUILD SUCCESSFUL in 19s
+BUILD SUCCESSFUL in 21s
 38 actionable tasks: 15 executed, 23 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -98,17 +98,17 @@ Daemon will be stopped at the end of the build
 > Task :app:processReadonlyJavaRes
 > Task :app:mergeReadonlyJniLibFolders
 > Task :app:mergeReadonlyNativeLibs
+> Task :app:mergeReadonlyJavaResource
 > Task :app:validateSigningReadonly
 > Task :app:writeReadonlyAppMetadata
 > Task :app:writeReadonlySigningConfigVersions
 > Task :app:preDemoBuild UP-TO-DATE
 > Task :app:mergeDemoNativeDebugMetadata NO-SOURCE
-> Task :app:generateDemoBuildConfig UP-TO-DATE
 
 > Task :app:stripReadonlyDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:mergeReadonlyJavaResource
+> Task :app:generateDemoBuildConfig UP-TO-DATE
 > Task :app:checkDemoAarMetadata UP-TO-DATE
 > Task :app:generateDemoResValues UP-TO-DATE
 > Task :app:mapDemoSourceSetPaths UP-TO-DATE
@@ -130,31 +130,31 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
-> Task :app:packageReadonly
-> Task :app:createReadonlyApkListingFileRedirect
-> Task :app:assembleReadonly
 > Task :app:desugarDemoFileDependencies FROM-CACHE
 > Task :app:dexBuilderDemo FROM-CACHE
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
+> Task :app:checkDemoDuplicateClasses
+> Task :app:packageReadonly
+> Task :app:createReadonlyApkListingFileRedirect
+> Task :app:assembleReadonly
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:mergeProjectDexDemo FROM-CACHE
 > Task :app:mergeDemoJniLibFolders
 > Task :app:mergeDemoNativeLibs
-> Task :app:checkDemoDuplicateClasses
+> Task :app:validateSigningDemo
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
-> Task :app:mergeProjectDexDemo FROM-CACHE
-> Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
 > Task :app:mergeDemoJavaResource
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798776114375.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798776210505.json
 
 BUILD SUCCESSFUL in 19s
 74 actionable tasks: 26 executed, 28 from cache, 20 up-to-date
