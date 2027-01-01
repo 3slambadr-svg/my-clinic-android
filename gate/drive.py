@@ -224,6 +224,16 @@ def parse(xml):
 
     walk(root, None)
 
+    # حد نافذة التطبيق السفلي، من الشجرة نفسها (أول node). ده الأخر اللي
+    # التطبيق بيرسم فيه، وتحته شريط النطام أو فراغ مش من التطبيق. الدوسة
+    # الأعمق في التاب لازم تقف جوّه، مش جوّه زرار Home.
+    try:
+        m0 = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", nodes[0]["bounds"] or "")
+        if m0:
+            _LAST_ROOT["bottom"] = int(m0.group(4))
+    except Exception:
+        pass
+
     # A label inside a Compose NavigationBarItem comes back from uiautomator with
     # bounds="[0,0][0,0]" on Android 11, while the bar itself is drawn and tappable on screen.
     # C17 read that as "the nav bar is missing" and failed a screen that was right in front of
@@ -278,6 +288,9 @@ def parse(xml):
 
 
 _VISIBLE = {}
+
+# حد نافذة التطبيق من آخر dump. بيتستخدم عشان ماندوسش تحته.
+_LAST_ROOT = {}
 
 
 def _nav_inset_px():
@@ -1210,7 +1223,12 @@ def go_tab(label, timeout=12.0):
     # C10 وC25 على api29، C11 على api34-small/small-card/font2). فبنجرّب من أعمق
     # نقطة في الشريط وطلوعًا، وأول نقطة بتغيّر الشاشة هي اللي بتتحسب.
     _vb = visible_rect()
-    _deep = max(0, _vb[3] - int(round(6 * _density_dpi() / 160.0)))
+    # أعمق نقطة = آخر نقطة التطبيق بيرسم فيها، مش آخر نقطة في الشاشة.
+    # `visible_rect()` بتفترض شريط نطام 24dp؛ على جهاز بزرار (الشريط 132px)
+    # الحد ده بيطلع 2258 — ومركز زرار Home 2263، فأول دوسة في السلم
+    # كانت بتطلع التطبيق للخلفية و`screen_key() != before` كان بيعتبرها «التاب اتداس».
+    _app_bottom = _LAST_ROOT.get("bottom") or _vb[3]
+    _deep = max(0, min(_vb[3], _app_bottom) - int(round(6 * _density_dpi() / 160.0)))
     _step = int(round(12 * _density_dpi() / 160.0))
     offsets = (0, -_step, -2 * _step, _step) if h0.get("synthetic") else (0, 0)
     deep_ys = (_deep, _deep - _step, _deep - 2 * _step)
