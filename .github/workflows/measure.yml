@@ -49,6 +49,25 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
+      # **نسخة ١٨٣٩ للمقارنة.** الرقم اللي يحكم هو الفرق بينها وبين الحالية، فبنبنيها
+      # من نفس الكوميت اللي بنى ١٨٣٩ (`versionCode` = عدد الكوميتات). لو ما اتبنتش
+      # (كود قديم على JDK جديد)، القياس بيقول `not measured` ومش بيخترع رقم.
+      - name: Build the 1839 demo APK for comparison
+        continue-on-error: true
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -uo pipefail
+          mkdir -p /tmp/measure/old
+          git worktree add /tmp/oldtree 23fd49ab || { echo "1839: worktree failed"; exit 0; }
+          cd /tmp/oldtree
+          gradle :app:assembleDemo --no-daemon > /tmp/measure/old/build.log 2>&1 \
+            || { echo "1839: build failed — the comparison will say not measured"; tail -n 30 /tmp/measure/old/build.log; exit 0; }
+          APK=$(ls app/build/outputs/apk/demo/*.apk 2>/dev/null | head -1)
+          if [ -n "$APK" ]; then cp "$APK" /tmp/measure/old/app-demo.apk; echo "1839 apk: $(stat -c%s /tmp/measure/old/app-demo.apk) bytes"; else echo "1839: no apk"; fi
+
       - name: Build the demo APK
         env:
           MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
@@ -61,7 +80,7 @@ jobs:
 
       # **الجهاز الضعيف.** نواة واحدة و١٫٥ جيجا وGPU برمجي: ده أضعف من تليفونات
       # المساعدين، فلو الأرقام هنا مقبولة تبقى مقبولة عندهم.
-      - name: Weak emulator: cold start, frames, tab switches, drawer
+      - name: "Weak emulator: cold start, frames, tab switches, drawer"
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 30
