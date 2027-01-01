@@ -384,24 +384,26 @@ fun HomeScreen(state: AppState) {
                         } ?: Modifier
                     )
                     .clip(heroShape)
-                    // **التدرّج بمحطاته وزاويته من الثيم** (`hero.mid` · `hero.angleDeg`).
-                    // كان نقطتين و135° مثبتين، فالمحطة الوسطى اللي الموك-أب بيرسمها
-                    // (الذهبي: f3e3b8 → e0b85c → c79a3f) ماكانتش بتترسم خالص.
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            colors = listOfNotNull(hero.start, hero.mid, hero.end),
-                            start = androidx.compose.ui.geometry.Offset.Zero,
-                            // **تحويل زاوية CSS مش cos/sin عادي:** في CSS الزاوية من فوق
-                            // وبتلف مع عقارب الساعة، فالاتجاه = (sin θ, −cos θ).
-                            // cos/sin كان بيطلّع 135° = شمال-تحت بدل يمين-تحت، يعني
-                            // تدرّج الافتراضي كان هيتقلب.
-                            end = androidx.compose.ui.geometry.Offset(
-                                kotlin.math.sin(Math.toRadians(hero.angleDeg.toDouble())).toFloat(),
-                                -kotlin.math.cos(Math.toRadians(hero.angleDeg.toDouble())).toFloat()
+                    // **التدرّج بمحطاته وزاويته من الثيم، ومقاسه من الصندوق نفسه.**
+                    // أول نسخة كانت بتحسب الاتجاه كمتجه وحدة (١ بكسل) — Compose بيقرا
+                    // `start`/`end` **بالبكسل**، فالتدرّج كان بيخلص بعد بكسل والباقي
+                    // Clamp = لون واحد. الاتجاه هنا مضروب في نصف القطر الفعلي.
+                    .drawBehind {
+                        val rad = Math.toRadians(hero.angleDeg.toDouble())
+                        val dx = kotlin.math.sin(rad).toFloat()
+                        val dy = -kotlin.math.cos(rad).toFloat()
+                        val half = kotlin.math.hypot(size.width.toDouble(), size.height.toDouble()).toFloat() / 2f
+                        val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+                        drawRect(
+                            brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                                colors = listOfNotNull(hero.start, hero.mid, hero.end),
+                                start = androidx.compose.ui.geometry.Offset(c.x - dx * half, c.y - dy * half),
+                                end = androidx.compose.ui.geometry.Offset(c.x + dx * half, c.y + dy * half),
+                                tileMode = androidx.compose.ui.graphics.TileMode.Clamp
                             ),
-                            tileMode = androidx.compose.ui.graphics.TileMode.Clamp
+                            size = size
                         )
-                    )
+                    }
                     // شريط اللمعة فوق التدرّج وتحت النص (drawBehind بيترسم فوق الخلفية
                     // وتحت المحتوى)، مركزه ٥٢٪ من العرض زي الموك-أب.
                     .drawBehind {

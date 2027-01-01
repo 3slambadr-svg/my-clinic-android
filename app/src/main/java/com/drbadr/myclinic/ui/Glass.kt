@@ -172,13 +172,24 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
     val darkNow = p.bg.luminance() < 0.35f
     // **التوهج من الثيم** (`Skin.bgGlow`): لون نهار وليل ومركز وإشعاع. `null` = نفس
     // الألوان الثابتة اللي تحت بالحرف، فالأساسي مايتغيّرش.
-    val glow = com.drbadr.myclinic.ui.skins.LocalSkin.current.bgGlow
+    val skinNow = com.drbadr.myclinic.ui.skins.LocalSkin.current
+    val glow = skinNow.bgGlow
+    // **السقوط لثيم من غير توهج = خلفيته هو، مش ألوان الزجاج.** «هادي» و«جريء» مالهمش
+    // توهج، ولو رجعوا لـ`D9CFC0`/`070C11` هيبقى لون مش بتاعهم.
+    // **الاستثناء الوحيد: الأساسي** — ليه نفس ألوان الزجاج القديمة بالحرف، عشان
+    // يفضل زي ما هو بالبكسل (قرار الدكتور المتكرر).
+    val isDefault = skinNow.id == com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID
+    val ownBg = if (isDefault) null else p.bg
     val glowColor = glow?.let { if (darkNow) it.colorDark else it.colorLight }
-    val top = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(p.bg, it, 0.55f) }
+    val base = ownBg ?: p.bg
+    val top = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(base, it, 0.55f) }
+        ?: ownBg?.let { com.drbadr.myclinic.ui.skins.mixToward(it, p.surface, 0.35f) }
         ?: (if (darkNow) Color(0xFF070C11) else Color(0xFFD9CFC0))
-    val mid = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(p.bg, it, 0.25f) }
+    val mid = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(base, it, 0.25f) }
+        ?: ownBg?.let { com.drbadr.myclinic.ui.skins.mixToward(it, p.surface, 0.18f) }
         ?: (if (darkNow) Color(0xFF141E27) else Color(0xFFF0E8DC))
-    val bot = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(p.bg, it, 0.10f) }
+    val bot = glowColor?.let { com.drbadr.myclinic.ui.skins.mixToward(base, it, 0.10f) }
+        ?: ownBg?.let { it }
         ?: (if (darkNow) Color(0xFF0A1218) else Color(0xFFC9DCD8))
     Box(
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, mid, bot)))
