@@ -280,6 +280,44 @@ def parse(xml):
 _VISIBLE = {}
 
 
+def _nav_inset_px():
+    """ارتفاع شريط التنقل بتاع النطام، **مقروء من الجهاز** مش مفترض.
+
+    24dp هو مقاس شريط الإيماء (gesture pill) على الأجهزة الحديثة. على جهاز
+    **بزرار** (api29/api30 هنا) الشريط 48dp = 132px، فالأداة كانت بتحسب المساحة
+    المتاحة أطول من الحقيقة بـ66px — وده الجزء اللي فيه زرار Home.
+
+    اللي حصل في القبول 53091308377: سوايب C09 على api29 بدأ من y=2258،
+    و`center()` بيبدأ من آخر المساحة المتاحة ناقص 16px (2274−16=2258)، ومركز زرار
+    Home على الشاشة دي 2263. يعني الأداة **دوست على زرار Home**، والتطبيق راح
+    للخلفية، والفحص قال «أحمد محمود مش على الشاشة» — على api34 (إيماء) عدّى
+    لأنه فعلاً 24dp. الدليل: شاشة C09 على api29 هي اللانشر بفوكس البحث.
+
+    المصدر `mStableInsets` من `dumpsys window` (نفس الرقم اللي النطام بيقوله
+    للتطبيق). لو مش موجود، بنرجع لـ`systemNavDp` زي الأول — يعني الفحص مايخربش
+    لو السطر اتغير في نسخة أندرويد تانية.
+    """
+    if "nav_px" in _VISIBLE:
+        return _VISIBLE["nav_px"]
+    dpi = _density_dpi()
+    fallback = int(round(float(CFG.get("systemNavDp", 24)) * dpi / 160.0))
+    px = fallback
+    try:
+        out = sh("dumpsys", "window") or ""
+        m = re.search(r"mStableInsets=Rect\(\s*-?\d+,\s*-?\d+\s*-\s*-?\d+,\s*(\d+)\s*\)", out)
+        if m:
+            got = int(m.group(1))
+            if got > 0:
+                px = got
+            _VISIBLE["nav_source"] = "mStableInsets bottom=%d" % got
+        else:
+            _VISIBLE["nav_source"] = "no mStableInsets in dumpsys window, fallback %d" % fallback
+    except Exception as e:
+        _VISIBLE["nav_source"] = "dumpsys failed (%s), fallback %d" % (e, fallback)
+    _VISIBLE["nav_px"] = px
+    return px
+
+
 def _density_dpi():
     """كثافة الجهاز مرة واحدة: البار 104dp، وبالبكسل بيتحسب من الكثافة."""
     if "dpi" not in _VISIBLE:
@@ -308,7 +346,7 @@ def visible_rect():
     except Exception:
         return (0, 0, 10 ** 6, 10 ** 6)
     dpi = _density_dpi()
-    nav_px = int(round(float(CFG.get("systemNavDp", 24)) * dpi / 160.0))
+    nav_px = _nav_inset_px()
     bar_px = int(round(float(CFG.get("barHeightDp", 104)) * dpi / 160.0))
     # شريط التنقل بتاع التطبيق جزء من نافذة التطبيق، مش من شريط النظام. طرح ارتفاعه من
     # المساحة المتاحة كان بيقص الشاشة عند 1024 على جهاز طوله 1280، والبار مرسوم عند
@@ -320,8 +358,9 @@ def visible_rect():
     _VISIBLE["rect"] = rect
     _VISIBLE["bar_top"] = max(0, h - nav_px - bar_px)
     _VISIBLE["bar_px"] = bar_px
-    print("VISIBLE rect=%s size=%dx%d dpi=%d bar_top=%d"
-          % (list(rect), w, h, dpi, _VISIBLE["bar_top"]), flush=True)
+    print("VISIBLE rect=%s size=%dx%d dpi=%d bar_top=%d nav_px=%d (%s)"
+          % (list(rect), w, h, dpi, _VISIBLE["bar_top"], nav_px,
+             _VISIBLE.get("nav_source", "?")), flush=True)
     return rect
 
 
@@ -2324,12 +2363,20 @@ def run_lock():
             check(cfg["id"], "lock_holds_without_password", "FAIL",
                   "a tap in the middle of the locked screen left the locked state; the screen "
                   "now says: %s" % " | ".join(after_tap[:12]), d)
+        # **السؤال مفتوح للدكتور، والفحص مش مقاس — ومش بيحمرّ الرن.**
+        # البار مش على شاشة القفل، فالفرضية اللي C12b/C12c/C12d بيقيسوا عليها (تاب تحت
+        # القفل، ودوسة عليه، وباسورد صح بيفتح الشاشة اللي اتلمست) مش موجودة في البناء ده.
+        # الحلين الوحيدين: نضيف بار على شاشة القفل من دماغنا (قرار تصميم مش بتاعنا)،
+        # أو نشيل الفحص (بنسيب الفحص ونقول إنه مش مقاس). عشان كده `env=True`: بيظهر
+        # بالاسم في التقرير، ومابيمنعش التسليم، والسطر بيقول السؤال بالحرف.
         for cid2, nm in ((cfg["id"] + "b", "biometric_prompt"),
                          (cfg["id"] + "c", "wrong_password_stays_locked"),
                          (cfg["id"] + "d", "right_password_opens_tapped_screen")):
             check(cid2, nm, "NOT-TESTED",
                   "the bar is not on the lock screen, so the tapped-screen premise does not "
-                  "exist in this build", d)
+                  "exist in this build. OPEN QUESTION FOR THE DOCTOR: should the bottom bar "
+                  "show on the lock screen at all? Until he answers, this check is not "
+                  "measured — it is not a pass and it is not a failure", d, env=True)
         return
     if not hits:
         # تاب تحت القفل مش في الشجرة = مفيش دوسة. بعدها C12 بينجح لأنه «مادوسش حاجة
