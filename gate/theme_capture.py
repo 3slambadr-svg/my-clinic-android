@@ -1,0 +1,646 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""صور كل ثيم + فيديو الحركة، من **الـAPK المثبَّت** على إيميوليتور api30.
+
+مش بيبني حاجة ومش بيلمس كود التطبيق: بياخد APK موجود، يركّبه، يمشي على الواجهة
+بضغطات حقيقية زي المستخدم، ويسجّل اللي بيحصل.
+
+المخرجات في THEME_OUT:
+  skin-<id>-home-<mode>.png     الرئيسية
+  skin-<id>-settings-<mode>.png الإعدادات وكارت الثيم باين والاختيار عليه
+  skin-<id>-motion.mp4          تبديل تابات + فتح شاشة + رجوع (الوضع الأول بس)
+  theme-switch.mp4              دايرة تبديل الثيم نفسها (الحركة)
+  manifest.json                 كل ملف وحجمه وبصمته
+  verdict.txt                   PASS/FAIL + السبب
+  logcat.txt                    لوج الجهاز من أول لآخر
+
+المتغيرات:
+  THEME_OUT              مجلد المخرجات (افتراضي /tmp/theme-shots)
+  THEME_MODE             dark | light | both (افتراضي dark)
+  THEME_VIDEO_SECONDS    طول فيديو الثيم (افتراضي 14)
+  THEME_APK              مسار APK لتركيبه (لو فاضي بيفترض إنه متثبَّت خلاص)
+  THEME_SKIP_INSTALL     1 = ماتركّبش
+"""
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+OUT = os.environ.get("THEME_OUT", "/tmp/theme-shots")
+MODE = (os.environ.get("THEME_MODE") or "dark").strip().lower()
+VIDEO_S = int(os.environ.get("THEME_VIDEO_SECONDS") or "14")
+APK = (os.environ.get("THEME_APK") or "").strip()
+SKIP_INSTALL = os.environ.get("THEME_SKIP_INSTALL", "") == "1"
+
+# اسم الـactivity بالحزمة الأصلية (namespace) — الـmanifest بيعرّفه «.MainActivity»
+# نسبةً لـ`com.drbadr.myclinic`، والـdemo/.clinic بيزوّدوا على الـapplicationId بس.
+ACT = "com.drbadr.myclinic.MainActivity"
+
+# ترتيب `Skins.ALL` نفسه في الكود — الترتيب اللي الدكتور هيشوفه في الإعدادات.
+SKINS = [
+    ("default", "أساسي"),
+    ("royal_gold", "ذهبي ملكي"),
+    ("clinical_blue", "أزرق سريري"),
+    ("daylight", "نهار فاتح"),
+    ("bold_ink", "جريء"),
+    ("liquid_glass", "ليكويد جلاس"),
+]
+
+LOG = []
+STATE = {"pkg": "", "mode": "", "files": {}, "fail": [], "video": True}
+
+
+def log(msg):
+    print(str(msg), flush=True)
+    LOG.append(str(msg))
+
+
+def adb(*a, timeout=240, binary=False):
+    try:
+        r = subprocess.run(["adb"] + list(a), capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        log("adb timeout: %s" % " ".join(a))
+        return b"" if binary else ""
+    if binary:
+        return r.stdout or b""
+    return (r.stdout or b"").decode("utf-8", "replace")
+
+
+def sh(*a, **kw):
+    return adb("shell", *a, **kw)
+
+
+# ---------------------------------------------------------------- الجهاز
+
+
+def wait_boot(limit=300):
+    adb("wait-for-device", timeout=limit)
+    t0 = time.time()
+    while time.time() - t0 < limit:
+        if "1" in (sh("getprop", "sys.boot_completed") or "").strip():
+            sh("input", "keyevent", "KEYCODE_WAKEUP")
+            sh("wm", "dismiss-keyguard")
+            sh("settings", "put", "global", "stay_on_while_plugged_in", "3")
+            log("boot completed in %ds" % int(time.time() - t0))
+            return True
+        time.sleep(3)
+    log("FATAL: the device never finished booting")
+    return False
+
+
+def find_pkg():
+    out = sh("pm", "list", "packages") or ""
+    cands = re.findall(r"package:(com\.drbadr\.myclinic[\w.]*)", out)
+    if not cands:
+        return ""
+    for pref in (".demo", ".clinic", ".readonly"):
+        for c in cands:
+            if c.endswith(pref):
+                return c
+    return cands[0]
+
+
+def install(path):
+    if not path:
+        log("no APK to install")
+        return False
+    log("installing %s" % path)
+    out = adb("install", "-r", "-d", path, timeout=600)
+    log("install: %s" % " ".join((out or "").split())[-300:])
+    return "Success" in (out or "")
+
+
+def foreground():
+    out = sh("dumpsys", "activity", "activities") or ""
+    for line in out.splitlines():
+        if "mResumedActivity" in line or "topResumedActivity" in line:
+            return line.strip()
+    return ""
+
+
+def app_in_front():
+    return STATE["pkg"] in foreground()
+
+
+def start_app(limit=40):
+    sh("input", "keyevent", "KEYCODE_WAKEUP")
+    out = sh("am", "start", "-W", "-n", "%s/%s" % (STATE["pkg"], ACT))
+    log("am start: %s" % " ".join((out or "").split())[:200])
+    t0 = time.time()
+    while time.time() - t0 < limit:
+        clear_anr()
+        if app_in_front() or home_ready():
+            return True
+        time.sleep(1.5)
+    out = sh("monkey", "-p", STATE["pkg"], "-c", "android.intent.category.LAUNCHER", "1")
+    log("monkey: %s" % " ".join((out or "").split())[:200])
+    t0 = time.time()
+    while time.time() - t0 < 25:
+        clear_anr()
+        if app_in_front() or home_ready():
+            return True
+        time.sleep(1.5)
+    return False
+
+
+def ensure_app():
+    if app_in_front():
+        return True
+    return start_app()
+
+
+def clear_anr():
+    hits = [n for n in nodes(ui()) if n["label"] in ("Wait", "انتظر", "Close app", "إغلاق التطبيق")]
+    if hits:
+        sh("input", "tap", str(hits[0]["cx"]), str(hits[0]["cy"]))
+        time.sleep(1.5)
+        return True
+    return False
+
+
+# ---------------------------------------------------------------- الواجهة
+
+
+def ui():
+    """شجرة الواجهة.
+
+    `uiautomator dump /dev/tty` هو الطريق اللي بيسحب الشجرة كاملة على النسخ
+    الجديدة؛ `dump` لملف + `cat` بيرجع فاضي أحيانًا فكل ضغطة بتضيع على لا شيء.
+    """
+    out = adb("exec-out", "uiautomator", "dump", "/dev/tty", timeout=90)
+    if "<hierarchy" in (out or ""):
+        return out[out.index("<?xml"):] if "<?xml" in out else out
+    adb("shell", "uiautomator", "dump", "/sdcard/theme_ui.xml", timeout=90)
+    return adb("exec-out", "cat", "/sdcard/theme_ui.xml", timeout=90)
+
+
+def nodes(xml):
+    out = []
+    for m in re.finditer(r"<node[^>]*>", xml or ""):
+        t = m.group(0)
+        b = re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', t)
+        if not b:
+            continue
+        x1, y1, x2, y2 = (int(v) for v in b.groups())
+        if x2 <= x1 or y2 <= y1:
+            continue
+        tx = re.search(r'text="([^"]*)"', t)
+        cd = re.search(r'content-desc="([^"]*)"', t)
+        # Compose بيسيب `text` فاضي ويحط التسمية في content-desc — الاتنين لازم يتقروا.
+        label = (tx.group(1) if tx else "").strip() or (cd.group(1) if cd else "").strip()
+        out.append({
+            "label": label,
+            "desc": (cd.group(1) if cd else "").strip(),
+            "cx": (x1 + x2) // 2,
+            "cy": (y1 + y2) // 2,
+            "x1": x1, "y1": y1, "x2": x2, "y2": y2,
+            "area": (x2 - x1) * (y2 - y1),
+        })
+    return out
+
+
+def size():
+    out = sh("wm", "size") or ""
+    m = re.search(r"(\d+)x(\d+)", out)
+    return (int(m.group(1)), int(m.group(2))) if m else (1080, 2280)
+
+
+def on_screen(n, w, h):
+    return n["cy"] > 0 and n["cy"] < h and n["x2"] > 0 and n["x1"] < w
+
+
+def find_node(label, exact=True, visible=True):
+    w, h = size()
+    ns = nodes(ui())
+    hits = [n for n in ns if (n["label"] == label if exact else label in n["label"])]
+    if visible:
+        vis = [n for n in hits if on_screen(n, w, h)]
+        if vis:
+            hits = vis
+        elif hits:
+            return None
+    if not hits:
+        return None
+    return min(hits, key=lambda n: n["area"])
+
+
+def labels_now():
+    return [n["label"] for n in nodes(ui())]
+
+
+def tap_label(label, exact=True, tries=2):
+    for _ in range(tries):
+        settled()
+        n = find_node(label, exact=exact)
+        if n:
+            sh("input", "tap", str(n["cx"]), str(n["cy"]))
+            return True
+        time.sleep(0.6)
+    log("MISS tap: %s" % label)
+    return False
+
+
+def tap_xy(x, y):
+    sh("input", "tap", str(int(x)), str(int(y)))
+
+
+def home_ready():
+    labs = labels_now()
+    return any(("الرئيسية" == l) or ("أهلاً" in l) for l in labs)
+
+
+def login_screen():
+    labs = labels_now()
+    marks = ("تسجيل الدخول", "البريد الإلكتروني", "كلمة السر", "دخول", "Sign in")
+    return any(any(m in l for m in marks) for l in labs) and not home_ready()
+
+
+def frame():
+    return adb("exec-out", "screencap", "-p", timeout=90, binary=True)
+
+
+_LAST = {"data": b""}
+
+
+def settled(limit=5.0):
+    t0 = time.time()
+    last = frame()
+    while time.time() - t0 < limit:
+        time.sleep(0.35)
+        cur = frame()
+        if cur == last and len(cur) > 2048:
+            return True
+        last = cur
+    return False
+
+
+def animations_off():
+    for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        sh("settings", "put", "global", k, "0")
+
+
+def animations_on():
+    for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        sh("settings", "put", "global", k, "1")
+
+
+def shot(name, why=""):
+    """الصورة مش بتتحفظ غير والتطبيق في المقدمة — صورة اللانشر باسم شاشة أسوأ من صورة ناقصة."""
+    if not app_in_front() and not home_ready():
+        log("SKIP %s: the app is not in front" % name)
+        STATE["fail"].append("%s: app not in front %s" % (name, why))
+        return False
+    data = frame()
+    if len(data) < 2048:
+        log("SKIP %s: empty frame" % name)
+        STATE["fail"].append("%s: empty frame" % name)
+        return False
+    path = os.path.join(OUT, name)
+    with open(path, "wb") as f:
+        f.write(data)
+    same = data == _LAST["data"]
+    _LAST["data"] = data
+    STATE["files"][name] = len(data)
+    log("%s %d bytes%s" % (name, len(data), "  (IDENTICAL to the previous shot)" if same else ""))
+    return True
+
+
+# ---------------------------------------------------------------- الدرج والوضع
+
+
+DRAWER_MARKS = ("سجل الأخطاء", "الإعدادات", "الوضع الليلي", "الوضع النهاري")
+
+
+def drawer_is_open():
+    labs = labels_now()
+    return any(any(m == l for m in DRAWER_MARKS) for l in labs)
+
+
+def open_drawer():
+    if drawer_is_open():
+        settled()
+        return True
+    if not tap_label("القائمة"):
+        w, h = size()
+        tap_xy(w * 0.96, h * 0.10)
+    t0 = time.time()
+    while time.time() - t0 < 8:
+        time.sleep(0.4)
+        if drawer_is_open():
+            settled()
+            return True
+    return False
+
+
+def close_drawer():
+    if not drawer_is_open():
+        return True
+    w, h = size()
+    for _ in range(2):
+        # ضغطة بره الدرج، مش «رجوع»: «رجوع» على درج مقفول بيقفل النشاط نفسه.
+        tap_xy(w * 0.06, h * 0.5)
+        t0 = time.time()
+        while time.time() - t0 < 3:
+            time.sleep(0.3)
+            if not drawer_is_open():
+                settled()
+                return True
+    for _ in range(2):
+        sh("input", "keyevent", "KEYCODE_BACK")
+        t0 = time.time()
+        while time.time() - t0 < 3:
+            time.sleep(0.3)
+            if not drawer_is_open():
+                settled()
+                return True
+    return False
+
+
+def drawer_offers_day():
+    return "الوضع النهاري" in set(labels_now())
+
+
+def set_mode(dark):
+    """نهار/ليل من صف الدرج، بتأكيد — الصورة اللي اسمها «نهار» وهي ليل بتكدب."""
+    for _ in range(3):
+        if not open_drawer():
+            ensure_app()
+            continue
+        if drawer_offers_day() == dark:
+            close_drawer()
+            return True
+        # الصف بيعرض الوضع اللي هيروح له، مش الوضع الحالي.
+        tap_label("الوضع الليلي" if dark else "الوضع النهاري")
+        time.sleep(2.0)
+        if not drawer_is_open():
+            open_drawer()
+        if drawer_offers_day() == dark:
+            close_drawer()
+            return True
+    close_drawer()
+    return False
+
+
+# ---------------------------------------------------------------- الإعدادات والثيم
+
+
+def open_settings():
+    if not open_drawer():
+        return False
+    if not tap_label("الإعدادات"):
+        return False
+    time.sleep(1.6)
+    return True
+
+
+def swipe_up(frac_from=0.78, frac_to=0.28, ms=420):
+    w, h = size()
+    sh("input", "swipe", str(w // 2), str(int(h * frac_from)), str(w // 2), str(int(h * frac_to)), str(ms))
+    time.sleep(0.7)
+
+
+def scroll_to_theme(max_swipes=16):
+    """كارت الثيم آخر الإعدادات قبل «منطقة خطر» — لازم ننزل له."""
+    for _ in range(max_swipes):
+        n = find_node("الثيم")
+        if n:
+            # الكارت ظهر؛ شوية كمان عشان الشيبس تحته تبان كاملة.
+            swipe_up(0.62, 0.42, 300)
+            return True
+        swipe_up()
+    return False
+
+
+def skin_pref(pkg):
+    """يقرا الاختيار المحفوظ من الجهاز نفسه — دليل إن الضغطة وصلت، مش تخمين."""
+    out = adb("exec-out", "run-as", pkg, "cat", "shared_prefs/clinic.xml")
+    m = re.search(r'name="theme_skin">([^<]*)<', out or "")
+    return m.group(1) if m else ""
+
+
+def pick_skin(label, skin_id):
+    for _ in range(6):
+        n = find_node(label)
+        if n:
+            sh("input", "tap", str(n["cx"]), str(n["cy"]))
+            time.sleep(1.6)
+            got = skin_pref(STATE["pkg"])
+            if got and got != skin_id:
+                log("WARN skin pref is %r, wanted %r — trying again" % (got, skin_id))
+                time.sleep(1.0)
+                continue
+            return True
+        swipe_up(0.70, 0.45, 350)
+    return False
+
+
+# ---------------------------------------------------------------- الفيديو
+
+
+def record(name, actions, seconds):
+    """تسجيل شاشة حقيقي للحركة. الحركة لازم تكون شغالة — السكربت بيطفيها للصور."""
+    animations_on()
+    sh("rm", "-f", "/sdcard/%s.mp4" % name)
+    rec = subprocess.Popen(
+        ["adb", "shell", "screenrecord", "--bit-rate", "6000000",
+         "--time-limit", str(max(4, seconds)), "/sdcard/%s.mp4" % name],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    time.sleep(1.6)
+    try:
+        actions()
+    except Exception as e:
+        log("video %s: actions failed: %s" % (name, e))
+    try:
+        rec.wait(timeout=seconds + 25)
+    except Exception:
+        rec.kill()
+    time.sleep(0.8)
+    path = os.path.join(OUT, "%s.mp4" % name)
+    adb("pull", "/sdcard/%s.mp4" % name, path, timeout=180)
+    ok = os.path.exists(path) and os.path.getsize(path) > 60000
+    log("%s %s bytes" % (name, os.path.getsize(path) if os.path.exists(path) else 0))
+    if ok:
+        STATE["files"]["%s.mp4" % name] = os.path.getsize(path)
+    else:
+        STATE["fail"].append("%s: video missing or too small" % name)
+    animations_off()
+    return ok
+
+
+def motion_tour():
+    """تبديل تابات، فتح شاشة، رجوع — زي ما الدكتور بيستخدم التطبيق."""
+    for tab in ("الحجوزات", "المرضى", "التقارير", "الرئيسية"):
+        tap_label(tab)
+        time.sleep(1.4)
+    if open_drawer():
+        time.sleep(1.0)
+        tap_label("الإعدادات")
+        time.sleep(1.8)
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.4)
+    close_drawer()
+    tap_label("الرئيسية")
+    time.sleep(0.6)
+
+
+# ---------------------------------------------------------------- التشغيل
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    animations_off()
+
+    if not wait_boot():
+        return finish(False, "the device never booted")
+
+    if APK and not SKIP_INSTALL:
+        if not install(APK):
+            return finish(False, "the APK did not install")
+
+    STATE["pkg"] = find_pkg()
+    if not STATE["pkg"]:
+        return finish(False, "no com.drbadr.myclinic package on the device")
+    log("package: %s" % STATE["pkg"])
+
+    if not start_app():
+        log("focus: %s" % foreground())
+        if login_screen():
+            return finish(False, "NEEDS_LOGIN: %s stops at the sign-in screen — "
+                                 "this APK has no session on a fresh emulator" % STATE["pkg"])
+        return finish(False, "the app never came to the foreground")
+
+    time.sleep(2.0)
+    if login_screen():
+        return finish(False, "NEEDS_LOGIN: %s stops at the sign-in screen" % STATE["pkg"])
+    log("nodes on screen: %d" % len(nodes(ui())))
+
+    modes = ["dark"] if MODE == "dark" else ["light"] if MODE == "light" else ["dark", "light"]
+
+    for mi, mode in enumerate(modes):
+        dark = mode == "dark"
+        if not set_mode(dark):
+            log("WARN: could not switch to %s mode" % mode)
+        if not open_settings():
+            return finish(False, "could not open Settings")
+        if not scroll_to_theme():
+            return finish(False, "the theme card never appeared in Settings")
+
+        for skin_id, label in SKINS:
+            STATE["mode"] = mode
+            log("--- %s / %s" % (mode, skin_id))
+            if not pick_skin(label, skin_id):
+                log("WARN: could not select %s (%s)" % (skin_id, label))
+                STATE["fail"].append("%s: skin not selected" % skin_id)
+                continue
+
+            # الإعدادات أولًا: كارت الثيم باين والاختيار عليه.
+            shot("skin-%s-settings-%s.png" % (skin_id, mode))
+
+            if not tap_label("الرئيسية"):
+                ensure_app()
+            time.sleep(1.4)
+            settled()
+            shot("skin-%s-home-%s.png" % (skin_id, mode))
+
+            if mi == 0 and STATE["video"]:
+                record("skin-%s-motion" % skin_id, motion_tour, VIDEO_S)
+
+            if not open_settings():
+                ensure_app()
+                STATE["fail"].append("%s: could not reopen Settings" % skin_id)
+                break
+            if not scroll_to_theme():
+                STATE["fail"].append("%s: theme card lost after reopening" % skin_id)
+                break
+
+    # دايرة تبديل الثيم نفسها: الحركة اللي الدكتور بيحكم بيها على الثيم.
+    try:
+        sh("settings", "put", "global", "theme_reveal_ms", "2600")
+        if open_settings() and scroll_to_theme():
+            def reveal():
+                for label in ("ذهبي ملكي", "أزرق سريري", "ليكويد جلاس", "أساسي"):
+                    tap_label(label)
+                    time.sleep(3.0)
+            record("theme-switch", reveal, 14)
+        sh("settings", "delete", "global", "theme_reveal_ms")
+    except Exception as e:
+        log("theme-switch clip skipped: %s" % e)
+        STATE["fail"].append("theme-switch clip skipped: %s" % e)
+
+    try:
+        logs = adb("logcat", "-d", "-v", "threadtime", timeout=120) or ""
+        with open(os.path.join(OUT, "logcat.txt"), "w", encoding="utf-8") as f:
+            f.write(logs)
+        bad = [l for l in logs.splitlines()
+               if ("FATAL EXCEPTION" in l) or ("am_crash" in l) or (STATE["pkg"] in l and "ANR" in l)]
+        if bad:
+            log("CRASH/ANR lines: %d" % len(bad))
+            for l in bad[:5]:
+                log("  " + l.strip()[:200])
+    except Exception as e:
+        log("logcat skipped: %s" % e)
+
+    return finish(None, "")
+
+
+def finish(ok, why):
+    animations_off()
+    # كل ثيم لازم يكون له صورة رئيسية وإعدادات، وكل صورة غير اللي قبلها.
+    want = []
+    modes = ["dark"] if MODE == "dark" else ["light"] if MODE == "light" else ["dark", "light"]
+    for mode in modes:
+        for skin_id, _ in SKINS:
+            want.append("skin-%s-home-%s.png" % (skin_id, mode))
+            want.append("skin-%s-settings-%s.png" % (skin_id, mode))
+    missing = [n for n in want if n not in STATE["files"]]
+    too_small = [n for n in want if STATE["files"].get(n, 0) < 20000]
+
+    homes = [STATE["files"].get("skin-%s-home-dark.png" % s) for s, _ in SKINS]
+    identical = len(set([h for h in homes if h])) < len([h for h in homes if h])
+
+    if ok is None:
+        ok = not missing and not too_small and not identical
+    if identical and ok:
+        ok = False
+        why = why or "the home frames are byte-identical across themes — the theme never changed"
+
+    manifest = {
+        "package": STATE["pkg"],
+        "mode": MODE,
+        "skins": [s for s, _ in SKINS],
+        "files": STATE["files"],
+        "missing": missing,
+        "too_small": too_small,
+        "identical_homes": identical,
+        "failures": STATE["fail"],
+        "pass": bool(ok),
+        "why": why,
+        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+    with open(os.path.join(OUT, "verdict.txt"), "w", encoding="utf-8") as f:
+        if ok:
+            f.write("PASS package=%s mode=%s files=%d\n" % (STATE["pkg"], MODE, len(STATE["files"])))
+        else:
+            f.write("FAIL package=%s mode=%s why=%s missing=%s too_small=%s identical=%s failures=%s\n"
+                    % (STATE["pkg"], MODE, why, ",".join(missing), ",".join(too_small),
+                       identical, "|".join(STATE["fail"])[:400]))
+    log(open(os.path.join(OUT, "verdict.txt"), encoding="utf-8").read().strip())
+    for name in sorted(STATE["files"]):
+        h = hashlib.sha256(open(os.path.join(OUT, name), "rb").read()).hexdigest()[:16]
+        log("  %-38s %9d  %s" % (name, STATE["files"][name], h))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as exc:  # noqa: BLE001 — أي انهيار لازم يوصل كـFAIL مش كـ«مفيش مخرجات»
+        import traceback
+        traceback.print_exc()
+        sys.exit(finish(False, "script crashed: %s" % exc))
