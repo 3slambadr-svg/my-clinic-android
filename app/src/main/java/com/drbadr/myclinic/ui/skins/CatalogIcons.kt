@@ -7,11 +7,14 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.R
+import com.drbadr.myclinic.ui.LocalPalette
 
 /*
  * أيقونات الكَتلوج بمساراتها، وتتبني وقت التشغيل عشان السُمك والتعبئة يبقوا من الثيم.
@@ -145,6 +148,14 @@ private val LOCAL_ONLY = setOf(
     R.drawable.ic_trash,
 )
 
+/** وضع الفاتح: شمس بدل القمر. */
+private val SUN = Glyph(
+    line = listOf(
+        "M12 7.6a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 0 0 0-8.8Z",
+        "M12 2.4v2M12 19.6v2M2.4 12h2M19.6 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4 5.2 18.8"
+    )
+)
+
 private val GLYPHS: Map<Int, Glyph> = mapOf(
     R.drawable.ic_home to HOME,
     R.drawable.ic_bookings to CALENDAR,
@@ -201,8 +212,10 @@ private fun ImageVector.Builder.shape(d: String, fill: Color?, stroke: Color?, s
  * [hole] = `--icon-dot` في المرح والجريء (لون السطح). `null` = مفيش نسخة من هنا.
  */
 @Composable
-fun catalogPainter(id: Int, skinId: String, selected: Boolean, ink: Color, hole: Color) =
-    GLYPHS[id]
+fun catalogPainter(id: Int, skinId: String, selected: Boolean, ink: Color, hole: Color): Painter? {
+    // نفس قياس «ليل» اللي الهيدر بيستخدمه.
+    val day = LocalPalette.current.bg.luminance() >= 0.35f
+    val painter = (if (id == R.drawable.ic_moon && day) SUN else GLYPHS[id])
         // أيقونة من غير جسم يتملى: في الثيم المليان بتفضل على `ic_fill_*` بتاعتها.
         ?.takeUnless { (skinId == "bubbly" || skinId == "brutal") && id in LOCAL_ONLY }
         ?.let { glyph ->
@@ -210,7 +223,7 @@ fun catalogPainter(id: Int, skinId: String, selected: Boolean, ink: Color, hole:
         val filled = solidTheme || (skinId == "minimal" && selected)
         val sw = strokeOf(skinId)
         val dot = if (solidTheme) hole else ink
-        val vector = remember(id, skinId, selected, ink, hole) {
+        val vector = remember(glyph, skinId, selected, ink, hole) {
             ImageVector.Builder(
                 defaultWidth = 24.dp, defaultHeight = 24.dp,
                 viewportWidth = 24f, viewportHeight = 24f
@@ -226,3 +239,5 @@ fun catalogPainter(id: Int, skinId: String, selected: Boolean, ink: Color, hole:
         }
         rememberVectorPainter(vector)
     }
+    return if (painter != null && id == R.drawable.ic_bell) shakingBell(painter) else painter
+}

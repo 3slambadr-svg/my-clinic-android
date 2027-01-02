@@ -94,6 +94,7 @@ import com.drbadr.myclinic.ui.skins.LocalMotion
 import com.drbadr.myclinic.ui.skins.LocalShapes
 import com.drbadr.myclinic.ui.skins.LocalSkin
 import com.drbadr.myclinic.ui.skins.iconPulse
+import com.drbadr.myclinic.ui.skins.bellBadgeBounce
 import com.drbadr.myclinic.ui.skins.skinClickable
 
 /**
@@ -727,7 +728,15 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                     else -> null
                                 }
                                 if (badge != null) {
-                                    NumberBadge(badge, p.danger, p.onFill, Modifier.align(Alignment.TopEnd))
+                                    // نطّة العدّاد: مرة واحدة لما الرقم يتغيّر، و`bellBadgeBounce`
+                                    // بترجع `this` على الثيم الأساسي (مالهاش حركة أصلاً).
+                                    NumberBadge(
+                                        badge, p.danger, p.onFill,
+                                        Modifier.align(Alignment.TopEnd).then(
+                                            if (action == HeadAction.BELL) Modifier.bellBadgeBounce(badge)
+                                            else Modifier
+                                        )
+                                    )
                                 }
                             }
                         }
