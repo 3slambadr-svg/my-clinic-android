@@ -2198,12 +2198,22 @@ fun crossFrontEnd(): Int {
         "auth=0|payload=0|uploads=0|reads=0|retry=false")
 
     auth.currentUser = com.google.firebase.auth.FirebaseUser("uid-admin")
+    // **النسخة بقت بتتبني من قراية السيرفر، مش من مرآة الجهاز.** والنسخة الفاضية
+    // مرفوضة (حارس ٢/١) — فالعيادة لازم يكون فيها سجل واحد على الأقل عشان الفحص
+    // يقيس الرفع نفسه مش الحارس.
+    FakeServer.docs["$CLINIC/patients/p1"] =
+        linkedMapOf("name" to "مريض", "phone" to "0100", "updatedAt" to "2026-12-01T00:00:00Z")
+    // **والطابور لازم يبقى فاضي:** النسخة بقت بتتأجل لو فيه عملية لسه مطلعتش
+    // للسحابة (حارس «اللي على التليفون مش في النسخة»)، والحالة العادية هي طابور فاضي.
+    Outbox.clear()
     Probe.reset()
     FakeServer.log.clear()
     val bwActive = runBlocking { BackupWorker(wctx, WorkerParameters()).doWork() }
+    // `payload=0` مقصود: `BackupPayload.build` مابقاش بيتنادى من الباكب (الحمولة
+    // بتتكتب من اللي اتقرا من السيرفر). اللي بيتقاس: قراية سيرفر + رفع متحقق.
     check("backupworker.admin.uploads",
         "auth=${Probe.authConstructed}|payload=${Probe.payloads}|uploads=${Probe.uploads}|reads=${clinicReads() > 0}",
-        "auth=1|payload=1|uploads=1|reads=true")
+        "auth=1|payload=0|uploads=1|reads=true")
     auth.currentUser = com.google.firebase.auth.FirebaseUser("uid-doctor")
 
     // ---------------------------------------------------------------- W15

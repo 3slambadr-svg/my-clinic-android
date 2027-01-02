@@ -82,7 +82,14 @@ object BackupRun {
             // بيشوف العدد وبيقرر: يستنى، أو يوافق صريح على نسخة من وضع السيرفر.
             return Outcome.Err("الطابور لسه فيه $pending عملية مطلعتش للسحابة — النسخة اتأجلت", retry = true)
         }
-        val flushed = withTimeoutOrNull(10_000L) { db.waitForPendingWrites().await() } != null
+        // **`await()` بترجّع `Void` أي `null`.** فحص «النتيجة مش null» كان بيقول
+        // «فشل» على نجاح، لأن النجاح نفسه null. العلامة بتتحدد بجوه البلوك.
+        val flushed = runCatching {
+            withTimeoutOrNull(10_000L) {
+                db.waitForPendingWrites().await()
+                true
+            }
+        }.getOrNull() == true
         if (!flushed && !allowPending) {
             return Outcome.Err("الكتابات المعلّقة ماخلصتش — النسخة اتأجلت", retry = true)
         }

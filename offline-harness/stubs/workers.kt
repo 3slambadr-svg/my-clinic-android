@@ -40,9 +40,14 @@ object Probe {
     fun reset() { authConstructed = 0; uploads = 0; payloads = 0 }
 }
 
-class DriveAuth(val ctx: Context) {
+/** نفس واجهة `core/Drive.kt` — النسخة الاحتياطية بتاخد توكن من أي مصدر. */
+interface TokenSource {
+    fun accessToken(): String?
+}
+
+class DriveAuth(val ctx: Context) : TokenSource {
     init { Probe.authConstructed++ }
-    fun accessToken(): String? = "token"
+    override fun accessToken(): String? = "token"
     enum class State { NOT_CONNECTED, CONNECTED, EXPIRED, BLOCKED }
     companion object {
         // مفاتيح إشعار «درايف مش متوصل» — الباكب (ملف حقيقي) بيستخدمها، فبديل
@@ -74,7 +79,7 @@ object BackupPayload {
 // الهارنس عن الكومبايل من ٢٩/١٢ (unresolved reference 'modifiedTime').
 class BackupFile(val id: String, val name: String, val modifiedTime: String, val size: Long)
 
-class DriveBackup(private val auth: DriveAuth, private val ctx: Context? = null) {
+class DriveBackup(private val tokens: TokenSource, private val ctx: Context? = null) {
     sealed interface Result<out T> {
         data class Ok<T>(val value: T) : Result<T>
         // نفس شكل `core/Drive.kt` بالحرف: `authFailed` معناه «التوكن مرفوض» وبيقود
@@ -100,6 +105,31 @@ class DriveBackup(private val auth: DriveAuth, private val ctx: Context? = null)
 
     /** آخر نسخة موجودة على الدرايف — `BackupWorker` بيقارن عدّاداتها قبل ما يرفع. */
     fun newestDescription(): String? = newest
+
+    /**
+     * الفولدر ظاهر للحزمة دي؟ (`drive.file` مابيشوفش ملفات حزمة تانية).
+     * الستب بيقول «ظاهر» — الفحص بيقيس إن الكود بيسأل قبل الرفع.
+     */
+    fun folderVisible(): Result<String> = Result.Ok("folder")
+
+    /**
+     * الرفع على مرحلتين: الملف بيتكتب `.partial`، وبعدين بيتنزّل ويتحقق وبعدها
+     * بيتسمّى. الستب بيعمل نفس الترتيب ويسجّل إنه اتنادى.
+     */
+    fun uploadVerified(backup: VerifiedBackup, description: String): Result<BackupFile> {
+        Probe.uploads++
+        lastDescription = description
+        return Result.Ok(
+            BackupFile(
+                "file-" + BackupNaming.fileName(backup.manifest.createdAtEpochMs),
+                BackupNaming.fileName(backup.manifest.createdAtEpochMs),
+                "",
+                backup.bytes.size.toLong()
+            )
+        )
+    }
+
+    var lastDescription: String? = null
 
     var newest: String? = null
     var lastPerCollection: Map<String, Int> = emptyMap()

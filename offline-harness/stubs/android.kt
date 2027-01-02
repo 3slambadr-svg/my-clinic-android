@@ -48,6 +48,8 @@ class MemPrefs : SharedPreferences {
 }
 
 open class Context {
+    /** النسخة الاحتياطية بتكتب ملف مؤقت في الكاش قبل الرفع. */
+    val cacheDir: java.io.File get() = java.io.File(System.getProperty("java.io.tmpdir") ?: "/tmp")
     private val prefs = mutableMapOf<String, MemPrefs>()
 
     /**

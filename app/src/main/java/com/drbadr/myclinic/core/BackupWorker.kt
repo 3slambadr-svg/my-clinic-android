@@ -143,11 +143,11 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             is BackupRun.Outcome.Ok -> {
                 // **ممنوع اسم الملف في السطر ده:** الاسم فيه الساعة 24 واللي بيتعرض
                 // للدكتور لازم يكون بنفس دالة الوقت بتاعة التطبيق.
-                val whenText = Fmt.stamp(r.file.modifiedTime)
+                val whenText = Fmt.stamp(run.file.modifiedTime)
                     .ifBlank { Fmt.dateTime(java.time.Instant.now()) }
                 diag.record(
                     "BACKUP", "تم",
-                    "نسخة احتياطية متحققة: $whenText (${r.file.size} بايت · ${r.manifest.totalDocs} سجل)"
+                    "نسخة احتياطية متحققة: $whenText (${run.file.size} بايت · ${run.manifest.totalDocs} سجل)"
                 )
                 // علامة الفحص الدوري: «آخر نجاح» مش «آخر محاولة».
                 HealthState.backupOk(applicationContext)
@@ -156,14 +156,14 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 Result.success()
             }
             is BackupRun.Outcome.Err -> {
-                diag.record("BACKUP", r.cause, "مفيش نسخة احتياطية — الباكب بيحاول تاني")
+                diag.record("BACKUP", run.cause, "مفيش نسخة احتياطية — الباكب بيحاول تاني")
                 NotifyGate.once(
                     applicationContext, DriveAuth.KEY_DRIVE, DriveAuth.DRIVE_GAP_MS,
                     "النسخة الاحتياطية مش بتترفع",
-                    r.cause,
+                    run.cause,
                     "settings"
                 )
-                if (r.retry) Result.retry() else Result.success()
+                if (run.retry) Result.retry() else Result.success()
             }
         }
     }

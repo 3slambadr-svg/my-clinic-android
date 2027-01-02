@@ -163,7 +163,7 @@ object BackupReader {
             if (snap.metadata.isFromCache) {
                 throw PageRefused("الصفحة جاية من الكاش — النسخة مش من السيرفر")
             }
-            if (snap.metadata.hasPendingWrites) {
+            if (snap.metadata.hasPendingWrites()) {
                 throw PageRefused("فيه كتابة لسه معلّقة — النسخة مش من السيرفر")
             }
             return snap.documents.map { documentJson(it) }
@@ -174,7 +174,7 @@ object BackupReader {
     fun documentJson(d: DocumentSnapshot): JSONObject {
         val o = JSONObject()
         o.put("id", d.id)
-        val data = d.data ?: return o
+        val data = d.getData() ?: return o
         data.forEach { (k, v) -> o.put(k, any(v)) }
         return o
     }

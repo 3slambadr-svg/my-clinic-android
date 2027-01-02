@@ -298,6 +298,13 @@ class FirebaseFirestore private constructor() {
      * الفيك مش بيعمل تعارض حقيقي: بيقرا ثم بيكتب، زي السيرفر اللي ماعليهوش زحمة.
      */
     fun <T> runTransaction(block: (Transaction) -> T): Task<T> = FakeServer.transaction(block)
+
+    /**
+     * `waitForPendingWrites()` — النسخة الاحتياطية بتستناها قبل ما تقرا، عشان
+     * الكتابات المعلّقة تبقى على السيرفر. الستب بيرجّع «خلصت» على طول، والفحص
+     * بيقيس قرار الكود مش شبكة فايربيز.
+     */
+    fun waitForPendingWrites(): Task<Void?> = Task<Void?>().apply { succeed(null) }
 }
 
 class DocumentReference(val path: String) {
@@ -333,6 +340,8 @@ class CollectionReference(val path: String) {
     fun whereGreaterThan(field: String, value: Any?): Query = Query(path, field, value)
     fun whereGreaterThanOrEqualTo(field: String, value: Any?): Query = Query(path, field, value)
     fun orderBy(field: String, direction: Query.Direction): Query = Query(path, field)
+    /** الترتيب بمسار المستند — نفس الـSDK. */
+    fun orderBy(fieldPath: FieldPath): Query = Query(path)
     fun document(id: String): DocumentReference = DocumentReference("$path/$id")
     fun limit(n: Long): Query = Query(path)
     fun get(): Task<QuerySnapshot> = FakeServer.query(path)
@@ -372,6 +381,16 @@ class AggregateQuery(private val path: String) {
     }
 }
 
+/**
+ * `FieldPath.documentId()` — الـSDK الحقيقي عنده الكلاس ده، والنسخة الاحتياطية
+ * بتقرا المجموعة مرتبة بمعرّف المستند عشان تقدر تقسّمها صفحات بـ`startAfter`.
+ */
+class FieldPath {
+    companion object {
+        fun documentId(): FieldPath = FieldPath()
+    }
+}
+
 class Query(
     val path: String,
     val field: String? = null,
@@ -391,6 +410,13 @@ class Query(
     fun whereLessThan(field: String, value: Any?): Query = Query(path, field, min, value, eqField, eqValue)
     fun whereEqualTo(field: String, value: Any?): Query = Query(path, field, min, max, field, value)
     fun orderBy(field: String, direction: Direction): Query = this
+    /** الترتيب بمسار المستند — زي الـSDK: `orderBy(FieldPath.documentId())`. */
+    fun orderBy(fieldPath: FieldPath): Query = this
+    /**
+     * `startAfter` — الصفحة اللي بعد مستند معيّن. النسخة الاحتياطية بتقرا ٥٠٠ في
+     * الصفحة، فمن غير الدالة دي مفيش قراية كاملة أصلاً.
+     */
+    fun startAfter(vararg values: Any?): Query = this
     fun limit(n: Long): Query = this
     fun get(): Task<QuerySnapshot> = FakeServer.query(path, field, min, max, eqField, eqValue)
     fun get(source: Source): Task<QuerySnapshot> = FakeServer.query(path, field, min, max, eqField, eqValue, source)
@@ -457,6 +483,8 @@ class QuerySnapshot(val documents: List<DocumentSnapshot>, val fromCache: Boolea
      * دي بتتقاس لما الفحص يشغّل الهارنس من غير أي قراية سيرفر قبله.
      */
     val metadata: SnapshotMetadata get() = SnapshotMetadata(fromCache = fromCache)
+    /** زي الـSDK: `isEmpty()` بتظهر في كوتلن كخاصية. */
+    val isEmpty: Boolean get() = documents.isEmpty()
     fun size(): Int = documents.size
     val documentChanges: List<DocumentChange> get() = emptyList()
 }
