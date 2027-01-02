@@ -8,6 +8,7 @@ import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 
 /**
  * النسخ الاحتياطي على Google Drive — نفس فولدر الصفحة: «Clinic App Backups».
@@ -195,7 +196,7 @@ class DriveBackup(
         val digest = runCatching {
             java.security.MessageDigest.getInstance("SHA-256")
                 .digest(json.toByteArray())
-                .joinToString("") { "%02x".format(it) }
+                .joinToString("") { String.format(Locale.ROOT, "%02x", it) }
                 .take(16)
         }.getOrDefault("")
         val meta = JSONObject()
@@ -346,7 +347,7 @@ class DriveBackup(
         val d = java.time.LocalDate.parse(modifiedTime.take(10))
         val w = d.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear())
         val y = d.get(java.time.temporal.WeekFields.ISO.weekBasedYear())
-        "%04d-W%02d".format(y, w)
+        String.format(Locale.ROOT, "%04d-W%02d", y, w)
     }.getOrDefault(modifiedTime.take(7))
 
     /**

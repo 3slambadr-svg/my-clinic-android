@@ -31,7 +31,9 @@ internal fun parseSrvCounts(description: String?): Map<String, Int> {
     val part = description.split("·").map { it.trim() }.firstOrNull { it.startsWith("srv=") } ?: return emptyMap()
     return part.removePrefix("srv=").split(",").mapNotNull { kv ->
         val i = kv.lastIndexOf(':')
-        if (i <= 0) null else kv.substring(0, i) to (kv.substring(i + 1).toIntOrNull() ?: return@mapNotNull null)
+        // **أرقام عربية على تليفون عربي** (S15): الوصف ممكن يرجع بأرقام عربية-هندية،
+        // و`toIntOrNull` بيرفضها — فالحارس كان بيشوف الوصف كأنه فاضي ويسمح بنسخة ناقصة.
+        if (i <= 0) null else kv.substring(0, i) to (latinDigits(kv.substring(i + 1)).toIntOrNull() ?: return@mapNotNull null)
     }.toMap()
 }
 
@@ -42,6 +44,21 @@ internal fun parseSrvCounts(description: String?): Map<String, Int> {
  * نسخة ناقصة ترفع وتتحسب كاملة. مجموعة مش موجودة في الوصف القديم مابتتحسبش
  * «قلّت» (أول نسخة بتشيلها، مفيش مقارنة).
  */
+/**
+ * أرقام عربية-هندية (٠-٩) لأرقام ASCII.
+ *
+ * على تليفون لغته `ar-EG`، أي رقم جاي من نص برّه (وصف نسخة، ملف، لصق) ممكن يكون
+ * بالأرقام العربية. `toIntOrNull` بيرفضها، والقارئ بيعتبر القيمة غلط في صمت.
+ */
+internal fun latinDigits(s: String): String = buildString(s.length) {
+    for (c in s) {
+        val i = ARABIC_DIGITS.indexOf(c)
+        append(if (i >= 0) ('0' + i) else c)
+    }
+}
+
+private const val ARABIC_DIGITS = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"
+
 internal fun droppedCounts(
     prev: Map<String, Int>,
     now: Map<String, Int>
