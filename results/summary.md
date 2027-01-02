@@ -1,14 +1,14 @@
-# gate — c8e694763d712d4f5220a916c4ffa762d67602bd
+# gate — 6ec4751c2914796cdd3da66789ca397f5469766c
 
-RUN 53316031537  commit c8e694763d71  written 2027-01-02T15:18:12Z
+RUN 53315050318  commit 6ec4751c2914  written 2027-01-02T15:18:37Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: not measured — no result file in this run
+- unit tests: 911 tests, 1 failed, 0 skipped, 155 result files
 - device tests: not measured — no device lane ran in this run
 - static gates: 37 PASS, 0 FAIL, 2 not applicable
 
 ## red
 
-- none
+- unit com.drbadr.myclinic.CloudWipeRearmFirestoreTest.a_write_on_the_wiped_instance_is_accepted_not_refused
