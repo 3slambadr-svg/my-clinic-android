@@ -162,6 +162,31 @@ idle() { # skin
   fi
 }
 
+# **صور من الاختبار الآلي** — الطريق اللي بيعدّي شاشة «بندخل…».
+#
+# نسخة `demo` مابتدخلش Firebase، فالهوية بتفضل `IdentityState.Unknown` و`App.kt`
+# بيرسم `ResumingSession` للأبد (سطر ١٥٧٨) — يعني أي محاولة دخول من `adb` مالهاش معنى.
+# `SkinShotTest` بيحقن `IdentityState.Ready(ADMIN)` ويرسم `MyClinicApp` كامل ويكتب
+# PNG في `filesDir`؛ بنسحبها بـ`run-as`.
+instrument_shots() {
+  adb install -r /tmp/after.apk >/dev/null 2>&1
+  adb install -r -t /tmp/after-test.apk >/dev/null 2>&1 || adb install -r -t /tmp/after-test.apk
+  discover
+  local tpkg="$PKG.test"
+  say ""
+  say "== instrumented shots · $tpkg =="
+  adb shell am instrument -w -e class com.drbadr.myclinic.SkinShotTest \
+    "$tpkg/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tr -d '\r' | tail -30 | tee -a "$NUM.$SLICE" >> "$NUM"
+  local f
+  adb shell run-as "$PKG" sh -c 'ls files' 2>/dev/null | tr -d '\r' \
+    | grep -E '\.png$|\.status\.txt$' | while read -r f; do
+        [ -n "${f:-}" ] || continue
+        adb exec-out run-as "$PKG" cat "files/$f" > "$OUT/instr_$f" 2>/dev/null
+      done
+  say "instrumented shots: $(ls "$OUT"/instr_skin-*.png 2>/dev/null | wc -l) png"
+  cat "$OUT"/instr_skin-*.status.txt 2>/dev/null | tr -d '\r' | sed 's|^|status: |' | tee -a "$NUM.$SLICE" >> "$NUM"
+}
+
 install_after() {
   adb install -r /tmp/after.apk >/dev/null 2>&1 || adb install -r /tmp/after.apk
   discover
@@ -197,6 +222,9 @@ case "$SLICE" in
     grid after_light minimal no; grid after_dark minimal yes
     grid after_light brutal no;  grid after_dark brutal yes
     grid after_light base no;    grid after_dark base yes
+    ;;
+  skin)
+    instrument_shots
     ;;
   g3)
     install_after

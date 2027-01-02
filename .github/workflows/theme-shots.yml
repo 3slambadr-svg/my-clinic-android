@@ -61,12 +61,32 @@ jobs:
           MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
         run: |
           set -o pipefail
-          gradle :app:assembleDemo --no-daemon > /tmp/build-after.log 2>&1 || true
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon > /tmp/build-after.log 2>&1 || true
           echo "===== compile errors (verbatim) ====="
           grep -nE '^e: |^w: .*(error)|error: ' /tmp/build-after.log | head -40 || true
           tail -6 /tmp/build-after.log
           cp app/build/outputs/apk/demo/*.apk /tmp/after.apk
           ls -l /tmp/after.apk && md5sum /tmp/after.apk
+          # **APK الاختبار** — صور الثيمات بتتاخد من `SkinShotTest` (بيحقن حساب مدير
+          # ويرسم التطبيق كامل)، لأن نسخة demo مابتدخلش فبتقف على «بندخل…».
+          cp app/build/outputs/apk/androidTest/demo/*.apk /tmp/after-test.apk
+          ls -l /tmp/after-test.apk
+
+      - name: 'Emulator: instrumented skin shots'
+        # **أول شريحة في الرن بالقصد**: دي اللي بتطلّع صور الشاشات الحقيقية.
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: Nexus 4
+          cores: 2
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: false
+          script: bash .github/shots/run.sh skin
 
       - name: 'Emulator: 2277 reference'
         # **دفعة واحدة في كل جهاز**: الجلسة الطويلة بتقع على الـrunner، والشريحة

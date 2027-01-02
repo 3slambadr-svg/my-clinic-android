@@ -142,6 +142,34 @@ class SkinShotTest {
                 rule.onAllNodesWithText("الثيم").fetchSemanticsNodes().isNotEmpty()
             }
             shot("skin-" + skin.id + "-settings")
+            // **باقي الشاشات الخمس** (٢ يناير ٢٠٢٧): المدفوعات، «المزيد»، والمواعيد.
+            // كل واحدة بنص موجود فيها فعلًا، ولو النص مش موجود التست بيفشل بدل ما
+            // تطلع صورة لشاشة تانية.
+            state.open(com.drbadr.myclinic.ui.Route.Payments)
+            rule.waitForIdle()
+            rule.waitUntil(10_000) {
+                rule.onAllNodesWithText("+ دفعة").fetchSemanticsNodes().isNotEmpty()
+            }
+            shot("skin-" + skin.id + "-payments")
+
+            // «المزيد» مش مسار — بيتفتح بعلم على الحالة (`state.moreOpen`)، والمفتاح
+            // اللي بيميّزها عن غيرها هو صف «الفواتير» اللي مابيظهرش في شاشة تانية.
+            state.moreOpen = true
+            rule.waitForIdle()
+            rule.waitUntil(10_000) {
+                rule.onAllNodesWithText("الفواتير").fetchSemanticsNodes().isNotEmpty()
+            }
+            shot("skin-" + skin.id + "-more")
+            state.moreOpen = false
+            rule.waitForIdle()
+
+            state.open(com.drbadr.myclinic.ui.Route.Bookings)
+            rule.waitForIdle()
+            rule.waitUntil(10_000) {
+                rule.onAllNodesWithText("الحجوزات").fetchSemanticsNodes().isNotEmpty()
+            }
+            shot("skin-" + skin.id + "-bookings")
+
             // **ليل**: نفس الشاشة بنفس الثيم في الوضع الليلي — الظل الليلي أرقامه
             // مختلفة في النموذج، فالمقارنة بتحتاجه. الأساسي مستثنى بقصد.
             // **النهار والليل لكل الثمانية** (طلب الدكتور ١/١: ٢٤ لقطة = ٨ ثيمات ×
