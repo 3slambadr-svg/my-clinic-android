@@ -206,7 +206,7 @@ private fun Verdict(report: MigrateReport, running: Boolean) {
     val p = LocalPalette.current
     val red = report.firstRed
     val (title, body) = when {
-        running -> "بيفحص…" to "ستة فحوصات بالترتيب. الطابور بيفضل شغال وهي بتفحص."
+        running -> "بيفحص…" to "سبعة فحوصات بالترتيب. الطابور بيفضل شغال وهي بتفحص."
         report.green -> "تمام — مفيش حاجة هتضيع" to
             "افتح التطبيق الجديد، ادخل بنفس الحساب، واتطمن على بياناتك. بعدها امسح القديم."
         report.timedOut -> "مش آمن تنقل دلوقتي" to
