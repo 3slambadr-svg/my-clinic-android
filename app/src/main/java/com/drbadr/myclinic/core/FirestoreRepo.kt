@@ -179,6 +179,22 @@ class FirestoreRepo(
         stopLive()
     }
 
+    /**
+     * يفتح نوافذ المستمع ويرجّع دالة إغلاق — للـ`callbackFlow` في [ClinicLive].
+     *
+     * الفرق عن [resumeLive]: ده مابيسيبش المستمعين مفتوحين بعد ما الشاشة تقفل.
+     */
+    fun openLive(onChange: () -> Unit): () -> Unit {
+        if (readOnly) return {}
+        onLiveChange = onChange
+        livePaused = false
+        attachLive()
+        return {
+            onLiveChange = null
+            stopLive()
+        }
+    }
+
     /** المستمعين مفتوحين دلوقتي؟ الشاشة بتقرر: تعتمد عليهم ولا تعمل قراية كاملة. */
     fun liveAttached(): Boolean = liveRegistrations.isNotEmpty()
 

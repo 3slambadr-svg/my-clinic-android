@@ -74,6 +74,7 @@ import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.BioArm
 import com.drbadr.myclinic.core.SessionWipe
 import com.drbadr.myclinic.core.ClinicDoc
+import com.drbadr.myclinic.core.ClinicLive
 import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.ClinicRepo
@@ -106,6 +107,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.tasks.await
 import com.drbadr.myclinic.core.AuthGate
 import com.drbadr.myclinic.core.Cloud
@@ -328,9 +332,6 @@ class AppState(
             repoState = value
             (value as? FirestoreRepo)?.let { r ->
                 r.onLiveChange = { bumpRevision() }
-                // نفس السبب اللي فوق: بلا `resumeLive` المستمعين مايفتحوش لو المستودع
-                // كان محمّل قبل ما `onLiveChange` يتظبط.
-                r.resumeLive()
             }
         }
 
@@ -1478,7 +1479,6 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             (state.repo as? FirestoreRepo)?.let { r ->
                 // المستمعين اللي اتقفلوا في الخلفية بيتفتحوا هنا، وأول لقطة في كل
                 // نافذة هي اللي بتحط اللي اتغيّر وهو بره وتشيل اللي اتمسح.
-                r.resumeLive()
                 val full = now - lastFullReadAt.get() >= 6 * 60 * 60 * 1000L
                 val fallback = !r.liveAttached() && now - lastFallbackReadAt.get() >= 120_000L
                 if (full || fallback) {
@@ -1489,14 +1489,27 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             }
         }
         val lifecycleOwner = LocalLifecycleOwner.current
+        // **المستمع اللحظي مربوط بالشاشة، مش بالعملية.**
+        //
+        // `ClinicLive.windows` بيفتح نوافذ المستمع لما حد يجمعه، وبـ`awaitClose`
+        // بيقفلهم لما آخر جامع يمشي. و`WhileSubscribed(5_000)` بيدي ٥ ثواني سماح
+        // (تنقّل بين شاشات مش إعادة اشتراك)، و`repeatOnLifecycle(STARTED)` بيوقف
+        // الجمع مع `ON_STOP` — يعني صفر قراءات والتطبيق مقفول.
+        LaunchedEffect(state.repo) {
+            val liveRepo = state.repo as? FirestoreRepo ?: return@LaunchedEffect
+            val live = ClinicLive.windows(liveRepo)
+                .stateIn(this, SharingStarted.WhileSubscribed(5_000), Unit)
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                live.collect { state.bumpRevision() }
+            }
+        }
         DisposableEffect(lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
                 when (event) {
                     Lifecycle.Event.ON_STOP -> {
                         state.onBackground()
-                        // التطبيق في الخلفية: المستمعين بيتقفلوا — صفر قراءات وهو
-                        // مقفول (`SPEC 6`). المرآة والطابور بيفضلوا على الجهاز.
-                        (state.repo as? FirestoreRepo)?.pauseLive()
+                        // المستمعين بيتقفلوا من `ClinicLive` (الـflow بيتلغى مع
+                        // `repeatOnLifecycle`) — مفيش إغلاق بالإيد هنا.
                     }
                     Lifecycle.Event.ON_START -> {
                         state.onForeground()

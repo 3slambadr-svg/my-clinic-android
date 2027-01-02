@@ -57,6 +57,15 @@ object NotificationCenter {
      *  أجهزته اتكريت خلاص بإعدادها القديم، فمفيش كود يغيّرها. معرّف جديد = إعداد جديد. */
     const val CHANNEL_SYSTEM = "system_v2"
 
+    /**
+     * قناة التنبيهات المدفوعة (FCM) — `IMPORTANCE_HIGH`.
+     *
+     * ليه معرّف جديد و`system_v2` مش اتعدّلت: أهمية القناة بتتقفل بعد إنشائها،
+     * و`system_v2` اتكريت `DEFAULT`. الـpush لازم يعدّي الـDoze، وده بيحتاج
+     * `HIGH` من أول إنشاء.
+     */
+    const val CHANNEL_EVENTS = "events_v3"
+
     /** المعرّفات القديمة — بتتمسح مرة واحدة عند أول إنشاء للجديدة. */
     const val CHANNEL_BOOKINGS_OLD = "bookings"
     const val CHANNEL_PAYMENTS_OLD = "payments"
@@ -70,11 +79,12 @@ object NotificationCenter {
     private const val PREFS = "clinic_notif_ids"
     private const val K_SEQ = "seq"
 
-    fun channelFor(kind: String): String = when (kind) {
-        NotifyText.KIND_BOOKING -> CHANNEL_BOOKINGS
-        NotifyText.KIND_PAYMENT -> CHANNEL_PAYMENTS
-        else -> CHANNEL_SYSTEM
-    }
+    /**
+     * كل أحداث العيادة على قناة واحدة عالية الأهمية — نفس القناة اللي الـpush
+     * بيستخدمها في الخلفية (`channel_id` في الرسالة). لو الاتنين على قناتين،
+     * الدكتور يشوف نفس الحدث بسلوكين حسب التطبيق مفتوح ولا مقفول.
+     */
+    fun channelFor(kind: String): String = CHANNEL_EVENTS
 
     fun routeFor(kind: String): String = when (kind) {
         NotifyText.KIND_BOOKING -> "bookings"
@@ -89,6 +99,7 @@ object NotificationCenter {
         channel(mgr, CHANNEL_BOOKINGS, "الحجوزات", "حجز جديد — من غير بيانات مريض")
         channel(mgr, CHANNEL_PAYMENTS, "الدفعات", "دفعة جديدة — من غير بيانات مريض")
         channel(mgr, CHANNEL_SYSTEM, "تنبيهات العيادة", "مستلزمات، مديونيات، تقرير اليوم، وحالة النسخ الاحتياطي")
+        channel(mgr, CHANNEL_EVENTS, "أحداث العيادة", "حجز، دفعة، تعديل ملف، خصم — عالية الأهمية")
         // **بعد** ما الجديدة اتكريت: القديمة بتتمسح. لو مسحناها قبل، إشعار جاي في
         // اللحظة دي كان هيقع على قناة مش موجودة. والمسح مش بيرجع في التحديث —
         // `createNotificationChannel` مابيعيدش قناة اتشالت بنفس المعرّف بنفس الإعدادات.

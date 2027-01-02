@@ -205,7 +205,12 @@ object DeviceRegistry {
                         "active" to active,
                         "platform" to "android",
                         "appVersion" to BuildConfig.VERSION_NAME,
-                        "lastSeen" to Instant.now().toString()
+                        "lastSeen" to Instant.now().toString(),
+                        // الـworker بيقرا المستند ده عشان يبعت الـpush: بيفلتر
+                        // `active` + `role` + `accounts`، ومحتاج `updatedAt` عشان
+                        // يعرف التوكن ده اتحدّث إمتى.
+                        "updatedAt" to Instant.now().toString(),
+                        "accounts" to (roleText == "admin" || canSeeAccounts(ctx))
                     ),
                     SetOptions.merge()
                 )
