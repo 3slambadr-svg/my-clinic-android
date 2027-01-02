@@ -1,0 +1,87 @@
+# **بوّابة سريعة: الشجرة بتكومبايل ولا لأ؟**
+#
+# العمال ماعندهمش Android SDK، فمفيش واحد فيهم يقدر يقول «بيكومبايل». والبوابة
+# الستاتيكية (`static_checks.py`) والهارنس بيقيسوا `core/` بس — **مش `ui/`**. فأي
+# `import` ناقص في شاشة بيوصل للـCI، ويكلّف رن `acceptance` كامل (~٢٠ دقيقة) عشان
+# يبان. أربع دفعات ورا بعض ضاعت كده، وكلها نفس النوع: خطأ كومبايل.
+#
+# الملف ده بيعمل الحاجة الوحيدة اللي بتدور عليها: كومبايل. **٣–٥ دقايق.**
+#
+# **مش بديل عن `acceptance`.** `acceptance` بيقيس (تستات، ستاتيك، إيميوليتور).
+# ده بيقول بس «الشجرة مكسورة ولا لأ» — وبيقولها قبل ما تحرق رن كامل.
+name: compile-check
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+      - 'fix/**'
+      - 'int/**'
+      - 'v3/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # كوميت جديد على نفس الفرع بيلغي اللي قبله: ده فحص رخيص، ووجوده إنه يسبق اللي بعده.
+  group: compile-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: Does the tree compile?
+    # كوميتات البوت (`ci: ...`) مايعملوش رن — نفس قاعدة `acceptance`.
+    # **البادئة مش أي ذكر:** `startsWith` في GitHub مش بيفرّق بين حالة الحروف،
+    # فكوميت بيبدأ بـ«CI:» بيتشاف زي «ci:».
+    if: ${{ !startsWith(github.event.head_commit.message, 'ci:') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # `fetch-depth: 0` زي `acceptance`: `versionCode` = عدد الكوميتات.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: '8.9'
+
+      # **فلافور واحد بس.** التلات فلافورز في نداء واحد بتزاحم ٢ جيجا وتقع بـOOM
+      # (رن `53313089948`). `demo` هو اللي بيغطي `ui/` و`core/` المشتركين.
+      - name: Compile the demo flavour
+        id: compile
+        continue-on-error: true
+        run: |
+          set +e
+          gradle :app:compileDemoKotlin --no-daemon --stacktrace 2>&1 | tee compile.log
+          exit "${PIPESTATUS[0]}"
+
+      # **`if: always()` عشان الأخطاء تبان حتى لو الخطوة اللي فوق فشلت** — والملخص
+      # بيطبع سطور `e:` بس، عشان تبان من بعيد من غير ما تقرا ٣٠٠٠ سطر.
+      - name: Print the compiler errors
+        if: always()
+        run: |
+          set +e
+          {
+            echo "### أخطاء الكومبايل"
+            echo '```'
+            grep -E '^e: ' compile.log | head -60
+            if ! grep -qE '^e: ' compile.log; then echo "مفيش سطر e: — الشجرة بتكومبايل"; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^e: ' compile.log | head -60 || true
+
+      - name: Fail if the compile failed
+        if: steps.compile.outcome != 'success'
+        run: |
+          echo "::error::الشجرة مش بتكومبايل — شوف سطور e: فوق."
+          exit 1
