@@ -1,0 +1,271 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<title>Test results - Class com.drbadr.myclinic.layout.FontScaleSweepTest</title>
+<link href="css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="css/style.css" rel="stylesheet" type="text/css"/>
+<script src="js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<h1>Class com.drbadr.myclinic.layout.FontScaleSweepTest</h1>
+<div class="breadcrumbs">
+<a href="index.html">all</a> &gt; 
+<a href="com.drbadr.myclinic.layout.html">com.drbadr.myclinic.layout</a> &gt; FontScaleSweepTest</div>
+<div id="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox" id="tests">
+<div class="counter">4</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="failures">
+<div class="counter">4</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="skipped">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="duration">
+<div class="counter">49.636s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox failures" id="successRate">
+<div class="percent">0%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div id="tabs">
+<ul class="tabLinks">
+<li>
+<a href="#tab0">Failed tests</a>
+</li>
+<li>
+<a href="#tab1">Tests</a>
+</li>
+</ul>
+<div id="tab0" class="tab">
+<h2>Failed tests</h2>
+<div class="test">
+<a name="bottomBarLabelsAreWholeAtFontScale2"></a>
+<h3 class="failures">bottomBarLabelsAreWholeAtFontScale2</h3>
+<span class="code">
+<pre>java.lang.AssertionError: the bar at font 2.0: one whole label and five reachable icons
+at 2.0 exactly one tab label is drawn; found 5: [الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+bottom bar at 384x592dp font 2.0: «الحجوزات» at 433,1154..527,1203px ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=94x49 box=94x49 node=94x49): «الحجوزات»
+bottom bar at 384x592dp font 2.0: «المرضى» at 339,1154..433,1203px ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=94x49 box=94x49 node=94x49): «المرضى»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.bottomBarLabelsAreWholeAtFontScale2(FontScaleSweepTest.kt:92)
+</pre>
+</span>
+</div>
+<div class="test">
+<a name="everyDrawerScreenAtFontScale2"></a>
+<h3 class="failures">everyDrawerScreenAtFontScale2</h3>
+<span class="code">
+<pre>java.lang.AssertionError: every drawer screen at font 2.0
+prerequisite not met: drawer row «الحسابات» — it never appeared in the open drawer
+prerequisite not met: drawer row «المصروفات» — it never appeared in the open drawer
+drawer مستلزمات العيادة at 384x592dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=109x49 box=109x49 node=109x49): «الحجوزات»
+drawer مستلزمات العيادة at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+drawer مستلزمات العيادة at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+drawer مستلزمات العيادة at 384x592dp font 2.0: «مستلزمات العيادة» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 96x142px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «مستلزمات العيادة» overlaps «عندك دلوقتي: 1» by 96x3px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «+ نقص جديد» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 260x73px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «مطلوب طلبه» overlaps «عندك دلوقتي: 1» by 70x6px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «مطلوب طلبه» overlaps «حجم التحديث: 14.3 ميجا» by 70x71px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «اتطلب» overlaps «عندك دلوقتي: 1» by 105x6px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «اتطلب» overlaps «حجم التحديث: 14.3 ميجا» by 105x55px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «1» overlaps «حجم التحديث: 14.3 ميجا» by 39x16px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «مستني يوصل» overlaps «بعدين» by 111x32px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «وصل» overlaps «حجم التحديث: 14.3 ميجا» by 88x55px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «0» overlaps «حجم التحديث: 14.3 ميجا» by 39x16px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «0» overlaps «تحميل» by 14x28px
+drawer مستلزمات العيادة at 384x592dp font 2.0: «لسه» overlaps «تحميل» by 39x32px
+drawer الروشتات at 384x592dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=109x49 box=109x49 node=109x49): «الحجوزات»
+drawer الروشتات at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+drawer الروشتات at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+drawer الروشتات at 384x592dp font 2.0: «روشتة واحدة» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 66x52px
+drawer الروشتات at 384x592dp font 2.0: «+ روشتة» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 171x56px
+drawer الروشتات at 384x592dp font 2.0: «أحمد محمود» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 196x24px
+drawer الروشتات at 384x592dp font 2.0: «أحمد محمود» overlaps «عندك دلوقتي: 1» by 196x43px
+drawer الروشتات at 384x592dp font 2.0: «30/12/2026 · 2 أدوية · Augmentin 1g» overlaps «عندك دلوقتي: 1» by 254x28px
+drawer الروشتات at 384x592dp font 2.0: «30/12/2026 · 2 أدوية · Augmentin 1g» overlaps «حجم التحديث: 14.3 ميجا» by 254x71px
+drawer الروشتات at 384x592dp font 2.0: «30/12/2026 · 2 أدوية · Augmentin 1g» overlaps «بعدين» by 99x60px
+drawer الروشتات at 384x592dp font 2.0: «طباعة» overlaps «حجم التحديث: 14.3 ميجا» by 122x57px
+drawer الإشعارات at 384x592dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=109x49 box=109x49 node=109x49): «الحجوزات»
+drawer الإشعارات at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+drawer الإشعارات at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+drawer الإشعارات at 384x592dp font 2.0: «الإشعارات (31)» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 166x133px
+drawer الإشعارات at 384x592dp font 2.0: «علّم الكل مقروء» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 346x109px
+drawer الإشعارات at 384x592dp font 2.0: «تحويل تلقائي» overlaps «عندك دلوقتي: 1» by 118x18px
+drawer الإشعارات at 384x592dp font 2.0: «تحويل تلقائي» overlaps «حجم التحديث: 14.3 ميجا» by 118x49px
+drawer الإشعارات at 384x592dp font 2.0: «حجوزات: 0 · متابعات: 1» overlaps «حجم التحديث: 14.3 ميجا» by 131x22px
+drawer الإشعارات at 384x592dp font 2.0: «02/01/2027 · 2:05 م» overlaps «حجم التحديث: 14.3 ميجا» by 368x22px
+drawer الإعدادات at 384x592dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=109x49 box=109x49 node=109x49): «الحجوزات»
+drawer الإعدادات at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+drawer الإعدادات at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+drawer الإعدادات at 384x592dp font 2.0: «المزامنة السحابية» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 308x8px
+drawer الإعدادات at 384x592dp font 2.0: «آخر مزامنة» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 47x65px
+drawer الإعدادات at 384x592dp font 2.0: «لسه ما اتزامنتش» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 284x65px
+drawer الإعدادات at 384x592dp font 2.0: «تعديلات مستنية» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 138x37px
+drawer الإعدادات at 384x592dp font 2.0: «تعديلات مستنية» overlaps «عندك دلوقتي: 1» by 138x24px
+drawer الإعدادات at 384x592dp font 2.0: «مفيش» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 102x37px
+drawer الإعدادات at 384x592dp font 2.0: «زامن دلوقتي» overlaps «عندك دلوقتي: 1» by 165x31px
+drawer الإعدادات at 384x592dp font 2.0: «زامن دلوقتي» overlaps «حجم التحديث: 14.3 ميجا» by 165x71px
+drawer الإعدادات at 384x592dp font 2.0: «موقوفة» overlaps «بعدين» by 37x60px
+drawer سجل الأخطاء at 384x592dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=109x49 box=109x49 node=109x49): «الحجوزات»
+drawer سجل الأخطاء at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+drawer سجل الأخطاء at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+drawer سجل الأخطاء at 384x592dp font 2.0: «سجل الأخطاء (29)» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 512x67px
+drawer سجل الأخطاء at 384x592dp font 2.0: «02/01/2027 2:05 م» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 230x13px
+drawer سجل الأخطاء at 384x592dp font 2.0: «02/01/2027 2:05 م» overlaps «عندك دلوقتي: 1» by 230x43px
+drawer سجل الأخطاء at 384x592dp font 2.0: «القفل» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 85x13px
+drawer سجل الأخطاء at 384x592dp font 2.0: «القفل» overlaps «عندك دلوقتي: 1» by 53x43px
+drawer سجل الأخطاء at 384x592dp font 2.0: «فحص إتاحة البصمة» overlaps «عندك دلوقتي: 1» by 224x28px
+drawer سجل الأخطاء at 384x592dp font 2.0: «فحص إتاحة البصمة» overlaps «حجم التحديث: 14.3 ميجا» by 224x39px
+drawer سجل الأخطاء at 384x592dp font 2.0: «(strong=[رقم] weak=[رقم] face=true) · —» overlaps «حجم التحديث: 14.3 ميجا» by 499x32px
+drawer سجل الأخطاء at 384x592dp font 2.0: «(strong=[رقم] weak=[رقم] face=true) · —» overlaps «بعدين» by 111x54px
+drawer سجل الأخطاء at 384x592dp font 2.0: «(strong=[رقم] weak=[رقم] face=true) · —» overlaps «تحميل» by 126x54px
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.everyDrawerScreenAtFontScale2(FontScaleSweepTest.kt:45)
+</pre>
+</span>
+</div>
+<div class="test">
+<a name="everyTabAtFontScale2"></a>
+<h3 class="failures">everyTabAtFontScale2</h3>
+<span class="code">
+<pre>java.lang.AssertionError: every bottom tab at font 2.0
+tab الرئيسية at 384x592dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=94x49 box=94x49 node=94x49): «الحجوزات»
+tab الرئيسية at 384x592dp font 2.0: «المرضى» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=94x49 box=94x49 node=94x49): «المرضى»
+tab الرئيسية at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+tab الرئيسية at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+tab الرئيسية at 384x592dp font 2.0: «طابور النهاردة (2)» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 241x44px
+tab الرئيسية at 384x592dp font 2.0: «طابور النهاردة (2)» overlaps «عندك دلوقتي: 1» by 241x28px
+tab الرئيسية at 384x592dp font 2.0: «كل الحجوزات» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 227x71px
+tab الرئيسية at 384x592dp font 2.0: «كل الحجوزات» overlaps «عندك دلوقتي: 1» by 30x55px
+tab الرئيسية at 384x592dp font 2.0: «كريم عبد الله» overlaps «حجم التحديث: 14.3 ميجا» by 499x63px
+tab الرئيسية at 384x592dp font 2.0: «محجوز» overlaps «بعدين» by 11x41px
+tab الرئيسية at 384x592dp font 2.0: «وصل» overlaps «بعدين» by 44x57px
+tab الحجوزات at 384x592dp font 2.0: «الرئيسية» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=89x49 box=89x49 node=89x49): «الرئيسية»
+tab الحجوزات at 384x592dp font 2.0: «المرضى» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=89x49 box=89x49 node=89x49): «المرضى»
+tab الحجوزات at 384x592dp font 2.0: «التقارير» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=89x49 box=89x49 node=89x49): «التقارير»
+tab الحجوزات at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+tab الحجوزات at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+tab الحجوزات at 384x592dp font 2.0: «الحجوزات» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 60x60px
+tab الحجوزات at 384x592dp font 2.0: «+ حجز جديد» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 248x56px
+tab الحجوزات at 384x592dp font 2.0: «‹ اليوم السابق» overlaps «حجم التحديث: 14.3 ميجا» by 118x64px
+tab الحجوزات at 384x592dp font 2.0: «02/01/2027» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 100x4px
+tab الحجوزات at 384x592dp font 2.0: «02/01/2027» overlaps «عندك دلوقتي: 1» by 100x71px
+tab الحجوزات at 384x592dp font 2.0: «02/01/2027» overlaps «حجم التحديث: 14.3 ميجا» by 100x71px
+tab الحجوزات at 384x592dp font 2.0: «02/01/2027» overlaps «بعدين» by 95x54px
+tab الحجوزات at 384x592dp font 2.0: «اليوم التالي ›» overlaps «حجم التحديث: 14.3 ميجا» by 214x64px
+tab المرضى at 384x592dp font 2.0: «الرئيسية» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=97x49 box=97x49 node=97x49): «الرئيسية»
+tab المرضى at 384x592dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=97x49 box=97x49 node=97x49): «الحجوزات»
+tab المرضى at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+tab المرضى at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+tab المرضى at 384x592dp font 2.0: «+ مريض جديد» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 284x56px
+tab المرضى at 384x592dp font 2.0: «ابحث عن مريض بالاسم أو الرقم» overlaps «عندك دلوقتي: 1» by 295x62px
+tab المرضى at 384x592dp font 2.0: «ابحث عن مريض بالاسم أو الرقم» overlaps «حجم التحديث: 14.3 ميجا» by 450x5px
+tab المرضى at 384x592dp font 2.0: «عليه 200 ج.م» overlaps «بعدين» by 14x29px
+tab المرضى at 384x592dp font 2.0: «عليه 200 ج.م» overlaps «تحميل» by 126x29px
+tab التقارير at 384x592dp font 2.0: «الرئيسية» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=98x49 box=98x49 node=98x49): «الرئيسية»
+tab التقارير at 384x592dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=98x49 box=98x49 node=98x49): «الحجوزات»
+tab التقارير at 384x592dp font 2.0: «المرضى» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=98x49 box=98x49 node=98x49): «المرضى»
+tab التقارير at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+tab التقارير at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+tab التقارير at 384x592dp font 2.0: «النهاردة» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 3x52px
+tab التقارير at 384x592dp font 2.0: «أسبوع» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 108x52px
+tab التقارير at 384x592dp font 2.0: «شهر» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 69x52px
+tab التقارير at 384x592dp font 2.0: «فترة مخصصة» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 118x46px
+tab التقارير at 384x592dp font 2.0: «فترة مخصصة» overlaps «عندك دلوقتي: 1» by 118x15px
+tab التقارير at 384x592dp font 2.0: «من 02/01/2027 لـ 02/01/2027» overlaps «عندك دلوقتي: 1» by 295x8px
+tab التقارير at 384x592dp font 2.0: «من 02/01/2027 لـ 02/01/2027» overlaps «حجم التحديث: 14.3 ميجا» by 499x71px
+tab التقارير at 384x592dp font 2.0: «مفيش بيانات في الفترة دي» overlaps «بعدين» by 111x13px
+tab المزيد at 384x592dp font 2.0: «الرئيسية» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=98x49 box=98x49 node=98x49): «الرئيسية»
+tab المزيد at 384x592dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=98x49 box=98x49 node=98x49): «الحجوزات»
+tab المزيد at 384x592dp font 2.0: «المرضى» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=98x49 box=98x49 node=98x49): «المرضى»
+tab المزيد at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+tab المزيد at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+tab المزيد at 384x592dp font 2.0: «الحسابات» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 199x73px
+tab المزيد at 384x592dp font 2.0: «حسابات النهاردة» overlaps «النسخة الجديدة: 1.0.0 (2389)-clinic» by 344x21px
+tab المزيد at 384x592dp font 2.0: «حسابات النهاردة» overlaps «عندك دلوقتي: 1» by 275x53px
+tab المزيد at 384x592dp font 2.0: «المدفوعات» overlaps «حجم التحديث: 14.3 ميجا» by 223x45px
+tab المزيد at 384x592dp font 2.0: «الفواتير» overlaps «بعدين» by 111x15px
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.everyTabAtFontScale2(FontScaleSweepTest.kt:31)
+</pre>
+</span>
+</div>
+<div class="test">
+<a name="theDrawerItselfAtFontScale2"></a>
+<h3 class="failures">theDrawerItselfAtFontScale2</h3>
+<span class="code">
+<pre>java.lang.AssertionError: the drawer at font 2.0
+drawer open at font 2.0 at 384x592dp font 2.0: «الحجوزات» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=94x49 box=94x49 node=94x49): «الحجوزات»
+drawer open at font 2.0 at 384x592dp font 2.0: «المرضى» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=94x49 box=94x49 node=94x49): «المرضى»
+drawer open at font 2.0 at 384x592dp font 2.0: «بعدين» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=464x73 box=111x60 node=111x60): «بعدين»
+drawer open at font 2.0 at 384x592dp font 2.0: «تحميل» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=257x73 box=126x60 node=126x60): «تحميل»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.theDrawerItselfAtFontScale2(FontScaleSweepTest.kt:57)
+</pre>
+</span>
+</div>
+</div>
+<div id="tab1" class="tab">
+<h2>Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>emulator-5554 - 14</th>
+</tr>
+</thead>
+<tr>
+<td>bottomBarLabelsAreWholeAtFontScale2</td>
+<td class="failures">failed (6.386s)</td>
+</tr>
+<tr>
+<td>everyDrawerScreenAtFontScale2</td>
+<td class="failures">failed (25.787s)</td>
+</tr>
+<tr>
+<td>everyTabAtFontScale2</td>
+<td class="failures">failed (10.927s)</td>
+</tr>
+<tr>
+<td>theDrawerItselfAtFontScale2</td>
+<td class="failures">failed (6.536s)</td>
+</tr>
+</table>
+</div>
+</div>
+<div id="footer">
+<p>Generated by 
+<a href="http://www.gradle.org">Gradle 8.9</a> at Jan 2, 2027, 2:15:54 PM</p>
+</div>
+</div>
+</body>
