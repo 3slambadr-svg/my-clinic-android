@@ -171,6 +171,17 @@ sealed interface Route {
     data object Payments : Route {
         override val id = "payments"; override val title = "المدفوعات"
     }
+    /**
+     * الفواتير: زيارات النهاردة كفواتير (اللي اتحصّل واللي لسه).
+     *
+     * الشاشة كانت مكتوبة وجاهزة في `ui/themed/ThemedInvoicesScreen.kt` ومحدش يقدر
+     * يوصلها — مفيش مسار ولا زرار. الدكتور طلب الفواتير، فالمسار هنا والزرار في الدرج
+     * جنب «المدفوعات». مفيش نسخة قديمة للشاشة دي، فبتترسم بتوكنز الثيم الحالي
+     * (الافتراضي = شكل التطبيق النهاردة) ومابتتقاسش ببوابة `themed`.
+     */
+    data object Invoices : Route {
+        override val id = "invoices"; override val title = "الفواتير"
+    }
     data object Expenses : Route {
         override val id = "expenses"; override val title = "المصروفات"
     }
@@ -238,7 +249,7 @@ val Route.perm: String?
         Route.Home, Route.Notifications -> null
         Route.Bookings -> "book"
         Route.Patients, is Route.PatientFile -> "patients"
-        Route.Accounts, Route.AccountsToday, Route.Payments -> "accounts"
+        Route.Accounts, Route.AccountsToday, Route.Payments, Route.Invoices -> "accounts"
         Route.Expenses, Route.Supplies -> "expenses"
         Route.Prescriptions, is Route.PrescriptionsFor -> "prescribe"
         Route.Reports -> "reports"
@@ -685,6 +696,7 @@ class AppState(
         Route.Accounts -> "accounts"
         Route.AccountsToday -> "accounts-today"
         Route.Payments -> "payments"
+        Route.Invoices -> "invoices"
         Route.Expenses -> "expenses"
         Route.Supplies -> "supplies"
         Route.Prescriptions -> "prescriptions"
@@ -706,6 +718,7 @@ class AppState(
             "accounts" -> Route.Accounts
             "accounts-today" -> Route.AccountsToday
             "payments" -> Route.Payments
+            "invoices" -> Route.Invoices
             "expenses" -> Route.Expenses
             "supplies" -> Route.Supplies
             "prescriptions" -> Route.Prescriptions
@@ -1918,7 +1931,7 @@ fun moreScreenRoutes(can: (String) -> Boolean): List<Route> = listOf(
     // 23:19:47): مكانهم الشريط السفلي، ووجودهم في «المزيد» كان بيلخبطه — قالها تلات
     // مرات. الدرج المنسحب (Shell.kt) اتشالوا منه قبل كده، وصفحة «المزيد» دي هي اللي
     // بيفتحها من تاب «المزيد»، وكانت لسه فيهم.
-    Route.Accounts, Route.AccountsToday, Route.Payments,
+    Route.Accounts, Route.AccountsToday, Route.Payments, Route.Invoices,
     Route.Expenses, Route.Supplies, Route.Prescriptions,
     Route.Notifications, Route.DiagnosticsScreen, Route.Settings
 ).filter { r -> r.perm?.let(can) ?: true }
@@ -1964,6 +1977,9 @@ internal fun screenKindOf(r: Route): ScreenKind = when (r) {
     Route.Accounts -> ScreenKind.ACCOUNTS
     Route.AccountsToday -> ScreenKind.ACCOUNTS_TODAY
     Route.Payments -> ScreenKind.PAYMENTS
+    // الفواتير فيها أرقام فلوس من أول فريم، فنفس قاعدة المدفوعات: ظهور بشفافية من
+    // غير انزلاق (الرقم مايزحفش وهو بيتقري).
+    Route.Invoices -> ScreenKind.PAYMENTS
     Route.Reports -> ScreenKind.REPORTS
     Route.Expenses -> ScreenKind.EXPENSES
     Route.Supplies -> ScreenKind.SUPPLIES
@@ -2078,6 +2094,9 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 Route.Payments ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedPaymentsScreen(state)
                     else PaymentsScreen(state)
+                // **الفواتير**: مفيش نسخة قديمة للشاشة دي — المتثيمة هي الوحيدة، فبتترسم
+                // بتوكنز الثيم الحالي (الافتراضي = شكل التطبيق النهاردة).
+                Route.Invoices -> com.drbadr.myclinic.ui.themed.ThemedInvoicesScreen(state)
                 Route.Expenses ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedExpensesScreen(state)
                     else ExpensesTab(state)

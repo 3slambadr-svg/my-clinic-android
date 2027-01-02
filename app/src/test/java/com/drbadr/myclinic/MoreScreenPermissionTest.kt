@@ -30,7 +30,7 @@ class MoreScreenPermissionTest {
         // بقيس اللي لسه موجود منها: الروشتات — وبيتأكد إن المحجوب لسه محجوب.
         assertTrue("الروشتات معاه", list.contains(Route.Prescriptions))
         listOf(
-            Route.Accounts, Route.AccountsToday, Route.Payments, Route.Expenses,
+            Route.Accounts, Route.AccountsToday, Route.Payments, Route.Invoices, Route.Expenses,
             Route.Supplies, Route.Reports, Route.Settings, Route.DiagnosticsScreen
         ).forEach { r ->
             assertFalse("«${r.title}» مش من صلاحياته ومش المفروض تظهر", list.contains(r))
@@ -48,8 +48,14 @@ class MoreScreenPermissionTest {
     @Test
     fun adminSeesEveryScreenInOrder() {
         val all = moreScreenRoutes { true }
-        // ١٣ − ٤ (الرئيسية · الحجوزات · المرضى · التقارير) = ٩ صفوف في «المزيد».
-        assertEquals(9, all.size)
+        // ١٤ − ٤ (الرئيسية · الحجوزات · المرضى · التقارير) = ١٠ صفوف في «المزيد».
+        // «الفواتير» اتضافت جنب «المدفوعات» (كانت شاشة جاهزة ومحدش يقدر يوصلها).
+        assertEquals(10, all.size)
+        assertEquals(
+            "الفواتير جنب المدفوعات",
+            all.indexOf(Route.Payments) + 1,
+            all.indexOf(Route.Invoices)
+        )
         assertEquals(Route.Settings, all.last())
     }
 
