@@ -888,6 +888,18 @@ fun ThemedBookingsScreen(state: AppState, skin: Skin = LocalSkin.current) {
             // ---- شريط الأسبوع (`.days`)
             BkWeekStrip(bk, t, day, setDay)
 
+            // **زرار «النهاردة» ظاهر** (الدكتور ٢/١: «خليه الزرار»). الرجوع للنهاردة
+            // مايبقاش معتمد على الدوس على سطر التاريخ — نص من غير حد ولا خلفية مش
+            // باين إنه بيتدوس. الزرار بألوان الثيم زي باقي أزرار الشاشة (`BkGhost`)،
+            // والدوس على السطر سايبه كطريقة تانية مش الطريقة الوحيدة.
+            Spacer(Modifier.height(8.dp))
+            val today = LocalDate.now()
+            BkGhost(
+                bk, t, "النهاردة",
+                tag = "bookings_today",
+                onClick = { setDay(today) }
+            )
+
             Spacer(Modifier.height(8.dp))
 
             // ---- البحث في كل الأيام (`.search`)
