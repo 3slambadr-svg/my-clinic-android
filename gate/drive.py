@@ -4877,6 +4877,73 @@ NO_SHOTS = {
 }
 
 
+def check_keyboard_hides_bar():
+    """C32: الشريط بيختفي والكيبورد مفتوح — على جهاز، مش في الكود.
+
+    القرار (٢/١): الشريط العايم بيقعد فوق الكيبورد ويغطّي خانة الإدخال أو زرار الحفظ،
+    فبيختفي لما الكيبورد يفتح. الكود بيقرا `WindowInsets.ime` — و«الكود بيقرا الحافة»
+    مش دليل إنه بيختفي على جهاز.
+
+    الإيموليتور عنده كيبورد هاردوير، فالكيبورد البرمجي مش بيظهر لوحده؛ بنشغّل
+    `show_ime_with_hard_keyboard` عشان يظهر. لو لسه مظهرش، الفحص **NOT-TESTED** —
+    مش نجاح ومش فشل، لأن الحالة اللي بنقيسها ماحصلتش أصلًا.
+    """
+    d = os.path.join(OUT, "C32")
+    os.makedirs(d, exist_ok=True)
+    ensure_home()
+    sh("settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
+    xml = ui()
+    with open(os.path.join(d, "ui_before.xml"), "w", encoding="utf-8") as f:
+        f.write(xml)
+    for name in ("shot_before.png", "shot_450ms.png"):
+        shot(os.path.join(d, name))
+
+    ok_tab, why_tab = go_tab("المرضى", want="ابحث باسم المريض")
+    if not ok_tab:
+        with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+            json.dump({"why": "the patients tab did not open: %s" % why_tab}, f, ensure_ascii=False)
+        check("C32", "bar_hides_when_keyboard_is_up", "NOT-TESTED",
+              "the patients screen did not open, so the keyboard could not be raised: %s" % why_tab,
+              d, env=True)
+        return
+
+    xml = ui()
+    hits = tappable(find(xml, "ابحث باسم المريض"))
+    if not hits:
+        with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+            json.dump({"why": "no search field on the patients screen"}, f, ensure_ascii=False)
+        check("C32", "bar_hides_when_keyboard_is_up", "NOT-TESTED",
+              "no search field to tap on the patients screen, so the keyboard could not be raised",
+              d, env=True)
+        return
+    tap(hits[0]["tap"][0], hits[0]["tap"][1], "the patients search field")
+    time.sleep(1.2)
+
+    ime = sh("dumpsys", "input_method") or ""
+    ime_shown = "mInputShown=true" in ime
+    xml2 = ui()
+    with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
+        f.write(xml2)
+    shot(os.path.join(d, "shot_after.png"))
+    on_screen = texts(xml2)
+    labels = [t for t in (CFG.get("bottomNavSpec") or []) if t in on_screen]
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump({"ime_shown": ime_shown, "bar_labels_on_screen": labels}, f, ensure_ascii=False, indent=1)
+    if not ime_shown:
+        check("C32", "bar_hides_when_keyboard_is_up", "NOT-TESTED",
+              "the soft keyboard did not come up on this emulator even with "
+              "show_ime_with_hard_keyboard=1, so nothing was proved either way",
+              d, env=True)
+        return
+    if labels:
+        check("C32", "bar_hides_when_keyboard_is_up", "FAIL",
+              "the keyboard is up (mInputShown=true) and the bar is still drawn: %s"
+              % " · ".join(labels), d)
+    else:
+        check("C32", "bar_hides_when_keyboard_is_up", "PASS",
+              "the keyboard is up (mInputShown=true) and no tab label is on screen", d)
+
+
 def check_evidence():
     d = os.path.join(OUT, "C15")
     os.makedirs(d, exist_ok=True)
@@ -5634,6 +5701,8 @@ def main():
         guarded(run_lock_button, CFG["lock"]["id"] + "e", "lock_button_tap_unlocks_at_font_13")
     if want("lockfix"):
         guarded(run_lock_fix, "C28", "lock_screen_usable")
+    if want("keyboard"):
+        guarded(check_keyboard_hides_bar, "C32", "bar_hides_when_keyboard_is_up")
     if want("bio"):
         guarded(run_biometric_lock, "C29", "biometric_prompt_before_password")
         guarded(run_biometric_armed, "C29b", "biometric_offered_once_armed")

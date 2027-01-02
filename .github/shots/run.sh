@@ -173,6 +173,12 @@ idle() { # skin
 splash_time() {
   adb shell am force-stop "$PKG" >/dev/null 2>&1
   sleep 0.5
+  # **الرقم من جوه التطبيق** (٢/١): التطبيق بيكتب `SPLASH_MS=` في logcat لحظة ما
+  # السبلاش تختفي، ومن `Process.getStartElapsedRealtime` — يعني من أول ما العملية
+  # بدأت. القياس اللي تحت بـ`uiautomator` بيفضل كاحتياطي، لأنه بياخد أكتر من عمر
+  # السبلاش في الشجرة وبيقول «ماشوفتهاش».
+  adb logcat -c >/dev/null 2>&1 || true
+  local inapp=""
   local t0 t1 ms seen=0
   t0=$(date +%s%3N)
   adb shell am start -n "$ACT" >/dev/null 2>&1
@@ -186,6 +192,11 @@ splash_time() {
     sleep 0.1
   done
   t1=$(date +%s%3N)
+  inapp=$(adb logcat -d -s MyClinicSplash 2>/dev/null | tr -d '\r' | sed -n 's/.*SPLASH_MS=\([0-9]*\).*/\1/p' | tail -1)
+  if [ -n "${inapp:-}" ]; then
+    say "splash: ${inapp} ms من أول ما العملية بدأت لحد اختفائها (مقيس جوه التطبيق، سقف ١٠٠٠)"
+    return
+  fi
   if [ "$seen" = "1" ]; then
     ms=$((t1 - t0))
     say "splash: ظهرت واختفت في $ms ms (سقف ١٠٠٠)"

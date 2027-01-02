@@ -33,7 +33,7 @@ GROUPS = CAT["groups"]
 
 # Stages main() runs outside the paths list. A requested id that starts with one
 # of these switches that stage on (C19b -> C19, C20f -> C20, C12c -> C12).
-STAGES = ("C17", "C19", "C20", "C21", "C12")
+STAGES = ("C17", "C19", "C20", "C21", "C12", "C32")
 
 GATE_CHECK_COUNT = 28   # every check a full walk reports, for the honesty line
 
@@ -358,7 +358,7 @@ def main():
         if any(p["id"] in ids for p in drive.CFG["paths"]):
             groups.append("paths")
         for stage, group in (("C17", "nav"), ("C19", "rx"), ("C20", "money"),
-                             ("C21", "money"), ("C12", "lock")):
+                             ("C21", "money"), ("C12", "lock"), ("C32", "keyboard")):
             if stage_on(stage, ids) and group not in groups:
                 groups.append(group)
         drive.ONLY = groups
@@ -372,6 +372,8 @@ def main():
             drive.run_visit_items = lambda: None
         if not stage_on("C12", ids):
             drive.run_lock = lambda: None
+        if not stage_on("C32", ids):
+            drive.check_keyboard_hides_bar = lambda: None
     else:
         selected = [p["id"] for p in drive.CFG["paths"]] + list(STAGES)
 

@@ -112,8 +112,12 @@ class LiveWindowWiringTest {
     /**
      * الخلفية بتقفل المستمعين فعلاً، والمقدمة بتفتحهم.
      *
-     * `pauseLive` لازم تنادي `stopLive` (اللي بيعمل `remove()` على كل تسجيل)، و`attachLive`
-     * لازم ترفض تفتح وهي موقوفة — وإلا الشاشة تفضل بتقرا وهي في جيب الدكتور.
+     * **تعديل اختبار مقصود (٢ يناير ٢٠٢٧، مع دمج push/الدلتا):** الآلية اتغيّرت من
+     * إغلاق بالإيد في `ON_STOP` (`pauseLive`) إلى ربط المستمع بدورة حياة الشاشة:
+     * `ClinicLive.windows(...)` + `repeatOnLifecycle(STARTED)`، والـ`awaitClose`
+     * هو اللي بيقفل. **الشرط زي ما هو** — صفر مستمعين والتطبيق في الخلفية — واللي
+     * اتغيّر هو الطريقة اللي بتعمل كده. عشان كده الاختبار بقى يتحقق من الربط
+     * بالـlifecycle بدل ما يدوّر على نداء اتمسح.
      */
     @Test
     fun theBackgroundClosesTheListenersAndTheReturnOpensThem() {
@@ -125,10 +129,14 @@ class LiveWindowWiringTest {
         assertTrue("attachLive ممنوع تفتح والتطبيق في الخلفية", attach.contains("if (livePaused) return"))
         val resume = flat(bodyOf(src, "fun resumeLive() {"))
         assertTrue("resumeLive لازم تفتح المستمعين من جديد", resume.contains("attachLive()"))
-        // والشاشة: ON_STOP بيقفل، والرجوع بيفتح
+        // والشاشة: المستمع مربوط بدورة الحياة، فالخلفية بتقفله والرجوع بيفتحه
         val app = flat(source("src/main/java/com/drbadr/myclinic/ui/App.kt"))
-        assertTrue("App.kt لازم تقفل المستمعين في ON_STOP", app.contains("(state.repo as? FirestoreRepo)?.pauseLive()"))
-        assertTrue("App.kt لازم تفتحهم عند الرجوع", app.contains("r.resumeLive()"))
+        assertTrue("App.kt لازم تجمع ClinicLive.windows — مصدر المستمع الوحيد",
+                   app.contains("ClinicLive.windows("))
+        assertTrue("App.kt لازم تجمعه جوه repeatOnLifecycle(STARTED) — ده اللي بيقفله في الخلفية",
+                   app.contains("repeatOnLifecycle(Lifecycle.State.STARTED)"))
+        assertTrue("App.kt لازم تفتح المستمعين عند الرجوع (القراية الكاملة استثناء)",
+                   app.contains("r.resumeLive()"))
     }
 
     /**

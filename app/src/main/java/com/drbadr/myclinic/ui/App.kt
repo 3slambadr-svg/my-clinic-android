@@ -1606,6 +1606,19 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             kotlinx.coroutines.delay(1000)
             splashDone = true
         }
+        // **قياس شاشة الفتح من جوه التطبيق** (طلب الدكتور ٢/١: «اتأكد من كل حاجة»).
+        // من `Process.getStartElapsedRealtime` (أول ما العملية بدأت) لحد اللحظة اللي
+        // السبلاش بتختفي فيها — يعني الزمن اللي الدكتور بيشوفه فعلًا. الرقم بيتطبع
+        // في logcat بسطر واحد، والهارنس بيقراه ويكتبه في `numbers.txt`؛ القياس من
+        // برّه بـ`uiautomator` كان بيقول «ماشوفتهاش» لأن الشجرة بتاخد وقت أطول من
+        // عمر السبلاش نفسه.
+        LaunchedEffect(splashDone) {
+            if (splashDone) {
+                val ms = android.os.SystemClock.elapsedRealtime() -
+                    android.os.Process.getStartElapsedRealtime()
+                android.util.Log.i("MyClinicSplash", "SPLASH_MS=$ms")
+            }
+        }
         if (!splashDone) {
             Splash()
             return@MyClinicTheme
