@@ -629,6 +629,19 @@ interface ClinicRepo {
      */
     fun updateBookingKeepingMoney(b: Booking): WriteReceipt = updateBooking(b)
 
+    /**
+     * سعر الحجز بعد «خلص»: السعر والخصم والإجمالي بس — **من غير ما يلمس البنود ولا الاسم**.
+     *
+     * ليه مش [updateBooking]: التعديل بيكتب `items` من خدمة واحدة (`FirestoreRepo`)، فحجز
+     * بـ٣ خدمات بيتحول لسطر واحد والاسم بيتغيّر. الحساب مش تعديل حجز — بيغيّر الفلوس بس.
+     * الصفحة بتحدّث سعر الحجز وقت الحساب (`app.js:7655`)، ومن غير الدالة دي التطبيق بيوري
+     * سعر الحجز القديم للأبد — حجز متابعة بـ٠ بيتحاسب ٩٠٠ ويفضل الكارت بيقول ٠ (٢/١).
+     *
+     * الافتراضي فشل: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
+     */
+    fun settleBookingMoney(id: String, price: Double, discount: Double, gross: Double): WriteReceipt =
+        WriteReceipt("bookings", id, WriteState.FAILED)
+
     fun addPayment(p: Payment): WriteReceipt
 
     /**
@@ -1356,6 +1369,17 @@ class DemoRepo(
         bookingList[idx] = b
         queue("bookings", b.id)
         return WriteReceipt("bookings", b.id, WriteState.QUEUED)
+    }
+
+    /** سعر الحجز بعد «خلص» — الفلوس بس، والبنود والاسم زي ما هما. */
+    override fun settleBookingMoney(id: String, price: Double, discount: Double, gross: Double): WriteReceipt {
+        val idx = bookingList.indexOfFirst { it.id == id }
+        if (idx < 0) return WriteReceipt("bookings", id, WriteState.FAILED)
+        bookingList[idx] = bookingList[idx].copy(
+            price = price, discount = discount, serviceGross = gross, pricePending = false
+        )
+        queue("bookings", id)
+        return WriteReceipt("bookings", id, WriteState.QUEUED)
     }
 
     override fun setBookingStatus(id: String, status: String, cancelKind: String): WriteReceipt {

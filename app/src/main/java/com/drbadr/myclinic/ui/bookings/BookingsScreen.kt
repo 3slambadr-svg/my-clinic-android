@@ -1087,6 +1087,10 @@ internal fun CheckoutDialog(
             error = "الزيارة متسجلتش — جرّب تاني"
             return
         }
+        // **سعر الحجز بيتحدّث للسعر النهائي** — نفس اللي الصفحة بتعمله (`app.js:7655`).
+        // من غيره حجز المتابعة (سعره ٠) بيتحاسب ٩٠٠ والكارت بيفضل يقول ٠ للأبد (٢/١).
+        // المساعد اللي مش شايف فلوس مايكتبش سعر — نفس قاعدة الصفحة (`bookBlocked`).
+        if (!hideMoney) state.repo.settleBookingMoney(booking.id, net, writtenDiscount, grossTotal)
         if (excess > 0.0) {
             state.repo.addDiscount(
                 Discount(
