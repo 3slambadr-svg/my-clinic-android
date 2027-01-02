@@ -26,7 +26,9 @@ jobs:
         if: always()
         run: |
           echo "===== failing classes ====="
-          grep -hE '^com\.drbadr\.myclinic\.[A-Za-z]+: [0-9]+ test failure' /tmp/tests.log | sed 's/ - .*//' || true
+          # Gradle بيطبع `com.drbadr.myclinic.FooTest > testName FAILED` — النمط القديم
+          # كان بيدوّر على شكل تاني فالقسم كان بيطلع فاضي حتى والرن أحمر.
+          grep -hE '^com\.drbadr\.myclinic\.[A-Za-z0-9_.]+ > .* FAILED$' /tmp/tests.log || true
           echo "===== assertion messages ====="
           grep -h -o 'message="[^"]\{0,200\}"' app/build/test-results/testDemoUnitTest/TEST-*.xml 2>/dev/null | sort | uniq -c | sort -rn | head -20 || true
           echo "===== totals ====="

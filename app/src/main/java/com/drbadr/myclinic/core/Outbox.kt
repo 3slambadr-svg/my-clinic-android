@@ -248,12 +248,47 @@ object Outbox {
         return name
     }
 
-    /** فيه شغل محفوظ على التليفون ومش قادرين نقراه؟ */
+    /**
+     * فيه شغل محفوظ على التليفون ومش قادرين نقراه؟
+     *
+     * **مكاش** (٢/١): `SyncBadge` بينده في كل إعادة رسم، والفحص بيمر على `p.all` وفك
+     * تشفير. القيمة بتتحسب مرة، وبتتصفّر مع أي كتابة أو استرجاع أو مسح.
+     */
+    @Volatile
+    private var unreadableKnown: Boolean? = null
+
     @Synchronized
     fun hasUnreadable(): Boolean {
+        unreadableKnown?.let { return it }
         val p = prefs() ?: return false
-        return liveQueue(p) == null || slots(p).isNotEmpty()
+        val v = liveQueue(p) == null || slots(p).isNotEmpty()
+        unreadableKnown = v
+        return v
     }
+
+    /** أسماء الخانات الجانبية اللي لسه فيها حاجة (للعرض والقرار). */
+    fun unreadableSlots(): List<String> {
+        val p = prefs() ?: return emptyList()
+        return slots(p)
+    }
+
+    /**
+     * **مخرج من غير مسح التطبيق** (٢/١): بعد ما الدكتور يشوف البنود، بيقرر يمسحها.
+     * بيمسح الخانات الجانبية بس — `queue.restored` (الأصل اللي رجع للطابور) مابيتلمسش.
+     */
+    @Synchronized
+    fun clearUnreadable(): Boolean {
+        val p = prefs() ?: return false
+        val names = slots(p)
+        if (names.isEmpty()) return false
+        var ok = true
+        names.forEach { ok = p.edit().remove(it).commit() && ok }
+        unreadableKnown = null
+        changed()
+        return ok
+    }
+
+    private fun invalidateUnreadable() { unreadableKnown = null }
 
     /** قبل أي كتابة. `false` = ماقدرناش نأمّن الأصل، فممنوع نكتب. */
     private fun secureOriginal(p: android.content.SharedPreferences): Boolean {
@@ -265,6 +300,7 @@ object Outbox {
         if (ok) {
             cachedRaw = null
             cachedText = "[]"
+            invalidateUnreadable()
         }
         return ok
     }
@@ -303,6 +339,7 @@ object Outbox {
             lastRestoreAt = now
             cachedRaw = null
             cachedText = "[]"
+            invalidateUnreadable()
             runCatching { schedule() }
             changed()
         }
@@ -765,6 +802,7 @@ object Outbox {
         // الكاش بيتصفّر مع المسح — مش اعتمادًا على تغيّر النص، بالتصريح.
         cachedRaw = null
         cachedText = "[]"
+        invalidateUnreadable()
         if (had) changed()
     }
 

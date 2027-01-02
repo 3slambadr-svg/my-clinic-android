@@ -51,9 +51,22 @@ fun DiagnosticsPage(state: AppState) {
     val ctx = LocalContext.current
     val p = LocalPalette.current
     var confirmClear by remember { mutableStateOf(false) }
+    var confirmUnreadable by remember { mutableStateOf(false) }
     val entries = remember(state.revision) { state.diag.all() }
+    // **مخرج من غير مسح التطبيق** (٢/١): التحذير «بيانات مش مقروءة» كان بيفضل للأبد
+    // والطريق الوحيد لإزالته كان مسح بيانات التطبيق — وده اللي التحذير نفسه بيمنعه.
+    val unreadable = remember(state.revision) { com.drbadr.myclinic.core.Outbox.unreadableSlots() }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("diagnosticspage:1")).screenBottomInset()) {
+
+        if (unreadable.isNotEmpty()) {
+            SettingsCard {
+                HeadRow("بيانات مش مقروءة (${unreadable.size})")
+                CardHint("بنود محفوظة على التليفون من مفتاح مش بيفك. لسه ماطلعتش للسحابة.")
+                RowDivider()
+                GhostBtn("امسحها بعد ما شفتها") { confirmUnreadable = true }
+            }
+        }
 
         SettingsCard {
             HeadRow("سجل الأخطاء" + if (entries.isNotEmpty()) " (${entries.size})" else "")
@@ -107,6 +120,21 @@ fun DiagnosticsPage(state: AppState) {
             }
         }
     }
+
+    if (confirmUnreadable) GlassAlertDialog(
+        destructive = true,
+        onDismissRequest = { confirmUnreadable = false },
+        title = { Text("مسح البنود المش مقروءة") },
+        text = { Text("هتتمسح ${unreadable.size} خانة محفوظة على الجهاز ده. مش هينفع ترجع. متأكد؟") },
+        confirmButton = {
+            TextButton(onClick = {
+                confirmUnreadable = false
+                com.drbadr.myclinic.core.Outbox.clearUnreadable()
+                state.bumpRevision()
+            }) { Text("امسح") }
+        },
+        dismissButton = { TextButton(onClick = { confirmUnreadable = false }) { Text("إلغاء") } }
+    )
 
     if (confirmClear) GlassAlertDialog(
         destructive = true,

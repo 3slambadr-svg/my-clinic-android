@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
@@ -56,19 +57,23 @@ class ShownDay(val day: LocalDate, val today: LocalDate, val pick: (LocalDate) -
 @Composable
 fun rememberShownDay(): ShownDay {
     val nowToday = rememberToday()
-    var shown by remember { mutableStateOf(nowToday) }
+    // **اليوم المختار بيتحفظ عبر دوران الشاشة/الرجوع للتاب** (٢/١): كان `remember`،
+    // فالدكتور يدوس «التالي» كذا مرة، يروح تاب تاني ويرجع → يرجع للنهاردة. التاريخ
+    // بيتخزن نص ISO (Bundle مابيعرفش LocalDate).
+    var shownIso by rememberSaveable { mutableStateOf(nowToday.toString()) }
+    val shown: LocalDate = runCatching { LocalDate.parse(shownIso) }.getOrDefault(nowToday)
     var seenToday by remember { mutableStateOf(nowToday) }
     // التحرّك في تأثير، مش في وسط الرسم: الكتابة على حالة أثناء التركيب بتعمل إعادة رسم
     // في نص التركيب، والتأثير ده بيشتغل مرة كل ما «النهاردة» تتغيّر.
     LaunchedEffect(nowToday) {
         if (seenToday != nowToday) {
-            shown = com.drbadr.myclinic.core.followToday(shown, seenToday, nowToday)
+            shownIso = com.drbadr.myclinic.core.followToday(shown, seenToday, nowToday).toString()
             seenToday = nowToday
         }
     }
     return ShownDay(
         day = shown,
         today = nowToday,
-        pick = { picked: LocalDate -> shown = picked; seenToday = nowToday }
+        pick = { picked: LocalDate -> shownIso = picked.toString(); seenToday = nowToday }
     )
 }
