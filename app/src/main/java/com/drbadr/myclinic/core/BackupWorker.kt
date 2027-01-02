@@ -163,7 +163,7 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 "bookings" to repo.bookings().size,
                 "payments" to repo.payments().size,
                 "visits" to repo.visits().size,
-                "followups" to repo.followups().size,
+                "followups" to repo.followUps().size,
                 "discounts" to repo.discounts().size
             )
         }.getOrDefault(emptyMap())
