@@ -4,6 +4,7 @@ import android.content.Context
 import com.drbadr.myclinic.BuildConfig
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.ZoneId
@@ -42,7 +43,13 @@ object BackupRun {
 
     private const val OUTBOX_WAIT_MS = 60_000L
 
-    suspend fun once(ctx: Context, tokens: TokenSource, uid: String): Outcome {
+    suspend fun once(
+        ctx: Context,
+        tokens: TokenSource,
+        uid: String,
+        /** الدكتور وافق صريح إن النسخة تتاخد والطابور لسه فيه حاجات. */
+        allowPending: Boolean = false
+    ): Outcome {
         // النسخة التجريبية والبناء اللي مافيهوش مفاتيح: مفيش سحابة تتقرا ولا درايف.
         // من غير الحارس ده `Cloud.db()` بترمي من جوه زرار الشاشة.
         if (!Cloud.configured || BuildConfig.DEMO_MODE) {
@@ -55,13 +62,16 @@ object BackupRun {
         // ---------- ١) الطابور ----------
         Outbox.schedule()
         val deadline = System.currentTimeMillis() + OUTBOX_WAIT_MS
-        while (Outbox.pendingCount(uid) > 0 && System.currentTimeMillis() < deadline) delay(500)
+        while (!allowPending && Outbox.pendingCount(uid) > 0 && System.currentTimeMillis() < deadline) delay(500)
         val pending = Outbox.pendingCount(uid)
-        if (pending > 0) {
-            return Outcome.Err("الطابور لسه فيه $pending بند — النسخة اتأجلت", retry = true)
+        if (pending > 0 && !allowPending) {
+            // **مفيش نسخة والطابور فيه حاجة لسه مطلعتش.** اللي على التليفون ومش على
+            // السيرفر مش داخل في النسخة — ولو التليفون ضاع، ده اللي يضيع. الدكتور
+            // بيشوف العدد وبيقرر: يستنى، أو يوافق صريح على نسخة من وضع السيرفر.
+            return Outcome.Err("الطابور لسه فيه $pending عملية مطلعتش للسحابة — النسخة اتأجلت", retry = true)
         }
-        val flushed = runCatching { db.waitForPendingWrites().await() }.isSuccess
-        if (!flushed) {
+        val flushed = withTimeoutOrNull(10_000L) { db.waitForPendingWrites().await() } != null
+        if (!flushed && !allowPending) {
             return Outcome.Err("الكتابات المعلّقة ماخلصتش — النسخة اتأجلت", retry = true)
         }
 
