@@ -133,6 +133,29 @@ android {
             buildConfigField("String", "CLINIC_PATH", "\"clinics/main2\"")
             matchingFallbacks += listOf("debug")
         }
+        // **الحزمة الجديدة `com.drbadr.myclinic.app`** (٢/١): نفس كود `readonly` بالحرف —
+        // مفاتيح السحابة الحقيقية ونفس `clinics/main2`، و**`READ_ONLY = true`** فمستحيل
+        // تكتب. الاسم ده هو المسجّل عند جوجل، فمينفعش يتغيّر.
+        //
+        // **بتركب جنب القديمة مش فوقها:** معرّف مختلف = صندوق بيانات وطابور منفصلين،
+        // والقديمة تفضل شغالة زي ما هي. المرحلة الأولى قراية بس لحد ما النقل يخلص،
+        // وبعدها الكتابة تتحوّل لـ`clinic`.
+        create("app") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".app"
+            versionNameSuffix = "-app"
+            isDebuggable = false
+            signingConfig = if (hasCiKey) signingConfigs.getByName("clinicKey")
+                            else signingConfigs.getByName("debug")
+            buildConfigField("boolean", "DEMO_MODE", "false")
+            buildConfigField("boolean", "READ_ONLY", "true")
+            buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
+            buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
+            buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            buildConfigField("String", "CLINIC_PATH", "\"clinics/main2\"")
+            matchingFallbacks += listOf("debug")
+        }
         // النسخة اللي بتشتغل في العيادة: مفاتيح السحابة الحقيقية، **وبتكتب**.
         // قبل كده مكانش في المستودع نسخة واحدة بتكتب على بيانات حقيقية: readonly بترفض
         // كل كتابة، وdemo على بيانات مخترعة، وdebug بنفس معرّف التطبيق القديم (مستحيل

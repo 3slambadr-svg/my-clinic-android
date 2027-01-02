@@ -36,6 +36,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.drbadr.myclinic.bridge.BridgeRelease
 import com.drbadr.myclinic.core.DownloadProgress
 import com.drbadr.myclinic.core.DownloadText
+import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.bridge.MigrationBridge
 import com.drbadr.myclinic.ui.skins.LocalShapes
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +73,11 @@ fun MigrationBannerHost(
     var release by remember { mutableStateOf(overrideRelease) }
     var dismissed by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    /** عدد الكتابات اللي لسه في الطابور — `null` يعني لسه بيتقرا. */
+    var outboxWaiting by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(Unit) {
+        outboxWaiting = withContext(Dispatchers.IO) { Outbox.pendingCount() }
+    }
     var error by remember { mutableStateOf<String?>(null) }
     var progress by remember { mutableStateOf<DownloadProgress?>(null) }
     var downloaded by remember { mutableStateOf<File?>(null) }
@@ -132,6 +138,25 @@ fun MigrationBannerHost(
                         style = TextStyle(fontSize = TS.body, color = LocalPalette.current.muted),
                         modifier = Modifier.testTag("migration_text")
                     )
+                    // **«مفيش حاجة مستنية تطلع»** (٢/١): الدكتور بيسأل قبل ما ينقل «بياناتي
+                    // هتروح؟». اللي مش بيروح مع الحزمة الجديدة هو **الطابور المحلي** —
+                    // كتابات اتحفظت على الجهاز ولسه ما وصلتش للسحابة، وصندوق الحزمة
+                    // القديمة مابيتنقلش. فالرقم ده بيتقال بالحرف، مش يتخمّن.
+                    //
+                    // القراية على `Dispatchers.IO`: `pendingCount` بتقرا ملف على القرص،
+                    // والقراية في التركيب بتحبس الفريم.
+                    val waiting = outboxWaiting
+                    if (waiting != null) {
+                        Text(
+                            if (waiting == 0) "مفيش حاجة مستنية تطلع — كل حاجة وصلت للسحابة."
+                            else "فيه $waiting حاجة لسه مستنية تطلع للسحابة — استنى لما تخلص قبل ما تنقل.",
+                            style = TextStyle(
+                                fontSize = TS.secondary,
+                                color = if (waiting == 0) LocalPalette.current.ok else LocalPalette.current.danger
+                            ),
+                            modifier = Modifier.testTag("migration_outbox")
+                        )
+                    }
                     Text(
                         "النسخة " + info.versionName.ifBlank { info.versionCode.toString() },
                         style = TextStyle(fontSize = TS.secondary, color = LocalPalette.current.muted)
