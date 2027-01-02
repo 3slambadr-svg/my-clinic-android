@@ -21,11 +21,16 @@ adb wait-for-device
 adb root >/dev/null 2>&1 || true
 adb wait-for-device
 
-PKG=$(adb shell pm list packages 2>/dev/null | tr -d '\r' | sed 's/package://' | grep 'myclinic' | grep -E '\.demo$' | head -1)
-[ -n "${PKG:-}" ] || { echo "no demo package installed"; exit 1; }
-ACT=$(adb shell cmd package resolve-activity --brief "$PKG" 2>/dev/null | tr -d '\r' | tail -1)
-[ -n "${ACT:-}" ] || ACT="$PKG/com.drbadr.myclinic.MainActivity"
-say "slice=$SLICE device: api $(adb shell getprop ro.build.version.sdk | tr -d '\r') · cores $(adb shell cat /proc/cpuinfo | grep -c processor)"
+# **الاكتشاف بعد التثبيت، مش قبله.** الجهاز الجديد ماعليهوش التطبيق، فالسكربت كان
+# بيدوّر على الـpackage قبل ما يثبّته وبيطلع بلا حاجة (`no demo package installed`)
+# وكل شريحة تفشل قبل أول لقطة.
+discover() {
+  PKG=$(adb shell pm list packages 2>/dev/null | tr -d '\r' | sed 's/package://' | grep 'myclinic' | grep -E '\.demo$' | head -1)
+  [ -n "${PKG:-}" ] || { echo "no demo package installed"; exit 1; }
+  ACT=$(adb shell cmd package resolve-activity --brief "$PKG" 2>/dev/null | tr -d '\r' | tail -1)
+  [ -n "${ACT:-}" ] || ACT="$PKG/com.drbadr.myclinic.MainActivity"
+  say "slice=$SLICE device: api $(adb shell getprop ro.build.version.sdk | tr -d '\r') · cores $(adb shell cat /proc/cpuinfo | grep -c processor) · pkg $PKG"
+}
 
 shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; }
 
@@ -109,12 +114,16 @@ idle() { # skin
   fi
 }
 
-install_after() { adb install -r /tmp/after.apk >/dev/null 2>&1 || adb install -r /tmp/after.apk; }
+install_after() {
+  adb install -r /tmp/after.apk >/dev/null 2>&1 || adb install -r /tmp/after.apk
+  discover
+}
 
 # ------------------------------------------------------------------ الشرائح
 case "$SLICE" in
   before)
     adb install -r -d /tmp/before.apk >/dev/null 2>&1 || adb install -r /tmp/before.apk >/dev/null 2>&1
+    discover
     grid before default no
     grid before default yes
     cold default
