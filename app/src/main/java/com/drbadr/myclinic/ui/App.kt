@@ -1614,8 +1614,9 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                         // رجوع للتطبيق: المستمعين بيفتحوا تاني، وقراية كاملة بس لو
                         // عدّى ٦ ساعات. مش مؤقّت شغال.
                         refresh()
-                        // إعداد الحركة بيتغيّر من بره التطبيق — بيتقرا مع الرجوع.
-                        motionOn = android.animation.ValueAnimator.areAnimatorsEnabled()
+                        // إعداد الحركة بقى في `state` (٢/١) — مش بيتكتب من هنا،
+                        // والشاشة بتقراه منه على طول. النظام لسه بيقترح في `readMotionOn`
+                        // لما مفيش اختيار محفوظ.
                     }
                     else -> Unit
                 }
