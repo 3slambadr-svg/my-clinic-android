@@ -35,6 +35,21 @@ internal fun parseSrvCounts(description: String?): Map<String, Int> {
     }.toMap()
 }
 
+/**
+ * المجموعات اللي عددها **قلّ** عن النسخة السابقة: الاسم → (الجديد، القديم).
+ *
+ * دالة نقية عشان تتختبر من غير جهاز ومن غير فايربيج: القرار ده هو اللي بيمنع
+ * نسخة ناقصة ترفع وتتحسب كاملة. مجموعة مش موجودة في الوصف القديم مابتتحسبش
+ * «قلّت» (أول نسخة بتشيلها، مفيش مقارنة).
+ */
+internal fun droppedCounts(
+    prev: Map<String, Int>,
+    now: Map<String, Int>
+): Map<String, Pair<Int, Int>> = now.mapNotNull { (c, n) ->
+    val before = prev[c] ?: return@mapNotNull null
+    if (n < before) c to (n to before) else null
+}.toMap()
+
 class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {
@@ -138,12 +153,12 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         softColls.forEach { c -> fsRepo?.serverCount(c)?.let { srvCounts[c] = it } }
         val previous = runCatching { drive.newestDescription() }.getOrNull()
         val prevSrv = parseSrvCounts(previous)
-        val dropped = srvCounts.filter { (c, n) -> prevSrv[c]?.let { n < it } == true }
+        val dropped = droppedCounts(prevSrv, srvCounts)
         if (dropped.isNotEmpty()) {
             // مفيش نسخة، والسبب بيتسجل — نسخة ناقصة بتمسح تاريخ عند الاسترجاع.
             diag.record(
                 "BACKUP",
-                "العدد قلّ: " + dropped.entries.joinToString(",") { "${it.key} ${it.value}<${prevSrv[it.key]}" },
+                "العدد قلّ: " + dropped.entries.joinToString(",") { "${it.key} ${it.value.first}<${it.value.second}" },
                 "النسخة الاحتياطية اتأجلت — عدد المستندات قلّ عن النسخة السابقة"
             )
             NotifyGate.once(
