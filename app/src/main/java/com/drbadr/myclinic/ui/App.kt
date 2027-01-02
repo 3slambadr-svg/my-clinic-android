@@ -218,6 +218,14 @@ sealed interface Route {
     data object QrDownload : Route {
         override val id = "qr"; override val title = "رمز التحميل"
     }
+    /**
+     * **«الإعداد الأولي»** (٢ يناير ٢٠٢٧): شاشة أول مرة بخطواتها. بتظهر لوحدها أول
+     * فتح، وبعد كده مدخلها صف في الإعدادات. الشاشة في `ui/FirstRunScreen.kt`،
+     * والقرار والقراءة من النظام في `core/FirstRun.kt`.
+     */
+    data object FirstRun : Route {
+        override val id = "firstrun"; override val title = "الإعداد الأولي"
+    }
     data object Notifications : Route {
         override val id = "notifications"; override val title = "التنبيهات"
     }
@@ -267,6 +275,8 @@ val Route.perm: String?
         Route.Settings -> null
         Route.DiagnosticsScreen -> null
         Route.QrDownload -> "qr"
+        // الإعداد الأولي مفتوح لأي حساب: خطواته على الجهاز ده، مش على العيادة.
+        Route.FirstRun -> null
     }
 
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
@@ -769,6 +779,7 @@ class AppState(
         Route.Notifications -> "notifications"
         Route.DiagnosticsScreen -> "diagnostics"
         Route.QrDownload -> "qr"
+        Route.FirstRun -> "firstrun"
     }
 
     private fun routeFromKey(key: String): Route? {
@@ -791,6 +802,7 @@ class AppState(
             "notifications" -> Route.Notifications
             "diagnostics" -> Route.DiagnosticsScreen
             "qr" -> Route.QrDownload
+            "firstrun" -> Route.FirstRun
             "patient" -> arg.takeIf { it.isNotBlank() }?.let { Route.PatientFile(it) }
             "rx" -> arg.takeIf { it.isNotBlank() }?.let { Route.PrescriptionsFor(it) }
             else -> null
@@ -1550,6 +1562,29 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
         ) { state.bumpRevision() }
         LaunchedEffect(state.identity) {
+            if (state.identity is com.drbadr.myclinic.core.IdentityState.Ready) {
+                // **«الإعداد الأولي» قبل أي حوار إذن** (٢ يناير ٢٠٢٧: «أول ما التطبيق
+                // يفتح يطلب ده»). الشاشة فيها خطوة الإشعارات نفسها بزر وشرح، فسؤال
+                // النظام بيطلع من هناك — مش حوار فوق شاشة لسه بتشرح.
+                val frEv = com.drbadr.myclinic.ui.FirstRunSystem.evidence(
+                    notifCtx, lockOn = state.bioMode != null
+                )
+                val frSkipped = { s: com.drbadr.myclinic.core.FirstRunStep ->
+                    com.drbadr.myclinic.ui.FirstRunStore.skipped(notifCtx, s)
+                }
+                if (com.drbadr.myclinic.core.FirstRunPlan.shouldOpenOnLaunch(
+                        frEv, frSkipped,
+                        com.drbadr.myclinic.ui.FirstRunStore.seen(notifCtx),
+                        state.demo, state.locked
+                    )
+                ) {
+                    // العلامة قبل الفتح: لو التطبيق قفل قبل ما الشاشة تترسم، ما
+                    // تتفتحش كل مرة من غير ما حد يشوفها.
+                    com.drbadr.myclinic.ui.FirstRunStore.markSeen(notifCtx)
+                    state.open(Route.FirstRun)
+                    return@LaunchedEffect
+                }
+            }
             if (state.identity is com.drbadr.myclinic.core.IdentityState.Ready &&
                 com.drbadr.myclinic.core.NotifyAsk.shouldAsk(
                     android.os.Build.VERSION.SDK_INT,
@@ -2314,6 +2349,7 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 Route.QrDownload -> QrDownloadPage(state)
                 Route.Notifications -> NotificationsPage(state)
                 Route.DiagnosticsScreen -> DiagnosticsPage(state)
+                Route.FirstRun -> FirstRunScreen(state)
             }
           }
         }
