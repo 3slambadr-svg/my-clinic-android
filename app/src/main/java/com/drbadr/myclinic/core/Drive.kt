@@ -273,15 +273,19 @@ class DriveBackup(
         return try {
             val body = c.inputStream.bufferedReader().use { it.readText() }
             val arr = JSONObject(body).optJSONArray("files") ?: JSONArray()
-            val list = (0 until arr.length()).map { i ->
-                val o = arr.getJSONObject(i)
-                BackupFile(
-                    o.getString("id"),
-                    o.optString("name"),
-                    o.optString("modifiedTime"),
-                    o.optString("size", "0").toLongOrNull() ?: 0L
-                )
-            }
+            // **ملف `.partial` مش نسخة.** ده رفع وقف في النص (اتقفل التطبيق، النت قطع):
+            // مابيتعرضش في القايمة ومابيتحسبش في التنضيف.
+            val list = (0 until arr.length())
+                .map { i -> arr.getJSONObject(i) }
+                .filter { !it.optString("name").endsWith(".partial") }
+                .map { o ->
+                    BackupFile(
+                        o.getString("id"),
+                        o.optString("name"),
+                        o.optString("modifiedTime"),
+                        o.optString("size", "0").toLongOrNull() ?: 0L
+                    )
+                }
             Result.Ok(list)
         } catch (e: Exception) {
             Result.Err(

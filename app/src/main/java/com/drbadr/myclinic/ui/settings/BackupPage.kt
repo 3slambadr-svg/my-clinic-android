@@ -28,10 +28,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import com.drbadr.myclinic.core.BackupEnvelope
 import com.drbadr.myclinic.core.BackupFile
 import com.drbadr.myclinic.core.BackupPayload
 import com.drbadr.myclinic.core.BackupRestore
 import com.drbadr.myclinic.core.BackupRun
+import com.drbadr.myclinic.core.BackupVerify
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.DriveBackup
 import com.drbadr.myclinic.core.Fmt
@@ -41,6 +43,7 @@ import com.drbadr.myclinic.core.RestoreProgress
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.SettingsStore
+import org.json.JSONObject
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
@@ -302,7 +305,20 @@ fun BackupCard(state: AppState) {
                                         size = f.size,
                                         modifiedTime = f.modifiedTime,
                                         records = json?.let { runCatching { BackupPayload.inspect(it) }.getOrNull() },
-                                        json = json
+                                        json = json,
+                                        // **الملف اللي فيه مانيفست ومش مطابق مايتعرضش كنسخة تتحقق.**
+                                        // النسخة القديمة (من غير مانيفست) لسه بتتعرض وتشتغل —
+                                        // دي ملفات الصفحة والنسخ اللي قبل العقد.
+                                        verified = json?.let { j ->
+                                            runCatching { JSONObject(BackupEnvelope.unwrap(j)) }
+                                                .getOrNull()?.let { root ->
+                                                    if (root.has("manifest")) {
+                                                        BackupVerify.check(j) is BackupVerify.Check.Ok
+                                                    } else {
+                                                        null
+                                                    }
+                                                }
+                                        }
                                     )
                                 }
                                 is DriveBackup.Result.Err -> null
@@ -340,10 +356,15 @@ fun BackupCard(state: AppState) {
                             )
                             CardHint(
                                 (f.size / 1024).toString() + " ك.ب · " +
-                                    if (empty) "فاضية" else recordLine(f.records ?: emptyMap())
+                                    if (empty) "فاضية" else recordLine(f.records ?: emptyMap()) +
+                                    when (f.verified) {
+                                        true -> " · متحققة ✓"
+                                        false -> " · مش متحققة — مش هتترجع"
+                                        null -> ""
+                                    }
                             )
                         }
-                        if (!empty && f.json != null) {
+                        if (!empty && f.json != null && f.verified != false) {
                             GhostBtn("استرجاع") { pending = f }
                         }
                     }
@@ -495,7 +516,9 @@ private data class Restorable(
     val size: Long,
     val modifiedTime: String,
     val records: Map<String, Int>?,
-    val json: String?
+    val json: String?,
+    /** `true` متحققة · `false` فيها مانيفست ومش مطابقة · `null` نسخة قديمة من غير مانيفست. */
+    val verified: Boolean? = null
 )
 
 /** «حالة الربط» بكلام الشاشة — والحالة اللي مش من عند الدكتور بتقولها بصراحة. */
