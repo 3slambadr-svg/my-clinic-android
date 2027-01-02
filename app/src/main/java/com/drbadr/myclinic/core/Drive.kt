@@ -40,10 +40,16 @@ class DriveBackup(
         const val DAILY = 14
         const val WEEKLY = 8
         const val MONTHLY = 12
+        /**
+         * اسم ملف التفضيلات القديم اللي كان بيحفظ معرّف الفولدر المثبّت.
+         *
+         * الفولدر بقى بالمعرّف الثابت ([BackupRegistry.FOLDER_ID]) فالتطبيق مابيكتبش
+         * الملف ده تاني — بس الأجهزة اللي اشتغلت على الكود القديم لسه عندها الملف،
+         * و`SessionWipe` لازم يفضل عارف يمسحه مع الحساب.
+         */
+        const val PREFS_LEGACY = "drive_backup"
         const val MAX_LIST = 200
         const val SHOW_ON_RESTORE = 3
-        private const val PREFS = "drive_backup"
-        private const val K_FOLDER = "folder_id"
         private const val API = "https://www.googleapis.com/drive/v3"
         private const val UPLOAD = "https://www.googleapis.com/upload/drive/v3"
     }
@@ -78,146 +84,90 @@ class DriveBackup(
     private fun rejected(c: HttpURLConnection): Boolean =
         runCatching { c.responseCode }.getOrDefault(0) == 401
 
-    private fun pinPrefs() = ctx?.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+    /**
+     * فولدر النسخ **بالمعرّف**، مش بالاسم (٢/١).
+     *
+     * البحث بالاسم بيرجّع أول فولدر، والترتيب تخمين: ممكن يكون فولدر قديم فاضي
+     * اتعمل بالغلط، فكل النسخ الجديدة تتدفن فيه ومحدش يشوفها من درايف. المعرّف
+     * مابيتغيّرش لو الاسم اتغيّر ولا لو بقى في فولدرين بنفس الاسم.
+     *
+     * ومفيش إنشاء فولدر هنا: لو الفولدر مش موجود، الرفع بيفشل بسبب مكتوب — مش
+     * بيعمل فولدر تاني ويقسّم النسخ على اتنين.
+     */
+    fun folderId(): Result<String> = Result.Ok(BackupRegistry.FOLDER_ID)
 
-    private fun pinnedFolder(): String? = pinPrefs()?.getString(K_FOLDER, null)?.takeIf { it.isNotBlank() }
-
-    private fun pinFolder(id: String) { pinPrefs()?.edit()?.putString(K_FOLDER, id)?.apply() }
-
-    /** الفولدر اتشال من Drive أو الرفع فشل — المرة الجاية بيتحل من الأول ويتثبّت من جديد. */
-    private fun unpinFolder() { pinPrefs()?.edit()?.remove(K_FOLDER)?.apply() }
-
-    /** فولدر النسخ، وبيتعمل لو مش موجود. المعرّف بيتثبّت أول مرة ويتعاد استخدامه. */
-    fun folderId(): Result<String> {
-        if (token() == null) return Result.Err("مفيش صلاحية Drive — محتاج تدخل تاني أو تربط الحساب")
-        // مثبّت قبل كده = صفر طلبات، والفولدر هو هو مهما اتغيّر الاسم.
-        pinnedFolder()?.let { return Result.Ok(it) }
-        val q = URLEncoder.encode(
-            "mimeType='application/vnd.google-apps.folder' and name='$FOLDER_NAME' and trashed=false",
-            "UTF-8"
-        )
-        // **الترتيب تخمين، والمحتوى حقيقة.** `createdTime` تصاعدي افتراضياً، فأول نتيجة
-        // هي **أقدم** فولدر — يعني تثبيت فولدر قديم ودفن كل النسخ الجديدة فيه.
-        // ومفيش ترتيب بيقول أي فولدر فيه بياناته: الفولدرين ممكن يكونوا اتعملوا في يومين
-        // والبيانات في واحد منهم. فبنسأل: مين فيه أحدث ملف؟
-        // `c` بره الـtry بالقصد: الـcatch محتاج `responseCode` عشان يفرّق بين
-        // توكن مرفوض (401) وفشل تاني.
-        val c = conn("$API/files?q=$q&fields=files(id,name)&spaces=drive", "GET")
-        val folders = try {
-            try {
-                val body = c.inputStream.bufferedReader().use { it.readText() }
-                val files = JSONObject(body).optJSONArray("files") ?: JSONArray()
-                (0 until files.length()).mapNotNull { i -> files.optJSONObject(i)?.optString("id")?.takeIf { it.isNotBlank() } }
-            } finally {
-                c.disconnect()
-            }
-        } catch (e: Exception) {
+    /**
+     * يرفع نسخة **متحققة** بس — [VerifiedBackup] هو النوع الوحيد اللي بيقبله.
+     *
+     * الرفع على مرحلتين: الملف بيتكتب باسم `.partial`، وبعدين بنقارن اللي درايف
+     * رجّعه (الحجم وmd5) باللي عندنا، وبعد ما يطابق بيتغيّر اسمه للاسم النهائي.
+     * يعني اللي بيشوف الفولدر بيشوف نسخ كاملة بس — ملف نصّه وصل مش بيقعد في
+     * القايمة ومحدش بيسترجع منه.
+     */
+    fun uploadVerified(backup: VerifiedBackup, description: String): Result<BackupFile> {
+        if (backup.manifest.totalDocs <= 0) {
+            return Result.Err("النسخة فاضية (٠ سجل) — مش بنرفع نسخة فاضية على درايف")
+        }
+        val finalName = BackupNaming.fileName(backup.manifest.createdAtEpochMs)
+        val folder = when (val f = folderId()) {
+            is Result.Ok -> f.value
+            is Result.Err -> return f
+        }
+        val uploaded = when (val up = create(backup.bytes, finalName + ".partial", folder, description)) {
+            is Result.Ok -> up.value
+            is Result.Err -> return up
+        }
+        val localMd5 = BackupCanon.md5(backup.bytes)
+        if (uploaded.size != backup.bytes.size.toLong() || !uploaded.md5.equals(localMd5, ignoreCase = true)) {
+            discard(uploaded.id)
             return Result.Err(
-                "مقدرتش أوصل لـ Drive: ${e.message ?: e.javaClass.simpleName}",
-                authFailed = rejected(c)
+                "اللي وصل درايف مش مطابق (${uploaded.size} من ${backup.bytes.size} بايت) — اتمسح ومش هيتحسب نسخة"
             )
         }
-        if (folders.isEmpty()) return createFolder()
-        if (folders.size == 1) {
-            pinFolder(folders[0])
-            return Result.Ok(folders[0])
+        if (!rename(uploaded.id, finalName)) {
+            discard(uploaded.id)
+            return Result.Err("الملف وصل بس الاسم النهائي ماتحطش — اتمسح ومش هيتحسب نسخة")
         }
-        val newestByFolder = folders.associateWith { newestFileAt(it) }
-        val best = newestByFolder.entries
-            .filter { it.value != null }
-            .maxByOrNull { it.value ?: "" }
-            ?.key
-            ?: folders.first()
-        pinFolder(best)
-        return Result.Ok(best)
+        prune()
+        return Result.Ok(BackupFile(uploaded.id, finalName, uploaded.modifiedTime, uploaded.size))
     }
 
-    /** آخر تعديل لأحدث ملف جوه فولدر — `null` لو الفولدر فاضي أو القراية فشلت. */
-    private fun newestFileAt(folderId: String): String? {
-        val q = URLEncoder.encode("'$folderId' in parents and trashed=false", "UTF-8")
-        return try {
-            val c = conn("$API/files?q=$q&orderBy=modifiedTime desc&pageSize=1&fields=files(id,modifiedTime)&spaces=drive", "GET")
-            try {
-                val body = c.inputStream.bufferedReader().use { it.readText() }
-                JSONObject(body).optJSONArray("files")?.optJSONObject(0)?.optString("modifiedTime")
-                    ?.takeIf { it.isNotBlank() }
-            } finally {
-                c.disconnect()
-            }
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    private fun createFolder(): Result<String> {
-        val c = conn("$API/files", "POST")
-        c.doOutput = true
-        c.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-        return try {
-            c.outputStream.use { it.write("""{"name":"$FOLDER_NAME","mimeType":"application/vnd.google-apps.folder"}""".toByteArray()) }
-            val body = c.inputStream.bufferedReader().use { it.readText() }
-            val id = JSONObject(body).getString("id")
-            pinFolder(id)
-            Result.Ok(id)
-        } catch (e: Exception) {
-            Result.Err("مقدرتش أعمل فولدر النسخ: ${e.message ?: e.javaClass.simpleName}")
-        } finally {
-            c.disconnect()
-        }
-    }
-
-    /** يرفع نسخة واحدة، وبعدين يشيل الأقدم فوق الـ15. */
+    /**
+     * المسار القديم اللي بياخد نص JSON — بيفضل للتوافق، وبيرفض أي ملف مش متحقق.
+     *
+     * يعني حتى النداء القديم مابيقدرش يرفع ملف من غير مانيفست: التحقق مش اختياري.
+     */
     fun backupNow(
         json: String,
         name: String,
         perCollection: Map<String, Int> = emptyMap(),
         serverCounts: Map<String, Int> = emptyMap()
     ): Result<BackupFile> {
-        // **نسخة صفر سجلات مابترفعش.** الصفحة بترفضها (`backup.js`: `if (!total) skipped`)،
-        // والتطبيق كان بيرفعها وبعدين [prune] بيقفل أقدم نسخة سليمة عشانها — يعني
-        // ١٥ نسخة فاضية (قراية فشلت في صمت، عيادة اتقرت وهي فاضية) بتمسح تاريخ النسخ كله.
-        // والفحص قبل أي طلب: مفيش فولدر بيتحل، ومفيش ملف بيتكتب، ومفيش حد بيتقفل.
         if (BackupPayload.recordsOf(json) <= 0) {
             return Result.Err("النسخة فاضية (٠ سجل) — مش بنرفع نسخة فاضية على درايف")
         }
-        val folder = when (val f = folderId()) {
-            is Result.Ok -> f.value
-            is Result.Err -> return f
-        }
+        val verified = BackupVerify.verified(json)
+            ?: return Result.Err("النسخة مش متحققة (مفيش مانيفست سليم) — مش هتترفع")
+        val counts = verified.manifest.counts().entries.joinToString(",") { "${it.key}:${it.value}" }
+        val desc = "نسخة احتياطية من التطبيق — ${verified.manifest.totalDocs} سجل · enc=json" +
+            " · sha256=" + verified.manifest.bodySha256.take(16) +
+            " · per=" + (if (perCollection.isEmpty()) counts else perCollection.entries.joinToString(",") { "${it.key}:${it.value}" }) +
+            " · srv=" + (if (serverCounts.isEmpty()) counts else serverCounts.entries.joinToString(",") { "${it.key}:${it.value}" }) +
+            " · manifest=b64:" + BackupRun.tokenOf(verified.manifest)
+        return uploadVerified(verified, desc)
+    }
+
+    private data class Uploaded(val id: String, val size: Long, val md5: String, val modifiedTime: String)
+
+    private fun create(bytes: ByteArray, name: String, folder: String, description: String): Result<Uploaded> {
         val boundary = "myclinic-${System.currentTimeMillis()}"
-        // **الوصف هو اللي بيخلّي الصفحة تعرف النسخة دي.** صفحة الويب بتقرا الوصف
-        // عشان تعرف نوع الترميز (`enc=`) وعدد السجلات (`N سجل`) — و`maybeAuto`
-        // بتعدّ النسخة «صالحة» بالعدد اللي في الوصف. نسخة التطبيق كانت بتترفع بلا
-        // وصف، فالصفحة كانت بترفضها كمرجع وبتعمل نسخة زيادة كل ١٢ ساعة، ولما
-        // تيجي تسترجعها كانت بتخمّن الترميز بدل ما تقراه.
-        val records = runCatching { BackupPayload.inspect(json).values.sum() }.getOrDefault(0)
-        // **بصمة النسخة** (قرار الدكتور ١/١): عدد سجلات لوحده مابيقولش إن الملف سليم.
-        // البصمة في الوصف، فأي حد يقدر يتأكد إن النسخة اللي بيسترجعها هي اللي اتكتبت.
-        val digest = runCatching {
-            java.security.MessageDigest.getInstance("SHA-256")
-                .digest(json.toByteArray())
-                .joinToString("") { String.format(Locale.ROOT, "%02x", it) }
-                .take(16)
-        }.getOrDefault("")
         val meta = JSONObject()
             .put("name", name)
             .put("parents", JSONArray().put(folder))
             .put("mimeType", "application/json")
-            .put(
-                "description",
-                "نسخة احتياطية من التطبيق — $records سجل · enc=json" +
-                    (if (digest.isNotEmpty()) " · sha256=$digest" else "") +
-                    // عدد كل مجموعة من المرآة، وعددها على السيرفر (تجميع). الاتنين
-                    // بيخلّوا النسخة قابلة للتحقق، والثاني هو أساس حارس «مايقلّش».
-                    (if (perCollection.isNotEmpty())
-                        " · per=" + perCollection.entries.joinToString(",") { "${it.key}:${it.value}" }
-                    else "") +
-                    (if (serverCounts.isNotEmpty())
-                        " · srv=" + serverCounts.entries.joinToString(",") { "${it.key}:${it.value}" }
-                    else "")
-            )
+            .put("description", description)
             .toString()
-        val c = conn("$UPLOAD/files?uploadType=multipart&fields=id,name,modifiedTime,size", "POST")
+        val c = conn("$UPLOAD/files?uploadType=multipart&fields=id,name,modifiedTime,size,md5Checksum", "POST")
         c.doOutput = true
         c.setRequestProperty("Content-Type", "multipart/related; boundary=$boundary")
         return try {
@@ -225,32 +175,46 @@ class DriveBackup(
             out.write("--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".toByteArray())
             out.write(meta.toByteArray())
             out.write("\r\n--$boundary\r\nContent-Type: application/json\r\n\r\n".toByteArray())
-            out.write(json.toByteArray())
+            out.write(bytes)
             out.write("\r\n--$boundary--\r\n".toByteArray())
             out.flush()
             val body = c.inputStream.bufferedReader().use { it.readText() }
             val o = JSONObject(body)
-            val file = BackupFile(
-                o.getString("id"),
-                o.optString("name", name),
-                o.optString("modifiedTime", ""),
-                o.optString("size", "0").toLongOrNull() ?: 0L
+            Result.Ok(
+                Uploaded(
+                    id = o.getString("id"),
+                    size = o.optString("size", "0").toLongOrNull() ?: 0L,
+                    md5 = o.optString("md5Checksum", ""),
+                    modifiedTime = o.optString("modifiedTime", "")
+                )
             )
-            prune()
-            Result.Ok(file)
         } catch (e: Exception) {
-            // **التوكن المرفوض مش فولدر بايظ.** 401 معناه «هات توكن جديد»، ومسح
-            // تثبيت الفولدر عليها كان بيخلّي كل مرة تفتح من الأول.
-            val auth = rejected(c)
-            if (!auth) {
-                // الفولدر المثبّت ممكن يكون اتمسح من Drive. الرفع فشل = التثبيت مش موثوق،
-                // فبيتشال عشان المرة الجاية يحل من الأول ويثبّت فولدر موجود فعلاً.
-                unpinFolder()
-            }
-            Result.Err("الرفع فشل: ${e.message ?: e.javaClass.simpleName}", authFailed = auth)
+            // التوكن المرفوض مش فولدر بايظ: 401 معناه «هات توكن جديد» واللي بينادي بيجدد.
+            Result.Err("الرفع فشل: ${e.message ?: e.javaClass.simpleName}", authFailed = rejected(c))
         } finally {
             c.disconnect()
         }
+    }
+
+    /** rename بعد ما الحجم والـmd5 يطابقوا — الملف بيبقى باسمه النهائي بس لما يبقى كامل. */
+    private fun rename(id: String, name: String): Boolean {
+        val c = conn("$API/files/$id", "PATCH")
+        c.doOutput = true
+        c.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+        return try {
+            c.outputStream.use { it.write(JSONObject().put("name", name).toString().toByteArray()) }
+            c.responseCode in 200..299
+        } catch (e: Exception) {
+            false
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    /** ملف نصّه وصل مابيفضلش في الفولدر — بيتمسح قبل ما أي حد يشوفه. */
+    private fun discard(id: String) {
+        val c = conn("$API/files/$id", "DELETE")
+        runCatching { c.responseCode }.also { c.disconnect() }
     }
 
     fun list(limit: Int): Result<List<BackupFile>> {

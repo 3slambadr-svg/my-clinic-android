@@ -31,9 +31,11 @@ import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.core.BackupFile
 import com.drbadr.myclinic.core.BackupPayload
 import com.drbadr.myclinic.core.BackupRestore
+import com.drbadr.myclinic.core.BackupRun
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.DriveBackup
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.RestoreProgress
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.SettingsStore
@@ -247,23 +249,29 @@ fun BackupCard(state: AppState) {
             GhostBtn("نسخة دلوقتي", enabled = !busy && connected && !expired) {
                 busy = true
                 scope.launch {
-                    val stamp = ZonedDateTime.now(ZoneId.of("Africa/Cairo"))
-                        .format(DateTimeFormatter.ofPattern("yyyyMMddHH"))
-                    val json = BackupPayload.build(
-                        state.repo,
-                        ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-                    )
+                    val uid = state.session.uid
+                    if (uid == null) {
+                        busy = false
+                        note = "مفيش حساب مسجّل — مفيش نسخة"
+                        return@launch
+                    }
+                    // **نفس مسار الباكب التلقائي بالظبط** — مش مسار تاني بيبني حمولة
+                    // من الذاكرة. الزرار اليدوي كان بيبني JSON من المرآة ويرفعه من غير
+                    // مانيفست ولا تحقق، فالنسخة اللي الدكتور عملها بإيده كانت أضعف من
+                    // اللي بتتعمل لوحدها.
                     val res = withContext(Dispatchers.IO) {
                         // **تجديد قبل الرفع اليدوي كمان.** التوكن بيعيش ساعة، والزرار
                         // ده بيتداس بعد ما التطبيق يفضل مفتوح ساعات — كان بيرفض
                         // «النسخة ماحصلتش» من غير ما يحاول يجيب توكن.
                         DriveAuth.ensure(ctx)
-                        DriveBackup(DriveAuth(ctx), ctx).backupNow(json, "clinic-backup-$stamp.json")
+                        runCatching { BackupRun.once(ctx, DriveAuth(ctx), uid) }
+                            .getOrElse { BackupRun.Outcome.Err(it.message ?: "فشل غير متوقع", false) }
                     }
                     busy = false
                     note = when (res) {
-                        is DriveBackup.Result.Ok<BackupFile> -> "اتعملت نسخة: " + Fmt.dateTime(java.time.Instant.now())
-                        is DriveBackup.Result.Err -> "النسخة ماحصلتش: " + res.cause
+                        is BackupRun.Outcome.Ok ->
+                            "اتعملت نسخة متحققة: " + Fmt.dateTime(java.time.Instant.ofEpochMilli(res.manifest.createdAtEpochMs))
+                        is BackupRun.Outcome.Err -> "النسخة ماحصلتش: " + res.cause
                     }
                     rev++
                 }
@@ -384,18 +392,41 @@ fun BackupCard(state: AppState) {
                         note = "الملف مش مقروء — مفيش أي تغيير"
                         return@TextButton
                     }
-                    // نسخة قبل الكتابة: بيها بس نقدر نرجع للوضع اللي كان.
-                    preRestore = BackupPayload.build(
-                        state.repo,
-                        ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-                    )
-                    val report = BackupRestore.apply(state.repo, json)
-                    var msg = report.summary()
-                    if (!SettingsStore.syncEnabled(ctx, state.session.uid)) {
-                        msg += "\nالاسترجاع حصل على الجهاز ده، والمزامنة موقوفة، فالصفحة مش هتشوفه لحد ما تشغّلها"
+                    // **نسخة متحققة من الوضع الحالي قبل أي كتابة.**
+                    //
+                    // النسخة اللي في الذاكرة كانت بتتبني من المرآة وبتموت مع العملية —
+                    // يعني الاسترجاع بيبدأ والتليفون مالوش نسخة على درايف للوضع اللي
+                    // كان عليه. دلوقتي لو النسخة دي ماتعملتش، الاسترجاع مايبدأش.
+                    busy = true
+                    scope.launch {
+                        val uid = state.session.uid
+                        val gate = if (uid == null) {
+                            BackupRun.Outcome.Err("مفيش حساب مسجّل", false)
+                        } else {
+                            withContext(Dispatchers.IO) {
+                                runCatching { BackupRun.once(ctx, DriveAuth(ctx), uid) }
+                                    .getOrElse { BackupRun.Outcome.Err(it.message ?: "فشل غير متوقع", false) }
+                            }
+                        }
+                        busy = false
+                        if (gate !is BackupRun.Outcome.Ok) {
+                            note = "مفيش استرجاع: لازم نسخة متحققة من الوضع الحالي الأول — " +
+                                (gate as BackupRun.Outcome.Err).cause
+                            return@launch
+                        }
+                        preRestore = BackupPayload.build(
+                            state.repo,
+                            ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+                        )
+                        val report = BackupRestore.apply(state.repo, json, ctx)
+                        var msg = report.summary()
+                        RestoreProgress.resumeLine(ctx, RestoreProgress.keyOf(json))?.let { msg += "\n" + it }
+                        if (!SettingsStore.syncEnabled(ctx, state.session.uid)) {
+                            msg += "\nالاسترجاع حصل على الجهاز ده، والمزامنة موقوفة، فالصفحة مش هتشوفه لحد ما تشغّلها"
+                        }
+                        note = msg
+                        state.bumpRevision()
                     }
-                    note = msg
-                    state.bumpRevision()
                 }) { Text("استرجع") }
             },
             dismissButton = { TextButton(onClick = { pending = null }) { Text("إلغاء") } }
@@ -425,7 +456,7 @@ fun BackupCard(state: AppState) {
                         state.repo,
                         ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
                     )
-                    val report = BackupRestore.apply(state.repo, imported)
+                    val report = BackupRestore.apply(state.repo, imported, ctx)
                     note = report.summary()
                     state.bumpRevision()
                 }) { Text("استرجع") }
