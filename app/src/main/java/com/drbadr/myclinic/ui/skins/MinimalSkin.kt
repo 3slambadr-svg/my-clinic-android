@@ -42,9 +42,7 @@ val MinimalSkin = Skin(
     ),
     shapes = SkinShapes(
         card = 12.dp, button = 10.dp, chip = 8.dp,
-        // كان صفر: `shapesArePositive` بترفض الصفر، وشريط بحواف حادة تمامًا بيبان
-        // ملزوق في الشاشة. ٦dp أصغر حد بيبان فيه الشكل ومابيخليش الشريط «كارت».
-        bar = 6.dp, barItem = 4.dp,
+        bar = 0.dp, barItem = 4.dp,
         borderWidth = 1.dp, cardPadding = 13.dp,
         bodyTop = 16.dp, bodySide = 16.dp, bodyBottom = 84.dp, bodyGap = 16.dp,
         hairline = Color(0x1F2B2A26)

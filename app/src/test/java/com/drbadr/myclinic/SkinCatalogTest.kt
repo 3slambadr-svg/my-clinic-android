@@ -61,6 +61,14 @@ class SkinCatalogTest {
         assertEquals(Skins.DEFAULT_ID, Skins.byId("").id)
     }
 
+    /**
+     * **التمييز على البالِت كله، مش على `primary` لوحده.**
+     *
+     * الكتالوج (البروتوتايب) بيدي «أساسي» (`base`) نفس `--accent-2: #0d9488` بتاع
+     * التطبيق الحالي، والدكتور ١/١ ٠١:٥٣ قال «امشي عليه بالظبط». يعني اللون المشترك
+     * **صح** مش عيب، والقاعدة اللي كانت بتقارن `primary` بس كانت بتفرض على التصميم
+     * حاجة الكتالوج مايقولهاش. التمييز المطلوب فعلاً: البالِت مش نسخة طبق الأصل.
+     */
     @Test
     fun everySkinHasItsOwnPalette() {
         val lights = Skins.ALL.map { it.light }
@@ -68,7 +76,7 @@ class SkinCatalogTest {
             for (j in i + 1 until lights.size) {
                 assertNotEquals(
                     "ثيمين بنفس بالِت النهار: " + Skins.ALL[i].id + " / " + Skins.ALL[j].id,
-                    p.primary, lights[j].primary
+                    p, lights[j]
                 )
             }
         }
@@ -84,11 +92,16 @@ class SkinCatalogTest {
         }
     }
 
+    /**
+     * **الصفر مسموح للشريط** — الكتالوج فيه `radius: 0` للشريط في أكتر من ثيم
+     * (Minimal وBase)، والدكتور ١/١ ٠١:٥٣: «امشي عليه بالظبط». الكارت والحد لسه
+     * لازم يكونوا موجبين (صفر فيهم = شكل مكسور، مش قرار تصميم).
+     */
     @Test
     fun shapesArePositive() {
         Skins.ALL.forEach { s ->
             assertTrue(s.id, s.shapes.card.value > 0f)
-            assertTrue(s.id, s.shapes.bar.value > 0f)
+            assertTrue(s.id + ": نصف قطر الشريط سالب", s.shapes.bar.value >= 0f)
             assertTrue(s.id, s.shapes.borderWidth.value > 0f)
         }
     }

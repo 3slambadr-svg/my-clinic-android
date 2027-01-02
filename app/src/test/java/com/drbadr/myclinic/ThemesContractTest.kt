@@ -286,7 +286,9 @@ class ThemesContractTest {
             assertTrue("الثيم «${s.id}»: تخميد التاب ${s.motion.tabSpringDamping}", s.motion.tabSpringDamping in 0.3f..1f)
             assertTrue("الثيم «${s.id}»: صلابة التاب ${s.motion.tabSpringStiffness}", s.motion.tabSpringStiffness > 0f)
             assertTrue("الثيم «${s.id}»: نصف قطر الكارت", s.shapes.card.value > 0f)
-            assertTrue("الثيم «${s.id}»: نصف قطر الشريط", s.shapes.bar.value > 0f)
+            // الصفر مسموح للشريط: الكتالوج فيه `radius: 0` (Minimal وBase)،
+            // والدكتور ١/١ ٠١:٥٣ قال «امشي عليه بالظبط». السالب هو المكسور.
+            assertTrue("الثيم «${s.id}»: نصف قطر الشريط سالب", s.shapes.bar.value >= 0f)
             assertTrue("الثيم «${s.id}»: سُمك الحد", s.shapes.borderWidth.value > 0f)
             assertTrue("الثيم «${s.id}»: حشو الكارت", s.shapes.cardPadding.value > 0f)
             assertTrue(
