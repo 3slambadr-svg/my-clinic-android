@@ -207,3 +207,60 @@ class BackupReaderTest {
         assertEquals(1, repo.writes)
     }
 }
+
+/**
+ * خطة الاسترجاع: اللي هيتضاف، واللي موجود وسايبه، والفروق.
+ *
+ * الدكتور بيقرر من الأرقام دي قبل ما يدوس «استرجع» — والخطة مابتكتبش حاجة.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
+class RestorePlanTest {
+
+    private class SeededRepo(private val existing: Patient) : ClinicRepo {
+        override val canBrowsePatients: Boolean get() = true
+        override fun patients(): List<Patient> = listOf(existing)
+        override fun patient(id: String): Patient? = if (id == existing.id) existing else null
+        override fun bookingsOn(date: LocalDate): List<Booking> = emptyList()
+        override fun followUps(): List<FollowUp> = emptyList()
+        override fun visitsOf(patientId: String): List<Visit> = emptyList()
+        override fun paymentsOf(patientId: String): List<Payment> = emptyList()
+        override fun services(): List<Service> = emptyList()
+        override fun expenses(): List<Expense> = emptyList()
+        override fun supplies(): List<Supply> = emptyList()
+        override fun prescriptions(): List<Prescription> = emptyList()
+        override fun addPatient(p: Patient): Patient = p
+        override fun addBooking(b: Booking) {}
+        override fun addPayment(p: Payment): WriteReceipt = WriteReceipt("payments", p.id, WriteState.ACKED)
+        override fun addVisit(v: Visit) {}
+        override fun deletePatient(id: String) {}
+        override fun balance(patientId: String): Double = 0.0
+    }
+
+    @Test
+    fun the_plan_counts_adds_and_leaves_existing_alone() {
+        val root = JSONObject()
+        val patients = JSONArray()
+            .put(JSONObject().put("id", "p1").put("name", "مريض").put("phone", "0100"))
+            .put(JSONObject().put("id", "p2").put("name", "مريض جديد").put("phone", "0111"))
+        root.put("patients", patients)
+        val repo = SeededRepo(Patient(id = "p1", name = "مريض", phone = "0100"))
+        val plan = com.drbadr.myclinic.core.RestorePlan.build(repo, root)
+        assertEquals(1, plan.addTotal)
+        assertEquals(1, plan.existsTotal)
+        assertTrue("مفيش فروق لما الاسم والتليفون زي ما هما", plan.differs.isEmpty())
+        assertTrue(plan.line().contains("هيضيف 1"))
+    }
+
+    @Test
+    fun a_changed_name_shows_up_as_a_named_difference() {
+        val root = JSONObject()
+        root.put(
+            "patients",
+            JSONArray().put(JSONObject().put("id", "p1").put("name", "اسم في النسخة").put("phone", "0100"))
+        )
+        val repo = SeededRepo(Patient(id = "p1", name = "الاسم عند الدكتور", phone = "0100"))
+        val plan = com.drbadr.myclinic.core.RestorePlan.build(repo, root)
+        assertEquals(listOf("patients/p1"), plan.differs)
+    }
+}

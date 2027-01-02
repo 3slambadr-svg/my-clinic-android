@@ -35,6 +35,7 @@ import com.drbadr.myclinic.core.BackupRun
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.DriveBackup
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.RestoreMerge
 import com.drbadr.myclinic.core.RestorePlan
 import com.drbadr.myclinic.core.RestoreProgress
 import com.drbadr.myclinic.core.Role
@@ -421,7 +422,8 @@ fun BackupCard(state: AppState) {
                         busy = false
                         if (gate !is BackupRun.Outcome.Ok) {
                             note = "مفيش استرجاع: لازم نسخة متحققة من الوضع الحالي الأول — " +
-                                (gate as BackupRun.Outcome.Err).cause
+                                (gate as BackupRun.Outcome.Err).cause +
+                                "\n" + BackupRun.lastSyncLine(ctx)
                             return@launch
                         }
                         preRestore = BackupPayload.build(
@@ -430,6 +432,17 @@ fun BackupCard(state: AppState) {
                         )
                         val report = BackupRestore.apply(state.repo, json, ctx)
                         var msg = report.summary()
+                        // **«مفيش استرجاع» لازم يبقى معاها النسخة اللي قبلها.**
+                        // الملف اللي مش متحقق مابيلمسش حاجة، والدكتور لازم يعرف على
+                        // طول آخر نسخة متحققة عنده عشان يرجع لها.
+                        if (report.error != null) {
+                            msg += "\n" + BackupRun.lastSyncLine(ctx)
+                        } else {
+                            // التعديل على الموجود: مفيش مسح، ومفيش كتابة فوق أحدث،
+                            // والكتابة بشرط الوقت اللي اتقرا من السيرفر.
+                            RestoreMerge.of(state.repo, json, gate.docs, ctx, RestoreProgress.keyOf(json))
+                                ?.let { msg += "\n" + it.line() }
+                        }
                         RestoreProgress.resumeLine(ctx, RestoreProgress.keyOf(json))?.let { msg += "\n" + it }
                         if (!SettingsStore.syncEnabled(ctx, state.session.uid)) {
                             msg += "\nالاسترجاع حصل على الجهاز ده، والمزامنة موقوفة، فالصفحة مش هتشوفه لحد ما تشغّلها"

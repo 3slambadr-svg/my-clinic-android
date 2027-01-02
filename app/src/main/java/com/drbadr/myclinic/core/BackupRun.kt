@@ -28,7 +28,12 @@ import java.util.Locale
 object BackupRun {
 
     sealed interface Outcome {
-        data class Ok(val file: BackupFile, val manifest: BackupManifest) : Outcome
+        data class Ok(
+            val file: BackupFile,
+            val manifest: BackupManifest,
+            /** نفس اللي اتقرا من السيرفر — الاسترجاع بيقارن بيه من غير قراية تانية. */
+            val docs: Map<String, List<JSONObject>>
+        ) : Outcome
         data class Err(val cause: String, val retry: Boolean) : Outcome
     }
 
@@ -161,7 +166,7 @@ object BackupRun {
             when (val r = drive.uploadVerified(verified, description)) {
                 is DriveBackup.Result.Ok -> {
                     BackupSyncState.markSynced(ctx, deviceId, manifest.backupId, manifest, System.currentTimeMillis())
-                    return Outcome.Ok(r.value, manifest)
+                    return Outcome.Ok(r.value, manifest, ok.collections)
                 }
                 is DriveBackup.Result.Err -> {
                     // التوكن المرفوض بيتجدد مرة واحدة؛ أي فشل تاني بيرجع بسببه.
