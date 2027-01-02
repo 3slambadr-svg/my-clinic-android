@@ -77,10 +77,10 @@ grid() { # prefix skin mode
   local pre="$1" skin="$2" mode="$3"
   set_skin "$skin"
   set_night "$mode"
-  open home; sleep 2.2; shot "${pre}_home"
-  open payments; sleep 2.4; shot "${pre}_payments"
-  open settings; sleep 2.2; shot "${pre}_settings"
-  open_more; shot "${pre}_more"
+  open home; sleep 2.2; shot "${pre}_${skin}_${mode}_home"
+  open payments; sleep 2.4; shot "${pre}_${skin}_${mode}_payments"
+  open settings; sleep 2.2; shot "${pre}_${skin}_${mode}_settings"
+  open_more; shot "${pre}_${skin}_${mode}_more"
 }
 
 cold() { # skin -> ٥ فتحات باردة على المدفوعات
@@ -98,11 +98,32 @@ cold() { # skin -> ٥ فتحات باردة على المدفوعات
 # ------------------------------------------------------------------ قبل
 say "########## قبل التعديل (9490d7da) ##########"
 adb install -r -d /tmp/before.apk >/dev/null 2>&1 || adb install -r /tmp/before.apk >/dev/null 2>&1
-grid before default no
-grid before default yes
+grid before_light default no
+grid before_dark default yes
 cold default
 cold royal_gold
 cold glass
+for mode in no yes; do
+  set_skin default
+  set_night "$mode"
+  open bookings; sleep 2.6; shot "before_bookings_default_${mode}"
+done
+idle_before() {
+  local skin="$1" mode="$2" f1 f2
+  set_skin "$skin"
+  set_night "$mode"
+  open payments; sleep 3
+  f1=$(adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | tr -d '\r' | sed -n 's/^Total frames rendered: //p' | head -1)
+  sleep 5
+  f2=$(adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | tr -d '\r' | sed -n 's/^Total frames rendered: //p' | head -1)
+  if [ -n "${f1:-}" ] && [ -n "${f2:-}" ]; then
+    say "idle 5s · stage=before · skin=$skin · dark=$mode: $((f2 - f1)) frames (total $f1 -> $f2)"
+  else
+    say "idle 5s · stage=before · skin=$skin · dark=$mode: not measured"
+  fi
+}
+idle_before default no
+idle_before default yes
 adb uninstall "$PKG" >/dev/null 2>&1
 
 # ------------------------------------------------------------------ بعد
@@ -110,7 +131,7 @@ say ""
 say "########## بعد التعديل ##########"
 adb install -r /tmp/after.apk >/dev/null 2>&1
 set_night no
-for skin in default royal_gold glass bubbly neon minimal brutal base; do
+for skin in default brutal base; do
   grid after_light "$skin" no
   grid after_dark  "$skin" yes
 done
@@ -129,9 +150,10 @@ for i in 1 2 3 4; do
 done
 
 # **فريمات السكون**: ٥ ثواني والتطبيق ساكن. لازم صفر — أي حركة متكررة بتحرق فريمات.
-idle() {
-  local skin="$1"
+idle() { # skin mode stage
+  local skin="$1" mode="$2" stage="${3:-after}"
   set_skin "$skin"
+  set_night "$mode"
   open payments; sleep 3
   local f1 f2 j
   f1=$(adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | tr -d '\r' | sed -n 's/^Total frames rendered: //p' | head -1)
@@ -139,9 +161,9 @@ idle() {
   sleep 5
   f2=$(adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | tr -d '\r' | sed -n 's/^Total frames rendered: //p' | head -1)
   if [ -n "${f1:-}" ] && [ -n "${f2:-}" ]; then
-    say "idle 5s · skin=$skin: $((f2 - f1)) frames (total $f1 -> $f2) · janky: ${j:-?}"
+    say "idle 5s · stage=$stage · skin=$skin · dark=$mode: $((f2 - f1)) frames (total $f1 -> $f2) · janky: ${j:-?}"
   else
-    say "idle 5s · skin=$skin: not measured"
+    say "idle 5s · stage=$stage · skin=$skin · dark=$mode: not measured"
   fi
 }
 
@@ -151,11 +173,11 @@ cold glass
 
 # **شاشة المواعيد**: ثيم غير الأساسي والأساسي، الوضعين + السحب (اللي كلود قال
 # لازم يتجرّب على جهاز).
-for skin in royal_gold default; do
-  set_skin "$skin"
+for skin in default brutal base; do
   for mode in no yes; do
+    set_skin "$skin"
     set_night "$mode"
-    open bookings; sleep 2.6; shot "bookings_${skin}_${mode}"
+    open bookings; sleep 2.6; shot "after_bookings_${skin}_${mode}"
   done
 done
 set_skin royal_gold; set_night no
@@ -163,11 +185,11 @@ open bookings; sleep 2.6; shot "bookings_swipe_0"
 adb shell input swipe 620 700 140 700 220 >/dev/null 2>&1; sleep 1.2; shot "bookings_swipe_left"
 adb shell input swipe 140 700 620 700 220 >/dev/null 2>&1; sleep 1.2; shot "bookings_swipe_right"
 
-idle default
-idle royal_gold
-idle glass
-idle neon
-idle bubbly
+for skin in default brutal base; do
+  for mode in no yes; do
+    idle "$skin" "$mode"
+  done
+done
 
 say ""
 say "shots: $(ls "$OUT"/*.png 2>/dev/null | wc -l)"
