@@ -2,9 +2,6 @@ package com.drbadr.myclinic.core
 
 import android.content.Context
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * تجميد التطبيق وهو على شاشة «انقل للتطبيق الجديد».
@@ -75,12 +72,10 @@ object MigrateFreeze {
  */
 object MigrateExport {
 
-    private val stamp = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.US)
-
     fun text(ctx: Context, uid: String?): String {
         val b = StringBuilder()
         b.appendLine("نسخة من اللي على التليفون — قبل مسح التطبيق القديم")
-        b.appendLine("الوقت: " + stamp.format(Instant.now().atZone(ZoneId.systemDefault())))
+        b.appendLine("الوقت: " + Fmt.dateTime(Instant.now()))
         b.appendLine("الحساب اللي فاتح: " + (uid?.takeIf { it.isNotBlank() } ?: "مفيش"))
         b.appendLine()
 
@@ -153,6 +148,5 @@ object MigrateExport {
     }
 
     private fun at(millis: Long): String =
-        if (millis <= 0L) "وقت غير معروف"
-        else stamp.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
+        if (millis <= 0L) "وقت غير معروف" else Fmt.dateTime(Instant.ofEpochMilli(millis))
 }

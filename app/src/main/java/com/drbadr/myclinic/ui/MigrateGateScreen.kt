@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,6 +47,7 @@ import com.drbadr.myclinic.core.MigrateReport
 import com.drbadr.myclinic.core.MigrateRow
 import com.drbadr.myclinic.core.MigrateStatus
 import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.ui.skins.LocalShapes
 import com.drbadr.myclinic.ui.settings.GhostBtn
 import com.drbadr.myclinic.ui.settings.PrimaryBtn
 import kotlinx.coroutines.launch
@@ -66,6 +66,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun MigrateGateScreen(state: AppState) {
     val p = LocalPalette.current
+    // المقاسات من كتالوج الثيم (S38): مفيش رقم dp مكتوب بالإيد في الشاشة.
+    val shapes = LocalShapes.current
     val ctx = LocalContext.current
     val uid = state.session.uid
     val dark = p.bg.luminance() < 0.35f
@@ -108,32 +110,32 @@ fun MigrateGateScreen(state: AppState) {
                 .background(p.text.copy(alpha = if (dark) 0.32f else 0.14f))
         )
         FrostedPanel(
-            Modifier.fillMaxWidth().padding(horizontal = 18.dp).widthIn(max = 520.dp)
+            Modifier.fillMaxWidth().padding(horizontal = shapes.bodySide)
         ) {
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(horizontal = 18.dp, vertical = 18.dp)
+                    .padding(horizontal = shapes.bodySide, vertical = shapes.cardPadding)
             ) {
                 Text(
                     "انقل للتطبيق الجديد",
                     style = TextStyle(fontSize = TS.pageTitle, fontWeight = FontWeight.Bold, color = p.text)
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(shapes.bodyGap / 2))
                 Text(
                     "التطبيق الجديد بيتثبّت جنب القديم. الشاشة دي بتتأكد إن كل حاجة على " +
                         "السيرفر قبل ما تمسح القديم — واللي على التليفون بس هو اللي بيضيع.",
                     style = TextStyle(fontSize = TS.secondary, color = p.muted)
                 )
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(shapes.bodyGap))
 
                 report.rows.forEach { row ->
                     GateRow(row, progress)
-                    Spacer(Modifier.height(9.dp))
+                    Spacer(Modifier.height(shapes.bodyGap / 2))
                 }
 
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(shapes.bodyGap / 4))
                 Verdict(report, running)
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(shapes.bodyGap))
 
                 // **الخطوة اللي بعد الأخضر.** الزرار ده مابيظهرش غير لما كل الفحوصات
                 // تبقى خضرا، و`MigrateHandoff.mark` بترفض تتنفّذ لو `verified` مش true —
@@ -157,15 +159,15 @@ fun MigrateGateScreen(state: AppState) {
                         }
                     }
                     markNote?.let {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(shapes.bodyGap / 2))
                         Text(it, style = TextStyle(fontSize = TS.meta, color = p.muted))
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(shapes.bodyGap))
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PrimaryBtn("جرّب تاني", enabled = !running) { attempt++ }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(shapes.bodyGap / 2))
                     GhostBtn("رجوع") { state.closeMigrateGate() }
                 }
 
@@ -173,17 +175,17 @@ fun MigrateGateScreen(state: AppState) {
                 // الجهاز ده بصورتها قبل أي مسح. الزرار للمدير بس — النص فيه أسماء
                 // مرضى ومبالغ.
                 if (admin && !running && !report.green) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(shapes.bodyGap / 2))
                     GhostBtn("صدّر العناصر كنص") {
                         note = export(ctx, uid)
                     }
                 }
                 note?.let {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(shapes.bodyGap / 2))
                     Text(it, style = TextStyle(fontSize = TS.meta, color = p.primaryDark))
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(shapes.bodyGap))
                 Text(
                     "الشاشة دي بتجمّد التطبيق وهي مفتوحة: مفيش إدخال جديد، والخدمة " +
                         "والمهام المجدولة واقفة. طابور الرفع بيفضل شغال.",
@@ -198,6 +200,7 @@ fun MigrateGateScreen(state: AppState) {
 @Composable
 private fun GateRow(row: MigrateRow, progress: String? = null) {
     val p = LocalPalette.current
+    val shapes = LocalShapes.current
     val color: Color = when (row.status) {
         MigrateStatus.GREEN -> p.ok
         MigrateStatus.RED -> p.danger
@@ -214,12 +217,12 @@ private fun GateRow(row: MigrateRow, progress: String? = null) {
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Box(
-            Modifier.size(22.dp).clip(CircleShape).background(color.copy(alpha = 0.16f)),
+            Modifier.size(shapes.barItem).clip(CircleShape).background(color.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center
         ) {
             Text(mark, style = TextStyle(fontSize = TS.secondary, fontWeight = FontWeight.Bold, color = color))
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(shapes.bodyGap / 2))
         Column(Modifier.weight(1f)) {
             Text(
                 row.check.title,
@@ -228,7 +231,7 @@ private fun GateRow(row: MigrateRow, progress: String? = null) {
             // الصف الشغال بيقول هو واقف على إيه (القراية الكاملة بتاخد وقت).
             val line = if (row.status == MigrateStatus.RUNNING && progress != null) progress else row.detail
             if (line.isNotBlank()) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(shapes.borderWidth * 2))
                 Text(line, style = TextStyle(fontSize = TS.meta, color = p.muted))
             }
         }
@@ -239,6 +242,7 @@ private fun GateRow(row: MigrateRow, progress: String? = null) {
 @Composable
 private fun Verdict(report: MigrateReport, running: Boolean) {
     val p = LocalPalette.current
+    val shapes = LocalShapes.current
     val red = report.firstRed
     val (title, body) = when {
         running -> "بيفحص…" to "سبعة فحوصات بالترتيب. الطابور بيفضل شغال وهي بتفحص."
@@ -255,14 +259,14 @@ private fun Verdict(report: MigrateReport, running: Boolean) {
         else -> p.dangerWeak
     }
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).padding(12.dp)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(shapes.button)).background(bg).padding(shapes.bodyGap)
     ) {
         Column(Modifier.fillMaxWidth()) {
             Text(
                 title,
                 style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text)
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(shapes.bodyGap / 4))
             Text(body, style = TextStyle(fontSize = TS.secondary, color = p.text))
         }
     }
