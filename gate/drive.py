@@ -1660,6 +1660,10 @@ def ensure_home():
     one open dialog turned C11, C17 and C12 into confident-looking failures that had nothing
     to do with the app.
     """
+    # **كل فحص بيقرا الشجرة بيعدّي من هنا** (C12, C17, C19, C20, C21, C31...). الحارس
+    # في نقطة واحدة أوفر من ما يتكتب في كل فحص، ويمنع إن شجرة تطبيق تاني تتقري كأنها
+    # التطبيق — ده اللي عمل `nav []` في C17 و«العنصر مش على الشاشة» في ستة مسارات.
+    ensure_app_foreground("before a check that reads the tree")
     dismiss_permission_card()
     sign_in_if_needed()
     ensure_fixture_day()
@@ -2027,6 +2031,14 @@ def check_nav():
     d = os.path.join(OUT, "C17")
     os.makedirs(d, exist_ok=True)
     ensure_home()
+    # **قبل قراءة الشجرة، مش بعدها.** C17 بيقرا الشريط من الشجرة مباشرة، ولما التطبيق
+    # ميكونش قدام الشجرة بتبقى شجرة تطبيق تاني (أو لانشر) والفحص يقول `nav []`
+    # ويحسبها «الشريط مش موجود». نفس الحارس اللي المسارات بتستخدمه.
+    front, why_front = ensure_app_foreground("before C17 reads the tree")
+    if not front:
+        shot(os.path.join(d, "shot_not_in_front.png"))
+        check("C17", "bottom_nav_matches_spec", "FAIL", why_front, d)
+        return
     xml = ui()
     with open(os.path.join(d, "ui_before.xml"), "w", encoding="utf-8") as f:
         f.write(xml)

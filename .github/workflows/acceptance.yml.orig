@@ -1,0 +1,1047 @@
+# Acceptance gate for my-clinic-android.
+#
+# Four jobs. `build` compiles the demo APK and the real (readonly) APK and runs the unit tests
+# plus the static checks. `device` boots nine emulators (three shards x three Android versions),
+# installs the demo APK and drives the walk with real taps, judging every tap from outside the
+# app. `real` installs the build he would actually get and proves it reaches its first screen.
+# `publish` merges the lanes into one report.
+#
+# This repository is PUBLIC. No secret may ever be written here: no keystore, no
+# service account, no API key. Nothing in this workflow needs one.
+#
+# The gate is red unless every check passes. NOT-TESTED is not green.
+
+name: acceptance
+
+# أي فرع بياخد كومبايل وتستات وفحص ساكن في دقيقتين، عشان محدش يكتشف غلطة كومبايل
+# بعد عشرين دقيقة على main. الجهاز (والتقرير) على main بس: ستة إيميوليتور لكل دفعة
+# على كل فرع مكسبش حاجة، والـ main هو اللي بيتقاس.
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+      - 'fix/**'
+      # الفرع اللي بيتشحن فعلاً. البوابة كانت بتشتغل على fix/** بس، فالفرع
+      # اللي بنشحن منه ماكانش بيتقاس — كل رقم APK كان بيوصف شجرة تانية.
+      - 'v3/**'
+      # فرع الشحن. البوابة بتقيسه، وآخر خطوة فيه بتنشر الـAPK على لينك الرمز
+      # (شوف `Publish the clinic APK` تحت) — الشحن قرار، واللينك بيتحدّث لوحده بعده.
+      - 'release'
+      # فروع التكامل (`int/*`): سلسلة الفروع الثمانية قبل ما main يتحرك.
+      # كل ref ليه مجموعة concurrency بتاعته، فالرنات بتمشي متوازية.
+      - 'int/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the gate commits its own report into results/, so findings are readable without a login
+
+# No workflow-level concurrency on purpose: cancelling the run cancels its device job too,
+# and an emulator run killed at minute twelve measures nothing. Each job carries its own
+# group instead.
+#
+# The build group does NOT cancel in progress. The comment that used to sit here said a newer
+# push "cancels the cheap build, never the emulator", and that was false: device and real both
+# `need: build`, so a cancelled build takes the whole run with it and the lanes never start.
+# That is what killed runs #311 and #312 tonight, at 1m17s, having measured nothing. A run
+# that finishes is worth more than a run that starts sooner, so a newer push now waits.
+
+env:
+  APK_PATH: app/build/outputs/apk/demo/app-demo.apk
+  PKG: com.drbadr.myclinic.demo
+
+jobs:
+  build:
+    name: Compile, unit tests, static checks
+    # our own report commits must not start another run.
+    # **البادئة مش أي ذكر:** كان `contains(...,'ci:')`، فأي رسالة كوميت فيها «CI:»
+    # في نصها (مش في أولها) كانت بتخلي البوابة تتخطى نفسها — ده اللي حصل مع كوميت
+    # c4b0de7: رسالته «test: ...» وجوّاها «(CI: 882 تست...)»، والبوابة اتخطّت.
+    # الـ`ci:` المقصود هو أول كلمة في كوميتات البوابة نفسها (`ci: gate summary ...`).
+    if: ${{ !startsWith(github.event.head_commit.message, 'ci:') }}
+    concurrency:
+      # على الفروع: كوميت جديد بيلغي اللي قبله — اللي قبله بيقيس شجرة اتغيّرت، وقعدته
+      # في الطابور بتأخّر اللي بيفرق. على main: مفيش إلغاء، لأن إلغاء البناء بيسحب معاه
+      # وظايف الأجهزة اللي بتقيس فعلًا (ده اللي قتل الرنات #311 و#312).
+      group: acceptance-build-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # **`fetch-depth: 0` مش تحسين**: `versionCode` في التطبيق = عدد الكوميتات،
+      # وبعمق ١ (الافتراضي) العدّ بيرجع ١ لكل نسخة — فالتطبيق بيشوف نفسه قديم دايماً
+      # وحوار «فيه تحديث» بيفضل يظهر للأبد. الحارس على ده كمان في `ship-apk.sh`.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: '8.9'
+
+      # **مفتاح التوقيع لازم يفضل هو هو بين النسخ.** أندرويد بيعمل مفتاح debug من
+      # نفسه أول مرة على كل جهاز، وكل runner في GitHub جهاز جديد — يعني كل نسخة
+      # بتتوقّع بمفتاح مختلف، ومفيش نسخة تقدر تتركب فوق اللي قبلها من غير مسح،
+      # والمسح بيمسح الطابور اللي لسه ما وصلش للسحابة.
+      # **المسار اتقاس مش اتخمّن:** `signing-diag` طبع `/home/runner/.config/.android/debug.keystore`
+      # — يعني XDG config، مش `~/.android`. الخطوة الأولى كانت بتراقب مجلد مش موجود
+      # أصلاً، وده سبب `Path Validation Error`. الكاش بيخلّي الملف اللي الأداة عملته
+      # يفضل واحد، من غير keystore في المستودع ومن غير واحد بإيدينا.
+      # مفتاح واحد للتوقيع: من السر، لملف مؤقت، ولـgradle عن طريق متغير بيئة.
+      # لو السر مش موجود، البناء بيكمّل بتوقيع debug زي دلوقتي — يعني مايفشلش.
+      - name: Sign with the one real key
+        env:
+          KS_B64: ${{ secrets.MYCLINIC_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.MYCLINIC_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.MYCLINIC_KEY_ALIAS }}
+          KS_KEYPASS: ${{ secrets.MYCLINIC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KS_B64:-}" ]; then
+            echo "::error::مفيش مفتاح توقيع في الأسرار — البناء بيتوقف. الرجوع لمفتاح debug في صمت معناه نسخة مابتتركبش على تليفونه ومحدش يعرف."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/clinic-release.jks"
+          {
+            echo "MYCLINIC_KEYSTORE=$RUNNER_TEMP/clinic-release.jks"
+            echo "MYCLINIC_KEYSTORE_PASSWORD=$KS_PASS"
+            echo "MYCLINIC_KEY_ALIAS=$KS_ALIAS"
+            echo "MYCLINIC_KEY_PASSWORD=$KS_KEYPASS"
+          } >> "$GITHUB_ENV"
+      - name: Compile the demo APK
+        run: gradle :app:assembleDemo --no-daemon --stacktrace
+
+      # النسخة اللي هتتركب على تليفونه: نفس مفاتيح السحابة، والكتابة مرفوضة جوه المستودع.
+      # البوابة كانت بتبني الـdemo بس، يعني كل اللي اتقاس طول الليل كان واجهة على بيانات
+      # مخترعة — والكود اللي بيكلم قاعدة بياناته ما اتشغّلش ولا مرة. الخطوة دي بتغطي الفرق.
+      - name: Compile the real (readonly) APK
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleReadonly --no-daemon --stacktrace
+          # شكل معرّف التطبيق، من غير قيمته: لو السر فيه معرّف الويب، التوكن مش هيتصدر
+          # والتطبيق هيفضل ساكت — السطر ده بيقولها قبل ما حد يدوّر يومين.
+          case "$MYCLINIC_FB_APP_ID" in
+            "")                    echo "::warning::FB_APP_ID is empty — the real build will run with no cloud" ;;
+            *:android:*)           echo "FB_APP_ID looks like an Android app id" ;;
+            *:web:*)               echo "::warning::FB_APP_ID is a WEB app id — no FCM token will ever be issued" ;;
+            *)                     echo "::warning::FB_APP_ID does not look like a Firebase app id" ;;
+          esac
+
+      - name: Keep the real APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: real-apk
+          path: app/build/outputs/apk/readonly/*.apk
+          if-no-files-found: warn
+
+      # **دي النسخة اللي بتتسلّم.** مفاتيح السحابة الحقيقية، بتكتب، ومعرّف تطبيق مختلف
+      # فبتتركب جنب التطبيق القديم من غير ما تمسحه. `readonly` بترفض كل كتابة، و`demo`
+      # على بيانات مخترعة — فالاتنين مش اللي يشتغل عليه.
+      - name: Assemble the clinic APK he installs
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleClinic --no-daemon --stacktrace
+          ls -la app/build/outputs/apk/clinic/
+          APK=$(ls app/build/outputs/apk/clinic/*.apk | head -1)
+          echo "clinic apk: $APK"
+          # التوقيع: لازم يكون موقّع فعلاً، مش بس اتبني — APK غير موقّع مايتركبش.
+          if command -v apksigner >/dev/null 2>&1; then
+            apksigner verify --print-certs "$APK" | head -5
+          else
+            echo "::warning::apksigner not on PATH — signature not verified here"
+          fi
+          # **الفلاج ده بيتقرا من الملف نفسه، مش من الـgradle.** `initWith(debug)` بيورّث
+          # `isDebuggable = true`، وأول نسخة اتسلّمت طلعت debuggable والفحص هو اللي
+          # لقاها. الشغلانة دي بتفشل البوابة لو رجع تاني: تطبيق فيه بيانات مرضى
+          # وبيسمح لأي ADB مرخّص يتعلّق بالعملية مش نسخة تتسلّم.
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+          if [ -z "$AAPT2" ] || [ ! -x "$AAPT2" ]; then
+            echo "::error::aapt2 not found — cannot read android:debuggable out of the APK"; exit 1
+          fi
+          BADGING=$("$AAPT2" dump badging "$APK")
+          if echo "$BADGING" | grep -q '^application-debuggable'; then
+            echo "::error::clinic APK is debuggable — not shippable"; exit 1
+          fi
+          echo "android:debuggable = absent (read from the artifact with aapt2)"
+          # **بصمة الشهادة اللي وقّعت الملف — بتتطبع في السجل عشان مقارنة نسختين
+          # تبقى من غير ما حد ينزّل الـAPK.** لو النسختين مختلفين، النسخة الجديدة
+          # مش هتتركب فوق القديمة غير بمسح.
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK" | grep -E 'certificate SHA-256 digest|Signer #1 certificate DN' || true
+          else
+            echo "::warning::apksigner not found — signer certificate not printed"
+          fi
+
+      - name: Keep the clinic APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: clinic-apk
+          path: app/build/outputs/apk/clinic/*.apk
+          if-no-files-found: error
+
+      # Robolectric بيجيب `android-all` من Maven في وقت التشغيل. تلات مرات في ليلة واحدة
+      # الجلب ده فشل (MavenArtifactFetcher → HttpURLConnection) وC02 طلع أحمر على كود
+      # سليم. الكاش بيخلي الجلب يحصل مرة، والـretry بيغطي أول تشغيل أو كاش بايظ.
+      # الخطوة دي بترجّم androidTest في البوابة نفسها، قبل أي لين. من غيرها ملف في
+      # androidTest مش بيترجم مايبانش غير لما لين تشتغل عليه — عشرين دقيقة وطابور.
+      # النهاردة حصلت تلات مرات (QueuedPaymentRestartTest، PatientFileTapTest،
+      # واستيراد Espresso اللي مش موجود في المشروع أصلاً).
+      # الجملة القديمة هنا كانت بتقول العكس («مش بتترجم في البوابة») وخلّت واحد
+      # يقرا الملف ويستنتج إن البوابة مابتشوفش androidTest خالص — وهي بتشوفه.
+      - name: Compile the device tests
+        run: |
+          set -o pipefail
+          # --rerun-tasks مقصودة: التشغيل الأول طلع UP-TO-DATE، وUP-TO-DATE مش كومبايل.
+          # الخطوة دي لازم ترجّم فعلاً في كل مرة، وإلا بتبقى خطوة بتقول PASS على بناء ماعملتوش.
+          gradle :app:compileDemoAndroidTestKotlin --no-daemon --stacktrace --rerun-tasks
+
+      - name: Read the Robolectric version
+        id: roboversion
+        run: |
+          set -uo pipefail
+          V=""
+          if [ -f gradle/libs.versions.toml ]; then
+            V=$(sed -nE 's/^[[:space:]]*robolectric[[:space:]]*=[[:space:]]*"([0-9]+(\.[0-9]+)*)".*/\1/p' gradle/libs.versions.toml | head -1)
+          fi
+          if [ -z "$V" ]; then
+            V=$(grep -rhoE 'org\.robolectric:robolectric:[0-9]+(\.[0-9]+)*' app/build.gradle.kts gradle/libs.versions.toml 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)*$' | head -1)
+          fi
+          if [ -z "$V" ]; then
+            echo "::error::the Robolectric version could not be read, so the cache key would be a guess"
+            exit 1
+          fi
+          echo "robolectric=$V" >> "$GITHUB_OUTPUT"
+          echo "robolectric $V"
+
+      # المفتاح على نسخة Robolectric **بس**. كان فيه كمان hash لملفات الـbuild، والقصد
+      # كان إن رفع أي واحدة يغيّر المفتاح. بس ده مش اللي كان بيحمّر: الكاش كان بيتحفظ
+      # على main بس، وإحنا بنشغّل الفروع بس — فكل لينة فرع بتبدأ باردة وبتنزّل
+      # أرتيفاكت روبو من Maven. عثرة شبكة واحدة بتحمّر 18 اختبار، ومحدش فيهم غلطان
+      # (acceptance#634 على 1ff2557: 237 اختبار، 18 فشل، كلهم MavenArtifactFetcher).
+      #
+      # مفتاح واحد ثابت = نسخة واحدة مشتركة بين كل الفروع، فحكاية «كل فرع بياخد
+      # نسخته ويزحم الـ10 جيجا» مابتقعش: مفيش نسخة لكل فرع لو المفتاح واحد.
+      - name: Restore Robolectric's android-all
+        id: robocache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.m2/repository/org/robolectric
+            ~/.cache/robolectric
+          key: robolectric-${{ runner.os }}-r${{ steps.roboversion.outputs.robolectric }}
+          restore-keys: |
+            robolectric-${{ runner.os }}-r${{ steps.roboversion.outputs.robolectric }}
+
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          run_tests() { gradle :app:testDemoUnitTest --no-daemon --stacktrace; }
+          attempt=1
+          while :; do
+            if run_tests; then exit 0; fi
+            # تيست فشل من غير أي ملف نتيجة ≠ جلب فشل: ده بالظبط الحالة اللي الحارس بيمنعها
+            # من إنها تعدي، فمافيش retry ليها.
+            files=$(find app/build/test-results -name '*.xml' 2>/dev/null | wc -l)
+            if [ "$files" -eq 0 ]; then
+              echo "::error::the unit-test task failed and wrote no result files at all - not a fetch flake, not retried"
+              exit 1
+            fi
+            # فشل جلب مش فشل تيست. لو الكلام ده مش مكتوب، الرقم «18 فشل» بيتقري
+            # 18 عيب، وده اللي حصل فعلًا واحتاج حد يفتح اللوج مرتين قبل ما يصدّق.
+            if ! grep -rqs MavenArtifactFetcher app/build/test-results/; then exit 1; fi
+            if [ "$attempt" -ge 3 ]; then
+              mkdir -p results
+              {
+                echo "NOT-MEASURED — Robolectric could not fetch its android-all artifact from Maven"
+                echo "after $attempt attempts. The $files result file(s) are fetch failures, not test verdicts."
+                echo "Do not read the failure count as defects. Nothing about the app was measured."
+              } | tee results/NOT-MEASURED-maven.txt
+              echo "::error::NOT-MEASURED - Maven fetch failure after $attempt attempts, not test failures. See results/NOT-MEASURED-maven.txt"
+              exit 1
+            fi
+            attempt=$((attempt+1))
+            echo "::warning::Maven fetch failure (MavenArtifactFetcher); attempt $attempt of 3"
+            sleep 20
+          done
+
+      # **ملفات نتايج التست كأرتيفاكت.** من غيرها أي فشل تست بيبقى اسم وسطر وبس: الـconsole
+      # بيطبع `AssertionError at X.kt:237` وما بيطبعش المتوقع/الفعلي، فاللي بيصلّح بيفتح
+      # الكود ويخمّن — أو يطلب رن تاني. الـXML فيه الرسالة كاملة.
+      # `if: always()` لأن الأرتيفاكت أهم ما يكون لما التستات تفشل.
+      - name: Keep the unit-test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unit-test-results-${{ github.sha }}
+          path: |
+            app/build/test-results/**
+            app/build/reports/tests/**
+          if-no-files-found: warn
+          retention-days: 14
+
+      # الحفظ بقى على أي فرع، لأن المفتاح بقى ثابت: مفتاح واحد = نسخة واحدة مشتركة،
+      # فمفيش «نسخة لكل فرع» تزحم الـ10 جيجا. قبل كده كان الحفظ على main بس وإحنا
+      # بنشغّل الفروع بس، يعني الكاش كان دايمًا فاضي والتحميل دايمًا من الشبكة.
+      - name: Save Robolectric's android-all
+        if: always() && steps.robocache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.m2/repository/org/robolectric
+            ~/.cache/robolectric
+          key: ${{ steps.robocache.outputs.cache-primary-key }}
+
+      - name: Locate the APK
+        id: apk
+        # مسارين، لأن السؤالين مختلفين:
+        #   path    الـdemo APK — بيسأل S11 «هل نسخة العرض معزولة عن مشروع الإنتاج؟»
+        #   signing الـclinic APK — بيسأل S28 «مين وقّع النسخة اللي هتتركب؟»
+        # الـdemo بيتوقّع بمفتاح debug بيتولد على الرَنَر نفسه (شهادة CN=Android Debug
+        # بتاريخ البناء)، فبصمته مختلفة كل رن؛ والـclinic هو اللي بيتوقّع بـclinicKey
+        # من الأسرار. قبل كده الاتنين كانوا بياخدوا نفس الملف، فكان واحد منهم غلط دايمًا.
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/demo -name '*.apk' | head -n 1)
+          SIGNING=$(find app/build/outputs/apk/clinic -name '*.apk' | head -n 1)
+          test -n "$APK"
+          test -n "$SIGNING"
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "signing=$SIGNING" >> "$GITHUB_OUTPUT"
+          echo "GATE C01 compile PASS  $APK $(md5sum "$APK" | cut -d' ' -f1)"
+
+      - name: Static acceptance checks
+        if: always()
+        run: |
+          mkdir -p results
+          set +e
+          python3 gate/static_checks.py --root . --apk "${{ steps.apk.outputs.path }}" --signing-apk "${{ steps.apk.outputs.signing }}" 2>&1 | tee results/static.md
+          rc=${PIPESTATUS[0]}
+          echo "" >> results/static.md
+          echo "static checks exit $rc" >> results/static.md
+          exit $rc
+
+      # main only. On a branch run HEAD is the branch, so `git push origin HEAD:main` here
+      # wrote the branch straight onto main: that is how feat/bookings-screen landed on main
+      # on 2026-12-24 with no merge and no device run. A branch build keeps its static report
+      # as an artifact instead (next step) and never writes to the repository.
+      - name: Publish the static report into the repo
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          # Belt and braces: even if the `if:` above is ever edited away, the script itself
+          # refuses to push from anything that is not main.
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "ref is ${GITHUB_REF}, not refs/heads/main — this run does not write to the repo"
+            exit 0
+          fi
+          # Same rule as the gate summary below: two jobs publish into main in parallel, so a
+          # conflict here is normal. Keep this run's report, put it on top of main, and fail the
+          # step if it cannot be published — never go green with main still holding an older file.
+          mkdir -p results
+          keep=/tmp/static-report-keep
+          mkdir -p "$keep"
+          [ -f results/static.md ] && cp results/static.md "$keep/static.md"
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git fetch --unshallow origin main || git fetch origin main
+          publish() {
+            [ -f "$keep/static.md" ] && cp "$keep/static.md" results/static.md
+            [ -f results/static.md ] || return 0
+            git add -f results/static.md
+            git commit -m "ci: static gate $(date -u +%FT%TZ)" || echo "nothing to commit"
+            git pull --rebase --autostash origin main || return 1
+            git push origin HEAD:main
+          }
+          if publish; then exit 0; fi
+          echo "::warning::the first static-report publish conflicted with main; re-applying on top of main"
+          git rebase --abort 2>/dev/null || true
+          git reset --hard origin/main
+          if publish; then exit 0; fi
+          echo "::error::the static report could not be published: main still carries an older static gate than run $GITHUB_RUN_ID"
+          exit 1
+
+      # A branch build still owes its static report, just not in the repo.
+      # الشحن: لينك الرمز (`https://clinic-bot.3slambadr.workers.dev/dl`) بيخدم
+      # `download/my-clinic.apk` في مستودع الصفحة، ومحدش بيعمل نسخ بإيده تاني.
+      #
+      # الخطوة دي بتنشر الـAPK **اللي اتفحص في الرن ده** كأصل في إصدار `apk-latest`
+      # في نفس المستودع (GITHUB_TOKEN، مفيش سر تاني). مستودع الصفحة بيسحب الأصل ده
+      # كل ١٠ دقايق ويحدّث الملف، فالصفحة بتتنشر لوحدها.
+      #
+      # الدكتور ٣٠/١٢ ١:٤٣: «النسخة الجديدة دي بترفع على الكيو ار علطول — أي نسخة برضو».
+      # فالنشر بيحصل على **أي** رن ناجح، أي فرع. الشرط الوحيد إن البناء والتستات
+      # والفحص الساكن عدّوا (الخطوة دي بعدهم، و`success()` بتقول كده) — يعني نسخة
+      # مكسورة مابتتنشرش، ونسخة عدّت بتتنشر من غير أي خطوة بإيد.
+      #
+      # الرجوع لنسخة قديمة: `gh release upload apk-latest <old.apk>#my-clinic.apk --clobber`
+      # والسحب في مستودع الصفحة بياخدها في خلال ٥ دقايق.
+      # **بالتشغيل بإيد بس** (٣٠/١٢ ١٥:٠٨): مصدر واحد للحقيقة. الأصل كان بيتغيّر مع
+      # كل رن أخضر، و`apk-sync` أخد واحد منهم ونقل اللينك على نسخة محدش سلّمها.
+      # دلوقتي اللينك والأصل بيتحرّكوا لما نسخة **اتسلّمت** — `/workspace/ship-apk.sh`.
+      - name: Publish the clinic APK to the download link
+        if: success() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          APK=$(ls app/build/outputs/apk/clinic/*.apk | head -1)
+          SIZE=$(stat -c%s "$APK")
+          MD5=$(md5sum "$APK" | cut -d' ' -f1)
+          echo "publishing $APK ($SIZE bytes, md5 $MD5) from $GITHUB_SHA"
+          cp "$APK" /tmp/my-clinic.apk
+          if ! gh release view apk-latest >/dev/null 2>&1; then
+            gh release create apk-latest --title "آخر نسخة من التطبيق" \
+              --notes "بيتحدّث تلقائيًا مع كل بناء ناجح على فرع release. مش تنزيل بإيد."
+          fi
+          gh release upload apk-latest /tmp/my-clinic.apk --clobber
+          {
+            echo "## published"
+            echo ""
+            echo "- sha: $GITHUB_SHA"
+            echo "- size: $SIZE bytes"
+            echo "- md5: $MD5"
+            echo "- run: $GITHUB_RUN_ID"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # نسخة الملف اللي اللينك بيخدمها، من نفس الرن — مفيش cron ومفيش Worker.
+      #
+      # اللينك `https://clinic-bot.3slambadr.workers.dev/dl` بيوجّه على
+      # `download/my-clinic.apk` في مستودع الصفحة، والملف ده كان بيتنسخ بالإيد.
+      # الخطوة دي بتنسخه من نفس الـAPK اللي الرن ده بناه وفحصه.
+      #
+      # محتاجة سر `PAGE_REPO_TOKEN` (توكن بكتابة على مستودع الصفحة). لو السر مش
+      # موجود، الخطوة بتقول كده وتعدّي — مابتوقعش الرن ومابتلمسش حاجة.
+      - name: Mirror the APK into the page repo (the QR link's target)
+        if: success() && github.event_name == 'workflow_dispatch'
+        env:
+          PAGE_REPO_TOKEN: ${{ secrets.PAGE_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PAGE_REPO_TOKEN:-}" ]; then
+            echo "::warning::PAGE_REPO_TOKEN is not set — the page copy stays as it is (the QR link will not move)"
+            exit 0
+          fi
+          APK=$(ls app/build/outputs/apk/clinic/*.apk | head -1)
+          SIZE=$(stat -c%s "$APK")
+          MD5=$(md5sum "$APK" | cut -d' ' -f1)
+          rm -rf /tmp/page
+          git clone --depth 1 "https://x-access-token:$PAGE_REPO_TOKEN@github.com/3slambadr-svg/clinic-app.git" /tmp/page
+          if cmp -s "$APK" /tmp/page/download/my-clinic.apk; then
+            echo "the page already serves these exact bytes ($SIZE, $MD5)"
+            exit 0
+          fi
+          OLD=$(stat -c%s /tmp/page/download/my-clinic.apk)
+          cp "$APK" /tmp/page/download/my-clinic.apk
+          cd /tmp/page
+          git config user.name "clinic-build"
+          git config user.email "ci@users.noreply.github.com"
+          git add download/my-clinic.apk
+          git commit -m "تحميل التطبيق: my-clinic.apk → ${GITHUB_SHA:0:8} (${SIZE} بايت، md5 $MD5)"
+          for attempt in 1 2 3; do
+            if git push; then
+              echo "page updated: $OLD → $SIZE bytes, md5 $MD5, sha ${GITHUB_SHA:0:8}"
+              exit 0
+            fi
+            git pull --rebase || true
+            sleep 3
+          done
+          echo "::error::the page repo push failed after 3 attempts"
+          exit 1
+
+      - name: Keep the static report as an artifact
+        if: always() && github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: static-report-${{ github.sha }}
+          path: results/static.md
+          if-no-files-found: warn
+
+      # صفحة التقدّم كانت بتقرا `results/summary.md` لِـ`542c91a` من 25/12، والملف نفسه
+      # بيفتح بسطر بيقول إنه قديم لو الـsha مش مطابق. ملف دليل مش بيتكتب بيبقى ذاكرة.
+      # السكربت ده بينده `gate/read-junit.py` (مش بيقرا XML بنفسه) وبيكتب الـsha والـrun id
+      # والأرقام اللي اتقرت فعلاً — واللي ماتقاسش بيقول «not measured»، مش صفر.
+      - name: Write the run summary the progress page reads
+        if: always()
+        run: |
+          python3 gate/run_summary.py --sha "${{ github.sha }}" --run-id "${{ github.run_id }}" \
+            --out results/summary.md
+          cat results/summary.md
+
+      - name: Keep the run summary as an artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: run-summary-${{ github.sha }}
+          path: results/summary.md
+          if-no-files-found: warn
+
+      # الفرع مش بيكتب في الريبو (ده اللي حطّ `feat/bookings-screen` على main في 24/12)،
+      # فالصفحة مش قادرة تقرا artifact. الحل: فرع أدلة، ملف واحد، بيتكتب عليه بالقوة.
+      # فرع `gate-evidence` مالوش أي trigger، فمفيش تشغيل بيتكرر.
+      - name: Publish the run summary to the evidence branch
+        if: always() && github.ref != 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          set -e
+          if [ ! -f results/summary.md ]; then
+            echo "::warning::GATE-EVIDENCE-SKIPPED no results/summary.md — nothing to publish for ${{ github.sha }}"
+            exit 0
+          fi
+          REMOTE="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          SHA="${{ github.sha }}"
+          # الفرع تراكمي: كل شجرة ليها ملفها، ومفيش --force ولا rewrite.
+          # قبل كده كان `git init` + `push --force` كل تشغيل، فملخص كل شجرة كان بيمسح
+          # اللي قبله — والدليل اللي بيتمسح مش دليل، ومفيش مقارنة بين شجرات.
+          rm -rf /tmp/evidence
+          # `ls-remote` يقول إن كان الفرع موجود؛ لو موجود و`clone` فشل، الشغل يفشل بصوت
+          # عالي بدل ما يعمل جذر جديد ويدفع نفسه بره التاريخ.
+          if git ls-remote --exit-code "$REMOTE" refs/heads/gate-evidence >/dev/null 2>&1; then
+            echo "gate-evidence exists: adding to it"
+            git clone -q --depth 1 -b gate-evidence "$REMOTE" /tmp/evidence
+          else
+            echo "gate-evidence does not exist yet: creating it"
+            mkdir -p /tmp/evidence && git -C /tmp/evidence init -q -b gate-evidence
+          fi
+          mkdir -p /tmp/evidence/results
+          # ملف الشجرة: يتكتب مرة واحدة، وميتكتبش تاني لنفس الـsha.
+          if [ -f "/tmp/evidence/results/summary-$SHA.md" ]; then
+            echo "summary-$SHA.md is already on the branch — leaving it untouched"
+          else
+            cp results/summary.md "/tmp/evidence/results/summary-$SHA.md"
+            echo "added summary-$SHA.md"
+          fi
+          cp results/summary.md /tmp/evidence/results/summary.md
+          # `latest.md` هو الملف الوحيد اللي بيتغيّر — الواجهة بتقراه. لو التشغيل مكتبهوش،
+          # نكتب نسخة منه بدل ما نسيب الواجهة من غير ملف.
+          if [ -f results/latest.md ]; then
+            cp results/latest.md /tmp/evidence/results/latest.md
+          else
+            cp results/summary.md /tmp/evidence/results/latest.md
+          fi
+          cd /tmp/evidence
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A results
+          if git diff --cached --quiet; then
+            echo "nothing new to publish for $SHA"
+            exit 0
+          fi
+          git commit -q -m "gate: run summary for $SHA (${{ github.run_id }})"
+          # مفيش force: لو الفرع اتحرك من تشغيل تاني، rebase وبعدها push — تلات محاولات.
+          n=0
+          until git push "$REMOTE" HEAD:gate-evidence; do
+            n=$((n+1))
+            if [ "$n" -ge 3 ]; then
+              echo "::error::GATE-EVIDENCE-PUSH-FAILED after $n attempts; this run's summary-$SHA.md is only in the artifacts"
+              exit 1
+            fi
+            echo "push rejected (attempt $n) — rebasing onto the branch and retrying"
+            git pull -q --rebase origin gate-evidence || true
+          done
+          echo "GATE-EVIDENCE pushed summary-$SHA.md; the branch now carries $(ls results/summary-*.md 2>/dev/null | wc -l) per-sha summaries, $(du -sk results | cut -f1) KB"
+
+      # A green suite that ran zero tests proves nothing, so this check is red at zero.
+      # It sits last on purpose: a red count must not stop the APK from being located and
+      # the static checks from reporting, or the run produces no evidence at all.
+      - name: Unit tests actually ran something
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, re, sys
+          files = glob.glob("app/build/test-results/**/*.xml", recursive=True)
+          tests = fails = errors = 0
+          bodies = []
+          for f in files:
+              body = open(f, encoding="utf-8", errors="replace").read()
+              bodies.append(body)
+              for m in re.finditer(r'tests="(\d+)"', body):
+                  tests += int(m.group(1))
+              for m in re.finditer(r'failures="(\d+)"', body):
+                  fails += int(m.group(1))
+              for m in re.finditer(r'errors="(\d+)"', body):
+                  errors += int(m.group(1))
+          # فشل جلب الأرتيفاكت من Maven مش فشل تيست: الفحص ماقدرش يشتغل، والتقرير لازم
+          # يقول كده بدل ما الفحص اللي ماجاش يتحسب على التطبيق. الـexit يفضل أحمر.
+          infra = any("MavenArtifactFetcher" in b for b in bodies)
+          if tests == 0:
+              status = "FAIL"
+          elif fails == 0 and errors == 0:
+              status = "PASS"
+          elif infra:
+              status = "UNAVAILABLE"
+          else:
+              status = "FAIL"
+          print("GATE C02 unit_tests %s  %d tests, %d failures, %d errors, %d result files" % (status, tests, fails, errors, len(files)))
+          sys.exit(0 if status == "PASS" else 1)
+          PY
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: demo-apk
+          path: app/build/outputs/apk/demo/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  device:
+    # تسعة أجهزة في نفس الوقت بدل جهاز واحد في الطابور: تلات شرايح × تلات نسخ أندرويد.
+    # كل شريحة بتقيس حتة من الفحص، ومجموعهم هو الفحص كله — مش عيّنة منه:
+    #   paths  = C05-C11 + الجولة التانية (فتح من الأيقونة، ملف المريض، حجز جديد، التقارير)
+    #   flow   = C17 + C19/C19b (شريط التنقل، شاشة الروشتة، الطباعة PDF)
+    #   money  = C20a-h + C12-C12d (مسار الفلوس، القفل)
+    # api 34 هو الإثبات، وapi 30 (أندرويد 11) وapi 29 (أندرويد 10) أقرب لحاجة زي تليفونه.
+    # api 29 مش ترف: تقرير الشاشة كان بينادي LocalDate.ofInstant اللي مش موجودة قبل
+    # أندرويد 14، فكان بيموت بـ NoSuchMethodError على أندرويد 10 وكل مسارات api 34 خضرا.
+    # تليفون المساعد قديم، فالنسخة القديمة بتتقاس من أول يوم مش لما حد يفتكرها.
+    name: Emulator ${{ matrix.shard.name }} · API ${{ matrix.api }}
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'ci:') }}
+    # كل شريحة على جهازها ليها مجموعة لوحدها، فمفيش شريحة بتستنى التانية. ولحد ما
+    # cancel-in-progress يفضل false: تشغيل إيميوليتور بيتقتل في الدقيقة الاتناشر مابيقيسش حاجة.
+    concurrency:
+      group: acceptance-device-${{ matrix.shard.name }}-api${{ matrix.api }}-${{ github.sha }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      # **جهازين في المرة، مش تسعة.** كل وظيفة على runner لوحدها، بس التسعة مع بعض
+      # بيخلّوا الجهاز نفسه مضغوط: رن 53101245242 سجّل بنفسه
+      # «Pixel Launcher isn't responding» على api34. جهاز مضغوط بيدي نتيجة كاذبة،
+      # والنتيجة الكاذبة أسوأ من مفيش نتيجة.
+      max-parallel: 2
+      matrix:
+        api: [34, 30, 29]
+        shard:
+          - name: paths
+            only: paths,round2
+          - name: flow
+            only: nav,rx
+          - name: money
+            only: money,lock
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/share/boost /opt/ghc \
+            /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/ndk-bundle \
+            /usr/local/lib/android/sdk/sources /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo apt-get clean
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: demo-apk
+          path: apk
+
+      - name: Boot the emulator and drive the app
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          TRACE_APK: ${{ github.workspace }}/apk/app-demo.apk
+          TRACE_OUT: ${{ github.workspace }}/results
+          TRACE_ONLY: ${{ matrix.shard.only }}
+          TRACE_API: ${{ matrix.api }}
+          TRACE_PROFILE: pixel_5
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          avd-name: clinic-gate-api${{ matrix.api }}-${{ matrix.shard.name }}
+          force-avd-creation: true
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            adb wait-for-device
+            mkdir -p results
+            adb logcat -G 16M
+            adb logcat -c
+            set +e
+            python3 gate/drive.py > results/driver.log 2>&1
+            rc=$?
+            set -e
+            cat results/driver.log
+            # السكربت ده بيتنفّذ سطر سطر، فـ if/then/fi متعدد الأسطر مابيتحللش أبداً:
+            # أول مرة السواق خرج بصفر، السطر ده كسر التشغيل بـ
+            # "Syntax error: end of file unexpected (expecting fi)".
+            [ -f results/summary.md ] || echo "the driver wrote no summary.md, see driver.log" > results/summary.md
+            echo "" >> results/summary.md
+            echo "driver exit $rc" >> results/summary.md
+            exit $rc
+
+      - name: Publish the summary
+        if: always()
+        run: |
+          if [ -f results/summary.md ]; then
+            cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "no summary.md was written: the driver never got to a verdict" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: gate-evidence-${{ github.sha }}-api${{ matrix.api }}-${{ matrix.shard.name }}
+          path: results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  rows:
+    # **مسار «المزيد» على بيلد العيادة** (١/١): الدكتور قال إن «المدفوعات» بتوقّف
+    # التطبيق ويقفل لوحده. الفحص ده بيدخل «المزيد» ويدوس **كل صف لوحده** ٣ مرات،
+    # وبيسجّل `logcat -b crash` + `dumpsys dropbox` — يعني السبب ييجي من الجهاز
+    # نفسه، مش من تخمين على الكود.
+    #
+    # بيشتغل على أي فرع لما رسالة الكوميت فيها `rows:` — مش على كل دفعة، عشان
+    # الإيميوليتور غالي ومحدش يستناه على كل تعديل.
+    name: More rows · clinic build
+    needs: build
+    if: ${{ contains(github.event.head_commit.message, 'rows:') }}
+    concurrency:
+      group: acceptance-rows-${{ github.sha }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+      - uses: actions/download-artifact@v4
+        with:
+          name: clinic-apk
+          path: /tmp/clinic
+      - name: Which APK
+        run: |
+          set -euo pipefail
+          APK=$(find /tmp/clinic -name '*.apk' | head -1)
+          echo "clinic apk: $APK"
+          echo "TRACE_APK=$APK" >> "$GITHUB_ENV"
+          # بيلد العيادة معرّفه مختلف — السواق بيقرا الحزمة من GATE_PKG.
+          echo "GATE_PKG=com.drbadr.myclinic.clinic" >> "$GITHUB_ENV"
+          ls -l "$APK"
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            adb wait-for-device
+            mkdir -p results
+            adb logcat -G 16M
+            adb logcat -c
+            set +e
+            MORE_ROUNDS=3 python3 gate/more_rows.py > results/more-rows.log 2>&1
+            rc=$?
+            set -e
+            cat results/more-rows.log || true
+            adb shell dumpsys dropbox --print data_app_crash > results/dropbox.txt 2>&1 || true
+            exit $rc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: more-rows-${{ github.sha }}
+          path: results
+          if-no-files-found: warn
+
+  real:
+    # جهاز واحد على النسخة الحقيقية: التطبيق بيفتح ويوصل لشاشة الدخول من غير ما يموت.
+    # الفحص صغير بالقصد — أول مرة الكود اللي بيكلم السحابة بيتنفّذ في أي مكان.
+    name: Real build · reaches sign-in
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'ci:') }}
+    concurrency:
+      group: acceptance-real-${{ github.sha }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PKG: com.drbadr.myclinic.readonly
+      GATE_PKG: com.drbadr.myclinic.readonly
+      # متغير بيئة على مستوى الوظيفة، مش `export` جوه السكربت: خطوة الإيميوليتور بتشغّل كل
+      # سطر في شِل لوحده، فالـexport مابيوصلش للسطر اللي بعده — والنتيجة إن الشريحة دي
+      # شغّلت الـ44 فحص كلهم على نسخة القراءة فقط وخدت 25 دقيقة بدل فحص واحد.
+      TRACE_ONLY: real
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc || true
+          df -h /
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: real-apk
+          path: real
+
+      # المسار المطلق قبل أي خطوة تانية: خطوة الإيميوليتور بتشغّل الأسطر في مجلد مش مضمون
+      # إنه جذر المستودع، فـ`find real` رجّع فاضي والفحص قال «مفيش APK» — والوظيفة طلعت
+      # خضرا وهي ماقاستش حاجة. المسار بيتحسب هنا وبيتمرر في البيئة.
+      - name: Point the gate at the real APK
+        run: |
+          set -euo pipefail
+          APK=$(find "$GITHUB_WORKSPACE/real" -name '*.apk' | head -n 1)
+          test -n "$APK" || { echo "::error::no real APK was downloaded"; exit 1; }
+          echo "TRACE_APK=$APK" >> "$GITHUB_ENV"
+          echo "real apk: $APK"
+      - name: Boot the emulator and open the real build
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            cd "$GITHUB_WORKSPACE"
+            mkdir -p results
+            echo "real apk: ${TRACE_APK:?TRACE_APK was not set by the step before}"
+            # رمز الخروج بيتاخد من السكربت نفسه، مش من tee: وظيفة خضرا وهي ماقاستش حاجة
+            # أسوأ من وظيفة حمرا، لأن حد بيعتمد عليها.
+            set +e
+            python3 gate/drive.py > results/driver.log 2>&1
+            rc=$?
+            tail -n 60 results/driver.log
+            exit $rc
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gate-evidence-${{ github.sha }}-real
+          path: results/
+          if-no-files-found: warn
+
+  publish:
+    # الشرايط بتشتغل على أجهزة مختلفة، فمفيش شريحة عندها الصورة الكاملة. الوظيفة دي بتجمع
+    # ملخصاتهم في results/summary.md واحد وبتدفعه مرة واحدة — بدل ما ستة وظايف يتخانقوا
+    # على نفس الملف في main.
+    name: Publish the run report
+    needs: [device, real]
+    if: always() && github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'ci:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: gate-evidence-${{ github.sha }}-*
+          path: lanes
+          merge-multiple: false
+
+      - name: Merge the lanes into one report
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          : > results/summary.md
+          echo "# gate — ${{ github.sha }}" >> results/summary.md
+          echo "" >> results/summary.md
+          if [ -d lanes ] && [ -n "$(ls -A lanes 2>/dev/null)" ]; then
+            for d in lanes/*/; do
+              [ -d "$d" ] || continue
+              echo "## $(basename "$d")" >> results/summary.md
+              if [ -f "$d/summary.md" ]; then
+                cat "$d/summary.md" >> results/summary.md
+              else
+                echo "this lane wrote no summary.md" >> results/summary.md
+              fi
+              echo "" >> results/summary.md
+            done
+            echo "## the gate line from every lane" >> results/summary.md
+            grep -h "::notice::gate" lanes/*/driver.log >> results/summary.md 2>/dev/null \
+              || echo "no lane wrote a gate line" >> results/summary.md
+          else
+            echo "no lane produced an artifact" >> results/summary.md
+          fi
+          cat results/summary.md
+
+      - name: Commit the report
+        run: |
+          set -euo pipefail
+          keep=/tmp/gate-report-keep
+          mkdir -p "$keep"
+          cp results/summary.md "$keep/summary.md"
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git fetch --unshallow origin main || git fetch origin main
+          publish() {
+            cp "$keep/summary.md" results/summary.md
+            git add -f results/summary.md
+            git commit -m "ci: gate summary $(date -u +%FT%TZ)" || echo "nothing to commit"
+            git pull --rebase --autostash origin main || return 1
+            git push origin HEAD:main
+          }
+          if publish; then exit 0; fi
+          echo "::warning::the first publish attempt conflicted with main; re-applying this run's report on top of main"
+          git rebase --abort 2>/dev/null || true
+          git reset --hard origin/main
+          if publish; then exit 0; fi
+          echo "::error::this run's report could not be published: main still carries an older gate summary than run $GITHUB_RUN_ID"
+          exit 1
+
+  c30:
+    # C30 — الصور اللي بيتحكم بيها على الشكل: الشارة، الدارك، الشريط.
+    #
+    # كانت عايشة **جوه** وظيفة الأجهزة اللي شرطها `refs/heads/main`، فأي فرع بنقيسه
+    # فعلًا (fix/all-in-one، lanes/**) كان بيطلع **صفر صور**. يعني البنود دي كانت
+    # هتتسلّم «مش مقاسة» مش لأنها بايظة، لأن الأداة مااشتغلتش. نفس اللي حصل على
+    # fix/eye-shots بالحرف.
+    #
+    # جهاز واحد وشريحة واحدة: `TRACE_ONLY=C30` بتخلي كل `want(...)` ترجع False،
+    # و`check_eye_shots()` بتتنادى في drive.py من غير شرط — فالوظيفة دي بتصوّر الست
+    # صور وخلاص، من غير الـ44 فحص.
+    name: C31 · the six eye shots
+    needs: build
+    if: ${{ (github.ref == 'refs/heads/fix/all-in-one' || startsWith(github.ref, 'refs/heads/lanes/')) && !startsWith(github.event.head_commit.message, 'ci:') }}
+    concurrency:
+      group: acceptance-c31-${{ github.sha }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TRACE_ONLY: C31
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc || true
+          df -h /
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: demo-apk
+          path: apk
+      - name: Point the gate at the demo APK
+        run: |
+          set -euo pipefail
+          APK=$(find "$GITHUB_WORKSPACE/apk" -name '*.apk' | head -n 1)
+          test -n "$APK" || { echo "::error::no demo APK was downloaded"; exit 1; }
+          echo "TRACE_APK=$APK" >> "$GITHUB_ENV"
+          echo "demo apk: $APK"
+      - name: Boot the emulator and shoot the six
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            cd "$GITHUB_WORKSPACE"
+            mkdir -p results
+            set +e
+            python3 gate/drive.py > results/driver.log 2>&1
+            rc=$?
+            tail -n 40 results/driver.log
+            ls -l results/C31 || true
+            exit $rc
+      - name: Keep the six as an artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: c31-${{ github.sha }}
+          path: results/C31
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Publish the six to the evidence branch
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -d results/C31 ]; then echo "no results/C31 was produced; nothing to publish"; exit 0; fi
+          # الصور بتتنقل بره شجرة الـgit قبل أي checkout: فرع الأدلة بيتعمل منه
+          # `git clean -fdx` في حالة الـorphan، وده بيمسح results/ كلها.
+          rm -rf /tmp/c31 && mkdir -p /tmp/c31 && cp -a results/C31/. /tmp/c31/
+          git config user.name "device-tests"
+          git config user.email "device-tests@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin evidence-layout; then
+            git fetch origin evidence-layout
+            git checkout -B evidence-layout FETCH_HEAD
+          else
+            git checkout --orphan evidence-layout
+            git rm -rf --cached .
+            git clean -fdx
+          fi
+          mkdir -p "runs/$GITHUB_RUN_ID/C31"
+          cp -a /tmp/c31/. "runs/$GITHUB_RUN_ID/C31/"
+          printf 'run_id=%s\nsource_branch=%s\nsource_sha=%s\n' "$GITHUB_RUN_ID" "$GITHUB_REF_NAME" "$GITHUB_SHA" > "runs/$GITHUB_RUN_ID/C31/RUN.txt"
+          git add -f "runs/$GITHUB_RUN_ID/C31"
+          if git diff --cached --quiet; then
+            echo "the six for run $GITHUB_RUN_ID are already on the branch"
+            exit 0
+          fi
+          git commit -m "ci: C31 eye shots run ${GITHUB_RUN_ID} ${GITHUB_SHA}"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:evidence-layout; then exit 0; fi
+            git fetch origin evidence-layout && git merge --no-edit --allow-unrelated-histories FETCH_HEAD || true
+          done
+          echo "::error::the evidence push failed after 5 attempts; the six are still in this run's artifact"
+          exit 1

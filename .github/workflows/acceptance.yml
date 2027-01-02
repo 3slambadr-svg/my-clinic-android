@@ -896,22 +896,47 @@ jobs:
           : > results/summary.md
           echo "# gate — ${{ github.sha }}" >> results/summary.md
           echo "" >> results/summary.md
+          kept=""
           if [ -d lanes ] && [ -n "$(ls -A lanes 2>/dev/null)" ]; then
             for d in lanes/*/; do
               [ -d "$d" ] || continue
               echo "## $(basename "$d")" >> results/summary.md
+              # **شريحة من رن تاني مش بتتحسب للرن ده.** التقرير كان بيجمع أكتر من رن في
+              # ملف واحد (٢/١: أربع عناوين gate وثلاث أرقام رن، فصفوف api34 من رن قديم
+              # اتقرت على إنها «النسخة الحقيقية فشلت»). الشريحة اللي رقم رنها مش رقم
+              # الرن ده بتتكتب باسمها وبس، من غير أي أرقام.
+              lane_run=$(grep -oh "RUN [0-9]\+" "$d/summary.md" "$d/driver.log" 2>/dev/null | head -1 | awk '{print $2}' || true)
+              if [ -n "$lane_run" ] && [ "$lane_run" != "${GITHUB_RUN_ID}" ]; then
+                echo "this lane came from run $lane_run, not this run (${GITHUB_RUN_ID}) — its numbers are not this run's and are dropped" >> results/summary.md
+                echo "" >> results/summary.md
+                continue
+              fi
               if [ -f "$d/summary.md" ]; then
                 cat "$d/summary.md" >> results/summary.md
               else
                 echo "this lane wrote no summary.md" >> results/summary.md
               fi
               echo "" >> results/summary.md
+              kept="$kept $d/driver.log"
             done
             echo "## the gate line from every lane" >> results/summary.md
-            grep -h "::notice::gate" lanes/*/driver.log >> results/summary.md 2>/dev/null \
-              || echo "no lane wrote a gate line" >> results/summary.md
+            # سطور البوابة من الشرايح اللي عدّت الفلتر بس
+            if [ -n "$kept" ]; then
+              grep -h "::notice::gate" $kept >> results/summary.md 2>/dev/null \
+                || echo "no lane wrote a gate line" >> results/summary.md
+            else
+              echo "no lane from this run wrote a gate line" >> results/summary.md
+            fi
           else
             echo "no lane produced an artifact" >> results/summary.md
+          fi
+          # **حارس أخير: تقرير واحد، ورن واحد.** لو الملف فيه أكتر من عنوان، أو رقم رن
+          # مش بتاع الرن ده، التقرير مايتنشرش — نشر رقم غلط أسوأ من مفيش رقم.
+          headers=$(grep -c '^# gate — ' results/summary.md || true)
+          foreign=$(grep -o 'RUN [0-9]\+' results/summary.md 2>/dev/null | awk '{print $2}' | sort -u | grep -v "^${GITHUB_RUN_ID}$" || true)
+          if [ "$headers" != "1" ] || [ -n "$foreign" ]; then
+            echo "::error::the merged report is contaminated: $headers header(s); runs in the file: $(grep -o 'RUN [0-9]\+' results/summary.md | awk '{print $2}' | sort -u | tr '\n' ' ') — this run is ${GITHUB_RUN_ID}. Nothing is published."
+            exit 1
           fi
           cat results/summary.md
 
