@@ -141,11 +141,47 @@ class FirestoreRepo(
     private val cloudDocs = mutableMapOf<String, Map<String, DocumentSnapshot>>()
 
     /**
-     * المستمعين المفتوحين على نوافذ القراءة. المرآة كانت بتتقري مرة واحدة عند الدخول،
-     * فحجز اتشال على الصفحة كان يفضل في الطابور، والدفعة تتأخر لحد «زامن» — والاتنين
-     * بيوصلوا دلوقتي مع كل تغيير.
+     * المستمعين المفتوحين على نوافذ القراءة، لكل نافذة باسمها. المرآة كانت بتتقري مرة
+     * واحدة عند الدخول، فحجز اتشال على الصفحة كان يفضل في الطابور، والدفعة تتأخر لحد
+     * «زامن» — والاتنين بيوصلوا دلوقتي مع كل تغيير.
+     *
+     * **مفتوحين للشاشة الظاهرة بس** (شوف [setScreen]): المفتاح اسم النافذة الفعلي
+     * (`bookings` أو `bookingBrief` للحساب اللي مالوش «الحسابات»)، عشان اللي بيتقفل
+     * يبقى هو نفسه اللي اتفتح.
      */
-    private val liveRegistrations = mutableListOf<ListenerRegistration>()
+    private val liveRegs = mutableMapOf<String, ListenerRegistration>()
+
+    /**
+     * الشاشة الظاهرة دلوقتي (`AppState.route.id`)، أو `null` لما مفيش شاشة.
+     *
+     * **دي اللي بتحدد المستمعين المفتوحين.** قبل كده الحساب كان بيفتح ١١ مستمع على
+     * ١١ نافذة أول ما التطبيق يفتح ويفضلوا مفتوحين على كل شاشة: الشاشة اللي قدّام
+     * الدكتور بتتحدّث، وكل اللي وراها بيتحدّث معاها وهو مش شايفه — قراءات وقاعدة
+     * شغالة على حاجة مش على الشاشة. اللي بيتفتح بقى نوافذ الشاشة الظاهرة
+     * ([SCREEN_COLLS])، وبيتقفلوا أول ما يسيبها.
+     *
+     * `null` = شغل مالوش شاشة (عامل في الخلفية، أو الهارنس): كل النوافذ زي الأول —
+     * اللي مالوش شاشة مالوش «ظاهر» يتقاس بيه.
+     */
+    @Volatile
+    private var screenId: String? = null
+
+    /**
+     * اللي الشاشة الظاهرة قرأته فعلًا ومالقاهوش في خريطتها.
+     *
+     * الخريطة مكتوبة بالإيد، والشاشة ممكن تقرا مجموعة مش مكتوبة فيها (زي شارة الدرج
+     * اللي بتقرا المستلزمات وهي مفتوحة، أو بحث المرضى في التوب بار). القراية نفسها
+     * إشارة أقوى من الخريطة: أول ما الشاشة تقرا مجموعة، مستمعها بيتفتح — فالخريطة
+     * تبقى تسريع (المستمع يتفتح قبل أول لقطة بدل ما يستنى قراية) مش شرط صحة.
+     * وبيتقفل مع أول انتقال، زي أي مستمع تاني.
+     */
+    private val screenReads = mutableSetOf<String>()
+
+    /** قفل المستمعين: الواجهة بتقرا، والخلفية بتسحب، والاتنين بيفتحوا ويقفلوا. */
+    private val liveLock = Any()
+
+    /** نافذة بيتعمل لها مستمع دلوقتي — بتقفل التكرار لو اللقطة رجعت في نفس النداء. */
+    private val livePending = mutableSetOf<String>()
 
     /**
      * التطبيق في الخلفية؟ (`SPEC 6`: التطبيق في الخلفية = صفر مستمعين، صفر قراءات.)
@@ -179,8 +215,65 @@ class FirestoreRepo(
         stopLive()
     }
 
-    /** المستمعين مفتوحين دلوقتي؟ الشاشة بتقرر: تعتمد عليهم ولا تعمل قراية كاملة. */
-    fun liveAttached(): Boolean = liveRegistrations.isNotEmpty()
+    /**
+     * المستمعين مفتوحين على نوافذ الشاشة الظاهرة؟ الشاشة بتقرر: تعتمد عليهم ولا تعمل
+     * قراية كاملة.
+     *
+     * شاشة مالهاش نوافذ أصلًا (رمز التحميل) بتتحسب مفتوحة: مفيش حاجة تتفتح، ومفيش
+     * داعي لقراية كاملة بديلة. وإلا كل رجوع للتطبيق عليها كان بيقرا كل المجموعات.
+     */
+    fun liveAttached(): Boolean = liveRegs.isNotEmpty() || (loaded && wantedWindows().isEmpty())
+
+    /**
+     * **الشاشة الظاهرة.** بتتنادي من `AppState` مع كل انتقال، وهي المصدر الوحيد اللي
+     * بيقول للمستودع إيه اللي على الشاشة.
+     *
+     * اللي بيحصل هنا: نوافذ الشاشة الجديدة بتتفتح، واللي مش بتاعتها بيتقفل. المقفول
+     * ده **مستمع بس** — المرآة والطابور مابيتلمسوش، فالشاشة اللي بترجع بتلاقي اللي
+     * كان عليها زي ما هو، وأول لقطة من السحابة هي اللي بتصلّحه (بتشيل اللي اتمسح
+     * وهو بره، وبتضيف اللي وصل) — نفس مسار الرجوع من الخلفية بالحرف.
+     */
+    fun setScreen(id: String) {
+        synchronized(liveLock) {
+            if (screenId != id) {
+                screenId = id
+                screenReads.clear()
+            }
+        }
+        attachLive()
+    }
+
+    /**
+     * نوافذ الشاشة الظاهرة: خريطتها، وأي حاجة الشاشة قرتها بنفسها.
+     *
+     * الأسماء هنا منطقية (`bookings`)، والتحويل لاسم النافذة الفعلي بيحصل في
+     * [liveWindows] — الحساب اللي مالوش «الحسابات» بياخد `bookingBrief` بدلها.
+     */
+    private fun wantedWindows(): List<LiveWindow> {
+        val all = liveWindows()
+        val id = screenId ?: return all
+        val mapped = SCREEN_COLLS[id] ?: return all
+        // نسخة تحت القفل: القراية بتيجي من الواجهة، والقفل بيتكتب من أي خيط.
+        val reads = synchronized(liveLock) { screenReads.toSet() }
+        val names = if (reads.isEmpty()) mapped else mapped + reads
+        return all.filter { it.logical in names }
+    }
+
+    /**
+     * الشاشة قرأت مجموعة: لو مش في خريطتها، مستمعها يتفتح.
+     *
+     * النداء من كل قارئ في المستودع، وثمنه بحث في مجموعة صغيرة — مقارنة بإن الشاشة
+     * تفضل على صفوف قديمة لأن حد نسي يضيف المجموعة للخريطة.
+     */
+    private fun noteRead(collection: String) {
+        if (readOnly) return
+        if (onLiveChange == null) return
+        val id = screenId ?: return
+        val mapped = SCREEN_COLLS[id] ?: return
+        if (collection in mapped) return
+        val added = synchronized(liveLock) { screenReads.add(collection) }
+        if (added) attachLive()
+    }
 
     /**
      * مستمع لحظي على **نوافذ** القراءة، مش على المجموعات كاملة.
@@ -189,24 +282,42 @@ class FirestoreRepo(
      * كل فتحة: ١١ مجموعة × سقف ٢٠٠٠ = لحد ٢٢٠٠٠ قراءة في الفتحة الواحدة، والسقف
      * المجاني ٥٠٠٠٠ في اليوم للتطبيق والصفحة مع بعض. النافذة بتحصر النتيجة في اللي
      * الشاشات بتشتغل عليه فعلاً (يوم/شهر)، فالثمن مابيكبرش مع تاريخ العيادة.
+     *
+     * وفوق كده: النوافذ اللي بتتفتح هي نوافذ **الشاشة الظاهرة** بس. أي انتقال بيفتح
+     * نوافذ الشاشة الجديدة ويقفل اللي مش بتاعتها (شوف [setScreen]).
      */
     private fun attachLive() {
         if (readOnly) return
         if (onLiveChange == null) return
         if (livePaused) return
-        if (liveRegistrations.isNotEmpty()) return
         // مفيش مرآة بعد: `loadAll` هتنادي تاني لما تخلص بنجاح.
         if (!loaded) return
-        for (w in liveWindows()) {
-            val reg = liveQuery(w).addSnapshotListener { snap, error ->
-                if (error != null || snap == null) return@addSnapshotListener
-                applyLiveWindow(w, snap)
-                // السحابة ردّت فعلًا: «القراية من الكاش بس» مابقتش صحيحة، وسطر
-                // «مش قادر أقرا» (`Money.couldNotRead`) لازم يقفل وهو شايف صفوف حقيقية.
-                if (!snap.metadata.isFromCache) fromCacheOnly = false
-                onLiveChange?.invoke()
+        val wanted = wantedWindows()
+        val names = wanted.map { it.name }.toSet()
+        synchronized(liveLock) {
+            // الأول: اقفل اللي مش على الشاشة الظاهرة.
+            for (name in liveRegs.keys.filter { it !in names }) {
+                val reg = liveRegs.remove(name) ?: continue
+                runCatching { reg.remove() }
             }
-            liveRegistrations.add(reg)
+            // وبعدين: افتح اللي ناقص.
+            for (w in wanted) {
+                if (liveRegs.containsKey(w.name) || w.name in livePending) continue
+                livePending.add(w.name)
+                try {
+                    val reg = liveQuery(w).addSnapshotListener { snap, error ->
+                        if (error != null || snap == null) return@addSnapshotListener
+                        applyLiveWindow(w, snap)
+                        // السحابة ردّت فعلًا: «القراية من الكاش بس» مابقتش صحيحة، وسطر
+                        // «مش قادر أقرا» (`Money.couldNotRead`) لازم يقفل وهو شايف صفوف حقيقية.
+                        if (!snap.metadata.isFromCache) fromCacheOnly = false
+                        onLiveChange?.invoke()
+                    }
+                    liveRegs[w.name] = reg
+                } finally {
+                    livePending.remove(w.name)
+                }
+            }
         }
     }
 
@@ -286,8 +397,11 @@ class FirestoreRepo(
 
     /** الخروج أو تبديل الحساب: المستمعين بيتقفلوا — حساب تاني مابيسمعش لحساب قبله. */
     private fun stopLive() {
-        liveRegistrations.forEach { runCatching { it.remove() } }
-        liveRegistrations.clear()
+        synchronized(liveLock) {
+            liveRegs.values.forEach { runCatching { it.remove() } }
+            liveRegs.clear()
+            livePending.clear()
+        }
     }
     /**
      * اللي نزل فعلًا في آخر تحميل ناجح لكل مجموعة. ده الدليل الوحيد اللي بيسمح لسطر
@@ -433,9 +547,9 @@ class FirestoreRepo(
             .filter { it.name !in setOf("visits", "payments", "discounts", "expenses") }
             .map {
                 when (it.name) {
-                    "bookings" -> LiveWindow(BOOKING_BRIEF, it.field, it.days)
-                    "services" -> LiveWindow(SERVICE_BRIEF, it.field, it.days)
-                    "drugs" -> LiveWindow(DRUG_BRIEF, it.field, it.days)
+                    "bookings" -> LiveWindow(BOOKING_BRIEF, it.field, it.days, logical = it.logical)
+                    "services" -> LiveWindow(SERVICE_BRIEF, it.field, it.days, logical = it.logical)
+                    "drugs" -> LiveWindow(DRUG_BRIEF, it.field, it.days, logical = it.logical)
                     else -> it
                 }
             }
@@ -1010,24 +1124,59 @@ class FirestoreRepo(
      */
 
     // ---------- القراءة ----------
-    override fun patients(): List<Patient> =
-        if (canBrowsePatients) patientList.toList() else emptyList()
+    // **كل قارئ بيقول للمستودع إنه قرا المجموعة** ([noteRead]): ده اللي بيفتح مستمعها لو
+    // الشاشة الظاهرة محتاجاها ومش في خريطتها. القراية نفسها إشارة أقوى من الخريطة،
+    // ومابتغيّرش حاجة في القيمة اللي بترجع.
+    override fun patients(): List<Patient> {
+        noteRead("patients")
+        return if (canBrowsePatients) patientList.toList() else emptyList()
+    }
 
-    override fun patientsForLookup(): List<Patient> = patientList.toList()
-    override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
-    override fun bookingsOn(date: LocalDate): List<Booking> = bookingList.filter { it.date == date }
-    override fun bookings(): List<Booking> = bookingList.toList()
-    override fun followUps(): List<FollowUp> =
-        followUpList
+    override fun patientsForLookup(): List<Patient> {
+        noteRead("patients")
+        return patientList.toList()
+    }
+
+    override fun patient(id: String): Patient? {
+        noteRead("patients")
+        return patientList.firstOrNull { it.id == id }
+    }
+
+    override fun bookingsOn(date: LocalDate): List<Booking> {
+        noteRead("bookings")
+        return bookingList.filter { it.date == date }
+    }
+
+    override fun bookings(): List<Booking> {
+        noteRead("bookings")
+        return bookingList.toList()
+    }
+
+    override fun followUps(): List<FollowUp> {
+        noteRead("followups")
+        return followUpList
             // الصفحة مابتكتبش `patientName` على المتابعة — بتحل الاسم من ملف المريض.
             // فالمتابعة اللي جاية منها بتيجي من غير اسم، وكانت بتظهر فاضية في التطبيق.
             .map { f ->
                 if (f.patientName.isBlank()) f.copy(patientName = patient(f.patientId)?.name ?: "") else f
             }
             .sortedBy { it.due }
-    override fun visitsOf(patientId: String): List<Visit> = visitList.filter { it.patientId == patientId }
-    override fun paymentsOf(patientId: String): List<Payment> = paymentList.filter { it.patientId == patientId }
-    override fun payments(): List<Payment> = paymentList.toList()
+    }
+
+    override fun visitsOf(patientId: String): List<Visit> {
+        noteRead("visits")
+        return visitList.filter { it.patientId == patientId }
+    }
+
+    override fun paymentsOf(patientId: String): List<Payment> {
+        noteRead("payments")
+        return paymentList.filter { it.patientId == patientId }
+    }
+
+    override fun payments(): List<Payment> {
+        noteRead("payments")
+        return paymentList.toList()
+    }
     /**
      * الخدمات بترتيب الصفحة، مش بترتيب المستندات.
      *
@@ -1036,12 +1185,30 @@ class FirestoreRepo(
      * (`orderedServices()` في app.js)، والفرز بقى هنا في المستودع عشان كل شاشة
      * (الإعدادات، الحجز، الحساب) تشوف نفس الترتيب من غير ما كل واحدة تفرز لوحدها.
      */
-    override fun services(): List<Service> = ServiceOrder.ordered(serviceList)
-    override fun expenses(): List<Expense> = expenseList.toList()
-    override fun supplies(): List<Supply> = supplyList.toList()
-    override fun prescriptions(): List<Prescription> = rxList.toList()
+    override fun services(): List<Service> {
+        noteRead("services")
+        return ServiceOrder.ordered(serviceList)
+    }
 
-    override fun drugs(): List<Drug> = drugList.toList()
+    override fun expenses(): List<Expense> {
+        noteRead("expenses")
+        return expenseList.toList()
+    }
+
+    override fun supplies(): List<Supply> {
+        noteRead("supplies")
+        return supplyList.toList()
+    }
+
+    override fun prescriptions(): List<Prescription> {
+        noteRead("prescriptions")
+        return rxList.toList()
+    }
+
+    override fun drugs(): List<Drug> {
+        noteRead("drugs")
+        return drugList.toList()
+    }
 
     override fun addService(sv: Service): WriteReceipt {
         refuseWrite("حفظ خدمة")
@@ -1196,10 +1363,12 @@ class FirestoreRepo(
         .sortedWith(compareBy({ it.date }, { it.createdAt }))
         .map { Discount(it.id, it.patientId, it.amount, it.date, it.note, it.createdAt) }
 
-    override fun discountsOf(patientId: String): List<Discount> =
-        discountList.filter { it.patientId == patientId }
+    override fun discountsOf(patientId: String): List<Discount> {
+        noteRead("discounts")
+        return discountList.filter { it.patientId == patientId }
             .sortedWith(compareBy({ it.date }, { it.createdAt }))
             .map { Discount(it.id, it.patientId, it.amount, it.date, it.note, it.createdAt) }
+    }
 
     override fun clinicOverdueDays(): Long = overdueDaysCache
 
@@ -2619,7 +2788,16 @@ internal data class LiveWindow(
      * أضيق منه بتسيب صفوف محمّلة من غير تحديث، ونافذة أوسع منه بتقرا تاريخ مش
      * محمّل في كل لقطة. والاتنين في الشهر نفسه.
      */
-    val fromMonthStart: Boolean = false
+    val fromMonthStart: Boolean = false,
+    /**
+     * اسم المجموعة المنطقي — `bookings` حتى لو [name] بقى `bookingBrief`.
+     *
+     * خريطة الشاشات ([SCREEN_COLLS]) بتتكلم بالمفهوم اللي الشاشة بتقراه، مش باسم
+     * المستند اللي بيتقري فعلًا. الحساب اللي مالوش «الحسابات» بياخد `bookingBrief`
+     * بدل `bookings` — ونفس الشاشة ونفس النافذة. من غير الحقل ده كان اللي يفتح
+     * الشاشة هيقارن `bookings` بـ`bookingBrief` ومش هيلاقي حاجة.
+     */
+    val logical: String = name
 )
 
 /**
@@ -2668,6 +2846,56 @@ internal val LIVE_WINDOWS = listOf(
     LiveWindow("services", null, null),
     LiveWindow("drugs", null, null),
     LiveWindow("supplies", null, null)
+)
+
+/**
+ * **نوافذ كل شاشة** — إيه اللي بيتفتح لها مستمع وهي ظاهرة، وإيه اللي بيتقفل أول ما تسيبها.
+ *
+ * المفتاح هو `Route.id` في `ui/App.kt`، والقيم أسماء المجموعات المنطقية (نفس أسماء
+ * [LIVE_WINDOWS]، مش أسماء النسخ بلا فلوس). الشاشة اللي مش في الجدول بتاخد كل النوافذ
+ * زي الأول — الغلط في الاتجاه الآمن: شاشة جديدة بتتحدّث لحظيًا زيادة، مش بتفضل على
+ * صورة قديمة.
+ *
+ * الجدول مكتوب من قراية الشاشات نفسها (`repo.patients()` وهكذا) وقت ما الشاشة بترسم:
+ *  - الرئيسية: الحجوزات والمتابعات والمرضى، والفلوس اللي بتتحسب منها «محصّل النهاردة»
+ *    والمديونيات (زيارات + دفعات + خصومات).
+ *  - الحجوزات: نفسها + الخدمات (زرار الحجز) + الزيارات (اللي في الكرسي).
+ *  - المرضى: المرضى والفلوس اللي في سطر كل مريض.
+ *  - ملف المريض: كل حاجة في الملف — زيارات ودفعات وخصومات وروشتات ومتابعات.
+ *  - الحسابات (والنهاردة): المرضى والفلوس والحجوزات (عمود اليوم).
+ *  - المدفوعات: الدفعات والمرضى والمتابعات (سطر «متابعة» جنب الدفعة).
+ *  - المصروفات: المصروفات بس.
+ *  - المستلزمات: المستلزمات (الاستورات مش نوافذ أصلًا — بتتقري مع الفتح).
+ *  - الروشتات: الروشتات والمرضى والأدوية.
+ *  - التقارير: كل اللي بتجمعه التقارير.
+ *  - الإعدادات: الخدمات والأدوية والمستلزمات والمرضى (عدد الملفات في النسخة).
+ *  - التنبيهات: المتأخرين والمتابعات والدفعات.
+ *  - رمز التحميل: مفيش.  - سجل الأخطاء: المرضى (عدد الملفات في السطر).
+ *
+ * اللي الشاشة تقراه ومالقاهوش هنا بيتفتح لوحده (`noteRead`)، فالجدول تسريع مش شرط.
+ * وأي إضافة لمجموعة في نافذة جديدة لازم تتفق مع [liveWindows] — اللي مش نافذة
+ * (زي `stores` و`storePays`) مابيتفتحش لها مستمع أصلًا.
+ */
+internal val SCREEN_COLLS: Map<String, Set<String>> = mapOf(
+    "home" to setOf("bookings", "followups", "patients", "payments", "visits", "discounts"),
+    "bookings" to setOf("bookings", "followups", "patients", "services", "visits", "payments", "discounts"),
+    "patients" to setOf("patients", "visits", "payments", "discounts", "followups"),
+    "patient" to setOf(
+        "patients", "visits", "payments", "discounts", "prescriptions", "followups", "services", "drugs"
+    ),
+    "accounts" to setOf("patients", "payments", "visits", "discounts", "bookings"),
+    "accounts-today" to setOf("patients", "payments", "visits", "discounts", "bookings"),
+    "payments" to setOf("patients", "payments", "followups", "visits", "discounts"),
+    "expenses" to setOf("expenses"),
+    "supplies" to setOf("supplies"),
+    "prescriptions" to setOf("prescriptions", "patients", "drugs"),
+    "reports" to setOf(
+        "patients", "payments", "visits", "discounts", "expenses", "bookings", "prescriptions", "services"
+    ),
+    "settings" to setOf("services", "patients", "drugs", "supplies"),
+    "notifications" to setOf("patients", "payments", "visits", "followups"),
+    "qr" to emptySet(),
+    "diagnostics" to setOf("patients")
 )
 
 /**

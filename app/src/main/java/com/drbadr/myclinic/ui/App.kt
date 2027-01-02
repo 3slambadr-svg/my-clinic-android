@@ -327,6 +327,11 @@ class AppState(
         set(value) {
             repoState = value
             (value as? FirestoreRepo)?.let { r ->
+                // **الشاشة الأول، وبعدها المستمع.** لو `onLiveChange` اتظبط قبلها،
+                // الـsetter بتاعه بيفتح المستمعين على طول والشاشة لسه مش معروفة =
+                // كل النوافذ، وبعدها `setScreen` تقفل اللي مش عليها. فتح وقفل على
+                // الفاضي: طلبات مستمعين بتتفتح وتتقفل في نفس اللحظة.
+                r.setScreen(route.id)
                 r.onLiveChange = { bumpRevision() }
                 // نفس السبب اللي فوق: بلا `resumeLive` المستمعين مايفتحوش لو المستودع
                 // كان محمّل قبل ما `onLiveChange` يتظبط.
@@ -382,7 +387,26 @@ class AppState(
     val session = Session()
 
     var identity by mutableStateOf<IdentityState>(IdentityState.Unknown)
-    var route by mutableStateOf<Route>(Route.Home)
+
+    private var routeState by mutableStateOf<Route>(Route.Home)
+
+    /**
+     * الشاشة الظاهرة. **كل انتقال بيمر من هنا** (`open` و`back`)، فده المكان الوحيد
+     * اللي بيعرّف المستودع إيه اللي على الشاشة.
+     *
+     * ليه setter مش `by mutableStateOf` لوحده: المستودع بيفتح مستمعات فايرستور
+     * لنوافذ الشاشة الظاهرة بس ويقفل الباقي (`FirestoreRepo.setScreen`). من غير الربط
+     * ده كل مستمعات العيادة بتفضل شغالة على كل شاشة — قراءات وقاعدة شغالة على حاجة
+     * الدكتور مش شايفها. والربط في مكان واحد بيغطي أي انتقال جديد من غير ما كل شاشة
+     * تفتكر تنادي.
+     */
+    var route: Route
+        get() = routeState
+        set(value) {
+            routeState = value
+            (repoState as? FirestoreRepo)?.setScreen(value.id)
+        }
+
     var locked by mutableStateOf(false)
     /**
      * مفيش شبكة دلوقتي — من النظام، وبتتحدّث مع كل تغيير في الاتصال.

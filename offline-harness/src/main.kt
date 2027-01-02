@@ -726,6 +726,11 @@ fun main() {
     // مرة واحدة عند الدخول، فالشاشة تفضل على صورة قديمة لحد «زامن».
     hdr("Q", "a change from another client reaches the mirror while the app is open")
     FakeServer.reset(); Outbox.clear()
+    // **تاريخ النهاردة، مش `day`** (٢/١): نوافذ المستمع بتتحسب من `LocalDate.now()`،
+    // والسيناريو كان بيحط ٢٥/١٢. في ٢ يناير الصف بقى بره نافذة الدفعات (٧ أيام)،
+    // فالفحص بقى أحمر على تريي مسطحة من غير أي تغيير في التطبيق — والفحص اللي
+    // بيقول «مفيش تحديث» وهو مابيسألش على الصف من الأصل مش فحص.
+    val qDay = LocalDate.now()
     seed("patients/p-live", "name" to "منى", "phone" to "0100")
     FakeServer.mode = FakeServer.Mode.ONLINE
     val rq = FirestoreRepo("uid-doctor", readOnly = false)
@@ -740,7 +745,7 @@ fun main() {
         PENDING_COLLECTIONS.sorted().joinToString(","))
 
     // المساعد بياخد الفلوس على الصفحة
-    seed("payments/pay-live", "patientId" to "p-live", "amount" to 300.0, "method" to "كاش", "date" to day.toString())
+    seed("payments/pay-live", "patientId" to "p-live", "amount" to 300.0, "method" to "كاش", "date" to qDay.toString())
     FakeServer.notify("$CLINIC/payments")
     println("after the other client took 300: payments=${rq.paymentsOf("p-live").map { it.id }} bumps=$bumps")
     pcheck("live.payment_reaches_the_open_screen", rq.paymentsOf("p-live").map { it.id }.toString(), "[pay-live]")
@@ -748,7 +753,7 @@ fun main() {
 
     // حجز اتعمل على الصفحة، وبعدين اتشال: ممنوع يفضل في الطابور
     seed("bookings/bk-live", "patientId" to "p-live", "patientName" to "منى",
-        "date" to day.toString(), "time" to "17:30", "status" to "booked", "price" to 300.0)
+        "date" to qDay.toString(), "time" to "17:30", "status" to "booked", "price" to 300.0)
     FakeServer.notify("$CLINIC/bookings")
     println("booking from the page: ${rq.bookings().map { it.id }}")
     pcheck("live.booking_from_the_page_arrives", rq.bookings().map { it.id }.toString(), "[bk-live]")
@@ -759,7 +764,7 @@ fun main() {
 
     // والتحديث اللحظي ممنوع ياكل الشغل اللي في الطابور
     Outbox.enqueue("payments", "pay-off", mapOf("patientId" to "p-live", "amount" to 150.0,
-        "method" to PayMethod.CASH.label, "date" to day.toString()), "uid-doctor")
+        "method" to PayMethod.CASH.label, "date" to qDay.toString()), "uid-doctor")
     FakeServer.notify("$CLINIC/payments")
     println("live refresh with queued work: payments=${rq.paymentsOf("p-live").map { it.id }} state=${rq.writeState("payments", "pay-off")}")
     pcheck("live.queued_work_survives_a_live_refresh",
@@ -1036,6 +1041,92 @@ fun main() {
     pcheck("fg.history_outside_the_window_is_kept", ry.bookings().any { it.id == "bk-old" }.toString(), "true")
     pcheck("fg.todays_booking_is_still_there", ry.bookings().any { it.id == "bk-today" }.toString(), "true")
     ry.reset()
+
+    // ---------------------------------------------------------------- S
+    // المستمعين على الشاشة الظاهرة بس (٢/١).
+    //
+    // قبل كده الحساب كان بيفتح مستمع على كل نافذة أول ما التطبيق يفتح ويفضلوا كلهم
+    // شغالين على كل شاشة: الشاشة اللي قدّام الدكتور بتتحدّث، وكل اللي وراها بيتحدّث
+    // معاها وهو مش شايفه. اللي بيتقاس هنا: الانتقال بيفتح نوافذ الشاشة الجديدة ويقفل
+    // التانية، الشاشة اللي بترجع بتلاقي اللي كان عليها، والصف اللي اتمسح وهي بعيدة
+    // بيتشال أول ما ترجع.
+    hdr("S", "listeners open for the visible screen and close when you leave it")
+    FakeServer.reset(); Outbox.clear()
+    val sToday = LocalDate.now()
+    val sNow = Instant.now()
+    seed("patients/p1", "name" to "سارة", "phone" to "0100", "createdAt" to sNow.toString())
+    seed("bookings/bk-s", "patientId" to "p1", "patientName" to "سارة",
+        "date" to sToday.toString(), "time" to "17:30", "status" to "booked", "price" to 300.0)
+    seed("payments/pay-s", "patientId" to "p1", "amount" to 300.0, "method" to "كاش",
+        "date" to sToday.toString())
+    seed("expenses/ex-s", "date" to sToday.toString(), "amount" to 50.0, "category" to "خامات")
+    seed("supplies/sup-s", "name" to "قفازات", "status" to "needed")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val rs = FirestoreRepo("uid-doctor", readOnly = false)
+    rs.onLiveChange = { }
+    rs.loadAll { _, _ -> }
+    val openNow = {
+        FakeServer.listeners.filter { it.active }.map { it.path.removePrefix("$CLINIC/") }.sorted()
+    }
+    println("no screen set yet: ${openNow()}")
+    // من غير شاشة (شغل خلفي، أو الشاشة لسه ما قالتش) السلوك زي الأول: كل النوافذ.
+    pcheck("screen.no_screen_keeps_every_window", openNow().size.toString(), LIVE_WINDOWS.size.toString())
+
+    rs.setScreen("expenses")
+    println("expenses screen: ${openNow()}")
+    pcheck("screen.expenses_screen_opens_expenses_only", openNow().joinToString(","), "expenses")
+
+    // شاشة بتقرا مجموعة مش في خريطتها: القراية نفسها بتفتح مستمعها.
+    rs.supplies()
+    println("after the screen read supplies: ${openNow()}")
+    pcheck("screen.a_read_opens_its_window", openNow().joinToString(","), "expenses,supplies")
+
+    // والبيانات اللي على الشاشة اللي سابها مابتتمسحش من المرآة.
+    pcheck("screen.rows_of_the_left_screen_stay", rs.payments().size.toString(), "1")
+    pcheck("screen.reading_payments_opens_them", openNow().contains("payments").toString(), "true")
+
+    // الرجوع للرئيسية: نوافذها هي اللي بتفتح، والمصروفات بتتقفل.
+    rs.setScreen("home")
+    println("home screen: ${openNow()}")
+    pcheck("screen.home_opens_its_own_windows", openNow().joinToString(","),
+        SCREEN_COLLS.getValue("home").sorted().joinToString(","))
+    pcheck("screen.expenses_window_closed_on_leave", openNow().contains("expenses").toString(), "false")
+
+    // واتمسح وهو على شاشة تانية: مفيش مستمع يسمعه، وأول لقطة بعد الرجوع هي اللي بتشيله.
+    rs.setScreen("expenses")
+    pcheck("screen.payments_closed_while_away", openNow().contains("payments").toString(), "false")
+    FakeServer.docs.remove("$CLINIC/payments/pay-s")
+    FakeServer.notify("$CLINIC/payments")
+    rs.setScreen("home")
+    pcheck("screen.deleted_while_away_leaves_on_return", rs.payments().size.toString(), "0")
+
+    // وكتابة من شاشة مستمعها مقفول: بتتكتب، وبتفضل على الشاشة اللي بترجع.
+    rs.setScreen("expenses")
+    val sRec = rs.addPayment(Payment("pay-new", "p1", 120.0, PayMethod.CASH, Instant.now(), "د/ إسلام"))
+    println("payment written from the expenses screen: ${sRec.state}")
+    rs.setScreen("home")
+    pcheck("screen.a_write_from_a_closed_window_is_there_on_return",
+        rs.payments().map { it.id }.contains("pay-new").toString(), "true")
+
+    // شاشة مالهاش نوافذ: مفيش مستمع، ومفيش قراية كاملة بديلة كمان.
+    rs.setScreen("qr")
+    pcheck("screen.a_screen_with_no_windows_closes_everything", openNow().size.toString(), "0")
+    pcheck("screen.nothing_to_open_counts_as_wired", rs.liveAttached().toString(), "true")
+    rs.reset()
+
+    // والمساعد: نفس الشاشة، والنافذة الفعلية اللي بتفتح اسمها `bookingBrief`.
+    val sAsst = FirestoreRepo(
+        "uid-assistant",
+        readOnly = false,
+        actor = IdentityState.Ready("uid-assistant", "a@y", Role.ASSISTANT, emptyMap())
+    )
+    sAsst.onLiveChange = { }
+    sAsst.loadAll { _, _ -> }
+    sAsst.setScreen("bookings")
+    println("assistant on the bookings screen: ${openNow()}")
+    pcheck("screen.assistant_opens_the_brief_window", openNow().contains("bookingBrief").toString(), "true")
+    pcheck("screen.assistant_never_opens_the_money_booking_doc", openNow().contains("bookings").toString(), "false")
+    sAsst.reset()
 
     // ---------------------------------------------------------------- Z
     // الضغطة على حجز اتمسح على الصفحة: ممنوع تكتب أي حاجة، والصف يتشال، والشاشة تتقال.

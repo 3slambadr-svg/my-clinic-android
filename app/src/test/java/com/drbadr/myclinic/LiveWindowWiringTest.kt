@@ -153,6 +153,104 @@ class LiveWindowWiringTest {
     }
 
     /**
+     * **المستمعين على الشاشة الظاهرة بس.**
+     *
+     * العيب اللي بيمنعه الفحص: الحساب بيفتح مستمع على كل نافذة أول ما التطبيق يفتح،
+     * ويفضلوا كلهم شغالين على كل شاشة — قراءات وقاعدة شغالة على حاجة الدكتور مش
+     * شايفها. اللي لازم يفضل موجود في المستودع: خريطة الشاشات، ودالة بتغيّر الشاشة
+     * وتعيد الضبط، والمقارنة اللي بتقفل اللي مش عليها.
+     */
+    @Test
+    fun theListenersFollowTheVisibleScreen() {
+        val src = source()
+        val repo = flat(src)
+        assertTrue("لازم تكون فيه خريطة نوافذ لكل شاشة", repo.contains("internal val SCREEN_COLLS"))
+        assertTrue("ولازم تكون فيه دالة بتقول للمستودع إيه الشاشة الظاهرة", repo.contains("fun setScreen(id: String)"))
+        val setScreen = flat(bodyOf(src, "fun setScreen(id: String) {"))
+        assertTrue("setScreen لازم تحفظ الشاشة", setScreen.contains("screenId = id"))
+        assertTrue("ولازم تعيد ضبط المستمعين", setScreen.contains("attachLive()"))
+        // الشاشة اللي مالهاش خريطة بتاخد كل النوافذ — الغلط في الاتجاه الآمن.
+        val wanted = flat(bodyOf(src, "private fun wantedWindows(): List<LiveWindow> {"))
+        assertTrue("شاشة مش في الخريطة = كل النوافذ", wanted.contains("val id = screenId ?: return all"))
+        assertTrue("والشاشة اللي مالهاش نوافذ مابتفتحش حاجة", wanted.contains("mapped + reads"))
+        assertTrue("وقراية الشاشة بتتضاف لنوافذها", wanted.contains("screenReads.toSet()"))
+        // والمستمع اللي مش على الشاشة بيتشال فعلاً (مش بس بيتساب).
+        val attach = flat(bodyOf(src, "private fun attachLive() {"))
+        assertTrue("attachLive لازم تقفل اللي مش على الشاشة الظاهرة",
+            attach.contains("liveRegs.keys.filter { it !in names }"))
+        assertTrue("والقفل لازم ينادي remove()", attach.contains("reg.remove()"))
+        assertTrue("والتطبيق في الخلفية ممنوع يفتح", attach.contains("if (livePaused) return"))
+    }
+
+    /**
+     * الشاشة نفسها هي اللي بتقول للمستودع إيه اللي عليها — من غير ما كل شاشة
+     * تفتكر تنادي.
+     */
+    @Test
+    fun everyRouteChangeTellsTheRepository() {
+        val app = flat(source("src/main/java/com/drbadr/myclinic/ui/App.kt"))
+        assertTrue(
+            "`route` لازم يعرّف المستودع بالشاشة الجديدة في الـsetter",
+            app.contains("(repoState as? FirestoreRepo)?.setScreen(value.id)")
+        )
+        assertTrue(
+            "والمستودع الجديد بياخد الشاشة الحالية قبل ما يفتح أي مستمع",
+            app.contains("r.setScreen(route.id)")
+        )
+    }
+
+    /**
+     * أسماء الخريطة لازم تكون مجموعات ليها نوافذ فعلًا.
+     *
+     * `stores` و`storePays` بيتقروا مع الفتح ومالهمش مستمع — اسم منهم في الخريطة
+     * كان هيبقى سطر مالوش أي أثر، والشاشة تفضل على صورة قديمة والسبب مش باين.
+     */
+    @Test
+    fun everyScreenEntryIsARealWindow() {
+        val repo = source()
+        val from = repo.indexOf("internal val LIVE_WINDOWS")
+        assertTrue("مش لاقي LIVE_WINDOWS", from >= 0)
+        val to = repo.indexOf("\n)", from)
+        assertTrue("LIVE_WINDOWS مابيقفلش", to > from)
+        val windows = Regex("LiveWindow\\(\\s*\"([a-zA-Z]+)\"")
+            .findAll(repo.substring(from, to))
+            .map { it.groupValues[1] }
+            .toSet()
+        assertTrue("مش لاقي نوافذ في LIVE_WINDOWS", windows.size >= 5)
+        val mapFrom = repo.indexOf("internal val SCREEN_COLLS")
+        assertTrue("مش لاقي SCREEN_COLLS", mapFrom >= 0)
+        val mapTo = repo.indexOf("\n)", mapFrom)
+        assertTrue("SCREEN_COLLS مابيقفلش", mapTo > mapFrom)
+        val map = repo.substring(mapFrom, mapTo)
+        // مفاتيح الخريطة أسماء شاشات؛ اللي بيتحقق منه هو القيم — أسماء المجموعات.
+        val used = Regex("setOf\\(([^)]*)\\)")
+            .findAll(map)
+            .flatMap { m -> Regex("\"([a-zA-Z]+)\"").findAll(m.groupValues[1]).map { it.groupValues[1] } }
+            .filter { it !in windows }
+            .toSet()
+        assertTrue("أسماء في SCREEN_COLLS مالهاش نافذة: $used", used.isEmpty())
+    }
+
+    /**
+     * القراية نفسها بتفتح النافذة — عشان الخريطة تبقى تسريع مش شرط صحة.
+     *
+     * الشاشة اللي بتقرا مجموعة مش مكتوبة في خريطتها (شارة الدرج، بحث المرضى)
+     * ممنوع تفضل على صفوف قديمة لأن حد نسي يضيف سطر في الجدول.
+     */
+    @Test
+    fun aReadOpensTheWindowToo() {
+        val src = source()
+        assertTrue("لازم تكون فيه noteRead", flat(src).contains("private fun noteRead(collection: String)"))
+        val note = flat(bodyOf(src, "private fun noteRead(collection: String) {"))
+        assertTrue("noteRead بتحفظ القراية", note.contains("screenReads.add(collection)"))
+        assertTrue("وبتفتح المستمع", note.contains("attachLive()"))
+        for (c in listOf("patients", "bookings", "payments", "visits", "expenses", "supplies", "prescriptions")) {
+            assertTrue("قارئ $c لازم يقول للمستودع إنه قرا",
+                flat(src).contains("noteRead(\"$c\")"))
+        }
+    }
+
+    /**
      * الحجز الممسوح مايتكتبش تاني — السلكة، مش السلوك.
      *
      * السلوك مقيس في الهارنس (CROSS W5: `booking.deleted_on_web.stays_deleted`) وعلى
