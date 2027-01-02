@@ -239,7 +239,9 @@ object Outbox {
     private fun slots(p: android.content.SharedPreferences): List<String> =
         runCatching { p.all.keys.filter { it == SIDE || it.startsWith("$SIDE.") } }
             .getOrDefault(emptyList())
-            .sortedBy { it.removePrefix(SIDE).removePrefix(".").toIntOrNull() ?: 1 }
+            // **أرقام لاتينية قبل التحويل** (٢/١): على تليفون عربي `toIntOrNull` على
+            // نص بأرقام عربية بيرجّع null، فالترتيب بيقع على ١ لكل الخانات.
+            .sortedBy { Fmt.latinDigits(it.removePrefix(SIDE).removePrefix(".")).toIntOrNull() ?: 1 }
 
     private fun freeName(p: android.content.SharedPreferences, base: String): String {
         var name = base
