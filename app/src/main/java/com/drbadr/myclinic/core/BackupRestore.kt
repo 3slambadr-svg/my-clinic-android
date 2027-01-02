@@ -108,6 +108,23 @@ object BackupRestore {
         val failed = linkedMapOf<String, Int>()
         var f = 0
 
+        // **الحذف الناعم مايترجعش** (قرار الدكتور ١/١): سجل معلّم `deleted:true` في
+        // النسخة اتمسح بعدها بقرار — الاسترجاع مابيرجّعوش ومابيعرضوش. بنشيلهم من
+        // الجذر مرة واحدة بدل ما نكرر الشرط في تلتاشر مجموعة.
+        listOf(
+            "patients", "drugs", "services", "payments", "visits", "discounts",
+            "followups", "expenses", "stores", "supplies", "storePays", "bookings", "prescriptions"
+        ).forEach { name ->
+            val arr = root.optJSONArray(name) ?: return@forEach
+            val kept = JSONArray()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                if (o.optBoolean("deleted", false)) continue
+                kept.put(o)
+            }
+            root.put(name, kept)
+        }
+
         var w = 0; var s = 0
         val patients = root.optJSONArray("patients") ?: JSONArray()
         for (i in 0 until patients.length()) {

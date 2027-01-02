@@ -154,11 +154,20 @@ class DriveBackup(
         // وصف، فالصفحة كانت بترفضها كمرجع وبتعمل نسخة زيادة كل ١٢ ساعة، ولما
         // تيجي تسترجعها كانت بتخمّن الترميز بدل ما تقراه.
         val records = runCatching { BackupPayload.inspect(json).values.sum() }.getOrDefault(0)
+        // **بصمة النسخة** (قرار الدكتور ١/١): عدد سجلات لوحده مابيقولش إن الملف سليم.
+        // البصمة في الوصف، فأي حد يقدر يتأكد إن النسخة اللي بيسترجعها هي اللي اتكتبت.
+        val digest = runCatching {
+            java.security.MessageDigest.getInstance("SHA-256")
+                .digest(json.toByteArray())
+                .joinToString("") { "%02x".format(it) }
+                .take(16)
+        }.getOrDefault("")
         val meta = JSONObject()
             .put("name", name)
             .put("parents", JSONArray().put(folder))
             .put("mimeType", "application/json")
-            .put("description", "نسخة احتياطية من التطبيق — $records سجل · enc=json")
+            .put("description", "نسخة احتياطية من التطبيق — $records سجل · enc=json" +
+                (if (digest.isNotEmpty()) " · sha256=$digest" else ""))
             .toString()
         val c = conn("$UPLOAD/files?uploadType=multipart&fields=id,name,modifiedTime,size", "POST")
         c.doOutput = true
@@ -232,9 +241,22 @@ class DriveBackup(
         }
     }
 
+    /**
+     * **ممنوع «آخر ١٥ نسخة» كسياسة وحيدة** (قرار الدكتور ١/١).
+     *
+     * سلسلة نسخ غلط (كلها فاضية أو كلها من نفس اللحظة الغلط) كانت بتقفل مكان كل
+     * نسخة سليمة. القواعد:
+     *  - الأحدث `KEEP` بيتحفظوا.
+     *  - أي نسخة اسمها فيه `-keep` **مابتتمسحش أبدًا** — دي النسخة المعروفة السليمة.
+     *  - **أقدم نسخة عندنا كمان مابتتمسحش**: خط أساس بيرجع له لو الجديدة كلها باظت.
+     */
     private fun prune() {
         val all = (list(KEEP + 20) as? Result.Ok)?.value ?: return
+        if (all.size <= KEEP) return
+        val oldest = all.lastOrNull()?.id
         all.drop(KEEP).forEach { old ->
+            if (old.id == oldest) return@forEach
+            if (old.name.contains("-keep")) return@forEach
             val c = conn("$API/files/${old.id}", "DELETE")
             runCatching { c.responseCode }.also { c.disconnect() }
         }
