@@ -129,6 +129,14 @@ def main():
     m, ooo, _ = drive.nav_compare(["b", "a", "c", "d", "e"], spec)
     ok("nav_out_of_order_fails", m == [] and ooo)
 
+    # **الكتالوج هو اللي الدكتور قرره** (٢ يناير ٢٠٢٧): ست تابات، والتقارير تاب في الشريط،
+    # والمالية قبلها. الاختبار ده بيمسك اللحظة اللي حد بيرجّع فيها المواصفة لخمسة —
+    # وهي اللحظة اللي فيها C17 هيعدّي على شريط غلط ويقول أخضر.
+    ok("catalogue_nav_is_the_six_tabs_the_doctor_chose",
+       (drive.CFG.get("bottomNavSpec") or []) ==
+       ["الرئيسية", "الحجوزات", "المرضى", "المالية", "التقارير", "المزيد"],
+       " · ".join(drive.CFG.get("bottomNavSpec") or []))
+
     # C28's geometry: the control is the clickable box, not the label inside it, and the
     # keyboard top is the bottom of the app's window. Both come from one dump, so a check
     # that reads them cannot say "no keyboard" while the keyboard covers the button.
