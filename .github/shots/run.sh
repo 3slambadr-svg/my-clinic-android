@@ -17,6 +17,10 @@ say() { echo "$*" | tee -a "$NUM"; }
 adb wait-for-device
 adb root >/dev/null 2>&1 || true
 adb wait-for-device
+if ! adb install -r -d /tmp/before.apk && ! adb install -r /tmp/before.apk; then
+  echo 'baseline APK install failed'
+  exit 1
+fi
 
 PKG=$(adb shell pm list packages 2>/dev/null | tr -d '\r' | sed 's/package://' | grep 'myclinic' | grep -E '\.demo$' | head -1)
 [ -n "${PKG:-}" ] || { echo "no demo package installed"; exit 1; }
@@ -97,7 +101,6 @@ cold() { # skin -> ٥ فتحات باردة على المدفوعات
 
 # ------------------------------------------------------------------ قبل
 say "########## قبل التعديل (9490d7da) ##########"
-adb install -r -d /tmp/before.apk >/dev/null 2>&1 || adb install -r /tmp/before.apk >/dev/null 2>&1
 grid before_light default no
 grid before_dark default yes
 cold default
