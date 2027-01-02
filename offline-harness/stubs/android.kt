@@ -6,6 +6,8 @@ interface SharedPreferences {
     fun getLong(key: String, def: Long): Long
     fun getInt(key: String, def: Int): Int
     fun contains(key: String): Boolean
+    /** كل المفاتيح — `Outbox.slots()` بيقرا الخانات الجانبية بـ`all.keys`. */
+    val all: Map<String, *>
     fun edit(): Editor
     interface Editor {
         fun putString(k: String, v: String?): Editor
@@ -26,6 +28,7 @@ class MemPrefs : SharedPreferences {
     override fun getLong(key: String, def: Long): Long = map[key] as? Long ?: def
     override fun getInt(key: String, def: Int): Int = map[key] as? Int ?: def
     override fun contains(key: String): Boolean = map.containsKey(key)
+    override val all: Map<String, *> get() = map.toMap()
     override fun edit(): SharedPreferences.Editor = object : SharedPreferences.Editor {
         private val ops = linkedMapOf<String, Any?>()
         private val dels = mutableListOf<String>()
