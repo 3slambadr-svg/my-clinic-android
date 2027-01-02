@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.drbadr.myclinic.core.can
 
 /**
  * **«المالية»** — تاب واحد في الشريط السفلي جواه تابين فرعيين (٢ يناير ٢٠٢٧).
