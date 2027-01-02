@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,12 +43,14 @@ import com.drbadr.myclinic.core.CloudMigrateProbes
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.MigrateExport
 import com.drbadr.myclinic.core.MigrateGate
+import com.drbadr.myclinic.core.MigrateHandoff
 import com.drbadr.myclinic.core.MigrateReport
 import com.drbadr.myclinic.core.MigrateRow
 import com.drbadr.myclinic.core.MigrateStatus
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.ui.settings.GhostBtn
 import com.drbadr.myclinic.ui.settings.PrimaryBtn
+import kotlinx.coroutines.launch
 
 /**
  * شاشة «انقل للتطبيق الجديد» — بوابة في التطبيق القديم، **مش صفحة معلومات**.
@@ -74,6 +77,10 @@ fun MigrateGateScreen(state: AppState) {
     var note by remember { mutableStateOf<String?>(null) }
     // التحقق الكامل بيقرا العيادة كلها — بنقول هو واقف على أنهي مجموعة.
     var progress by remember { mutableStateOf<String?>(null) }
+    // «اتنقل»: العلامة اللي بتقفل الكتابة على الجهاز ده (قاعدة المفتاح الواحد).
+    var marked by remember { mutableStateOf(MigrateHandoff.moved(ctx)) }
+    var markNote by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     // الفحص بيبدأ لوحده عند الفتح، وبيعيد من الأول مع كل «جرّب تاني».
     LaunchedEffect(attempt, uid) {
@@ -127,6 +134,34 @@ fun MigrateGateScreen(state: AppState) {
                 Spacer(Modifier.height(3.dp))
                 Verdict(report, running)
                 Spacer(Modifier.height(12.dp))
+
+                // **الخطوة اللي بعد الأخضر.** الزرار ده مابيظهرش غير لما كل الفحوصات
+                // تبقى خضرا، و`MigrateHandoff.mark` بترفض تتنفّذ لو `verified` مش true —
+                // يعني مفيش مسار بيقفل القديم قبل ما التحقق يعدّي.
+                if (report.green && !running) {
+                    PrimaryBtn(
+                        if (marked) "الجهاز اتنقل ✓" else "اتنقلت — اقفل القديم",
+                        enabled = !marked
+                    ) {
+                        scope.launch {
+                            val r = MigrateHandoff.mark(ctx, uid, verified = report.green)
+                            marked = r.local
+                            markNote = when {
+                                r.local && r.server ->
+                                    "العلامة على التليفون وعلى السيرفر، وتوكن الإشعارات اتلغى. " +
+                                        "القديم بقى للقراءة بس — امسحه بعد ما تتطمن على الجديد."
+                                r.local ->
+                                    "العلامة على التليفون، والسيرفر مااتأكدش. القديم بقى للقراءة بس."
+                                else -> "مقدرتش أحط العلامة — جرّب تاني."
+                            }
+                        }
+                    }
+                    markNote?.let {
+                        Spacer(Modifier.height(6.dp))
+                        Text(it, style = TextStyle(fontSize = TS.meta, color = p.muted))
+                    }
+                    Spacer(Modifier.height(10.dp))
+                }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PrimaryBtn("جرّب تاني", enabled = !running) { attempt++ }

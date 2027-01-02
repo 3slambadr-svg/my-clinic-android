@@ -435,6 +435,9 @@ object Outbox {
     fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String, patch: Boolean = false): Boolean {
         // نسخة القراءة فقط: مفيش طابور ومفيش إرسال، حتى لو حد نادى هنا.
         if (BuildConfig.READ_ONLY) return false
+        // **قاعدة المفتاح الواحد** ([MigrateHandoff]): بعد «اتنقل» الجهاز ده مابيكتبش.
+        // الرفض قبل أي لمس للطابور، فاللي عليه بيفضل زي ما هو — مفيش بند بيتشال.
+        if (ctx?.let { MigrateHandoff.moved(it) } == true) return false
         val p = prefs() ?: return false
         // **ممنوع نكتب فوق أصل مش قادرين نقراه.** لو تأمينه فشل، الكتابة بترجع false
         // والشاشة بتعرف إن الحاجة ماتسجلتش (بدل ما تمسح اللي قبلها وتقول تم).
@@ -524,6 +527,8 @@ object Outbox {
     @Synchronized
     fun enqueueDelete(collection: String, id: String, uid: String) {
         if (BuildConfig.READ_ONLY) return
+        // نفس قاعدة [enqueue]: جهاز اتنقل مابيسجّلش مسح جديد.
+        if (ctx?.let { MigrateHandoff.moved(it) } == true) return
         val p = prefs() ?: return
         if (!secureOriginal(p)) {
             lastPersistFailed = true

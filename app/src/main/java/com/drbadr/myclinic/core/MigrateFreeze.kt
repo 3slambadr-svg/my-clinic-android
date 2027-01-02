@@ -40,6 +40,12 @@ object MigrateFreeze {
 
     /** رجوع من البوابة: كل حاجة تتجدول تاني زي ما كانت، والطابور يتم جدولته لو فيه شغل. */
     fun release(ctx: Context, uid: String?) {
+        // جهاز «اتنقل» مابيرجعش للشغل: العلامة معناها القديم قفل، والرجوع بيفتحه
+        // تاني ويكتب — وده بالظبط اللي قاعدة المفتاح الواحد بتمنعه.
+        if (MigrateHandoff.moved(ctx)) {
+            Diag.record(Guards.DATA, "بوابة النقل: رجوع مرفوض", "الجهاز اتنقل — القديم مابيرجعش يكتب")
+            return
+        }
         runCatching { SyncSchedule.ensure(ctx) }
         runCatching { ReminderSchedule.ensure(ctx) }
         runCatching { RolloverSchedule.ensure(ctx) }
