@@ -56,18 +56,18 @@ class MigrationInstallTest {
         // (١) الحزمة اللي جوه الملف — من الـAPK نفسه مش من اسمه.
         val inside = MigrationBridge.archivePackage(ctx, apk)
         assertNotNull("مش قادر أقرا حزمة الملف — الملف مش APK سليم", inside)
-        assertEquals("الملف اللي على الجهاز مش للحزمة المتفق عليها", targetPkg, inside)
+        // بعد التحقق فوق، الحزمة مش `null` — المتغير المحلي ده بيخلي المترجم عارف كده.
+        val pkg = inside!!
+        assertEquals("الملف اللي على الجهاز مش للحزمة المتفق عليها", targetPkg, pkg)
         assertNotEquals(
             "الاختبار بلا معنى لو الملف نفس حزمة التطبيق الشغّال",
-            ctx.packageName, inside
+            ctx.packageName, pkg
         )
-        Log.i(TAG, "under test=${ctx.packageName} target=$inside version=${MigrationBridge.archiveVersionCode(ctx, apk)}")
+        Log.i(TAG, "under test=${ctx.packageName} target=$pkg version=${MigrationBridge.archiveVersionCode(ctx, apk)}")
 
         // (٢) التحقق: الحزمة الصح بتعدي، وأي حزمة تانية بتترفض.
-        assertNull(
-            "التحقق رفض ملف سليم: " + MigrationBridge.verifyApk(ctx, apk, inside!!, 0L),
-            MigrationBridge.verifyApk(ctx, apk, inside, 0L)
-        )
+        val whyBad = MigrationBridge.verifyApk(ctx, apk, pkg, 0L)
+        assertNull("التحقق رفض ملف سليم: $whyBad", whyBad)
         assertNotNull(
             "التحقق قبل حزمة غلط — ده معناه إن الحارس مش بيفحص الحزمة أصلًا",
             MigrationBridge.verifyApk(ctx, apk, "com.example.not.the.new.package", 0L)
@@ -78,7 +78,7 @@ class MigrationInstallTest {
         MigrationBridge.lastPendingIntent = null
         assertTrue(
             "الجلسة مااتفتحتش: " + MigrationBridge.lastResult,
-            MigrationBridge.install(ctx, apk, inside)
+            MigrationBridge.install(ctx, apk, pkg)
         )
 
         // (٤) رد النظام.
