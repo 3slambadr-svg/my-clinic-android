@@ -1,11 +1,11 @@
-# gate — 0c962f18993471d32882341a916326b744d07fa9
+# gate — 147603cfbc271832c3294f84092e8c93f88148ee
 
-RUN 53308751263  commit 0c962f189934  written 2027-01-02T14:21:21Z
+RUN 53310289913  commit 147603cfbc27  written 2027-01-02T14:35:27Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 875 tests, 12 failed, 0 skipped, 145 result files
+- unit tests: 875 tests, 7 failed, 0 skipped, 145 result files
 - device tests: not measured — no device lane ran in this run
 - static gates: 32 PASS, 2 FAIL, 2 not applicable
 
@@ -20,8 +20,3 @@ If those numbers are not the run and the commit you are reading about, this file
 - unit com.drbadr.myclinic.MoreScreenPermissionTest.assistantSeesOnlyWhatHeCanOpen
 - unit com.drbadr.myclinic.PermForRouteTest.everyScreenThatNeedsAPermissionNamesIt
 - unit com.drbadr.myclinic.QrDrawerPermTest.an_assistant_with_qr_and_no_settings_reaches_the_qr_screen
-- unit com.drbadr.myclinic.SkinCatalogTest.shapesArePositive
-- unit com.drbadr.myclinic.SkinCatalogTest.everySkinHasItsOwnPalette
-- unit com.drbadr.myclinic.ThemesContractTest.theSevenRequestedThemesAreInTheCatalogAndTheOldFourAreOut
-- unit com.drbadr.myclinic.ThemesContractTest.theNightSurfacesKeepTheirLiftedValues
-- unit com.drbadr.myclinic.ThemesContractTest.numbersStayInTheirRange
