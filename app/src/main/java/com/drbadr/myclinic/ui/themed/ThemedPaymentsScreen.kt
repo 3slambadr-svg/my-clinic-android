@@ -384,8 +384,10 @@ fun ThemedPaymentsScreen(
     val ready = state.repo.isReady()
     val failed = state.repo.loadError()
     val couldNotRead = state.repo.couldNotRead()
-    val todayTotals = remember(state.revision, refresh) { money.collectedOn(today) }
-    val monthTotals = remember(state.revision, refresh) { money.collectedThisMonth(today) }
+    // **الأرقام من الملخص الواحد** (٢/١): نفس الحساب اللي الرئيسية والحسابات بيقراوه،
+    // محسوب مرة واحدة لكل تغيير بره الـmain thread. الشاشة تقول «…» لحد ما يجهز.
+    val todayTotals = state.moneySummary?.today
+    val monthTotals = state.moneySummary?.month
     // **خريطة مرضى مرة واحدة، مش بحث لكل دفعة** (١/١، عطل «المدفوعات»):
     // `repo.patient(id)` = `patientList.firstOrNull { it.id == id }` — **لفة كاملة على
     // كل المرضى لكل نداء**. الشاشة كانت بتناديها **مرة لكل دفعة**، يعني
@@ -456,7 +458,7 @@ fun ThemedPaymentsScreen(
                 Column(Modifier.weight(1f)) {
                     Text("محصل النهاردة", style = tStyle(LABEL_DP, FontWeight.Normal, p.muted))
                     Spacer(Modifier.height(2.dp))
-                    if (ready) {
+                    if (ready && todayTotals != null) {
                         AmountText(money, todayTotals.collected, HERO_NUM_DP, p.text)
                     } else {
                         Text("…", style = tStyle(HERO_NUM_DP, FontWeight.Bold, p.text))
@@ -483,7 +485,7 @@ fun ThemedPaymentsScreen(
                     Text("دفعات النهاردة", style = tStyle(LABEL_DP, FontWeight.Normal, p.muted))
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        if (ready) Ar.payments(todayTotals.payments) else "…",
+                        if (ready && todayTotals != null) Ar.payments(todayTotals.payments) else "…",
                         style = tStyle(CARD_TITLE_DP, FontWeight.Bold, p.text),
                         maxLines = 1
                     )
@@ -491,7 +493,7 @@ fun ThemedPaymentsScreen(
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                     Text("تحصيل الشهر", style = tStyle(LABEL_DP, FontWeight.Normal, p.muted))
                     Spacer(Modifier.height(2.dp))
-                    if (ready) {
+                    if (ready && monthTotals != null) {
                         AmountText(money, monthTotals.collected, CARD_TITLE_DP, p.text)
                         Text(
                             Ar.payments(monthTotals.payments),

@@ -22,14 +22,24 @@ import androidx.core.view.WindowCompat
  * بأيقونات غلط لما الوضع يتغيّر والتطبيق مفتوح.
  */
 @Composable
-fun SystemBarIcons(dark: Boolean, background: androidx.compose.ui.graphics.Color? = null) {
+fun SystemBarIcons(
+    dark: Boolean,
+    background: androidx.compose.ui.graphics.Color? = null,
+    /**
+     * شريط التنقل ليه لونه وحبره لوحده: تحت التطبيق الصفحة نفسها (الشريط السفلي
+     * عائم فوقها)، وفوقه الهيدر. الافتراضي = نفس شريط الحالة، فالنُدّاء القديم
+     * مايتغيّرش سلوكه.
+     */
+    navigationDark: Boolean = dark,
+    navigationBackground: androidx.compose.ui.graphics.Color? = null
+) {
     val view = LocalView.current
     if (view.isInEditMode) return
     SideEffect {
         val activity = view.context.findActivity() ?: return@SideEffect
         WindowCompat.getInsetsController(activity.window, view).apply {
             isAppearanceLightStatusBars = !dark
-            isAppearanceLightNavigationBars = !dark
+            isAppearanceLightNavigationBars = !navigationDark
         }
         // **شريط الحالة بلون التطبيق، مش أسود** (طلبه 28/12 23:44). على أندرويد 15
         // `statusBarColor` بقى متجاهل، فالمهم هو خلفية النافذة نفسها: اللي بيتحط هنا
@@ -37,14 +47,17 @@ fun SystemBarIcons(dark: Boolean, background: androidx.compose.ui.graphics.Color
         background?.let { bg ->
             @Suppress("DEPRECATION")
             activity.window.statusBarColor = bg.toArgb()
-            @Suppress("DEPRECATION")
-            activity.window.navigationBarColor = bg.toArgb()
             activity.window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(bg.toArgb()))
             // **والـDecorView كمان.** مقاس على الإيميوليتور 29/12: التطبيق بقى ليل
             // والشريط فوق فضل أبيض. التطبيق edge-to-edge، فالشريط بيبان منه اللي
             // ورا المحتوى — وخلفية النافذة لوحدها مابتغطيهوش. الـDecorView بيغطي
             // النافذة كلها، فهو اللي بيلوّن الشريط فعلًا.
             activity.window.decorView.setBackgroundColor(bg.toArgb())
+        }
+        // شريط التنقل: لون الصفحة تحت (أو نفس لون الحالة لو مفيش لون مخصوص).
+        (navigationBackground ?: background)?.let { nav ->
+            @Suppress("DEPRECATION")
+            activity.window.navigationBarColor = nav.toArgb()
         }
     }
 }

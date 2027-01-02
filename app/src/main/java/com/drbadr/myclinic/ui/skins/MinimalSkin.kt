@@ -28,7 +28,7 @@ val MinimalSkin = Skin(
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
     dark = Palette(
-        bg = Color(0xFF17170F), surface = Color(0xFF1E1E16), surface2 = Color(0xFF1A1A13),
+        bg = Color(0xFF17170F), surface = Color(0xFF2A2A1F), surface2 = Color(0xFF2C2C20),
         text = Color(0xFFEFECE2), muted = Color(0xFFA9A598), line = Color(0x24EFECE2),
         primary = Color(0xFF7A8B4F), primaryDark = Color(0xFF647241), primaryWeak = Color(0xFF252718),
         accent = Color(0xFF7A8B4F), accentWeak = Color(0xFF212315), accentLine = Color(0x86BAC0A0),

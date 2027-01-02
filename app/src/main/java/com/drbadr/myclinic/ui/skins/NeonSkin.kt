@@ -28,7 +28,7 @@ val NeonSkin = Skin(
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
     dark = Palette(
-        bg = Color(0xFF06060A), surface = Color(0xFF0D0D14), surface2 = Color(0xFF090910),
+        bg = Color(0xFF06060A), surface = Color(0xFF151520), surface2 = Color(0xFF141424),
         text = Color(0xFFEAFBFF), muted = Color(0xFF9FB4C4), line = Color(0x4722E1FF),
         primary = Color(0xFF22E1FF), primaryDark = Color(0xFF1CB8D1), primaryWeak = Color(0xFF0A252C),
         accent = Color(0xFF22E1FF), accentWeak = Color(0xFF091C22), accentLine = Color(0x9A22E1FF),

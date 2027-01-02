@@ -840,7 +840,8 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
         state.repo.followUps().filter { !it.done && !it.cancelled }
     }
     val money = Money(state.repo)
-    val debts = money.totalDebt()
+    // **الأرقام من الملخص الواحد** (٢/١): نفس إصلاح الرئيسية القديمة.
+    val debts = state.moneySummary?.totalDebt
     // **مرة واحدة لكل تحديث، مش كل رسمة** (١/١): كانت بتلف على كل المرضى وتقرا
     // دفعات كل واحد في **كل recomposition** (مش جوه `remember`) — ودي كانت أغلى
     // حاجة في الرئيسية.
@@ -849,8 +850,8 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
             .flatMap { state.repo.paymentsOf(it.id) }
             .filter { Fmt.date(it.at) == Fmt.date(today) }
     }
-    val income = money.collectedToday(today)
-    val followUpDebt = money.debtInFollowUp(today)
+    val income = state.moneySummary?.today?.collected
+    val followUpDebt = state.moneySummary?.debtInFollowUp
     val canMoney = state.identity.can("accounts")
     val canSeeMoney = state.identity.canSeeMoney()
     val ctx = LocalContext.current
@@ -966,7 +967,7 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
                     if (canMoney) ThStat(
                         th, t, Modifier.weight(1f).fillMaxHeight(),
                         label = "محصّل النهاردة",
-                        value = money.text(income),
+                        value = income?.let { money.text(it) } ?: "…",
                         hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه"
                         else Ar.payments(paymentsToday.size),
                         tone = Tone.ACCENT,
@@ -975,17 +976,17 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
                     if (canSeeMoney) ThStat(
                         th, t, Modifier.weight(1f).fillMaxHeight(),
                         label = "إجمالي المديونيات",
-                        value = money.text(debts),
-                        hint = if (debts > 0L) Ar.debtors(money.rows(today).count { it.debt > 0L })
+                        value = debts?.let { money.text(it) } ?: "…",
+                        hint = if ((debts ?: 0L) > 0L) Ar.debtors(state.moneySummary?.rows?.count { it.debt > 0L } ?: 0)
                         else null,
-                        tone = if (debts > 0L) Tone.BAD else Tone.NEUTRAL,
+                        tone = if ((debts ?: 0L) > 0L) Tone.BAD else Tone.NEUTRAL,
                         onClick = { state.open(Route.Accounts) }
                     )
                 }
             }
 
             // ---- مديونيات المتابعات: كارت بعرض الشاشة تحت الأربعة (طلبه)
-            if (canSeeMoney && followUpDebt > 0L) {
+            if (canSeeMoney && (followUpDebt ?: 0L) > 0L) {
                 Spacer(Modifier.height(th.body.gap))
                 ThCard(
                     th,
@@ -1002,7 +1003,7 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        money.text(followUpDebt),
+                        followUpDebt?.let { money.text(it) } ?: "…",
                         style = TextStyle(
                             fontSize = t.bigMoney,
                             fontWeight = FontWeight.Bold,
@@ -1335,7 +1336,8 @@ fun ThemedHomeScreen(state: AppState, skin: Skin = LocalSkin.current) {
             // ---- مديونيات متأخرة
             val overdueLimit = money.overdueThreshold()
             val overdueRows = if (canSeeMoney) {
-                money.rows().filter { it.debt > 0L && it.overdueDays >= overdueLimit }
+                (state.moneySummary?.rows ?: emptyList())
+                    .filter { it.debt > 0L && it.overdueDays >= overdueLimit }
                     .sortedByDescending { it.debt }
             } else emptyList()
             if (canSeeMoney && overdueRows.isNotEmpty()) {

@@ -466,9 +466,26 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
         // **مفيش حد بينادي عليها**، فالنافذة فضلت بلونها الافتراضي (أسود).
         // النموذج: `--bar-bg` بشفافية ٠٫٩٢–٠٫٩٦ (ذهبي `rgba(246,241,231,.94)`،
         // جريء `#ffffff`)، مش ٠٫٥٨. الافتراضي (`barBg = null`) زي ما هو بالحرف.
-        val headerBg = (if (dark) (LocalSkin.current.barBgDark ?: LocalSkin.current.barBg)
+        val headerBgRaw = (if (dark) (LocalSkin.current.barBgDark ?: LocalSkin.current.barBg)
         else LocalSkin.current.barBg) ?: p.surface.copy(alpha = p.surface.alpha * 0.58f)
-        com.drbadr.myclinic.ui.SystemBarIcons(dark = dark, background = headerBg)
+        // **الشريط معتم فوق لون الصفحة**، مش شفاف: اللي وراه خلفية النافذة (سودا)،
+        // فـ`barBg` بشفافية ٠٫٩٠ كان بيطلع رمادي غامق مختلف عن التطبيق — وده بالحرف
+        // اللي في صورة الدكتور ٢/١ (شريط رمادي فوق صفحة كريمي). نفس قاعدة الحباية
+        // تحت: `compositeOver(p.bg)` بيدّي اللون اللي العين شايفاه، معتم.
+        val headerBg = headerBgRaw.compositeOver(p.bg)
+        // **حبر الهيدر من سطوع الشريط، مش من سطوع الصفحة.** ستة ثيمات شريطها غامق
+        // في الوضع النهاري كمان (ذهبي/جريء/نيون/بابلِي/مينيمال)، فكان الاسم
+        // والأيقونات بيسودّوا على شريط أسود — نفس اللي شافه الدكتور. القرار هنا من
+        // سطوع تعبئة الشريط، والحبر من بالِت الثيم الغامق لما الشريط غامق
+        // (نفس منطق `barInk` بتاع الشريط السفلي بالحرف).
+        val headerDark = headerBg.luminance() < 0.35f
+        val ink = if (headerDark) LocalSkin.current.dark else p
+        com.drbadr.myclinic.ui.SystemBarIcons(
+            dark = headerDark,
+            background = headerBg,
+            navigationDark = dark,
+            navigationBackground = p.bg
+        )
         Surface(color = headerBg, shadowElevation = 0.dp) {
             Row(
                 // أندرويد 15 (targetSdk 35) بيمدد السطح تحت شريط الحالة: من غير
@@ -488,16 +505,18 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(28.dp).clickable { onMenu() }, contentAlignment = Alignment.Center) {
-                            LineIcon(R.drawable.ic_menu, 16, p.text, "القائمة")
+                            LineIcon(R.drawable.ic_menu, 16, ink.text, "القائمة")
                         }
                         // الاسم وتحته الدور (SPEC 138). العمود محدود العرض عشان الاسم
                         // الطويل ما يزقّش أيقونة البحث بره الشاشة — الإيميل بيوصل ٢٥ حرف.
                         Column(Modifier.widthIn(max = 148.dp)) {
                             Text(
                                 displayName(state),
-                                // حبر الهيدر من البالِت (`onHeader`) مش `text`: خمس ثيمات شريطها غامق
-                // في النهار، وكان الاسم غامق على غامق.
-                style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.onHeader),
+                                // حبر الهيدر = توكن `onHeader` جوه تبديل البالِت (`ink`).
+                                // `onHeader` بيحل «اسم غامق على شريط غامق» في خمس ثيمات
+                                // (main)، و`ink` بيبدّل للبالِت الغامق لما الشريط يبقى غامق
+                                // (panel-alpha) — الاتنين محتاجين، فبناخد التوكن من البالِت الصح.
+                style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = ink.onHeader),
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
@@ -506,7 +525,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                             if (role.isNotBlank()) {
                                 Text(
                                     role,
-                                    style = TextStyle(fontSize = TS.meta, color = p.onHeader.copy(alpha = 0.78f)),
+                                    style = TextStyle(fontSize = TS.meta, color = ink.onHeader.copy(alpha = 0.78f)),
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis
@@ -536,15 +555,28 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                     if (!expanded) {
                         Box(
                             Modifier.size(42.dp).clip(RoundedCornerShape(50))
-                                .background(p.surface2.copy(alpha = 0.72f))
+                                // **زجاج، مش قرص مصمت** (شكوى الدكتور ٢/١: «دايرة البحث
+                                // رمادية مصمتة، مش زجاج زي باقي الشاشة»). على شريط غامق
+                                // الغشاء بقى من حبر الشريط بشفافية ١٠٪ + حد شعري لامع —
+                                // نفس منطق زجاج الشاشة، ومفيش تعبئة معتمة. على شريط فاتح
+                                // (الأساسي نهارًا) الشكل القديم زي ما هو بالحرف.
+                                .background(
+                                    if (headerBg.luminance() < 0.35f) ink.text.copy(alpha = 0.10f)
+                                    else p.surface2.copy(alpha = 0.72f)
+                                )
                                 // الحد الأبيض ٠٫٥٥ حد زجاج على خانة فاتحة. على الغامق بيقرا
                                 // حلقة بيضا حوالين أيقونة صغيرة، فبيخف لحد لامع بدل ما يتشال:
                                 // نفس الشكل، إضاءة الليل.
-                                .border(0.9.dp, Color.White.copy(alpha = if (dark) 0.18f else 0.55f), RoundedCornerShape(50))
+                                .border(
+                                    0.9.dp,
+                                    if (headerBg.luminance() < 0.35f) Color.White.copy(alpha = 0.22f)
+                                    else Color.White.copy(alpha = 0.55f),
+                                    RoundedCornerShape(50)
+                                )
                                 .clickable { expanded = true },
                             contentAlignment = Alignment.Center
                         ) {
-                            LineIcon(R.drawable.ic_search, 18, p.muted, "بحث")
+                            LineIcon(R.drawable.ic_search, 18, ink.muted, "بحث")
                         }
                     } else {
                         GlassPanel(
@@ -642,7 +674,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("✕", style = TextStyle(fontSize = 16.sp, color = p.muted))
+                        Text("✕", style = TextStyle(fontSize = 16.sp, color = ink.muted))
                     }
                 }
                 // أزرار نهاية الهيدر — الشمال في RTL: القمر والجرس والمحفظة **مع بعض**،
@@ -710,7 +742,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                         HeadAction.WALLET -> R.drawable.ic_wallet
                                     },
                                     20,
-                                    if (action == HeadAction.MOON && state.dark) p.primaryDark else p.muted,
+                                    if (action == HeadAction.MOON && state.dark) ink.primaryDark else ink.muted,
                                     action.desc
                                 )
                                 // **شارة برقم، مش نقطة.** الجرس: عدد الإشعارات اللي مش مقروءة

@@ -113,8 +113,10 @@ fun PaymentsScreen(state: AppState) {
     // «مفيش نت ومفيش حاجة محفوظة» مش «بيتم التحميل»: القايمة الفاضية في الحالة دي
     // معناها إننا ماقرأناش، مش إن العيادة فاضية.
     val couldNotRead = state.repo.couldNotRead()
-    val todayTotals = remember(state.revision, refresh) { money.collectedOn(today) }
-    val monthTotals = remember(state.revision, refresh) { money.collectedThisMonth(today) }
+    // **الأرقام من الملخص الواحد** (٢/١): نفس الحساب اللي الرئيسية والحسابات بيقراوه،
+    // محسوب مرة واحدة لكل تغيير بره الـmain thread. الشاشة تقول «…» لحد ما يجهز.
+    val todayTotals = state.moneySummary?.today
+    val monthTotals = state.moneySummary?.month
     // **السطور من الدفعات، مش من المرضى.** كانت `patients().flatMap { paymentsOf(...) }`،
     // و`patients()` بترجع فاضية لما القراية تفشل بكاش فاضي — فدفعة في الطابور مالهاش
     // سطر خالص وهي على الجهاز، والدكتور يسجلها تاني. الاسم بيتجاب من ملف المريض،
@@ -170,19 +172,19 @@ fun PaymentsScreen(state: AppState) {
         PaymentBox {
             Text("تحصيل النهاردة", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (ready) money.text(todayTotals.collected) else "…",
+                if (ready && todayTotals != null) money.text(todayTotals.collected) else "…",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
-            Text(if (ready) Ar.payments(todayTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready && todayTotals != null) Ar.payments(todayTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
         }
         PaymentBox {
             Text("تحصيل الشهر", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (ready) money.text(monthTotals.collected) else "…",
+                if (ready && monthTotals != null) money.text(monthTotals.collected) else "…",
                 style = MaterialTheme.typography.titleLarge
             )
-            Text(if (ready) Ar.payments(monthTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready && monthTotals != null) Ar.payments(monthTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
         }
 
         PaymentBox {
