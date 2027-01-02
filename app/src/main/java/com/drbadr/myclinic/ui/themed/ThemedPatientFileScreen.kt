@@ -994,7 +994,7 @@ private fun PatientFileBody(state: AppState, patientId: String) {
                     if (planRatio >= 1f) {
                         Text(
                             "الخطة خلصت",
-                            Modifier.fillMaxWidth().padding(top = 10.dp),
+                            Modifier.fillMaxWidth().padding(top = HEAD_GAP),
                             style = tfStyle(11f, FontWeight.Bold, t.good),
                             textAlign = TextAlign.Center
                         )
@@ -1002,13 +1002,13 @@ private fun PatientFileBody(state: AppState, patientId: String) {
                 }
             }
             if (canPlan) {
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                Row(Modifier.fillMaxWidth().padding(top = HEAD_GAP)) {
                     TfAction("+ أضف للخطة") { dialog = "plan" }
                 }
             } else {
                 Text(
                     "التعديل على الخطة من حساب الدكتور",
-                    Modifier.padding(top = 10.dp),
+                    Modifier.padding(top = HEAD_GAP),
                     style = tfStyle(10f, FontWeight.Normal, t.ink3)
                 )
             }
