@@ -209,6 +209,16 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // **روبوليكتريك بينزّل `android-all` وقت التشغيل، مش عن طريق Gradle**،
+        // فكان بيتضرب بـ429 من repo1.maven.org لوحده (٢ يناير ٢٠٢٧: ١٣٥ تست وقعوا
+        // بـ«Failed to fetch maven artifact org.robolectric:android-all-instrumented»).
+        // الخاصية دي بتوجّه التنزيل للمرآة نفسها اللي Gradle بيستخدمها.
+        unitTests.all {
+            it.systemProperty(
+                "robolectric.dependency.repo.url",
+                "https://maven-central.storage-download.googleapis.com/maven2/"
+            )
+        }
     }
 }
 
