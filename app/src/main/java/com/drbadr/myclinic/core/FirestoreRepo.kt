@@ -2382,8 +2382,18 @@ class FirestoreRepo(
             "movedFrom" to s.movedFrom, "movedAt" to s.movedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
-        return if (idx >= 0) patchExisting("supplies", s.id, supplyFields) { supplyList.removeAll { it.id == s.id } }
-        else write("supplies", s.id, supplyFields)
+        return if (idx >= 0) {
+            // تعديل: `createdAt` مايتكتبش — الختم بيفضل وقت الإنشاء، والتعديل بيبان
+            // بـ`updatedAt` (اللي `alertable` بتحطه على كل كتابة).
+            patchExisting("supplies", s.id, supplyFields) { supplyList.removeAll { it.id == s.id } }
+        } else {
+            // **صنف جديد لازم `createdAt`** — ده مفتاح المزامنة التفاضلية
+            // (`EventFeed.EVENT_FIELD`). قبل كده الصنف الجديد كان بيتكتب من غير الختم،
+            // فاستعلام `createdAt > آخر مزامنة` مابيشوفهوش أبدًا: إشعار المستلزمات
+            // مايطلعش، ومفيش خطأ بيبان في أي مكان. نفس الشكل اللي `addStore` و
+            // `addDiscount` و`addStorePay` بيكتبوا بيه.
+            write("supplies", s.id, supplyFields + ("createdAt" to Instant.now().toString()))
+        }
     }
 
     override fun deleteSupply(id: String): WriteReceipt {
