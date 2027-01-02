@@ -411,6 +411,9 @@ internal fun PaymentWriteLine(state: AppState, paymentId: String, onRetry: () ->
 /**
  * حوار «+ دفعة»: المريض (بحث بالاسم أو الرقم)، المبلغ (بيبدأ بالباقي عليه، وفاضي لو مسدد)،
  * التاريخ، الطريقة، ملاحظة. المبلغ لازم أكبر من صفر، ومفيش دفعة من غير مريض (SPEC 4.6).
+ *
+ * [presetVisitId]: الزيارة اللي الحوار اتفتح عليها. شاشة «الفواتير» بتبعتها مع صف الفاتورة،
+ * فالزرار «تسجيل دفع» يسجل على **الفاتورة دي** — مش على الحساب. من غيرها السلوك زي ما هو.
  */
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -418,7 +421,8 @@ internal fun PaymentDialog(
     state: AppState,
     presetPatientId: String?,
     onDismiss: () -> Unit,
-    onSaved: (String) -> Unit
+    onSaved: (String) -> Unit,
+    presetVisitId: String = ""
 ) {
     val money = Money(state.repo)
     val focus = LocalFocusManager.current
@@ -455,10 +459,15 @@ internal fun PaymentDialog(
     val unpaidVisits = patientId?.let { money.unpaidVisits(it) } ?: emptyList()
     val inFollowup = patientId != null && state.repo.followUps()
         .any { it.patientId == patientId && !it.done && !it.cancelled }
-    var serviceMode by remember(patientId) {
-        mutableStateOf(patientId != null && !inFollowup && unpaidVisits.isNotEmpty())
+    var serviceMode by remember(patientId, presetVisitId) {
+        mutableStateOf(
+            presetVisitId.isNotBlank() ||
+                (patientId != null && !inFollowup && unpaidVisits.isNotEmpty())
+        )
     }
-    var visitId by remember(patientId) { mutableStateOf(unpaidVisits.firstOrNull()?.id ?: "") }
+    var visitId by remember(patientId, presetVisitId) {
+        mutableStateOf(presetVisitId.ifBlank { unpaidVisits.firstOrNull()?.id ?: "" })
+    }
 
     if (!state.identity.can("accounts")) {
         GlassAlertDialog(

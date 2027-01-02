@@ -154,10 +154,13 @@ fun ThemedInvoicesScreen(
         if (ready) money.periodTotals(today, today) else null
     }
     val collected = totals?.collected ?: 0L
-    // «مستحق» في النموذج = اللي لسه ماتحصّلش من فواتير النهاردة، و«إجمالي» = محصل + مستحق.
-    // الاتنين مشتقين من رقمين من `Money`، فالتلاتة بيتكلموا عن نفس الفواتير.
-    val due = totals?.let { (it.charged - it.collected).coerceAtLeast(0L) } ?: 0L
-    val total = collected + due
+    // «مستحق» و«إجمالي» من صفوف الفواتير نفسها (`invoiceDayTotals`) — مش من `charged − collected`.
+    // الاتنين حاجتين مختلفين: «محمّل» زيارات النهاردة، و«محصّل» **كل** فلوس النهاردة. دفعة على
+    // الحساب (`visitId` فاضي) أو دفعة على زيارة قديمة بتخلي الفرق صفر والصف اللي جنبه لسه
+    // عليه ٩٠٠ وزرّاره «تسجيل دفع» — وده اللي الدكتور شافه (٢/١).
+    val dayTotals = remember(invoices) { money.invoiceDayTotals(invoices.map { it.visit }) }
+    val due = dayTotals.due
+    val total = dayTotals.total
     val dueCount = invoices.count { it.remaining > 0L }
 
     // ---- حركة العملة: من الزرار اللي اتداس للمحفظة ----
@@ -331,6 +334,9 @@ fun ThemedInvoicesScreen(
         PaymentDialog(
             state = state,
             presetPatientId = target.patient.id,
+            // الصف اللي الدكتور داس جنبه — الدفعة تتسجل على الزيارة دي مش على الحساب،
+            // وإلا الصف يفضل «تسجيل دفع» بعد ما يتدفع والكارت يقول حاجة تانية.
+            presetVisitId = target.visit.id,
             onDismiss = { paying = null },
             onSaved = { msg ->
                 paying = null

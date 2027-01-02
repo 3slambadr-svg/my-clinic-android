@@ -55,6 +55,15 @@ data class VisitMoney(
     val remaining: Long get() = if (state == VisitState.REMAINING) net - paid else 0L
 }
 
+/**
+ * كارت «الفواتير»: إجمالي فواتير اليوم والباقي عليها، من صفوف الشاشة نفسها.
+ *
+ * **الباقي مش `charged − collected`**: ده فرق بين حاجتين مختلفين (زيارات اليوم، وكل فلوس
+ * اليوم). دفعة على الحساب (`visitId` فاضي) أو دفعة على زيارة قديمة بتخلي `collected` أكبر
+ * من اللي اتحصّل على فواتير النهاردة، والفرق بيطلع صفر والصف لسه عليه فلوس (٢/١).
+ */
+data class InvoiceDayTotals(val total: Long, val due: Long)
+
 /** مجاميع فترة: قيمة الخدمات ≠ المحصّل، وصافي الكاش ممكن يبقى سالب (SPEC 5.7). */
 data class PeriodTotals(
     val charged: Long,
@@ -518,6 +527,26 @@ class Money(private val repo: ClinicRepo) {
             if (!d.isBefore(from) && !d.isAfter(to)) expenses += piasters(e.amount)
         }
         return PeriodTotals(charged, collected, expenses, count)
+    }
+
+    /**
+     * كارت «الفواتير»: إجمالي فواتير اليوم والباقي عليها — من الزيارات اللي الشاشة بتعرضها
+     * صف صف، بنفس `visitNet` و`visitRemaining` اللي الصفوف بتقراهما. مفيش جمع في الشاشة
+     * (SPEC 5.1 / M13).
+     *
+     * **ليه مش `charged − collected`:** `charged` زيارات اليوم و`collected` **كل** فلوس
+     * اليوم. دفعة على الحساب (`visitId` فاضي — زي `anAccountPaymentSettlesTheAccountAndNotAVisit`)
+     * أو دفعة على زيارة قديمة بتخلي الفرق صفر والصف لسه عليه ٩٠٠ وزرّاره «تسجيل دفع».
+     * الدكتور شاف الشاشة دي بالظبط (٢/١): «فاتورة واحدة مستحقة» و«مستحق ٠» في نفس الكارت.
+     */
+    fun invoiceDayTotals(visits: List<Visit>): InvoiceDayTotals {
+        var total = 0L
+        var due = 0L
+        for (v in visits) {
+            total += visitNet(v)
+            due += visitRemaining(v)
+        }
+        return InvoiceDayTotals(total, due)
     }
 
     fun monthStart(today: LocalDate = LocalDate.now()): LocalDate = today.withDayOfMonth(1)
