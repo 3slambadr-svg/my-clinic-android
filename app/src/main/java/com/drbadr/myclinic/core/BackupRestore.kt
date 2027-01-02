@@ -73,7 +73,7 @@ object BackupRestore {
         return at to by
     }
 
-    fun apply(repo: ClinicRepo, raw: String, ctx: android.content.Context? = null): Report {
+    fun apply(repo: ClinicRepo, raw: String, store: KeyValueStore? = null): Report {
         // **أول حاجة: فك التغليف.** نسخة الصفحة على درايف مش JSON — دي base64 لجواه gzip
         // (شوف BackupEnvelope). قبل كده الملف كان بيترفض هنا قبل أي mapping، فنسخة
         // الصفحة مابترجعش خالص.
@@ -120,7 +120,7 @@ object BackupRestore {
 
         val written = linkedMapOf<String, Int>()
         // بيتنادى بعد كل مجموعة: الختم بيتكتب على القرص كل ٤٠٠ سجل.
-        fun note() = RestoreProgress.tick(ctx, progressKey, written.values.sum())
+        fun note() = RestoreProgress.tick(store, progressKey, written.values.sum())
         val skipped = linkedMapOf<String, Int>()
         val failed = linkedMapOf<String, Int>()
         var f = 0
@@ -621,7 +621,7 @@ object BackupRestore {
             notRestorable["متابعات"] = "$fuWithoutClosure رجعت مفتوحة — النسخة القديمة مابتحفظش «خلصت/اتلغت»"
         }
 
-        RestoreProgress.finish(ctx, progressKey, written.values.sum())
+        RestoreProgress.finish(store, progressKey, written.values.sum())
         return Report(written, skipped, notRestorable, failed = failed)
     }
 

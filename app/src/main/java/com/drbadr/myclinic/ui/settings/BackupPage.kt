@@ -33,6 +33,7 @@ import com.drbadr.myclinic.core.BackupFile
 import com.drbadr.myclinic.core.BackupPayload
 import com.drbadr.myclinic.core.BackupRestore
 import com.drbadr.myclinic.core.BackupRun
+import com.drbadr.myclinic.core.BackupSyncState
 import com.drbadr.myclinic.core.BackupVerify
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.DriveBackup
@@ -42,9 +43,12 @@ import com.drbadr.myclinic.core.RestoreMerge
 import com.drbadr.myclinic.core.RestorePlan
 import com.drbadr.myclinic.core.RestoreProgress
 import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.SettingsStore
+import com.drbadr.myclinic.BuildConfig
+import com.drbadr.myclinic.platform.PrefsStore
 import org.json.JSONObject
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.AppState
@@ -161,8 +165,28 @@ fun BackupCard(state: AppState) {
                 // **تجديد قبل الرفع اليدوي كمان.** التوكن بيعيش ساعة، والزرار
                 // ده بيتداس بعد ما التطبيق يفضل مفتوح ساعات.
                 DriveAuth.ensure(ctx)
-                runCatching { BackupRun.once(ctx, DriveAuth(ctx), uid, allowPending) }
-                    .getOrElse { BackupRun.Outcome.Err(it.message ?: "فشل غير متوقع", false) }
+                val store = PrefsStore(ctx, BackupSyncState.PREFS_NAME)
+                val env = BackupRun.Env(
+                    appVersion = BuildConfig.VERSION_NAME,
+                    projectId = BuildConfig.FB_PROJECT_ID,
+                    clinicId = BuildConfig.CLINIC_PATH
+                )
+                val refresher = BackupRun.TokenRefresher {
+                    DriveAuth.invalidate(ctx)
+                    DriveAuth.renew(ctx)
+                }
+                runCatching {
+                    BackupRun.once(
+                        db = Cloud.db(),
+                        store = store,
+                        cacheDir = ctx.cacheDir,
+                        env = env,
+                        tokens = DriveAuth(ctx),
+                        refresher = refresher,
+                        uid = uid,
+                        allowPending = allowPending
+                    )
+                }.getOrElse { BackupRun.Outcome.Err(it.message ?: "فشل غير متوقع", false) }
             }
             busy = false
             note = when (res) {
@@ -489,8 +513,28 @@ fun BackupCard(state: AppState) {
                             BackupRun.Outcome.Err("مفيش حساب مسجّل", false)
                         } else {
                             withContext(Dispatchers.IO) {
-                                runCatching { BackupRun.once(ctx, DriveAuth(ctx), uid) }
-                                    .getOrElse { BackupRun.Outcome.Err(it.message ?: "فشل غير متوقع", false) }
+                                DriveAuth.ensure(ctx)
+                                val store = PrefsStore(ctx, BackupSyncState.PREFS_NAME)
+                                val env = BackupRun.Env(
+                                    appVersion = BuildConfig.VERSION_NAME,
+                                    projectId = BuildConfig.FB_PROJECT_ID,
+                                    clinicId = BuildConfig.CLINIC_PATH
+                                )
+                                val refresher = BackupRun.TokenRefresher {
+                                    DriveAuth.invalidate(ctx)
+                                    DriveAuth.renew(ctx)
+                                }
+                                runCatching {
+                                    BackupRun.once(
+                                        db = Cloud.db(),
+                                        store = store,
+                                        cacheDir = ctx.cacheDir,
+                                        env = env,
+                                        tokens = DriveAuth(ctx),
+                                        refresher = refresher,
+                                        uid = uid
+                                    )
+                                }.getOrElse { BackupRun.Outcome.Err(it.message ?: "فشل غير متوقع", false) }
                             }
                         }
                         busy = false
@@ -504,7 +548,7 @@ fun BackupCard(state: AppState) {
                             state.repo,
                             ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
                         )
-                        val report = BackupRestore.apply(state.repo, json, ctx)
+                        val report = BackupRestore.apply(state.repo, json, PrefsStore(ctx, RestoreProgress.PREFS_NAME))
                         var msg = report.summary()
                         // **«مفيش استرجاع» لازم يبقى معاها النسخة اللي قبلها.**
                         // الملف اللي مش متحقق مابيلمسش حاجة، والدكتور لازم يعرف على
@@ -514,7 +558,7 @@ fun BackupCard(state: AppState) {
                         } else {
                             // التعديل على الموجود: مفيش مسح، ومفيش كتابة فوق أحدث،
                             // والكتابة بشرط الوقت اللي اتقرا من السيرفر.
-                            RestoreMerge.of(state.repo, json, gate.docs, ctx, RestoreProgress.keyOf(json))
+                            RestoreMerge.of(state.repo, json, gate.docs, PrefsStore(ctx, RestoreProgress.PREFS_NAME), RestoreProgress.keyOf(json))
                                 ?.let { msg += "\n" + it.line() }
                             // **المرآة بتتحدّث من السيرفر بعد الاسترجاع.** الكتابة
                             // بتحصل في السحابة، والشاشات بتقرا من المرآة — من غير
@@ -522,7 +566,7 @@ fun BackupCard(state: AppState) {
                             // القديمة ويحسب إن الاسترجاع ماحصلش.
                             (state.repo as? FirestoreRepo)?.loadAll { _, _ -> state.bumpRevision() }
                         }
-                        RestoreProgress.resumeLine(ctx, RestoreProgress.keyOf(json))?.let { msg += "\n" + it }
+                        RestoreProgress.resumeLine(PrefsStore(ctx, RestoreProgress.PREFS_NAME), RestoreProgress.keyOf(json))?.let { msg += "\n" + it }
                         if (!SettingsStore.syncEnabled(ctx, state.session.uid)) {
                             msg += "\nالاسترجاع حصل على الجهاز ده، والمزامنة موقوفة، فالصفحة مش هتشوفه لحد ما تشغّلها"
                         }
@@ -558,7 +602,7 @@ fun BackupCard(state: AppState) {
                         state.repo,
                         ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
                     )
-                    val report = BackupRestore.apply(state.repo, imported, ctx)
+                    val report = BackupRestore.apply(state.repo, imported, PrefsStore(ctx, RestoreProgress.PREFS_NAME))
                     note = report.summary()
                     state.bumpRevision()
                 }) { Text("استرجع") }

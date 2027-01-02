@@ -1,6 +1,5 @@
 package com.drbadr.myclinic.core
 
-import android.content.Context
 import org.json.JSONObject
 import java.time.Instant
 
@@ -71,7 +70,7 @@ object RestoreMerge {
         repo: ClinicRepo,
         raw: String,
         current: Map<String, List<JSONObject>>,
-        ctx: Context?,
+        store: KeyValueStore?,
         progressKey: String
     ): Report? {
         val root = runCatching { JSONObject(BackupEnvelope.unwrap(raw)) }.getOrNull() ?: return null
@@ -82,7 +81,7 @@ object RestoreMerge {
             for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { docs += it }
             backup[name] = docs
         }
-        return apply(repo, plan(backup, current), ctx, progressKey)
+        return apply(repo, plan(backup, current), store, progressKey)
     }
 
     /** قرار لكل سجل موجود في النسخة وفي السحابة — **دالة نقية** عشان تتختبر. */
@@ -123,7 +122,7 @@ object RestoreMerge {
     suspend fun apply(
         repo: ClinicRepo,
         decisions: List<Decision>,
-        ctx: Context?,
+        store: KeyValueStore?,
         progressKey: String
     ): Report {
         val upsert = repo as? RecordUpsert ?: return Report(notSupported = true)
@@ -151,7 +150,7 @@ object RestoreMerge {
                 }
             }
             done++
-            RestoreProgress.tick(ctx, progressKey, done)
+            RestoreProgress.tick(store, progressKey, done)
         }
         return Report(updated, conflicts, skippedNewer, skippedNoTime, failed)
     }

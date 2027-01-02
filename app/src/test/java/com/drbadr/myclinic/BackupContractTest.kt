@@ -1,6 +1,5 @@
 package com.drbadr.myclinic
 
-import android.content.Context
 import com.drbadr.myclinic.core.BackupCanon
 import com.drbadr.myclinic.core.BackupCollectionCount
 import com.drbadr.myclinic.core.BackupHashes
@@ -12,6 +11,7 @@ import com.drbadr.myclinic.core.BackupRun
 import com.drbadr.myclinic.core.BackupSyncState
 import com.drbadr.myclinic.core.BackupTemp
 import com.drbadr.myclinic.core.BackupVerify
+import com.drbadr.myclinic.core.KeyValueStore
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -240,19 +240,30 @@ class BackupContractTest {
         assertNull(BackupTemp.writeAndReopen(dir, "bk2", text.substring(0, text.length / 2)))
     }
 
+    /** تخزين في الذاكرة — العقل في `core` مابيعرفش أندرويد ولا SharedPreferences. */
+    private class MemStore : KeyValueStore {
+        private val map = HashMap<String, Any>()
+        override fun getString(key: String): String? = map[key] as? String
+        override fun putString(key: String, value: String?) { if (value == null) map.remove(key) else map[key] = value }
+        override fun getLong(key: String, fallback: Long): Long = map[key] as? Long ?: fallback
+        override fun putLong(key: String, value: Long) { map[key] = value }
+        override fun remove(key: String) { map.remove(key) }
+        override fun clear() = map.clear()
+    }
+
     @Test
     fun last_sync_is_kept_per_device() {
-        val ctx: Context = RuntimeEnvironment.getApplication()
-        BackupSyncState.clear(ctx)
-        val a = BackupSyncState.deviceId(ctx)
+        val store = MemStore()
+        BackupSyncState.clear(store)
+        val a = BackupSyncState.deviceId(store)
         val m = manifestOf(docsOf())
-        BackupSyncState.markSynced(ctx, a, "bk1", m, 1_700_000_000_000L)
-        assertEquals(1_700_000_000_000L, BackupSyncState.lastSyncAt(ctx, a))
-        assertEquals(0L, BackupSyncState.lastSyncAt(ctx, "جهاز-تاني"))
-        assertEquals(a, BackupSyncState.deviceId(ctx))
-        assertEquals("bk1", BackupSyncState.lastBackupId(ctx))
-        assertNotNull(BackupSyncState.previousManifest(ctx))
-        assertFalse(BackupSyncState.previousManifestBroken(ctx))
+        BackupSyncState.markSynced(store, a, "bk1", m, 1_700_000_000_000L)
+        assertEquals(1_700_000_000_000L, BackupSyncState.lastSyncAt(store, a))
+        assertEquals(0L, BackupSyncState.lastSyncAt(store, "جهاز-تاني"))
+        assertEquals(a, BackupSyncState.deviceId(store))
+        assertEquals("bk1", BackupSyncState.lastBackupId(store))
+        assertNotNull(BackupSyncState.previousManifest(store))
+        assertFalse(BackupSyncState.previousManifestBroken(store))
     }
 
     /**

@@ -1,7 +1,6 @@
 package com.drbadr.myclinic.core
 
-import android.content.Context
-import com.drbadr.myclinic.BuildConfig
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
@@ -10,6 +9,8 @@ import org.json.JSONObject
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.io.File
+import java.time.Instant
 import java.util.Base64
 import java.util.Locale
 
@@ -43,26 +44,37 @@ object BackupRun {
 
     private const val OUTBOX_WAIT_MS = 60_000L
 
+    /**
+     * تجديد توكن درايف — بيدخله اللي برّه `core`.
+     *
+     * `DriveAuth` محتاج `Context` (Keystore وملفات)، فـ`core` مابيشيلهوش: بيوصله
+     * القدرة على التجديد، مش السياق.
+     */
+    fun interface TokenRefresher {
+        suspend fun renew(): Boolean
+    }
+
+    /** معلومات البناء اللي بتتكتب في المانيفست — بيدخلها اللي برّه `core`. */
+    data class Env(val appVersion: String, val projectId: String, val clinicId: String)
+
     suspend fun once(
-        ctx: Context,
+        db: FirebaseFirestore,
+        store: KeyValueStore,
+        cacheDir: File,
+        env: Env,
         tokens: TokenSource,
+        refresher: TokenRefresher,
         uid: String,
         /** الدكتور وافق صريح إن النسخة تتاخد والطابور لسه فيه حاجات. */
         allowPending: Boolean = false
     ): Outcome {
-        // النسخة التجريبية والبناء اللي مافيهوش مفاتيح: مفيش سحابة تتقرا ولا درايف.
-        // من غير الحارس ده `Cloud.db()` بترمي من جوه زرار الشاشة.
-        if (!Cloud.configured || BuildConfig.DEMO_MODE) {
-            return Outcome.Err("السحابة مش متظبطة في النسخة دي — مفيش نسخة احتياطية", retry = false)
-        }
-        val deviceId = BackupSyncState.deviceId(ctx)
-        val db = Cloud.db()
-        val clinic = BuildConfig.CLINIC_PATH
+        val deviceId = BackupSyncState.deviceId(store)
+        val clinic = env.clinicId
 
         // ---------- ١) الطابور ----------
         Outbox.schedule()
-        val deadline = System.currentTimeMillis() + OUTBOX_WAIT_MS
-        while (!allowPending && Outbox.pendingCount(uid) > 0 && System.currentTimeMillis() < deadline) delay(500)
+        val deadline = Instant.now().toEpochMilli() + OUTBOX_WAIT_MS
+        while (!allowPending && Outbox.pendingCount(uid) > 0 && Instant.now().toEpochMilli() < deadline) delay(500)
         val pending = Outbox.pendingCount(uid)
         if (pending > 0 && !allowPending) {
             // **مفيش نسخة والطابور فيه حاجة لسه مطلعتش.** اللي على التليفون ومش على
@@ -100,7 +112,7 @@ object BackupRun {
         }
 
         // ---------- ٤) المانيفست السابق ----------
-        val drive = DriveBackup(tokens, ctx)
+        val drive = DriveBackup(tokens, null)
         // الفولدر لازم يكون **ظاهر للحزمة دي** قبل أي رفع. صلاحية `drive.file`
         // مابتشوفش ملفات حزمة تانية، ولو الفولدر مش مرئي الرفع كله بيروح في فولدر
         // مجهول — الفحص هنا بيقولها بنص واضح بدل 404 مبهم بعد ساعات.
@@ -108,7 +120,7 @@ object BackupRun {
             is DriveBackup.Result.Err -> return Outcome.Err(vis.cause, retry = vis.authFailed)
             is DriveBackup.Result.Ok -> Unit
         }
-        val previous = previousOf(ctx, drive)
+        val previous = previousOf(store, drive)
         if (previous is Previous.Unreadable) {
             return Outcome.Err("المانيفست السابق مش مقروء — النسخة اتأجلت", retry = true)
         }
@@ -127,7 +139,7 @@ object BackupRun {
 
         // ---------- ٥) الملف ----------
         val now = ZonedDateTime.now(ZoneId.of("Africa/Cairo"))
-        val createdAt = System.currentTimeMillis()
+        val createdAt = Instant.now().toEpochMilli()
         val body = JSONObject()
         body.put("version", 2)
         body.put("createdAt", now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
@@ -142,8 +154,8 @@ object BackupRun {
         val money = BackupMoney.piasters(ok.collections)
         val manifest = BackupManifest(
             schemaVersion = BackupRegistry.SCHEMA_VERSION,
-            appVersion = BuildConfig.VERSION_NAME,
-            projectId = BuildConfig.FB_PROJECT_ID,
+            appVersion = env.appVersion,
+            projectId = env.projectId,
             clinicId = clinic,
             deviceId = deviceId,
             backupId = newId("bk"),
@@ -156,14 +168,14 @@ object BackupRun {
             docHashes = docHashes,
             money = money,
             bodySha256 = bodySha,
-            previousBackupId = prev?.backupId ?: BackupSyncState.lastBackupId(ctx),
+            previousBackupId = prev?.backupId ?: BackupSyncState.lastBackupId(store),
             previousCounts = prevCounts
         )
         val fileText = BackupVerify.compose(manifest, body)
         val verified = BackupVerify.verified(fileText)
             ?: return Outcome.Err("الملف اللي اتبنى مش متحقق — مش هيترفع", retry = true)
 
-        val checked = BackupTemp.writeAndReopen(ctx.cacheDir, manifest.backupId, fileText)
+        val checked = BackupTemp.writeAndReopen(cacheDir, manifest.backupId, fileText)
             ?: return Outcome.Err("الملف المؤقت مش مطابق بعد إعادة الفتح — مش هيترفع", retry = true)
         if (checked.sha256 != verified.sha256 || checked.records != total) {
             return Outcome.Err("الملف المؤقت اتغيّر على القرص — مش هيترفع", retry = true)
@@ -175,7 +187,7 @@ object BackupRun {
         while (true) {
             when (val r = drive.uploadVerified(verified, description)) {
                 is DriveBackup.Result.Ok -> {
-                    BackupSyncState.markSynced(ctx, deviceId, manifest.backupId, manifest, System.currentTimeMillis())
+                    BackupSyncState.markSynced(store, deviceId, manifest.backupId, manifest, Instant.now().toEpochMilli())
                     return Outcome.Ok(r.value, manifest, ok.collections)
                 }
                 is DriveBackup.Result.Err -> {
@@ -184,8 +196,7 @@ object BackupRun {
                         return Outcome.Err(r.cause, retry = true)
                     }
                     tries++
-                    DriveAuth.invalidate(ctx)
-                    if (!DriveAuth.renew(ctx)) {
+                    if (!refresher.renew()) {
                         return Outcome.Err("صلاحية درايف انتهت — بتتجدد لما التطبيق يتفتح", retry = false)
                     }
                 }
@@ -244,26 +255,26 @@ object BackupRun {
      * الوصف هو المصدر: بيانات التطبيق ممكن تتمسح أو تتحوّل لجهاز تاني، والنسخة
      * اللي على درايف هي اللي بتفضل. ذاكرة الجهاز احتياطي لما الوصف مايتقريش.
      */
-    private fun previousOf(ctx: Context, drive: DriveBackup): Previous {
+    private fun previousOf(store: KeyValueStore, drive: DriveBackup): Previous {
         val desc = runCatching { drive.newestDescription() }.getOrNull()
         manifestOf(desc)?.let { return Previous.Known(it) }
         val legacy = legacyCounts(desc)
         if (legacy.isNotEmpty()) return Previous.CountsOnly(legacy)
-        if (BackupSyncState.previousManifestBroken(ctx)) return Previous.Unreadable
-        BackupSyncState.previousManifest(ctx)?.let { return Previous.Known(it) }
+        if (BackupSyncState.previousManifestBroken(store)) return Previous.Unreadable
+        BackupSyncState.previousManifest(store)?.let { return Previous.Known(it) }
         // **«مش مقروء» مش معناها «مفيش».** أحدث ملف ممكن يكون نسخة الصفحة (وصف
         // من غير مانيفست ومن غير عدّادات) — دي مفيش أساس نقارن بيه، مش فشل. الفشل
         // الحقيقي هو إن إحنا عارفين إننا عملنا نسخة متحققة قبل كده وأحدث ملف مش منها:
         // ساعتها في ملف على درايف مش زي اللي إحنا فاكرينه، والنسخة بتتأجل لحد ما حد يبص.
-        if (BackupSyncState.lastBackupId(ctx) != null) return Previous.Unreadable
+        if (BackupSyncState.lastBackupId(store) != null) return Previous.Unreadable
         return Previous.CountsOnly(emptyMap())
     }
 
     /** سطر واحد للدكتور: آخر نسخة على الجهاز ده إمتى. */
-    fun lastSyncLine(ctx: Context): String {
-        val at = BackupSyncState.lastSyncAt(ctx, BackupSyncState.deviceId(ctx))
+    fun lastSyncLine(store: KeyValueStore): String {
+        val at = BackupSyncState.lastSyncAt(store, BackupSyncState.deviceId(store))
         if (at <= 0L) return "مفيش نسخة متحققة على الجهاز ده"
-        return "آخر نسخة متحققة: " + Fmt.dateTime(java.time.Instant.ofEpochMilli(at))
+        return "آخر نسخة متحققة: " + Fmt.dateTime(Instant.ofEpochMilli(at))
     }
 
     internal fun sizeLine(bytes: Int): String = String.format(Locale.ROOT, "%d بايت", bytes)

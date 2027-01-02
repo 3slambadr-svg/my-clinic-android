@@ -1,6 +1,5 @@
 package com.drbadr.myclinic.core
 
-import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -404,57 +403,55 @@ object BackupVerify {
  */
 object BackupSyncState {
 
-    private const val PREFS = "backup_contract"
+    /** اسم ملف التفضيلات — التنفيذ الحقيقي برّه `core`. */
+    const val PREFS_NAME = "backup_contract"
     private const val K_DEVICE = "device_id"
     private const val K_SYNC = "last_sync_at"
     private const val K_BACKUP = "last_backup_id"
     private const val K_MANIFEST = "last_manifest"
 
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
     /** معرّف الجهاز: بيتولد مرة واحدة ويفضل. مش معرّف أندرويد العام. */
-    fun deviceId(ctx: Context): String {
-        val p = prefs(ctx)
-        p.getString(K_DEVICE, null)?.takeIf { it.isNotBlank() }?.let { return it }
+    fun deviceId(store: KeyValueStore): String {
+        store.getString(K_DEVICE)?.takeIf { it.isNotBlank() }?.let { return it }
         val id = UUID.randomUUID().toString().replace("-", "").take(16)
-        p.edit().putString(K_DEVICE, id).apply()
+        store.putString(K_DEVICE, id)
         return id
     }
 
-    fun lastSyncAt(ctx: Context, deviceId: String): Long =
-        prefs(ctx).getLong(K_SYNC + "_" + deviceId, 0L)
+    fun lastSyncAt(store: KeyValueStore, deviceId: String): Long =
+        store.getLong(K_SYNC + "_" + deviceId, 0L)
 
-    fun lastBackupId(ctx: Context): String? =
-        prefs(ctx).getString(K_BACKUP, null)?.takeIf { it.isNotBlank() }
+    fun lastBackupId(store: KeyValueStore): String? =
+        store.getString(K_BACKUP)?.takeIf { it.isNotBlank() }
 
-    fun markSynced(ctx: Context, deviceId: String, backupId: String, manifest: BackupManifest, at: Long) {
-        prefs(ctx).edit()
-            .putLong(K_SYNC + "_" + deviceId, at)
-            .putString(K_BACKUP, backupId)
-            .putString(K_MANIFEST, manifest.toJson().toString())
-            .apply()
+    fun markSynced(
+        store: KeyValueStore,
+        deviceId: String,
+        backupId: String,
+        manifest: BackupManifest,
+        atEpochMs: Long
+    ) {
+        store.putLong(K_SYNC + "_" + deviceId, atEpochMs)
+        store.putString(K_BACKUP, backupId)
+        store.putString(K_MANIFEST, manifest.toJson().toString())
     }
 
     /**
      * المانيفست السابق من ذاكرة الجهاز.
      *
      * `null` = مفيش سجل (أول نسخة على الجهاز، أو البيانات اتمسحت) — مش فشل.
-     * الحارس الحقيقي على «العدّاد قلّ» بيفضل شغال من وصف النسخة على درايف، فمسح
-     * بيانات التطبيق مش بيعطّل الحماية.
      */
-    fun previousManifest(ctx: Context): BackupManifest? =
-        runCatching { BackupManifest.fromJson(JSONObject(prefs(ctx).getString(K_MANIFEST, "{}") ?: "{}")) }
+    fun previousManifest(store: KeyValueStore): BackupManifest? =
+        runCatching { BackupManifest.fromJson(JSONObject(store.getString(K_MANIFEST) ?: "{}")) }
             .getOrNull()
 
     /** علامة إن المانيفست اللي على الجهاز بايظ — الفرق بين «مفيش» و«مش مقروء». */
-    fun previousManifestBroken(ctx: Context): Boolean {
-        val raw = prefs(ctx).getString(K_MANIFEST, null) ?: return false
+    fun previousManifestBroken(store: KeyValueStore): Boolean {
+        val raw = store.getString(K_MANIFEST) ?: return false
         return runCatching { BackupManifest.fromJson(JSONObject(raw)) }.getOrNull() == null
     }
 
-    fun clear(ctx: Context) {
-        prefs(ctx).edit().clear().apply()
-    }
+    fun clear(store: KeyValueStore) = store.clear()
 }
 
 /** ملف مؤقت بيتكتب ويتقرا تاني قبل الرفع — عشان مايتقالش «اتكتب» على ملف مش مكتوب. */

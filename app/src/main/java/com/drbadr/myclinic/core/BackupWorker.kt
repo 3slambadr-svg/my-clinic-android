@@ -10,6 +10,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.drbadr.myclinic.BuildConfig
+import com.drbadr.myclinic.platform.PrefsStore
 import com.google.firebase.auth.FirebaseAuth
 import java.util.concurrent.TimeUnit
 
@@ -113,7 +114,32 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             return Result.success()
         }
 
-        return when (val r = BackupRun.once(applicationContext, DriveAuth(applicationContext), uid)) {
+        // كل حاجة أندرويد بتتبني هنا وبتتحقن في `BackupRun`: السياق، التفضيلات،
+        // معلومات البناء. العقل في `core/` مابيشوفش `Context` ولا `BuildConfig`.
+        val store = PrefsStore(applicationContext, BackupSyncState.PREFS_NAME)
+        val env = BackupRun.Env(
+            appVersion = BuildConfig.VERSION_NAME,
+            projectId = BuildConfig.FB_PROJECT_ID,
+            clinicId = BuildConfig.CLINIC_PATH
+        )
+        val refresher = BackupRun.TokenRefresher {
+            DriveAuth.invalidate(applicationContext)
+            DriveAuth.renew(applicationContext)
+        }
+        if (!Cloud.configured) {
+            diag.record("BACKUP", "السحابة مش متظبطة", "مفيش نسخة احتياطية — مفاتيح السحابة مش في البناء")
+            return Result.success()
+        }
+        val run = BackupRun.once(
+            db = Cloud.db(),
+            store = store,
+            cacheDir = applicationContext.cacheDir,
+            env = env,
+            tokens = DriveAuth(applicationContext),
+            refresher = refresher,
+            uid = uid
+        )
+        return when (run) {
             is BackupRun.Outcome.Ok -> {
                 // **ممنوع اسم الملف في السطر ده:** الاسم فيه الساعة 24 واللي بيتعرض
                 // للدكتور لازم يكون بنفس دالة الوقت بتاعة التطبيق.
