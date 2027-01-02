@@ -20,6 +20,9 @@ on:
   push:
     branches:
       - 'lanes/**'
+      # فرع قياس للبوابة نفسها: تعديل في الفحوصات بيتقاس من غير ما يشغّل
+      # `lanes` كمان (الفرعين الاتنين بيشغّلوا رن كامل، وده مكسب مفيش).
+      - 'proofs/**'
   workflow_dispatch:
 
 permissions:
@@ -166,12 +169,46 @@ jobs:
           echo "::error::NOT-MEASURED - the queued-payment lane produced no verdict; this is not a test result and not a pass"
           exit 1
 
+      # **الإثبات بيتكتب بعد الفحص، وفيه sha وrun.** الحكم النهائي (job proofs)
+      # بيقرا الملفات دي ويفشل لو ناقصة — عشان سكربت يتشال من الـmatrix مايبقاش
+      # «أخضر» في السكوت.
+      - name: Receipt · androidtest@${{ matrix.lane.name }}
+        if: always()
+        run: |
+          mkdir -p receipts
+          v=results/layout/verdict.txt
+          rc=$(sed -n 's/.*rc=\([0-9]*\).*/\1/p' "$v" 2>/dev/null | head -n 1)
+          lc=$(sed -n 's/.*layoutcheck_fail=\([0-9]*\).*/\1/p' "$v" 2>/dev/null | head -n 1)
+          at=$(sed -n 's/.*androidtest_failures=\([0-9a-z]*\).*/\1/p' "$v" 2>/dev/null | head -n 1)
+          verdict=fail
+          if [ "${rc:-x}" = "0" ] && [ "${lc:-x}" = "0" ] && [ "${at:-x}" = "0" ]; then verdict=pass; fi
+          detail=$(tr '\n' ' ' < "$v" 2>/dev/null | cut -c1-300)
+          printf '{"id":"androidtest@%s","verdict":"%s","sha":"%s","run":"%s","detail":"%s"}\n' \
+            "${{ matrix.lane.name }}" "$verdict" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$detail" \
+            > "receipts/androidtest@${{ matrix.lane.name }}.json"
+          cat "receipts/androidtest@${{ matrix.lane.name }}.json"
+
+      - name: Receipt · kill@api34-small
+        if: always() && matrix.lane.name == 'api34-small'
+        run: |
+          mkdir -p receipts
+          verdict=fail
+          detail="مفيش results/queued/verdict.txt — الفحص ماتعملش"
+          if [ -s results/queued/verdict.txt ]; then
+            detail=$(grep -m1 'verdict=' results/queued/verdict.txt | cut -c1-300)
+            if grep -q 'verdict=PASS' results/queued/verdict.txt; then verdict=pass; fi
+          fi
+          printf '{"id":"kill@api34-small","verdict":"%s","sha":"%s","run":"%s","detail":"%s"}\n' \
+            "$verdict" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$detail" > "receipts/kill@api34-small.json"
+          cat "receipts/kill@api34-small.json"
+
       - name: Keep the evidence as an artifact
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: layout-${{ matrix.lane.name }}-${{ github.run_id }}
           path: |
+            receipts/
             results/layout/
             results/probe/
             results/queued/
@@ -285,3 +322,37 @@ jobs:
             done
             if [ "$pushed" -ne 1 ]; then echo "Evidence push failed after retries; artifacts remain available" >&2; exit 1; fi
           fi
+
+  # **البوابة الأخيرة: مفيش إثبات = أحمر.** مابتشوفش «الفحص عدّى ولا لأ» — بتشوف
+  # الإثباتات نفسها. الفحص اللي اتشال أو اتخطّى ما بيسيبش إثبات، فالرن بيفشل.
+  proofs:
+    name: every required proof exists
+    needs: [device]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Download every artifact in this run
+        uses: actions/download-artifact@v4
+        with:
+          path: all-artifacts
+          merge-multiple: true
+
+      - name: No job in this run was skipped
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion=="skipped") | .name' > skipped.txt || true
+          if [ -s skipped.txt ]; then
+            echo "::error::وظايف اتخطّت في الرن ده — الفحص مش متقاس:"
+            cat skipped.txt
+            exit 1
+          fi
+          echo "مفيش وظيفة اتخطّت."
+
+      - name: Every required proof exists and is green
+        run: python3 gate/proofs_check.py --dir all-artifacts --required gate/required.json --sha "$GITHUB_SHA"
