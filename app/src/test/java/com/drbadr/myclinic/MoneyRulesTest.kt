@@ -492,4 +492,32 @@ class MoneyRulesTest {
                 m.discountTotal("p1") - m.visitCredit("p1")
         )
     }
+
+    // ------------------------------------------------------------------ كارت الفواتير
+
+    /**
+     * الشاشة اللي الدكتور بعتها (٢/١): صف لسه عليه ٩٠٠ وزرّاره «تسجيل دفع»، وفوقه
+     * «فاتورة واحدة مستحقة» و«مستحق ٠» — الرقمين بيتناقضوا. السبب إن «مستحق» كان
+     * `charged − collected`، و«محمّل» زيارات اليوم و«محصّل» **كل** فلوس اليوم: دفعة على
+     * الحساب (من غير `visitId`، زي `anAccountPaymentSettlesTheAccountAndNotAVisit`)
+     * بتخلي الفرق صفر والزيارة لسه عليها. الأرقام دلوقتي من الصفوف نفسها.
+     */
+    @Test
+    fun theInvoicesCardReadsTheRowsNotTheCashCollectedToday() {
+        val r = repo("p1")
+            .visit("v1", "p1", 23, 900.0)
+            .visit("v0", "p1", 23, 0.0, override = 0.0)
+            .pay("pay1", "p1", 900.0, 23)
+        val m = Money(r)
+        assertEquals("المحصّل النهاردة ٩٠٠", 90000L, m.periodTotals(today, today).collected)
+        val card = m.invoiceDayTotals(r.visitsOf("p1"))
+        assertEquals("إجمالي فواتير اليوم = ٩٠٠ (والزيارة الصفر مابتزيدش)", 90000L, card.total)
+        assertEquals("والباقي عليها ٩٠٠ — مش صفر", 90000L, card.due)
+
+        // ولما الدفعة تتربط بالزيارة نفسها، الصف بيسدد والكارت بيقول صفر.
+        val t = repo("p2").visit("v2", "p2", 23, 900.0).pay("pay2", "p2", 900.0, 23, visitId = "v2")
+        val card2 = Money(t).invoiceDayTotals(t.visitsOf("p2"))
+        assertEquals(90000L, card2.total)
+        assertEquals(0L, card2.due)
+    }
 }
