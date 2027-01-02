@@ -1,14 +1,14 @@
-# gate — 0e5476494e0205debedb72ff1fae48b3fd180363
+# gate — cb6db2d189cf74c6437f499325b55ef4e5ac924f
 
-RUN 53228586862  commit 0e5476494e02  written 2027-01-02T01:30:22Z
+RUN 53228877668  commit cb6db2d189cf  written 2027-01-02T01:30:46Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 882 tests, 1 failed, 0 skipped, 145 result files
+- unit tests: 873 tests, 0 failed, 0 skipped, 143 result files
 - device tests: not measured — no device lane ran in this run
-- static gates: 33 PASS, 0 FAIL, 2 not applicable
+- static gates: 35 PASS, 0 FAIL, 0 not applicable
 
 ## red
 
-- unit com.drbadr.myclinic.BackupEmptyGuardTest.a_real_snapshot_counts_its_records
+- none
