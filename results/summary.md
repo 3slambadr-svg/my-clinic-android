@@ -1,22 +1,14 @@
-# gate — 147603cfbc271832c3294f84092e8c93f88148ee
+# gate — 079ce169c2afd0206988f2430f7b94fb25557b90
 
-RUN 53310289913  commit 147603cfbc27  written 2027-01-02T14:35:27Z
+RUN 53311649940  commit 079ce169c2af  written 2027-01-02T14:43:52Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 875 tests, 7 failed, 0 skipped, 145 result files
+- unit tests: not measured — no result file in this run
 - device tests: not measured — no device lane ran in this run
-- static gates: 32 PASS, 2 FAIL, 2 not applicable
+- static gates: 37 PASS, 0 FAIL, 2 not applicable
 
 ## red
 
-- S17 assistant_reach_is_gated — SettingsPage.kt:197 MedicinesCard is composed for every account
-- S35 cross_file_visibility_is_sound — 1 an internal declaration exposing a private type
-- unit com.drbadr.myclinic.MembershipSnapshotTest.a_perm_turned_on_in_the_snapshot_unlocks_the_screen_now
-- unit com.drbadr.myclinic.MoreScreenPermissionTest.onlyNotificationsIsOpenToEveryone
-- unit com.drbadr.myclinic.MoreScreenPermissionTest.anAccountWithNoKeysStillSeesNotifications
-- unit com.drbadr.myclinic.MoreScreenPermissionTest.assistantKeepsTheOpenScreens
-- unit com.drbadr.myclinic.MoreScreenPermissionTest.assistantSeesOnlyWhatHeCanOpen
-- unit com.drbadr.myclinic.PermForRouteTest.everyScreenThatNeedsAPermissionNamesIt
-- unit com.drbadr.myclinic.QrDrawerPermTest.an_assistant_with_qr_and_no_settings_reaches_the_qr_screen
+- none
