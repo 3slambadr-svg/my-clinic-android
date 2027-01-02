@@ -239,6 +239,7 @@ class QueuedPaymentRestartTest {
     @Test
     fun a_seedPhasePutsAPaymentInTheQueue() {
         assumeTrue("مش مرحلة seed — اللانة لازم تشغّلها بـ -e phase seed", phase() == "seed")
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         queueAPaymentThroughTheRealPath()
         // **دي الجملة اللي بتفضح العيب القديم.** على الكود اللي كان فيه
         // `enqueue` في `addOnFailureListener` بس، الجملتين دول كانوا بيفشلوا:
