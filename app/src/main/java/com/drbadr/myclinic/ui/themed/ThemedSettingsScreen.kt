@@ -65,6 +65,7 @@ import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.SettingsStore
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.FirstRunCard
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.LocalMotionOn
 import com.drbadr.myclinic.ui.LocalPalette
@@ -262,6 +263,11 @@ fun ThemedSettingsScreen(
             // ---------- ٢) الثيم ----------
             // نفس الكارت القديم (المنتقي) — الشكل جواه بيتظبط من `SettingsCard`.
             ThemeCard(state)
+
+            // ---------- ٢ب) الإعداد الأولي ----------
+            // نفس الصف بتاع الشاشة الافتراضية (`ui/FirstRunScreen.kt`) — دالة واحدة
+            // للاتنين، فالشكلين مايختلفوش في المحتوى.
+            FirstRunCard(state)
 
             // ---------- ٣) حسابي ----------
             AccountCard(state, skin, radii)

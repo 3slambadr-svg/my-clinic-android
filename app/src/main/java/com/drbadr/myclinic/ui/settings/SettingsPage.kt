@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import com.drbadr.myclinic.ui.FirstRunCard
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
@@ -176,6 +177,11 @@ fun SettingsPage(state: AppState) {
         // الدكتور ١/١: «يعرف الإشعارات شغالة إزاي؟» — الحالة من النظام نفسه، والمدخل
         // لشاشة الإشعارات اللي فيها زرار السماح. متاح لكل حساب.
         NotificationsCard(state)
+
+        // ---------- 6ج) الإعداد الأولي (٢ يناير ٢٠٢٧) ----------
+        // الشاشة بتظهر مرة واحدة أول فتح، وبعدها المدخل بيبقى الصف ده. الحالة بتتقري
+        // من النظام كل مرة، فلو صلاحية اتقفلت من إعدادات الموبايل الصف بيقول «ناقص».
+        FirstRunCard(state)
 
         // ---------- 7) المستخدمين والصلاحيات (مدير) ----------
         // **مخفية عن المساعد بالكامل** (الدكتور ١/١): «المفروض تكون صفحة الإعدادات
