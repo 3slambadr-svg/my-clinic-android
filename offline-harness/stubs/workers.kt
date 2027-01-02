@@ -81,10 +81,29 @@ class DriveBackup(private val auth: DriveAuth, private val ctx: Context? = null)
         // محاولة واحدة بتوكن جديد في الباكب.
         data class Err(val cause: String, val authFailed: Boolean = false) : Result<Nothing>
     }
-    fun backupNow(json: String, name: String): Result<BackupFile> {
+    /**
+     * نفس توقيع `Drive.kt` بعد «النسخة الآمنة»: عدّاد لكل مجموعة وعدّاد السيرفر
+     * (`serverCounts`) بيدخلوا في قرار «النسخة ناقصة؟». الستب بيرجّع Ok دايمًا، والفحص
+     * بيقيس الحارس اللي في `BackupWorker` نفسه مش الرفع.
+     */
+    fun backupNow(
+        json: String,
+        name: String,
+        perCollection: Map<String, Int> = emptyMap(),
+        serverCounts: Map<String, Int> = emptyMap()
+    ): Result<BackupFile> {
         Probe.uploads++
+        lastPerCollection = perCollection
+        lastServerCounts = serverCounts
         return Result.Ok(BackupFile("file-" + name, name, "", json.length.toLong()))
     }
+
+    /** آخر نسخة موجودة على الدرايف — `BackupWorker` بيقارن عدّاداتها قبل ما يرفع. */
+    fun newestDescription(): String? = newest
+
+    var newest: String? = null
+    var lastPerCollection: Map<String, Int> = emptyMap()
+    var lastServerCounts: Map<String, Int> = emptyMap()
 }
 
 /**

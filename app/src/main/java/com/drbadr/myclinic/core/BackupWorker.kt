@@ -25,6 +25,16 @@ import kotlin.coroutines.resume
  * القاعدة: مفيش توكن يعني مفيش رفع. الباكب مابيدّعيش إنه اشتغل —
  * بيسجّل السبب ويرجع retry، وWorkManager بيحاول تاني بفاصل متزايد.
  */
+/** `srv=bookings:92,payments:121` من وصف النسخة السابقة. */
+internal fun parseSrvCounts(description: String?): Map<String, Int> {
+    if (description.isNullOrBlank()) return emptyMap()
+    val part = description.split("·").map { it.trim() }.firstOrNull { it.startsWith("srv=") } ?: return emptyMap()
+    return part.removePrefix("srv=").split(",").mapNotNull { kv ->
+        val i = kv.lastIndexOf(':')
+        if (i <= 0) null else kv.substring(0, i) to (kv.substring(i + 1).toIntOrNull() ?: return@mapNotNull null)
+    }.toMap()
+}
+
 class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {
@@ -111,7 +121,53 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val now = ZonedDateTime.now(ZoneId.of("Africa/Cairo"))
         val stamp = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm"))
         val json = BackupPayload.build(repo, now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
-        return when (val r = upload(tokens, json, "clinic-backup-$stamp.json")) {
+
+        val drive = DriveBackup(tokens, applicationContext)
+
+        // ---------- حارس «عدد المستندات مايقلّش» (قرار الدكتور ١/١) ----------
+        //
+        // **للمجموعات الخمسة اللي الحذف الناعم شغال عليها بس.** الباقي لسه بيتحذف
+        // نهائي، فعدده بيقل بشكل مشروع والحارس عليهم كان هيوقف النسخ.
+        //
+        // المقارنة **بعدد السيرفر** (تجميع رخيص) مش بعدد المرآة: الحذف الناعم
+        // بيسيب المستند موجود، فعدد السيرفر مايقلّش أبدًا — أي نقص معناه مستند
+        // ضاع فعلًا، والنسخة دي مش أساس يتسترجع منه.
+        val softColls = listOf("bookings", "payments", "patients", "discounts", "followups")
+        val srvCounts = linkedMapOf<String, Int>()
+        val fsRepo = repo as? FirestoreRepo
+        softColls.forEach { c -> fsRepo?.serverCount(c)?.let { srvCounts[c] = it } }
+        val previous = runCatching { drive.newestDescription() }.getOrNull()
+        val prevSrv = parseSrvCounts(previous)
+        val dropped = srvCounts.filter { (c, n) -> prevSrv[c]?.let { n < it } == true }
+        if (dropped.isNotEmpty()) {
+            // مفيش نسخة، والسبب بيتسجل — نسخة ناقصة بتمسح تاريخ عند الاسترجاع.
+            diag.record(
+                "BACKUP",
+                "العدد قلّ: " + dropped.entries.joinToString(",") { "${it.key} ${it.value}<${prevSrv[it.key]}" },
+                "النسخة الاحتياطية اتأجلت — عدد المستندات قلّ عن النسخة السابقة"
+            )
+            NotifyGate.once(
+                applicationContext, DriveAuth.KEY_DRIVE, DriveAuth.DRIVE_GAP_MS,
+                "النسخة الاحتياطية اتأجلت",
+                "عدد المستندات قلّ عن النسخة السابقة — مش هنسخ نسخة ناقصة",
+                "settings"
+            )
+            return Result.retry()
+        }
+
+        val perColl = runCatching {
+            mapOf(
+                "patients" to repo.patients().size,
+                "bookings" to repo.bookings().size,
+                "payments" to repo.payments().size,
+                "visits" to repo.visits().size,
+                "followups" to repo.followUps().size,
+                "discounts" to repo.discounts().size
+            )
+        }.getOrDefault(emptyMap())
+
+        return when (val r = upload(tokens, json, "clinic-backup-$stamp.json", perColl, srvCounts)) {
+
             is DriveBackup.Result.Ok<BackupFile> -> {
                 // **ممنوع اسم الملف في السطر ده.** الاسم فيه الساعة 24
                 // («clinic-backup-2026-12-29-1842.json») وده سطر بيتعرض للدكتور في
@@ -153,11 +209,13 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     private suspend fun upload(
         tokens: DriveAuth,
         json: String,
-        name: String
+        name: String,
+        perCollection: Map<String, Int> = emptyMap(),
+        serverCounts: Map<String, Int> = emptyMap()
     ): DriveBackup.Result<BackupFile> {
         var tries = 0
         while (true) {
-            val r = DriveBackup(tokens, applicationContext).backupNow(json, name)
+            val r = DriveBackup(tokens, applicationContext).backupNow(json, name, perCollection, serverCounts)
             if (r !is DriveBackup.Result.Err || !DriveTokenLife.retryAfterAuthFailure(r.authFailed, tries)) {
                 return r
             }

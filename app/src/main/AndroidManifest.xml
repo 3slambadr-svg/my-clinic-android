@@ -59,6 +59,11 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- ضغطة الإشعار المدفوع (FCM) بتفتح التطبيق من هنا. -->
+            <intent-filter>
+                <action android:name="com.drbadr.myclinic.PUSH_OPEN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
         <receiver

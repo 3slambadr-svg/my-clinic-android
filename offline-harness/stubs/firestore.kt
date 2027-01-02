@@ -41,6 +41,9 @@ object FakeServer {
     // `restart_after_failed_load` (صف من سيناريو سابق بان «مؤكد» وهو مش موجود أصلاً).
     fun reset() { docs.clear(); cache.clear(); log.clear(); listeners.clear(); pendingDocs.clear(); mode = Mode.ONLINE }
 
+    /** عدد المستندات تحت مسار مجموعة — اللي `AggregateQuery` بيرجّعه. */
+    fun count(prefix: String): Long = docs.keys.count { it.startsWith("$prefix/") }.toLong()
+
     /** بينده مستمع بالحالة الحالية — الـ SDK بيعمل ده لوحده، والفيك محتاج حد يقول له. */
     fun fire(reg: ListenerRegistration) {
         reg.docCb?.let { cb ->
@@ -302,7 +305,7 @@ class DocumentReference(val path: String) {
     val reference: DocumentReference get() = this
     fun collection(name: String): CollectionReference = CollectionReference("$path/$name")
     fun set(fields: Map<String, Any?>, options: SetOptions): Task<Void?> = FakeServer.set(path, fields)
-    fun update(fields: Map<String, Any>): Task<Void?> = FakeServer.update(path, fields)
+    fun update(fields: Map<String, Any?>): Task<Void?> = FakeServer.update(path, fields)
     /**
      * المجموعة اللي فيها المستند — بيتحسب من المسار نفسه (`a/b/c/d` → `a/b/c`).
      * محتاجة في كتابة التعارض: مستند جنب الدفعة على نفس المسار.
@@ -340,6 +343,33 @@ class CollectionReference(val path: String) {
      * (`ensurePatientHistory`): لو الفلتر مش شغال، ملف مريض بياخد سجلات مرضى تانيين.
      */
     fun whereEqualTo(field: String, value: Any?): Query = Query(path, eqField = field, eqValue = value)
+
+    /**
+     * `count()` — الاستعلام التجميعي اللي `FirestoreRepo.serverCount` بيستخدمه لحارس
+     * «عدد المستندات مايقلّش» في النسخة الاحتياطية. من غير الستب ده الهارنس ما بيكومبايلش
+     * (٤ يناير: `unresolved reference 'count'` في `real/FirestoreRepo.kt`).
+     */
+    fun count(): AggregateQuery = AggregateQuery(path)
+}
+
+/** نتيجة `count()` — التطبيق بيقرا `.count` منها بعد `.await()`. */
+class AggregateQuerySnapshot(val count: Long)
+
+/** نفس `AggregateSource` في الـSDK: التطبيق بيطلب SERVER عشان العدد يبقى من السحابة. */
+enum class AggregateSource { DEFAULT, SERVER, CACHE }
+
+class AggregateQuery(private val path: String) {
+    /**
+     * العدد = عدد المستندات اللي تحت المسار في الفيك. مفيش فلتر هنا لأن النداء الوحيد
+     * في التطبيق بيعدّ مجموعة كاملة.
+     */
+    fun get(source: AggregateSource = AggregateSource.DEFAULT): Task<AggregateQuerySnapshot> {
+        val t = Task<AggregateQuerySnapshot>()
+        if (source == AggregateSource.CACHE) FakeServer.log.add("CACHE-COUNT $path")
+        else FakeServer.log.add("COUNT $path")
+        t.succeed(AggregateQuerySnapshot(FakeServer.count(path)))
+        return t
+    }
 }
 
 class Query(

@@ -34,7 +34,12 @@ class DriveBackup(
 
     companion object {
         const val FOLDER_NAME = "Clinic App Backups"
+        /** أرضية الحفظ: أقل من كده مفيش تنضيف خالص. */
         const val KEEP = 15
+        const val DAILY = 14
+        const val WEEKLY = 8
+        const val MONTHLY = 12
+        const val MAX_LIST = 200
         const val SHOW_ON_RESTORE = 3
         private const val PREFS = "drive_backup"
         private const val K_FOLDER = "folder_id"
@@ -161,13 +166,19 @@ class DriveBackup(
     }
 
     /** يرفع نسخة واحدة، وبعدين يشيل الأقدم فوق الـ15. */
-    fun backupNow(json: String, name: String): Result<BackupFile> {
+    fun backupNow(
+        json: String,
+        name: String,
+        perCollection: Map<String, Int> = emptyMap(),
+        serverCounts: Map<String, Int> = emptyMap()
+    ): Result<BackupFile> {
         // **نسخة صفر سجلات مابترفعش.** الصفحة بترفضها (`backup.js`: `if (!total) skipped`)،
         // والتطبيق كان بيرفعها وبعدين [prune] بيقفل أقدم نسخة سليمة عشانها — يعني
         // ١٥ نسخة فاضية (قراية فشلت في صمت، عيادة اتقرت وهي فاضية) بتمسح تاريخ النسخ كله.
         // والفحص قبل أي طلب: مفيش فولدر بيتحل، ومفيش ملف بيتكتب، ومفيش حد بيتقفل.
-        val records = BackupPayload.recordsOf(json)
-        if (records <= 0) return Result.Err("النسخة فاضية (٠ سجل) — مش بنرفع نسخة فاضية على درايف")
+        if (BackupPayload.recordsOf(json) <= 0) {
+            return Result.Err("النسخة فاضية (٠ سجل) — مش بنرفع نسخة فاضية على درايف")
+        }
         val folder = when (val f = folderId()) {
             is Result.Ok -> f.value
             is Result.Err -> return f
@@ -178,11 +189,32 @@ class DriveBackup(
         // بتعدّ النسخة «صالحة» بالعدد اللي في الوصف. نسخة التطبيق كانت بتترفع بلا
         // وصف، فالصفحة كانت بترفضها كمرجع وبتعمل نسخة زيادة كل ١٢ ساعة، ولما
         // تيجي تسترجعها كانت بتخمّن الترميز بدل ما تقراه.
+        val records = runCatching { BackupPayload.inspect(json).values.sum() }.getOrDefault(0)
+        // **بصمة النسخة** (قرار الدكتور ١/١): عدد سجلات لوحده مابيقولش إن الملف سليم.
+        // البصمة في الوصف، فأي حد يقدر يتأكد إن النسخة اللي بيسترجعها هي اللي اتكتبت.
+        val digest = runCatching {
+            java.security.MessageDigest.getInstance("SHA-256")
+                .digest(json.toByteArray())
+                .joinToString("") { "%02x".format(it) }
+                .take(16)
+        }.getOrDefault("")
         val meta = JSONObject()
             .put("name", name)
             .put("parents", JSONArray().put(folder))
             .put("mimeType", "application/json")
-            .put("description", "نسخة احتياطية من التطبيق — $records سجل · enc=json")
+            .put(
+                "description",
+                "نسخة احتياطية من التطبيق — $records سجل · enc=json" +
+                    (if (digest.isNotEmpty()) " · sha256=$digest" else "") +
+                    // عدد كل مجموعة من المرآة، وعددها على السيرفر (تجميع). الاتنين
+                    // بيخلّوا النسخة قابلة للتحقق، والثاني هو أساس حارس «مايقلّش».
+                    (if (perCollection.isNotEmpty())
+                        " · per=" + perCollection.entries.joinToString(",") { "${it.key}:${it.value}" }
+                    else "") +
+                    (if (serverCounts.isNotEmpty())
+                        " · srv=" + serverCounts.entries.joinToString(",") { "${it.key}:${it.value}" }
+                    else "")
+            )
             .toString()
         val c = conn("$UPLOAD/files?uploadType=multipart&fields=id,name,modifiedTime,size", "POST")
         c.doOutput = true
@@ -267,11 +299,70 @@ class DriveBackup(
         }
     }
 
+    /**
+     * **ممنوع «آخر ١٥ نسخة» كسياسة وحيدة** (قرار الدكتور ١/١).
+     *
+     * سلسلة نسخ غلط (كلها فاضية أو كلها من نفس اللحظة الغلط) كانت بتقفل مكان كل
+     * نسخة سليمة. القواعد:
+     *  - الأحدث `KEEP` بيتحفظوا.
+     *  - أي نسخة اسمها فيه `-keep` **مابتتمسحش أبدًا** — دي النسخة المعروفة السليمة.
+     *  - **أقدم نسخة عندنا كمان مابتتمسحش**: خط أساس بيرجع له لو الجديدة كلها باظت.
+     */
+    /**
+     * **سياسة متدرّجة، مش «آخر ١٥»** (قرار الدكتور ١/١):
+     * ١٤ يومي (أحدث نسخة في كل يوم) + ٨ أسبوعي + ١٢ شهري، وبعدهم **أقدم نسخة**
+     * (خط أساس) وأي نسخة اسمها فيه `-keep` — دول مابيتحذفوش أبدًا.
+     *
+     * ليه: سلسلة نسخ غلط (كلها فاضية أو كلها من نفس اللحظة الغلط) كانت بتقفل مكان
+     * كل نسخة سليمة. التدرّج بيسيب نسخة من كل أسبوع وشهر، فالفقد الأقصى يوم مش شهر.
+     */
     private fun prune() {
-        val all = (list(KEEP + 20) as? Result.Ok)?.value ?: return
-        all.drop(KEEP).forEach { old ->
+        val all = (list(MAX_LIST) as? Result.Ok)?.value ?: return
+        if (all.size <= KEEP) return
+        val sorted = all.sortedByDescending { it.modifiedTime }
+        val keep = linkedSetOf<String>()
+
+        fun byTier(key: (BackupFile) -> String, tier: Int) {
+            val keys = sorted.map(key).distinct()
+            if (keys.isEmpty()) return
+            val allowed = keys.take(tier).toSet()
+            sorted.forEach { if (key(it) in allowed) keep.add(it.id) }
+        }
+        byTier({ it.modifiedTime.take(10) }, DAILY)
+        byTier({ isoWeekOf(it.modifiedTime) }, WEEKLY)
+        byTier({ it.modifiedTime.take(7) }, MONTHLY)
+
+        sorted.lastOrNull()?.let { keep.add(it.id) }                    // خط الأساس
+        sorted.filter { it.name.contains("-keep") }.forEach { keep.add(it.id) }
+
+        sorted.filter { it.id !in keep }.forEach { old ->
             val c = conn("$API/files/${old.id}", "DELETE")
             runCatching { c.responseCode }.also { c.disconnect() }
+        }
+    }
+
+    /** أسبوع ISO كسلسلة (`2027-W01`) — مفتاح التجميع الأسبوعي. */
+    private fun isoWeekOf(modifiedTime: String): String = runCatching {
+        val d = java.time.LocalDate.parse(modifiedTime.take(10))
+        val w = d.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear())
+        val y = d.get(java.time.temporal.WeekFields.ISO.weekBasedYear())
+        "%04d-W%02d".format(y, w)
+    }.getOrDefault(modifiedTime.take(7))
+
+    /**
+     * وصف أحدث نسخة — الحارس بيقارن عدد السيرفر الجديد بالعدد المسجّل فيها.
+     * `null` = مفيش نسخة سابقة أو الوصف مش مقروء، فالحارس بيتخطى (مش يفشل).
+     */
+    fun newestDescription(): String? {
+        val newest = (list(1) as? Result.Ok)?.value?.firstOrNull() ?: return null
+        val c = conn("$API/files/${newest.id}?fields=description", "GET")
+        return try {
+            val body = c.inputStream.bufferedReader().use { it.readText() }
+            JSONObject(body).optString("description", "").ifBlank { null }
+        } catch (e: Exception) {
+            null
+        } finally {
+            c.disconnect()
         }
     }
 }
