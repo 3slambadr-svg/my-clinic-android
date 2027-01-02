@@ -115,6 +115,26 @@ object MigrateExport {
             b.appendLine("التاني: " + money(c.amountB) + " · " + c.byB + " · " + at(c.atB))
         }
         b.appendLine()
+
+        // التحقق الكامل: الفروق **بأسمائها**. ده أهم قسم في النص — اللي هياخده
+        // محتاج يعرف بالظبط أنهي مستند مش مطابق، مش إن «فيه فروق».
+        val verify = MigrateGate.lastVerify
+        b.appendLine("== التحقق الكامل ==")
+        if (verify == null) {
+            b.appendLine("(مالوش نتيجة — الفحص ماخلصش)")
+        } else {
+            b.appendLine(
+                "مستندات التليفون: " + verify.localDocs + " · السيرفر: " + verify.serverDocs +
+                    " · صفحات: " + verify.pages + " · مجموعات: " + verify.collections
+            )
+            b.appendLine(
+                "الفلوس: التليفون " + money(verify.localMoney) + " · السيرفر " + money(verify.serverMoney) +
+                    if (verify.localMoney == verify.serverMoney) " (زي بعض)" else " (مختلفة)"
+            )
+            if (verify.diffs.isEmpty()) b.appendLine("(مفيش فروق)")
+            verify.diffs.forEach { b.appendLine("- " + it) }
+        }
+        b.appendLine()
         b.appendLine("ده نص بس — مفيش حاجة اتمسحت ولا اتبعتت.")
         return b.toString()
     }

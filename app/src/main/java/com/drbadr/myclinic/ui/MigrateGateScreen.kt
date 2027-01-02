@@ -72,13 +72,16 @@ fun MigrateGateScreen(state: AppState) {
     var running by remember { mutableStateOf(true) }
     var attempt by remember { mutableStateOf(0) }
     var note by remember { mutableStateOf<String?>(null) }
+    // التحقق الكامل بيقرا العيادة كلها — بنقول هو واقف على أنهي مجموعة.
+    var progress by remember { mutableStateOf<String?>(null) }
 
     // الفحص بيبدأ لوحده عند الفتح، وبيعيد من الأول مع كل «جرّب تاني».
     LaunchedEffect(attempt, uid) {
         running = true
         note = null
+        progress = null
         report = MigrateGate.run(
-            probes = CloudMigrateProbes(ctx, uid),
+            probes = CloudMigrateProbes(ctx, uid, onProgress = { progress = it }),
             onStep = { report = it }
         )
         running = false
@@ -117,7 +120,7 @@ fun MigrateGateScreen(state: AppState) {
                 Spacer(Modifier.height(14.dp))
 
                 report.rows.forEach { row ->
-                    GateRow(row)
+                    GateRow(row, progress)
                     Spacer(Modifier.height(9.dp))
                 }
 
@@ -158,7 +161,7 @@ fun MigrateGateScreen(state: AppState) {
 
 /** صف فحص واحد: علامة الحالة + اسمه + سبب النتيجة. */
 @Composable
-private fun GateRow(row: MigrateRow) {
+private fun GateRow(row: MigrateRow, progress: String? = null) {
     val p = LocalPalette.current
     val color: Color = when (row.status) {
         MigrateStatus.GREEN -> p.ok
@@ -187,9 +190,11 @@ private fun GateRow(row: MigrateRow) {
                 row.check.title,
                 style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.SemiBold, color = p.text)
             )
-            if (row.detail.isNotBlank()) {
+            // الصف الشغال بيقول هو واقف على إيه (القراية الكاملة بتاخد وقت).
+            val line = if (row.status == MigrateStatus.RUNNING && progress != null) progress else row.detail
+            if (line.isNotBlank()) {
                 Spacer(Modifier.height(2.dp))
-                Text(row.detail, style = TextStyle(fontSize = TS.meta, color = p.muted))
+                Text(line, style = TextStyle(fontSize = TS.meta, color = p.muted))
             }
         }
     }

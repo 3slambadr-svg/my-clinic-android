@@ -38,7 +38,14 @@ enum class MigrateCheck(val title: String) {
     QUEUE_EMPTY("الطابور فاضي"),
 
     /** ٦) مفيش دفعة متعارضة، ومفيش سجل السحابة رفضته ولسه على الجهاز. */
-    PAYMENTS("الدفعات")
+    PAYMENTS("الدفعات"),
+
+    /**
+     * ٧) **التحقق الكامل**: كل مستند على التليفون موجود على السيرفر بنفس البصمة،
+     * ومفيش مسار ناقص ولا زايد، والفلوس متساوية بالقرش، وكل معرّف كان في الطابور
+     * على السيرفر بقيمه. العدّ والمجاميع ملخصات — الإثبات هو البصمة.
+     */
+    VERIFY("السيرفر فيه نفس اللي على التليفون")
 }
 
 enum class MigrateStatus { WAITING, RUNNING, GREEN, RED, SKIPPED }
@@ -81,6 +88,12 @@ interface MigrateProbes {
     fun queueReadable(): MigrateProbe
     fun queueEmpty(): MigrateProbe
     fun payments(): MigrateProbe
+
+    /** بصمة الطابور **قبل** ما يفضى: معرّفاته وقيمه اللي هتتقارن بالسيرفر بعدين. */
+    fun queueSnapshot(): List<QueuedDoc>
+
+    /** التحقق الكامل: قراية كل صفحة من السيرفر + بصمة لكل مستند + المجاميع. */
+    suspend fun verify(queued: List<QueuedDoc>): MigrateProbe
 }
 
 object MigrateGate {
@@ -101,6 +114,24 @@ object MigrateGate {
     /** نص الصفوف اللي ماتفحصتش لأن اللي قبلها طلع أحمر. */
     const val SKIPPED_TEXT = "متوقف — اللي فوق أحمر"
 
+    /**
+     * مهلة التحقق الكامل، من أول ما الفحص يبدأ.
+     *
+     * **ليه مش ٦٠ ثانية زي الباقي:** ده الفحص الوحيد اللي بيقرا العيادة كلها من
+     * السيرفر (كل مجموعة، كل صفحة) وبيقارنها باللي على التليفون. ~١٥٠٠ مستند على
+     * نت موبايل بيعدّي الستين. والمهلة هنا **أحمر** برضه: مفيش «خلاص كفاية».
+     */
+    const val VERIFY_TIMEOUT_MS = 180_000L
+
+    const val VERIFY_TIMEOUT_TEXT = "التحقق الكامل عدّى ٣ دقايق — جرّب تاني على نت أحسن"
+
+    /**
+     * آخر تحقق كامل — عشان التصدير يطلّع الفروق **بأسمائها** مش «فيه فروق».
+     * بيتكتب من [CloudMigrateProbes.verify] ويتقرا في `MigrateExport`.
+     */
+    @Volatile
+    var lastVerify: VerifyReport? = null
+
     fun rows(): List<MigrateRow> = MigrateCheck.values().map { MigrateRow(it, MigrateStatus.WAITING) }
 
     /**
@@ -120,6 +151,9 @@ object MigrateGate {
         onStep: (MigrateReport) -> Unit = {}
     ): MigrateReport {
         val rows = rows().toMutableList()
+        // بصمة الطابور بتتاخد **قبل** أي فحص: بعد ما يفضى مفيش حاجة نقارنها.
+        val queued = runCatching { probes.queueSnapshot() }.getOrDefault(emptyList())
+        lastVerify = null
         var serverReadAt = 0L
         var timedOut = false
         var stopped = false
@@ -138,6 +172,7 @@ object MigrateGate {
             val got: MigrateProbe? = when (check) {
                 MigrateCheck.ACCOUNT -> probes.account()
                 MigrateCheck.SERVER -> probes.server().also { if (it.ok) serverReadAt = clock() }
+                MigrateCheck.VERIFY -> withTimeoutOrNull(VERIFY_TIMEOUT_MS) { probes.verify(queued) }
                 else -> {
                     val left = remainingMs(serverReadAt, clock())
                     if (left <= 0L) null
@@ -156,7 +191,10 @@ object MigrateGate {
             // بتقول للدكتور إن ده وقته خلص، وإن حاجة من اللي فاتت لسه مش متأكدين منها.
             if (got == null) {
                 timedOut = true
-                rows[i] = rows[i].copy(status = MigrateStatus.RED, detail = TIMEOUT_TEXT)
+                rows[i] = rows[i].copy(
+                    status = MigrateStatus.RED,
+                    detail = if (check == MigrateCheck.VERIFY) VERIFY_TIMEOUT_TEXT else TIMEOUT_TEXT
+                )
                 emit()
                 stopped = true
                 continue
