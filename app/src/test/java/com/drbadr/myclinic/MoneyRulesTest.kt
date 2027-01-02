@@ -492,4 +492,43 @@ class MoneyRulesTest {
                 m.discountTotal("p1") - m.visitCredit("p1")
         )
     }
+
+    // ------------------------------------------------------------------ كارت الفواتير
+
+    /**
+     * اللي الدكتور قاله بالحرف (٢/١): «عليه ٧٠٠ قديم، النهاردة زوّدت شغل بـ٩٠٠، سجّلت إنه
+     * دفع ٧٠٠ — المفروض يفضل ٩٠٠ والشارة الخضرا تروح، بس السطر بيقول ٠ ومدفوع».
+     *
+     * السطر كان بيقيس **صافي الزيارة لوحدها** (`visitRemaining`)، والدفعة اللي على الحساب
+     * (`visitId` فاضي) مابتخصمش منها. دلوقتي السطر والكارت بيقيسوا اللي لسه على المريض في
+     * حسابه كله: فواتيره − مدفوعاته.
+     */
+    @Test
+    fun theInvoicesRowShowsWhatThePatientStillOwesNotTheVisitNet() {
+        val r = repo("p1")
+            .visit("vOld", "p1", 20, 700.0)
+            .visit("vNew", "p1", 23, 900.0)
+            .pay("pay1", "p1", 700.0, 23)
+        val m = Money(r)
+        assertEquals("١٦٠٠ − ٧٠٠ = ٩٠٠", 90000L, m.dueOf("p1"))
+        assertEquals("فاتورة النهاردة لوحدها ٩٠٠", 90000L, m.dayNet("p1", today))
+        val card = m.invoiceDayTotals(today)
+        assertEquals("إجمالي فواتير النهاردة", 90000L, card.total)
+        assertEquals("والمستحق على مرضى النهاردة ٩٠٠", 90000L, card.due)
+
+        // (ب) دفعة كاملة → صفر، والشارة «مدفوع» بتظهر على الصفر بس.
+        val full = repo("p2").visit("v2", "p2", 23, 900.0).pay("pay2", "p2", 900.0, 23)
+        assertEquals(0L, Money(full).dueOf("p2"))
+        assertEquals(0L, Money(full).invoiceDayTotals(today).due)
+
+        // والحالة اللي في السكرين شوت: مفيش شغل متسجل النهاردة (زيارة صفر) والدفعة ٧٠٠
+        // سدّدت الدين القديم → صفر. يعني الـ٩٠٠ اللي الدكتور بيقول عليها مش موجودة كزيارة
+        // في الداتا — الشاشة قالت ٠ لأن مفيش ٩٠٠ تتخصم منها، مش لأن الحساب بيقفل الفاتورة
+        // على سعرها الأصلي.
+        val zero = repo("p3").visit("vOld3", "p3", 20, 700.0)
+            .visit("v3", "p3", 23, 0.0, override = 0.0)
+            .pay("pay3", "p3", 700.0, 23)
+        assertEquals(0L, Money(zero).dueOf("p3"))
+        assertEquals(0L, Money(zero).dayNet("p3", today))
+    }
 }
