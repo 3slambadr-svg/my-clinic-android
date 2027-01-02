@@ -1472,6 +1472,27 @@ def main():
     check("S39", "catalogue_nav_is_the_six_tabs", "PASS" if nav_spec == nav_spec_want else "FAIL",
           nav_note)
 
+    # S40 الاستثناء الوحيد في اكتمال اللقطات هو C29، ومسجّل بسببه
+    #
+    # نافذة البصمة نافذة secure والنظام بيرفض تصويرها، فـC15 كان بيحمرّ على حاجة
+    # مستحيلة. الاستثناء لازم يفضل **معرّف واحد**: لو حد وسّعه لقامة أو شاله خالص،
+    # الفحص ده بيمسكها. الملف اللي فيه الاستثناء هو gate/drive.py.
+    waived_ids = []
+    try:
+        drive_src = _pl.Path(root, "gate", "drive.py").read_text(encoding="utf-8")
+        m = re.search(r"NO_SHOTS = \{(.*?)\}", drive_src, re.S)
+        if m:
+            waived_ids = re.findall(r'"(C[0-9]+[a-z]?)"\s*:', m.group(1))
+        else:
+            waived_ids = ["<no NO_SHOTS block>"]
+    except Exception as e:
+        waived_ids = ["<could not read drive.py: %s>" % e]
+    check("S40", "only_the_uncapturable_screen_is_waived",
+          "PASS" if waived_ids == ["C29"] else "FAIL",
+          "C29 is the only check whose screenshots are waived (secure window)"
+          if waived_ids == ["C29"] else
+          "the screenshot waiver is %s — it must be exactly C29" % (waived_ids,))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red

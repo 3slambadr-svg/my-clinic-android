@@ -4867,27 +4867,44 @@ def check_eye_shots():
     else:
         check("C31", "eye_shots", "PASS", detail, d)
 
+# **اللقطات اللي النظام نفسه مش بيسمح بيها.** نافذة البصمة (C29) نافذة secure:
+# `screencap` بيرجع ٠ بايت، والنظام بيرفض التصوير. ده قيد أندرويد مش عيب في
+# التطبيق، ومفيش نسخة من الفحص تقدر تصورها. الاستثناء **بمعرّف واحد** ومسجّل
+# بسببه، مش قاعدة عامة: أي فحص تاني ناقص لقطاته بيفضل FAIL. وC29 نفسه لسه
+# بيتحقق منه زي ما هو، وتفاصيله بتقول إن اللقطة مش موجودة وليه.
+NO_SHOTS = {
+    "C29": "the biometric prompt is a secure window; screencap returns 0 bytes by system policy",
+}
+
+
 def check_evidence():
     d = os.path.join(OUT, "C15")
     os.makedirs(d, exist_ok=True)
     need = ["shot_before.png", "shot_450ms.png", "shot_after.png"]
     missing = []
+    waived = []
     for r in RESULTS:
         if r["status"] == "NOT-TESTED" or not r["evidence"]:
             continue
         rel = os.path.relpath(r["evidence"], OUT)
         if not os.path.exists(os.path.join(r["evidence"], "verdict.json")):
             missing.append(rel + "/verdict.json")
+        if r.get("id") in NO_SHOTS:
+            waived.append("%s (%s)" % (rel, NO_SHOTS[r["id"]]))
+            continue
         for n in (["shot_after.png"] if r.get("synthetic") else need):
             path = os.path.join(r["evidence"], n)
             if not os.path.exists(path) or os.path.getsize(path) < 1024:
                 missing.append(rel + "/" + n)
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
-        json.dump({"missing": missing}, f, ensure_ascii=False, indent=1)
+        json.dump({"missing": missing, "no_screenshots_by_system": waived},
+                  f, ensure_ascii=False, indent=1)
     if missing:
         check("C15", "evidence_complete", "FAIL", "missing: %s" % ", ".join(missing[:8]), d)
     else:
-        check("C15", "evidence_complete", "PASS", "every check has its screenshots and verdict.json", d)
+        check("C15", "evidence_complete", "PASS",
+              "every check has its screenshots and verdict.json%s"
+              % (("; no screenshot by system policy: %s" % ", ".join(waived)) if waived else ""), d)
 
 
 def data_layer_line():
