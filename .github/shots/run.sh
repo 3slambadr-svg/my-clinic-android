@@ -168,6 +168,32 @@ idle() { # skin
 # بيرسم `ResumingSession` للأبد (سطر ١٥٧٨) — يعني أي محاولة دخول من `adb` مالهاش معنى.
 # `SkinShotTest` بيحقن `IdentityState.Ready(ADMIN)` ويرسم `MyClinicApp` كامل ويكتب
 # PNG في `filesDir`؛ بنسحبها بـ`run-as`.
+# **قياس شاشة الفتح** (٢ يناير ٢٠٢٧): من `am start` لحد ما التاج يختفي من الشجرة.
+# السقف المفروض ١٠٠٠ms — الرقم ده هو اللي بيقول إنها بتختفي فعلًا ولا بتقعد.
+splash_time() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1
+  sleep 0.5
+  local t0 t1 ms seen=0
+  t0=$(date +%s%3N)
+  adb shell am start -n "$ACT" >/dev/null 2>&1
+  for i in $(seq 1 60); do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    if adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' | grep -q 'عيادة د. محمود بدر'; then
+      seen=1
+    else
+      if [ "$seen" = "1" ]; then break; fi
+    fi
+    sleep 0.1
+  done
+  t1=$(date +%s%3N)
+  if [ "$seen" = "1" ]; then
+    ms=$((t1 - t0))
+    say "splash: ظهرت واختفت في $ms ms (سقف ١٠٠٠)"
+  else
+    say "splash: ماشوفتهاش في الشجرة خالص (يمكن اختفت قبل أول dump)"
+  fi
+}
+
 instrument_shots() {
   adb install -r /tmp/after.apk >/dev/null 2>&1
   adb install -r -t /tmp/after-test.apk >/dev/null 2>&1 || adb install -r -t /tmp/after-test.apk
@@ -228,6 +254,7 @@ case "$SLICE" in
     ;;
   skin)
     instrument_shots
+    splash_time
     ;;
   g3)
     install_after
