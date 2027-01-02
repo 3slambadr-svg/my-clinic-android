@@ -177,6 +177,27 @@ android {
             buildConfigField("String", "CLINIC_PATH", "\"clinics/probe\"")
             matchingFallbacks += listOf("debug")
         }
+        // **الحزمة الجديدة** (٢/١): جوجل مش بتقبل تسجيل اسم حزمة موجود في حساب
+        // التوزيع المجاني، فالتطبيق هيمشي باسم `com.drbadr.myclinic.app`.
+        // نفس المفتاح ونفس مفاتيح السحابة ونفس المسار (`clinics/main2`)، ومعرّف
+        // تطبيق مختلف بس — فبتتركب جنب القديمة على نفس التليفون.
+        create("appid") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".app"
+            versionNameSuffix = "-app"
+            isDebuggable = false
+            signingConfig = if (hasCiKey) signingConfigs.getByName("clinicKey")
+                            else signingConfigs.getByName("debug")
+            buildConfigField("boolean", "DEMO_MODE", "false")
+            buildConfigField("boolean", "READ_ONLY", "false")
+            buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
+            buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
+            buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            buildConfigField("String", "CLINIC_PATH", "\"clinics/main2\"")
+            matchingFallbacks += listOf("debug")
+        }
+
         release {
             isMinifyEnabled = false
             buildConfigField("boolean", "DEMO_MODE", "false")
