@@ -650,7 +650,8 @@ class FirestoreRepo(
                             android.util.Log.i("MyClinicCounts", "SERVER_COUNTS " + line)
                         }
                         onDone?.invoke(failed == null, failed)
-                        if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }                        if (failed == null) attachLive()
+                        if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }
+                        if (failed == null) attachLive()
                         // الشاشة تتحدّث بنفسها — مفيش حاجة تبان للمستخدم.
                         onLiveChange?.invoke()
                     }
