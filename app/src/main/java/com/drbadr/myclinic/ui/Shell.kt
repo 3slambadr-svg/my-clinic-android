@@ -872,10 +872,12 @@ fun ClinicBottomBar(
     // .filter(can)) — تاب «التقارير» مش بيظهر للي مالوش «reports».
     val items = listOf(
         Item(Route.Home, "الرئيسية", R.drawable.ic_home),
-        // **«المالية»** بدل «الفواتير» (٢ يناير ٢٠٢٧): تاب واحد جواه الفواتير والمدفوعات.
-        Item(Route.Finance, "المالية", R.drawable.ic_payments, "accounts"),
         Item(Route.Bookings, "الحجوزات", R.drawable.ic_bookings, "book"),
         Item(Route.Patients, "المرضى", R.drawable.ic_patients, "patients"),
+        // **«المالية» بعد المرضى** (٢ يناير ٢٠٢٧): ترتيب الأب بالحرف
+        // الرئيسية · الحجوزات · المرضى · المالية · التقارير · المزيد.
+        // (كانت مكان «الفواتير» تاني تاب؛ الترتيب هو اللي اتغيّر، مش المحتوى.)
+        Item(Route.Finance, "المالية", R.drawable.ic_payments, "accounts"),
         Item(Route.Reports, "التقارير", R.drawable.ic_chart, "reports"),
         Item(null, "المزيد", R.drawable.ic_menu)
     ).filter { item -> item.perm?.let { state.identity.can(it) } ?: true }
