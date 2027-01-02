@@ -1,14 +1,14 @@
-# gate — 4d1dc3c6d5bcc6e5dbe0d21f093baa42912bc732
+# gate — 164bdd24c89e131d5da3876b2e4b22be715da484
 
-RUN 53230003289  commit 4d1dc3c6d5bc  written 2027-01-02T01:41:46Z
+RUN 53230037311  commit 164bdd24c89e  written 2027-01-02T01:42:58Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: not measured — no result file in this run
+- unit tests: 869 tests, 0 failed, 0 skipped, 143 result files
 - device tests: not measured — no device lane ran in this run
-- static gates: 32 PASS, 1 FAIL, 2 not applicable
+- static gates: 35 PASS, 0 FAIL, 0 not applicable
 
 ## red
 
-- S15 no_locale_or_digit_traps — 1 trap(s) that break on an ar-EG phone: app/src/main/java/com/drbadr/myclinic/core/Outbox.kt:180 .sortedBy { it.removePrefix(SIDE).removePrefix(".").toIntOrNull() ?: 1 }
+- none
