@@ -1967,7 +1967,10 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             // **الشريط بيختفي وقت الكتابة** (٢ يناير ٢٠٢٧، قرار الأب): الكيبورد
             // بيفتح والشريط العايم بيقعد فوقه ويغطّي خانة الإدخال أو زرار الحفظ.
             // `isImeVisible` بيقرا حافة النظام، ومفيش أي حالة مخبّية.
-            val imeUp = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+            // `isImeVisible` مش موجودة في نسخة Compose اللي عندنا (bom 2024.10.01)،
+            // فبنقرا ارتفاع حافة الكيبورد نفسه — نفس المعلومة من نفس الحافة.
+            val imeUp = androidx.compose.foundation.layout.WindowInsets.ime
+                .getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
             if (!state.locked && !imeUp) ClinicBottomBar(
                 state, state.route,
                 // «المزيد» مش Route فمش بتمر من open(): من غير الشرط ده كانت
