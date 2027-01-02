@@ -151,15 +151,9 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             LaunchedEffect(Unit) { state.start() }
-            // السبلاش (ui/Splash.kt) غطاء فوق التطبيق: المحتوى بيتبني تحته من أول
-            // فريم، والغطاء بيشيل نفسه بعد ٩٠٠ms. بالِت الثيم المختار، مش شاشة
-            // النظام اللي مابتعرفش عن الثيم حاجة.
-            com.drbadr.myclinic.ui.SplashGate(
-                dark = state.darkFor(androidx.compose.foundation.isSystemInDarkTheme()),
-                skin = state.skin
-            ) {
-                MyClinicApp(state)
-            }
+            // **مفيش شاشة فتح في ٢٢٧٨** (قرار ٢/١): غطاء ١١٥٠ مللي بياكل اللمس كان
+            // بيمنع الدكتور من شغله في كل فتحة. التوست العائم فضل.
+            MyClinicApp(state)
         }
     }
 
