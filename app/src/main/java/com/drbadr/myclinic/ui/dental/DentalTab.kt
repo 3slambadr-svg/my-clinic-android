@@ -75,6 +75,8 @@ import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalMotionOn
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.Palette
+import com.drbadr.myclinic.ui.skins.LocalSkin
+import com.drbadr.myclinic.ui.skins.SkinShapes
 import com.drbadr.myclinic.ui.TS
 import java.time.Instant
 
@@ -129,7 +131,7 @@ private fun ToothCondition.shape(): ToothShape = when (this) {
 }
 
 /** أدوار اللوحة اللي الكارت بيستخدمها — مكان واحد، زي `Tf` في شاشة الثيمات. */
-private class DentalInk(val p: Palette) {
+private class DentalInk(val p: Palette, val sh: SkinShapes) {
     val accent: Color get() = p.primary
     val accent2: Color get() = p.accent
     val surface2: Color get() = p.surface2
@@ -151,7 +153,8 @@ private class DentalInk(val p: Palette) {
 @Composable
 private fun ink(): DentalInk {
     val p = LocalPalette.current
-    return remember(p) { DentalInk(p) }
+    val sh = LocalSkin.current.shapes
+    return remember(p, sh) { DentalInk(p, sh) }
 }
 
 @Composable
@@ -227,13 +230,13 @@ fun DentalCard(state: AppState, patientId: String, modifier: Modifier = Modifier
             when (val l = loaded) {
                 null -> Text(
                     "بنجيب خريطة الأسنان…",
-                    Modifier.padding(top = 8.dp),
+                    Modifier.padding(top = t.sh.space8),
                     style = MaterialTheme.typography.bodyMedium,
                     color = t.ink2
                 )
                 is DentalStore.Load.Failed -> Text(
                     l.cause,
-                    Modifier.padding(top = 8.dp),
+                    Modifier.padding(top = t.sh.space8),
                     style = MaterialTheme.typography.bodyMedium,
                     color = t.ink2
                 )
@@ -271,7 +274,7 @@ fun DentalCard(state: AppState, patientId: String, modifier: Modifier = Modifier
                     if (l.record.unreadable > 0) {
                         Text(
                             "في ${l.record.unreadable} حالة في المستند مش مفهومة — مابتعرضش بدل ما تتعرض غلط",
-                            Modifier.padding(top = 8.dp),
+                            Modifier.padding(top = t.sh.space8),
                             style = MaterialTheme.typography.bodySmall,
                             color = t.ink2
                         )
@@ -291,14 +294,14 @@ fun DentalCard(state: AppState, patientId: String, modifier: Modifier = Modifier
                 Text("خطة العلاج", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Pill((ratio * 100f).toInt().toString() + "%")
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(t.sh.chip))
             // شريط ٨px بتدرّج أكسنت-٢ → أكسنت.
             Box(
-                Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(percent = 50))
+                Modifier.fillMaxWidth().height(t.sh.space8).clip(RoundedCornerShape(percent = 50))
                     .background(t.surface2)
             ) {
                 Box(
-                    Modifier.fillMaxWidth(ratio.coerceIn(0f, 1f)).height(8.dp)
+                    Modifier.fillMaxWidth(ratio.coerceIn(0f, 1f)).height(t.sh.space8)
                         .clip(RoundedCornerShape(percent = 50))
                         .background(Brush.horizontalGradient(listOf(t.accent2, t.accent)))
                 )
@@ -306,12 +309,12 @@ fun DentalCard(state: AppState, patientId: String, modifier: Modifier = Modifier
             if (record.plan.isEmpty()) {
                 Text(
                     "مفيش خطة علاج مسجلة للمريض ده",
-                    Modifier.padding(top = 12.dp),
+                    Modifier.padding(top = t.sh.bodyGap),
                     style = MaterialTheme.typography.bodySmall,
                     color = t.ink2
                 )
             } else {
-                Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.padding(top = t.sh.bodyGap), verticalArrangement = Arrangement.spacedBy(t.sh.bodyGap)) {
                     record.plan.forEach { step ->
                         // الخطوة المولّدة من السن مالهاش «مسح»: بتختفي لما حالة السن
                         // تتغيّر. «مسح» للخطوات اللي الدكتور كتبها بإيده بس.
@@ -331,7 +334,7 @@ fun DentalCard(state: AppState, patientId: String, modifier: Modifier = Modifier
                 if (ratio >= 1f) {
                     Text(
                         "الخطة خلصت",
-                        Modifier.fillMaxWidth().padding(top = 10.dp),
+                        Modifier.fillMaxWidth().padding(top = t.sh.chip),
                         style = MaterialTheme.typography.bodySmall,
                         color = t.good,
                         textAlign = TextAlign.Center
@@ -356,7 +359,7 @@ fun DentalCard(state: AppState, patientId: String, modifier: Modifier = Modifier
             notice?.let {
                 Text(
                     it,
-                    Modifier.padding(top = 8.dp),
+                    Modifier.padding(top = t.sh.space8),
                     style = MaterialTheme.typography.bodySmall,
                     color = t.ink2
                 )
@@ -370,18 +373,18 @@ fun DentalCard(state: AppState, patientId: String, modifier: Modifier = Modifier
 @Composable
 private fun Legend(t: DentalInk) {
     FlowRow(
-        Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        Modifier.fillMaxWidth().padding(top = t.sh.space8, bottom = t.sh.chip),
+        horizontalArrangement = Arrangement.spacedBy(t.sh.chip),
+        verticalArrangement = Arrangement.spacedBy(t.sh.space6)
     ) {
         ToothCondition.entries.forEach { c ->
             val path = rememberPath(c.shape().d)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Canvas(Modifier.size(11.dp)) {
+                Canvas(Modifier.size(t.sh.space11)) {
                     val s = size.minDimension / 24f
                     scale(s, s, pivot = Offset.Zero) { drawPath(path, color = t.of(c)) }
                 }
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(t.sh.space4))
                 Text(c.label, style = TextStyle(fontSize = TS.statLabel, color = t.ink2))
             }
         }
@@ -401,13 +404,14 @@ private fun Arch(
     upper: Boolean,
     onSelect: (Int) -> Unit
 ) {
+    val sh = ink().sh
     val numbers = if (upper) DentalArch.UPPER else DentalArch.LOWER
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(top = if (upper) 9.dp else 0.dp, bottom = if (upper) 0.dp else 9.dp),
-            horizontalArrangement = Arrangement.spacedBy(1.dp)
+                .padding(top = if (upper) sh.space9 else sh.space0, bottom = if (upper) sh.space0 else sh.space9),
+            horizontalArrangement = Arrangement.spacedBy(sh.borderWidth)
         ) {
             numbers.forEachIndexed { index, number ->
                 val curve = DentalArch.curve(index)
@@ -422,7 +426,7 @@ private fun Arch(
             }
         }
     }
-    if (upper) Spacer(Modifier.height(18.dp))
+    if (upper) Spacer(Modifier.height(sh.archGap))
 }
 
 /**
@@ -444,7 +448,7 @@ private fun Tooth(
     val fill = t.of(condition)
     Box(
         modifier
-            .height(26.dp)
+            .height(t.sh.toothHeight)
             .zIndex(if (selected) 1f else 0f)
             // السن بتتقرا في شجرة الشاشة باسمها وحالتها، فاختبار الجهاز بيلاقيها بالنص
             // مش بالبكسل.
@@ -461,14 +465,14 @@ private fun Tooth(
             val sx = size.width / 24f
             val sy = size.height / 26f
             if (selected) {
-                val ix = 2.dp.toPx()
-                val iy = 3.dp.toPx()
+                val ix = t.sh.toothRingInsetX.toPx()
+                val iy = t.sh.toothRingInsetY.toPx()
                 drawRoundRect(
                     color = t.accent,
                     topLeft = Offset(-ix, -iy),
                     size = Size(size.width + ix * 2f, size.height + iy * 2f),
-                    cornerRadius = CornerRadius(6.dp.toPx()),
-                    style = Stroke(width = 1.5.dp.toPx())
+                    cornerRadius = CornerRadius(t.sh.space6.toPx()),
+                    style = Stroke(width = t.sh.toothRingWidth.toPx())
                 )
             }
             scale(sx, sy, pivot = Offset.Zero) {
@@ -502,24 +506,24 @@ private fun Details(
     onNote: (String) -> Unit
 ) {
     val t = ink()
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(t.sh.chip)
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(top = 12.dp)
+            .padding(top = t.sh.bodyGap)
             .clip(shape)
             .background(t.surface2)
             .drawBehind {
                 drawRoundRect(
                     color = t.line,
-                    cornerRadius = CornerRadius(10.dp.toPx()),
+                    cornerRadius = CornerRadius(t.sh.chip.toPx()),
                     style = Stroke(
-                        width = 1.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
+                        width = t.sh.borderWidth.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(t.sh.space4.toPx(), t.sh.space4.toPx()))
                     )
                 )
             }
-            .padding(horizontal = 11.dp, vertical = 10.dp)
+            .padding(horizontal = t.sh.space11, vertical = t.sh.chip)
     ) {
         if (selected == null) {
             Text(
@@ -531,18 +535,18 @@ private fun Details(
         val tooth = record.tooth(selected)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(24.dp).clip(RoundedCornerShape(percent = 50)).background(t.line.copy(alpha = 0.25f)),
+                Modifier.size(t.sh.toothNumberBox).clip(RoundedCornerShape(percent = 50)).background(t.line.copy(alpha = 0.25f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(selected.toString(), style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = t.ink))
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(t.sh.space8))
             val mark = rememberPath(tooth.state.shape().d)
-            Canvas(Modifier.size(12.dp)) {
+            Canvas(Modifier.size(t.sh.bodyGap)) {
                 val s = size.minDimension / 24f
                 scale(s, s, pivot = Offset.Zero) { drawPath(mark, color = t.of(tooth.state)) }
             }
-            Spacer(Modifier.width(5.dp))
+            Spacer(Modifier.width(t.sh.space5))
             Text(
                 tooth.state.label,
                 style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = t.of(tooth.state))
@@ -552,8 +556,8 @@ private fun Details(
         if (canEdit) {
             // الحالات الخمسة بنفس رموز المفتاح: الضغط بيسجل الحالة بملاحظتها الحالية.
             Row(
-                Modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                Modifier.fillMaxWidth().padding(top = t.sh.space8).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(t.sh.space6)
             ) {
                 ToothCondition.entries.forEach { c ->
                     val path = rememberPath(c.shape().d)
@@ -562,19 +566,19 @@ private fun Details(
                             .clip(RoundedCornerShape(percent = 50))
                             .background(if (c == tooth.state) t.of(c).copy(alpha = 0.16f) else Color.Transparent)
                             .border(
-                                1.dp,
+                                t.sh.borderWidth,
                                 if (c == tooth.state) t.of(c) else t.line,
                                 RoundedCornerShape(percent = 50)
                             )
                             .clickable(enabled = !busy) { onState(c) }
-                            .padding(horizontal = 8.dp, vertical = 5.dp),
+                            .padding(horizontal = t.sh.space8, vertical = t.sh.space5),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Canvas(Modifier.size(9.dp)) {
+                        Canvas(Modifier.size(t.sh.space9)) {
                             val s = size.minDimension / 24f
                             scale(s, s, pivot = Offset.Zero) { drawPath(path, color = t.of(c)) }
                         }
-                        Spacer(Modifier.width(4.dp))
+                        Spacer(Modifier.width(t.sh.space4))
                         Text(c.label, style = TextStyle(fontSize = TS.statLabel, color = t.ink))
                     }
                 }
@@ -588,7 +592,7 @@ private fun Details(
         } else if (tooth.note.isNotBlank()) {
             Text(
                 tooth.note,
-                Modifier.padding(top = 6.dp),
+                Modifier.padding(top = t.sh.space6),
                 style = TextStyle(fontSize = TS.secondary, color = t.ink2)
             )
         }
@@ -596,18 +600,18 @@ private fun Details(
         if (tooth.history.isEmpty()) {
             Text(
                 "مفيش علاج مسجل على السنة دي",
-                Modifier.padding(top = 4.dp),
+                Modifier.padding(top = t.sh.space4),
                 style = TextStyle(fontSize = TS.meta, color = t.ink2)
             )
         } else {
-            Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(Modifier.padding(top = t.sh.space6), verticalArrangement = Arrangement.spacedBy(t.sh.space3)) {
                 tooth.history.forEach { e ->
                     Row {
                         Text(
                             Fmt.date(e.at),
                             style = TextStyle(fontSize = TS.statLabel, fontWeight = FontWeight.Bold, color = t.accent2)
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(t.sh.space8))
                         Text(
                             if (e.note.isBlank()) e.state.label else e.state.label + " · " + e.note,
                             style = TextStyle(fontSize = TS.statLabel, color = t.ink2)
@@ -620,7 +624,7 @@ private fun Details(
         if (!canEdit) {
             Text(
                 "تعديل خريطة الأسنان محتاج صلاحية «تعديل خريطة الأسنان» — الدكتور يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
-                Modifier.padding(top = 8.dp),
+                Modifier.padding(top = t.sh.space8),
                 style = TextStyle(fontSize = TS.statLabel, color = t.ink2)
             )
         }
@@ -637,11 +641,11 @@ private fun NoteField(key: Int?, value: String, enabled: Boolean, onSave: (Strin
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .padding(top = t.sh.space8)
+            .clip(RoundedCornerShape(t.sh.space8))
             .background(t.surface2)
-            .border(1.dp, t.line, RoundedCornerShape(8.dp))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .border(t.sh.borderWidth, t.line, RoundedCornerShape(t.sh.space8))
+            .padding(horizontal = t.sh.chip, vertical = t.sh.space8),
         verticalAlignment = Alignment.CenterVertically
     ) {
         BasicTextField(
@@ -669,7 +673,7 @@ private fun NoteField(key: Int?, value: String, enabled: Boolean, onSave: (Strin
                 "حفظ",
                 Modifier
                     .clickable(enabled = enabled) { onSave(draft) }
-                    .padding(start = 8.dp),
+                    .padding(start = t.sh.space8),
                 style = TextStyle(fontSize = TS.secondary, fontWeight = FontWeight.Bold, color = t.accent2)
             )
         }
@@ -680,30 +684,30 @@ private fun NoteField(key: Int?, value: String, enabled: Boolean, onSave: (Strin
 @Composable
 private fun StepRow(step: PlanStep, enabled: Boolean, onToggle: () -> Unit, onRemove: (() -> Unit)?) {
     val t = ink()
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(t.sh.chip)
     Row(
         Modifier
             .fillMaxWidth()
             .clip(shape)
             .background(t.surface2)
-            .border(1.dp, t.line, shape)
+            .border(t.sh.borderWidth, t.line, shape)
             .clickable(enabled = enabled, onClick = onToggle)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = t.sh.chip, vertical = t.sh.space8),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             Modifier
-                .size(20.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .size(t.sh.bodyBottom)
+                .clip(RoundedCornerShape(t.sh.space6))
                 .background(if (step.done) t.good else Color.Transparent)
-                .border(1.5.dp, if (step.done) t.good else t.ink2.copy(alpha = 0.6f), RoundedCornerShape(6.dp)),
+                .border(t.sh.toothRingWidth, if (step.done) t.good else t.ink2.copy(alpha = 0.6f), RoundedCornerShape(t.sh.space6)),
             contentAlignment = Alignment.Center
         ) {
             if (step.done) {
                 Text("✓", style = TextStyle(fontSize = TS.meta, color = t.solidInk))
             }
         }
-        Spacer(Modifier.width(9.dp))
+        Spacer(Modifier.width(t.sh.space9))
         Column(Modifier.weight(1f)) {
             Text(
                 step.title,
@@ -721,11 +725,11 @@ private fun StepRow(step: PlanStep, enabled: Boolean, onToggle: () -> Unit, onRe
         if (onRemove != null) {
             Text(
                 "مسح",
-                Modifier.clickable(enabled = enabled) { onRemove() }.padding(horizontal = 6.dp),
+                Modifier.clickable(enabled = enabled) { onRemove() }.padding(horizontal = t.sh.space6),
                 style = TextStyle(fontSize = TS.statLabel, color = t.ink2)
             )
         }
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(t.sh.space4))
         PlanTooth(ratio = if (step.done) 1f else 0.15f)
     }
 }
@@ -745,7 +749,7 @@ private fun PlanTooth(ratio: Float) {
         animationSpec = if (LocalMotionOn.current) tween(400) else tween(1),
         label = "dental-plan-tooth"
     )
-    Canvas(Modifier.size(26.dp)) {
+    Canvas(Modifier.size(t.sh.toothHeight)) {
         val s = size.minDimension / 24f
         scale(s, s, pivot = Offset.Zero) {
             drawPath(path, color = t.accent.copy(alpha = 0.55f), style = Stroke(width = 1.5f))
@@ -767,9 +771,9 @@ private fun AddStep(tooth: Int?, busy: Boolean, onAdd: (String) -> Unit) {
         Text(
             "+ خطوة",
             Modifier
-                .padding(top = 10.dp)
+                .padding(top = t.sh.chip)
                 .clickable(enabled = !busy) { open = true }
-                .padding(vertical = 4.dp),
+                .padding(vertical = t.sh.space4),
             style = TextStyle(fontSize = TS.secondary, fontWeight = FontWeight.Bold, color = t.accent2)
         )
         return
@@ -777,11 +781,11 @@ private fun AddStep(tooth: Int?, busy: Boolean, onAdd: (String) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(top = 10.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .padding(top = t.sh.chip)
+            .clip(RoundedCornerShape(t.sh.space8))
             .background(t.surface2)
-            .border(1.dp, t.line, RoundedCornerShape(8.dp))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .border(t.sh.borderWidth, t.line, RoundedCornerShape(t.sh.space8))
+            .padding(horizontal = t.sh.chip, vertical = t.sh.space8),
         verticalAlignment = Alignment.CenterVertically
     ) {
         BasicTextField(
@@ -811,14 +815,14 @@ private fun AddStep(tooth: Int?, busy: Boolean, onAdd: (String) -> Unit) {
                     title = ""
                     open = false
                 }
-                .padding(start = 8.dp),
+                .padding(start = t.sh.space8),
             style = TextStyle(fontSize = TS.secondary, fontWeight = FontWeight.Bold, color = t.accent2)
         )
         Text(
             "إلغاء",
             Modifier
                 .clickable { open = false; title = "" }
-                .padding(start = 8.dp),
+                .padding(start = t.sh.space8),
             style = TextStyle(fontSize = TS.statLabel, color = t.ink2)
         )
     }
@@ -833,7 +837,7 @@ private fun Pill(text: String) {
         Modifier
             .clip(RoundedCornerShape(percent = 50))
             .background(t.surface2)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = t.sh.space8, vertical = t.sh.space3),
         style = TextStyle(fontSize = TS.statLabel, color = t.ink2)
     )
 }
