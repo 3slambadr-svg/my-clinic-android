@@ -1,14 +1,14 @@
-# gate — 146af6b16f34cdd7e3d205bf1fa3b92c52f89e3a
+# gate — c827e7baab53cc25337baaddd64fe43b05eac025
 
-RUN 53324574943  commit 146af6b16f34  written 2027-01-02T16:38:30Z
+RUN 53325913780  commit c827e7baab53  written 2027-01-02T16:47:32Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: not measured — no result file in this run
+- unit tests: 911 tests, 0 failed, 0 skipped, 154 result files
 - device tests: not measured — no device lane ran in this run
-- static gates: 37 PASS, 1 FAIL, 2 not applicable
+- static gates: 39 PASS, 0 FAIL, 0 not applicable
 
 ## red
 
-- S32 every_prefs_file_is_classified — no decision for: clinic_update_notice
+- none
