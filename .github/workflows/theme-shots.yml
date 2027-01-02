@@ -1,8 +1,11 @@
 name: theme-shots
 
-# صور كل ثيم (غامق/فاتح) على ٤ شاشات + الفتح البارد قبل/بعد + أرقام الكاش.
+# صور كل ثيم (غامق/فاتح) على ٤ شاشات + الفتح البارد قبل/بعد + أرقام الكاش + السكون.
 #
 # `workflow_dispatch` محتاج Actions:write والـPAT مالوش، فالتشغيل بالـpush على فرع الشغل.
+#
+# **الاختبارات مابتوقفش الرن** (`continue-on-error`): مطلوب منها الأرقام، ولازم تتقارن
+# بالمرجع (9490d7da) في نفس الرن — عشان نعرف الفشل جديد ولا موجود قبله.
 on:
   push:
     branches: [ 'build/2278*' ]
@@ -32,17 +35,49 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
-      # الكاش: `KeystoreOpensTest` هو اللي بيقول عدد فتحات SecretVault. لو التعديل
-      # رجّع `Outbox` قديم، الرقم بيرجع ٧٢٠ والنسخة تترفض.
-      - name: Unit tests (Keystore opens + queue cache)
+      # **قبل**: الاختبارات على 9490d7da بالحرف.
+      - name: Baseline worktree (2277)
+        run: git worktree add /tmp/base 9490d7da
+
+      - name: Baseline unit tests (reference)
+        continue-on-error: true
+        run: |
+          cd /tmp/base
+          gradle :app:testDemoUnitTest --no-daemon > /tmp/base-tests.log 2>&1 || true
+          echo "===== baseline failing classes ====="
+          grep -hE '^com\.drbadr\.myclinic\.[A-Za-z]+: [0-9]+ test failure' /tmp/base-tests.log | sed 's/ - .*//' || true
+          echo "===== baseline assertion messages ====="
+          grep -h -o 'message="[^"]\{0,220\}"' /tmp/base/app/build/test-results/testDemoUnitTest/TEST-*.xml 2>/dev/null | sort | uniq -c | sort -rn | head -30 || true
+          echo "===== baseline KeystoreOpensTest ====="
+          grep -oE 'testcase name="[^"]+"' /tmp/base/app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml 2>/dev/null || true
+          grep -oE 'tests="[0-9]+" skipped="[0-9]+" failures="[0-9]+" errors="[0-9]+"' /tmp/base/app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml 2>/dev/null | head -1 || true
+          cp -r /tmp/base/app/build/test-results/testDemoUnitTest /tmp/base-results 2>/dev/null || true
+
+      - name: Build the baseline demo APK (2277)
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
         run: |
           set -o pipefail
-          gradle :app:testDemoUnitTest --no-daemon 2>&1 | tail -40
-          for f in app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml \
-                   app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.OutboxQueueCacheTest.xml; do
-            [ -f "$f" ] && grep -oE 'tests="[0-9]+" skipped="[0-9]+" failures="[0-9]+" errors="[0-9]+"' "$f" | head -1 | sed "s|^|$(basename "$f"): |"
-          done
+          cd /tmp/base
+          gradle :app:assembleDemo --no-daemon 2>&1 | tail -20
+          cp app/build/outputs/apk/demo/*.apk /tmp/before.apk
+          ls -l /tmp/before.apk && md5sum /tmp/before.apk
+
+      # **بعد**: الاختبارات على شجرة التعديل. مابتوقفش الرن.
+      - name: Unit tests (Keystore opens + queue cache)
+        continue-on-error: true
+        run: |
+          gradle :app:testDemoUnitTest --no-daemon > /tmp/after-tests.log 2>&1 || true
+          echo "===== patched failing classes ====="
+          grep -hE '^com\.drbadr\.myclinic\.[A-Za-z]+: [0-9]+ test failure' /tmp/after-tests.log | sed 's/ - .*//' || true
+          echo "===== patched assertion messages ====="
+          grep -h -o 'message="[^"]\{0,220\}"' app/build/test-results/testDemoUnitTest/TEST-*.xml 2>/dev/null | sort | uniq -c | sort -rn | head -30 || true
+          echo "===== patched KeystoreOpensTest ====="
           grep -oE 'testcase name="[^"]+"' app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml 2>/dev/null || true
+          grep -oE 'tests="[0-9]+" skipped="[0-9]+" failures="[0-9]+" errors="[0-9]+"' app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml 2>/dev/null | head -1 || true
+          cp -r app/build/test-results/testDemoUnitTest /tmp/after-results 2>/dev/null || true
 
       - name: Build the patched demo APK
         env:
@@ -51,23 +86,9 @@ jobs:
           MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
         run: |
           set -o pipefail
-          gradle :app:assembleDemo --no-daemon 2>&1 | tail -25
+          gradle :app:assembleDemo --no-daemon 2>&1 | tail -20
           cp app/build/outputs/apk/demo/*.apk /tmp/after.apk
           ls -l /tmp/after.apk && md5sum /tmp/after.apk
-
-      # المرجع: نفس الشجرة عند 2277 بالحرف، عشان مقارنة الأساسي تبقى بكسل-ببكسل.
-      - name: Build the baseline demo APK (2277)
-        env:
-          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
-          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
-          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
-        run: |
-          set -o pipefail
-          git worktree add /tmp/base 9490d7da
-          cd /tmp/base
-          gradle :app:assembleDemo --no-daemon 2>&1 | tail -25
-          cp app/build/outputs/apk/demo/*.apk /tmp/before.apk
-          ls -l /tmp/before.apk && md5sum /tmp/before.apk
 
       - name: 'Emulator: screenshots + cold open'
         uses: reactivecircus/android-emulator-runner@v2
@@ -86,7 +107,12 @@ jobs:
         if: always()
         with:
           name: theme-shots
-          path: /tmp/shots
+          path: |
+            /tmp/shots
+            /tmp/base-results
+            /tmp/after-results
+            /tmp/base-tests.log
+            /tmp/after-tests.log
 
       - name: Print the numbers in the log
         if: always()
