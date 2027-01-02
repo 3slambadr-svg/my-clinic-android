@@ -2476,7 +2476,7 @@ class FirestoreRepo(
     private fun patchExisting(collection: String, id: String, fields: Map<String, Any?>, onMissing: () -> Unit): WriteReceipt {
         refuseWrite("تعديل $collection/$id")
         val key = "$collection/$id"
-        val clean = fields.entries.filter { it.value != null }.associate { it.key to it.value!! }
+        val clean = alertable(collection, fields.entries.filter { it.value != null }.associate { it.key to it.value!! })
         pendingWrites.add(key)
         writeStates[key] = WriteState.QUEUED
         // نسخة البند اللي بنكتب فوقها. لو كتابة أحدث دخلت الطابور قبل ما النجاح ده
@@ -2587,6 +2587,17 @@ class FirestoreRepo(
      * الكتابة: المرآة على طول، وبعدين السحابة.
      * نجحت = ACKED. فشلت = السجل بيتخزن في الطابور الدائم ويتبعت لما النت يرجع.
      */
+    /**
+     * `notified:false` على كل كتابة في مجموعات التنبيه.
+     *
+     * الـworker بيبعت التنبيه ويعلّم `true`. لو النداء فشل (نت مقطوع، الـworker
+     * واقع)، السقّاطة في السكريبت بتلقط المستند لأنه لسه `false`. المستند اللي
+     * مالوش الحقل مابيرجعش في استعلام السقّاطة — وده المقصود: السجلات القديمة
+     * مابتفلّقش تلجرام عند أول تشغيل.
+     */
+    private fun alertable(collection: String, fields: Map<String, Any?>): Map<String, Any?> =
+        if (collection in ALERT_COLLECTIONS) fields + ("notified" to false) else fields
+
     private fun write(collection: String, id: String, fields: Map<String, Any?>): WriteReceipt {
         refuseWrite("كتابة $collection/$id")
         val key = "$collection/$id"
@@ -2595,7 +2606,7 @@ class FirestoreRepo(
         writeStates[key] = WriteState.QUEUED
         val queuedRevW = Outbox.revOf(collection, id)
         clinic.collection(collection).document(id)
-            .set(clean, com.google.firebase.firestore.SetOptions.merge())
+            .set(alertable(collection, clean), com.google.firebase.firestore.SetOptions.merge())
             .addOnSuccessListener {
                 pendingWrites.remove(key)
                 writeStates[key] = WriteState.ACKED
@@ -2731,6 +2742,9 @@ internal val PATIENT_HISTORY_COLLECTIONS = listOf("prescriptions", "bookings")
 
 /** سقف القراية في الاستعلام الواحد — نفس السقف اللي كان في كل قراية قبل كده. */
 internal const val LOAD_LIMIT = 2000L
+
+/** المجموعات اللي تنبيهها بيمشي على مسار الدفع (worker + سقّاطة السكريبت). */
+internal val ALERT_COLLECTIONS = setOf("bookings", "payments", "patients", "discounts", "followups")
 
 internal val PENDING_COLLECTIONS = listOf(
     "patients", "bookings", "visits", "payments", "followups", "discounts",
