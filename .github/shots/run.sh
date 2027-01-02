@@ -177,12 +177,15 @@ instrument_shots() {
   say "== instrumented shots · $tpkg =="
   adb shell am instrument -w -e class com.drbadr.myclinic.SkinShotTest \
     "$tpkg/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tr -d '\r' | tail -30 | tee -a "$NUM.$SLICE" >> "$NUM"
-  local f
-  adb shell run-as "$PKG" sh -c 'ls files' 2>/dev/null | tr -d '\r' \
-    | grep -E '\.png$|\.status\.txt$' | while read -r f; do
-        [ -n "${f:-}" ] || continue
-        adb exec-out run-as "$PKG" cat "files/$f" > "$OUT/instr_$f" 2>/dev/null
-      done
+  local f list
+  # **بلا `sh -c`**: `adb shell run-as pkg sh -c 'ls files'` بيوصل للجهاز كـ
+  # `sh -c ls files` — الكوتس بتتشال في الطرف المحلي، فالأمر بيرجع فاضي والصورة
+  # ماتنسحبش (الرن الأول: التست OK والصور ٠). `run-as pkg ls files` مباشرة صح.
+  list=$(adb shell run-as "$PKG" ls files 2>/dev/null | tr -d '\r')
+  printf '%s\n' "$list" | grep -E '\.png$|\.status\.txt$' | while read -r f; do
+    [ -n "${f:-}" ] || continue
+    adb exec-out run-as "$PKG" cat "files/$f" > "$OUT/instr_$f" 2>/dev/null
+  done
   say "instrumented shots: $(ls "$OUT"/instr_skin-*.png 2>/dev/null | wc -l) png"
   cat "$OUT"/instr_skin-*.status.txt 2>/dev/null | tr -d '\r' | sed 's|^|status: |' | tee -a "$NUM.$SLICE" >> "$NUM"
 }
