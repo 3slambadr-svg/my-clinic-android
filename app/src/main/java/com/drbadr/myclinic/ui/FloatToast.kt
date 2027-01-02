@@ -137,22 +137,37 @@ private const val LIFT_DP = 8 + 60 + 22
  * **مش بيتحط في نافذة لوحده** (زي `Dialog`): نافذة تانية بتقفل اللمس عن الشاشة،
  * والتوست مالوش لازمة يوقف التطبيق. الصندوق هنا فارغ مالوش أي لمس، فالدوسة بتعدّي
  * للشاشة اللي تحته عادي.
+ *
+ * **الشاشة المقفولة مابتاخدش توست** (`locked`): الرسالة اللي بتوصل والتطبيق مقفول
+ * مابتترسمش ومابتتبعتش لتوست النظام كمان — بتستنى، وأول ما يتفتح بتظهر بمدة كاملة.
+ * السبب إن رسالة زي «اتنسخ» أو أي نص فيه اسم مريض أو مبلغ تبان على شاشة القفل
+ * تبقى تسريب للي واقف جنبه.
+ *
+ * **الحوارات نافذة تانية:** `GlassAlertDialog` و`GlassDialog` بيتحطوا في نافذة
+ * منفصلة فوق نافذة الـActivity، والتوست هنا في نافذة الـActivity — يعني توست بيطلع
+ * والحوار مفتوح بيبقى **تحت** الحوار، و`zIndex` جوه نفس النافذة مابيغلبهوش. الحل
+ * النضيف (إن التوست نفسه يبقى نافذة `Dialog` شفافة) بياخد اللمس من الحوار اللي
+ * تحته، فاللي بيتقال من جوّه حوار مكانه الحوار نفسه، مش التوست.
  */
 @Composable
-fun FloatToastHost() {
+fun FloatToastHost(locked: Boolean = false) {
     DisposableEffect(Unit) {
         FloatToast.attach()
         onDispose { FloatToast.detach() }
     }
 
-    val note = FloatToast.note
+    // المقفول = مفيش رسالة حيّة: المضيف بيرسم فاضي، والرسالة اللي وصلت بتفضل
+    // محفوظة لحد ما القفل يتفتح (شوف `locked` في الـKDoc فوق).
+    val note = if (locked) null else FloatToast.note
     val motionOn = LocalMotionOn.current
     // حالة الانتقال بتفضل موجودة: لما الرسالة تتشال الحباية بتخرج بحركة، مش بتختفي
     // في فريم واحد — وده اللي بيمنع «وميض» في آخر الرسالة.
     val visible = remember { MutableTransitionState(false) }
     var text by remember { mutableStateOf("") }
 
-    LaunchedEffect(note?.id) {
+    // المفتاح فيه `locked`: لحظة الفتح بيعيد التشغيل، فالرسالة المستنية بتظهر بمدة
+    // كاملة من أول الفتح — مش بتتحسب من وقت وصولها وهي متخبية.
+    LaunchedEffect(note?.id, locked) {
         val shown = note
         if (shown == null) {
             visible.targetState = false

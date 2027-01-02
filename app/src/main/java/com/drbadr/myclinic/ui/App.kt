@@ -1411,7 +1411,8 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         com.drbadr.myclinic.ui.AppUpdateHost()
         // التوست العائم (ui/FloatToast.kt): الرسائل القصيرة بتطلع جوه التطبيق بثيمه،
         // مش توست النظام اللي بيطلع تحت خالص ومابيتبعش ألوان التطبيق ولا خطه.
-        FloatToastHost()
+        // والتطبيق مقفول = مفيش توست على الشاشة خالص.
+        FloatToastHost(locked = state.locked)
         // حالة الشبكة: مستمع واحد للتطبيق كله، والشريط اللي فوق وشارة المزامنة بيقروا
         // منها الاتنين. بيتشال لما الشاشة تقفل، ومايتسجّلش تاني مع كل رسم.
         val netCtx = androidx.compose.ui.platform.LocalContext.current
