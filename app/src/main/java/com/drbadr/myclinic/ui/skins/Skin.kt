@@ -351,7 +351,25 @@ data class SkinShapes(
      */
     val hairline: Color? = null,
     /** حد الليل. `null` = نفس حد النهار. */
-    val hairlineDark: Color? = null
+    val hairlineDark: Color? = null,
+    // ---- سلّم مسافات ثابت (٢/١): نفس القيمة في كل السكينات، عشان الشاشة ماتكتبش
+    // رقم مقاس بإيدها (بوابة S38). أسماء رقمية عن قصد: دي سلّم مقاسات مش توكن دلالي.
+    val space0: Dp = 0.dp,
+    val space2: Dp = 2.dp,
+    val space3: Dp = 3.dp,
+    val space4: Dp = 4.dp,
+    val space5: Dp = 5.dp,
+    val space6: Dp = 6.dp,
+    val space8: Dp = 8.dp,
+    val space9: Dp = 9.dp,
+    val space11: Dp = 11.dp,
+    // ---- هندسة خريطة الأسنان (النموذج بالحرف: السن ٢٦، بين الصفين ١٨، الحلقة ١٫٥).
+    val toothHeight: Dp = 26.dp,
+    val archGap: Dp = 18.dp,
+    val toothRingWidth: Dp = 1.5.dp,
+    val toothRingInsetX: Dp = 2.dp,
+    val toothRingInsetY: Dp = 3.dp,
+    val toothNumberBox: Dp = 24.dp
 )
 
 /**

@@ -39,6 +39,7 @@ import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.refuse
 import com.drbadr.myclinic.ui.GlassAlertDialog
+import com.drbadr.myclinic.ui.dental.DentalCard
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
@@ -247,6 +248,10 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         if (canMoney) {
             PatientStatementCard(rows = rows, balance = money.balance)
         }
+
+        // **خريطة الأسنان وخطة العلاج** (طلب الدكتور): كارت في الملف، بقراية وكتابة
+        // على الحقل `dental` جوه مستند المريض — مش مجموعة جديدة (حصة فايربيج).
+        DentalCard(state = state, patientId = p.id)
 
         PatientTabs(
             state = state, patient = p, tab = tab, onTab = { tab = it },
