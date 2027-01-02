@@ -45,6 +45,7 @@ import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
+import com.drbadr.myclinic.core.PlanStep
 import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.VisitLine
 import com.drbadr.myclinic.core.can
@@ -188,6 +189,117 @@ fun AddVisitDialog(
                     onDone("الزيارة اتسجلت")
                     onClose()
                 }
+            }, enabled = !saving) { Text("حفظ") }
+        },
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
+    )
+    UnsavedChangesDialog(guard) { onClose() }
+}
+
+/**
+ * «+ أضف للخطة» — خطوة في خطة علاج المريض.
+ *
+ * أقل شكل بيخلي الكارت حقيقي: السن (أو عامة) · الإجراء من قايمة الخدمات · ملاحظة
+ * اختيارية. مفيش سعر ولا مبلغ هنا بالقصد — الفلوس مكانها الدفعات، والخطة خطة علاج
+ * مش فاتورة.
+ *
+ * السن بييجي جاهز من خريطة الأسنان اللي فوق في ملف المريض لو فيه سن متحدد
+ * (`initialTooth`)، والدكتور يقدر يغيّره أو يخليها عامة.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AddPlanStepDialog(
+    repo: ClinicRepo,
+    patient: Patient,
+    initialTooth: Int?,
+    onDone: (String) -> Unit,
+    onClose: () -> Unit
+) {
+    val services = repo.services().filter { it.active }
+    var serviceId by remember { mutableStateOf("") }
+    var toothText by remember { mutableStateOf(initialTooth?.toString() ?: "") }
+    var general by remember { mutableStateOf(initialTooth == null) }
+    var note by remember { mutableStateOf("") }
+    // معرّف واحد للمحاولة: دوسة مزدوجة على «حفظ» مش خطوتين في الخطة.
+    val attempt = rememberWriteAttempt("pl")
+    var saving by remember { mutableStateOf(false) }
+    val guard = rememberDirtyGuard(
+        "" to serviceId,
+        (initialTooth?.toString() ?: "") to toothText,
+        "" to note,
+    )
+    GlassAlertDialog(
+        onDismissRequest = { guard.close(onClose) },
+        title = { Text("خطوة في الخطة") },
+        text = {
+            Column {
+                if (services.isEmpty()) {
+                    Text("مفيش خدمات في قايمة الأسعار لسه — الخطة بتتكتب من خدمات القايمة.")
+                } else {
+                    // قايمة الخدمات ممكن تطول، فبتتحرك جوه حد أقصى للارتفاع بدل ما
+                    // تدفن زراير الحفظ بره الشاشة.
+                    Column(Modifier.heightIn(max = 200.dp).verticalScroll(rememberScrollState())) {
+                        services.forEach { s ->
+                            val on = s.id == serviceId
+                            OutlinedButton(
+                                shape = dialogButtonShape(),
+                                onClick = { serviceId = if (on) "" else s.id },
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                            ) { Text((if (on) "✓ " else "") + s.name) }
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    toothText,
+                    { toothText = it; general = it.isBlank() },
+                    label = { Text("السن (فاضي = عامة)") },
+                    singleLine = true,
+                    enabled = !general,
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("plan_tooth"),
+                    shape = dialogFieldShape()
+                )
+                OutlinedButton(
+                    shape = dialogButtonShape(),
+                    onClick = { general = !general; if (general) toothText = "" },
+                    modifier = Modifier.padding(top = 4.dp)
+                ) { Text(if (general) "✓ عامة (مش على سن)" else "عامة (مش على سن)") }
+                OutlinedTextField(
+                    note,
+                    { note = it },
+                    label = { Text("ملاحظة (اختياري)") },
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("plan_note"),
+                    shape = dialogFieldShape()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if (!attempt.begin()) return@TextButton
+                val picked = services.firstOrNull { it.id == serviceId }
+                if (picked == null) {
+                    onDone("اختار الإجراء من قايمة الخدمات")
+                    return@TextButton
+                }
+                val tooth = if (general || toothText.isBlank()) null else toothText.trim().toIntOrNull()
+                if (!general && toothText.isNotBlank() && (tooth == null || tooth !in 11..48)) {
+                    onDone("رقم السن لازم يبقى من ١١ لـ٤٨، أو سيب الخانة فاضية لخطوة عامة")
+                    return@TextButton
+                }
+                saving = true
+                val r = repo.addPlanStep(
+                    PlanStep(
+                        id = attempt.id,
+                        patientId = patient.id,
+                        tooth = tooth,
+                        serviceId = picked.id,
+                        serviceName = picked.name,
+                        addedAt = Instant.now(),
+                        note = note.trim()
+                    )
+                )
+                if (r.state == WriteState.FAILED) { attempt.end(); saving = false }
+                onDone("الخطوة: " + receiptLine(r))
+                onClose()
             }, enabled = !saving) { Text("حفظ") }
         },
         dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }

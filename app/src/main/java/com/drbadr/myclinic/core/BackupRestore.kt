@@ -138,7 +138,10 @@ object BackupRestore {
                     name = o.optString("name"),
                     phone = o.optString("phone"),
                     address = o.optString("address"),
-                    note = o.optString("note").ifBlank { o.optString("notes") }
+                    note = o.optString("note").ifBlank { o.optString("notes") },
+                    // خطة العلاج بترجع مع المريض نفسه (`dental.plan`). نسخة قديمة
+                    // مالهاش الحقل ده = خطة فاضية، مش ملف بايظ.
+                    plan = planOf(o.optJSONObject("dental"))
                 )
             )
             w++
@@ -627,6 +630,30 @@ object BackupRestore {
             }
         }
         return null
+    }
+
+    /**
+     * `dental` → خطوات الخطة. نفس شكل [planFields] في المستودع، والقراءة هنا
+     * بتتعامل مع النسخة اللي كتبها التطبيق (`dental.plan`) وبتتخطى أي سطر مالوش معرّف.
+     */
+    private fun planOf(dental: org.json.JSONObject?): List<PlanStep> {
+        val arr = dental?.optJSONArray("plan") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optString("id").trim()
+            if (id.isEmpty()) return@mapNotNull null
+            PlanStep(
+                id = id,
+                patientId = "",
+                tooth = if (o.has("tooth")) o.optInt("tooth").takeIf { it in 11..48 } else null,
+                serviceId = o.optString("serviceId"),
+                serviceName = o.optString("serviceName"),
+                done = o.optBoolean("done", false),
+                addedAt = instant(o.optString("date")) ?: Instant.now(),
+                doneAt = instant(o.optString("doneAt")),
+                note = o.optString("note")
+            )
+        }
     }
 
     fun servicesJson(services: List<Service>): JSONArray {

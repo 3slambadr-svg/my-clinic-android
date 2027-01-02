@@ -87,6 +87,7 @@ import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.PlanStep
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.PaymentConflicts
 import com.drbadr.myclinic.core.Prescription
@@ -96,6 +97,7 @@ import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.discountDateText
 import com.drbadr.myclinic.core.displayNameOf
+import com.drbadr.myclinic.core.planRatioOf
 import com.drbadr.myclinic.core.refuse
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ConflictScreenGuarded
@@ -107,6 +109,8 @@ import com.drbadr.myclinic.ui.Palette
 import com.drbadr.myclinic.ui.PrescriptionView
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.RxPdf
+import com.drbadr.myclinic.ui.patients.AddPlanStepDialog
+import com.drbadr.myclinic.ui.patients.receiptLine
 import com.drbadr.myclinic.ui.ScrollMemory
 import com.drbadr.myclinic.ui.patients.AddDiscountDialog
 import com.drbadr.myclinic.ui.patients.AddFollowUpDialog
@@ -673,8 +677,16 @@ private fun TfToothDetail(selected: Int?, condition: ToothCondition?, history: L
 
 // ---- خطة العلاج ----------------------------------------------------------------
 
-/** خطوة في الخطة. الشكل من النموذج؛ المصدر لسه مش موجود في الموديل (شوف التقرير). */
-private class PlanStep(val title: String, val date: String, val done: Boolean)
+/** «سن 36» أو «عامة» — الخطوة العامة على الفم كله مش على سن. */
+private fun planToothLabel(tooth: Int?): String =
+    if (tooth == null) "عامة" else "سن " + tooth
+
+/** سطر التاريخ: تاريخ الإضافة، وتاريخ التنفيذ لو الخطوة تمت. */
+private fun planDateLine(step: PlanStep): String {
+    val added = "أضيفت " + Fmt.date(step.addedAt)
+    val done = step.doneAt?.let { " · تمت " + Fmt.date(it) }
+    return if (done == null) added else added + done
+}
 
 /** `PlanTooth`: شكل السنة، وتعبئته من تحت بنسبة الإنجاز. */
 @Composable
@@ -731,11 +743,14 @@ private fun TfStepRow(step: PlanStep, onToggle: () -> Unit) {
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                step.title,
+                step.serviceName.ifBlank { "خطوة" } + " · " + planToothLabel(step.tooth),
                 style = tfStyle(12f, FontWeight.SemiBold, if (step.done) t.ink2 else t.ink),
                 textDecoration = if (step.done) TextDecoration.LineThrough else null
             )
-            Text(step.date, style = tfStyle(10f, FontWeight.Normal, t.ink3))
+            Text(planDateLine(step), style = tfStyle(10f, FontWeight.Normal, t.ink3))
+            if (step.note.isNotBlank()) {
+                Text(step.note, style = tfStyle(10f, FontWeight.Normal, t.ink2), maxLines = 2)
+            }
         }
         Spacer(Modifier.width(9.dp))
         TfPlanTooth(if (step.done) 1f else 0.15f)
@@ -942,9 +957,14 @@ private fun PatientFileBody(state: AppState, patientId: String) {
         }
 
         // ---- خطة العلاج ----
-        val plan: List<PlanStep> = emptyList()
-        val planDone = plan.count { it.done }
-        val planRatio = if (plan.isEmpty()) 0f else planDone.toFloat() / plan.size.toFloat()
+        // **الخطوات من ملف المريض نفسه** (`dental.plan`) — قبل كده كانت القايمة هنا
+        // مكتوبة بالإيد كـ`emptyList()` ثابتة، فالكارت كان بيقول «مفيش خطة» و٠٪ لكل
+        // مريض للأبد مهما حصل.
+        val plan = remember(state.revision, patientId) { state.repo.planStepsOf(patientId) }
+        val planRatio = planRatioOf(plan)
+        // الكتابة في `dental` محتاجة مفتاح `dentalEdit` (قواعد السحابة) — الدكتور
+        // دايمًا معاه، والمساعد بيشوف الخطة ومابيعدلهاش.
+        val canPlan = ready != null && ready.can("dentalEdit")
         TfCard {
             TfCardHead("خطة العلاج") { TfPill((planRatio * 100f).toInt().toString() + "%") }
             TfBar(planRatio)
@@ -956,16 +976,41 @@ private fun PatientFileBody(state: AppState, patientId: String) {
                 )
             } else {
                 Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    plan.forEach { step -> TfStepRow(step) { } }
+                    plan.forEach { step ->
+                        TfStepRow(step) {
+                            if (!canPlan) {
+                                notice = "الخطة دي صلاحية الدكتور — المساعد بيشوفها ومابيعدلهاش"
+                            } else {
+                                val r = state.repo.setPlanStepDone(
+                                    step.id, !step.done, java.time.Instant.now()
+                                )
+                                notice = if (r.state == com.drbadr.myclinic.core.WriteState.FAILED)
+                                    "الخطوة ماتعدلتش — جرّب تاني"
+                                else "الخطوة: " + receiptLine(r)
+                                state.bumpRevision()
+                            }
+                        }
+                    }
+                    if (planRatio >= 1f) {
+                        Text(
+                            "الخطة خلصت",
+                            Modifier.fillMaxWidth().padding(top = 10.dp),
+                            style = tfStyle(11f, FontWeight.Bold, t.good),
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
-                if (planRatio >= 1f) {
-                    Text(
-                        "الخطة خلصت",
-                        Modifier.fillMaxWidth().padding(top = 10.dp),
-                        style = tfStyle(11f, FontWeight.Bold, t.good),
-                        textAlign = TextAlign.Center
-                    )
+            }
+            if (canPlan) {
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                    TfAction("+ أضف للخطة") { dialog = "plan" }
                 }
+            } else {
+                Text(
+                    "التعديل على الخطة من حساب الدكتور",
+                    Modifier.padding(top = 10.dp),
+                    style = tfStyle(10f, FontWeight.Normal, t.ink3)
+                )
             }
         }
 
@@ -1092,6 +1137,11 @@ private fun PatientFileBody(state: AppState, patientId: String) {
         )
         "disc" -> AddDiscountDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }, allowed = canMoney)
         "fu" -> AddFollowUpDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
+        // السن اللي متحدد في الخريطة فوق بيتاخد معاه، ولو مفيش سن متحدد تبقى خطوة عامة.
+        "plan" -> AddPlanStepDialog(
+            state.repo, p, initialTooth = tooth,
+            onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }
+        )
         "money" -> EditMoneyDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }, allowed = canMoney)
         "data" -> EditPatientDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
         "delete" -> GlassAlertDialog(
