@@ -198,8 +198,21 @@ object Outbox {
     private const val RESTORED = "queue.restored"
     private const val RETRY_MS = 30_000L
 
-    /** المُشفّر — التست بيحط واحد مزيّف. */
+    /**
+     * المُشفّر — التست بيحط واحد مزيّف.
+     *
+     * **تغييره بيصفّر كل الكاش** (٢/١): الكاش بيفترض إن نفس النص المشفّر بيدّي نفس
+     * النتيجة، وده بيبقى غلط لما المفتاح يتغيّر. التست بيحاكي ضياع المفتاح بتغيير
+     * المُشفّر، ومن غير التصفير كان الكاش بيرد «مقروء» على نص مش بيفك.
+     */
     internal var sealer: EncryptedPrefs.Sealer = EncryptedPrefs.KeystoreSealer
+        set(value) {
+            field = value
+            failed = null
+            cachedRaw = null
+            cachedText = "[]"
+            unreadableKnown = null
+        }
 
     /** آخر مشفّر ماتفكش ووقتها: المحاولة بتتعاد كل [RETRY_MS]، مش مع كل نداء. */
     private var failed: Pair<String, Long>? = null

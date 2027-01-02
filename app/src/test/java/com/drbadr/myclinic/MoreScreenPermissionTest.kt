@@ -48,8 +48,9 @@ class MoreScreenPermissionTest {
     @Test
     fun adminSeesEveryScreenInOrder() {
         val all = moreScreenRoutes { true }
-        // ١٣ − ٤ (الرئيسية · الحجوزات · المرضى · التقارير) = ٩ صفوف في «المزيد».
-        assertEquals(9, all.size)
+        // ١٤ − ٤ (الرئيسية · الحجوزات · المرضى · التقارير) = ١٠ صفوف في «المزيد».
+        // الرقم زاد واحد (٢/١) لأن «الفواتير» دخلت القايمة بعد المدفوعات.
+        assertEquals(10, all.size)
         assertEquals(Route.Settings, all.last())
     }
 
