@@ -1,14 +1,15 @@
-# gate — e733638f68c44a8b70dee2be0a1b06069488aa58
+# gate — 3ddce389fab3e00ebf4214df09ebe7ac42c40d3a
 
-RUN 53228468715  commit e733638f68c4  written 2027-01-02T01:26:45Z
+RUN 53228635958  commit 3ddce389fab3  written 2027-01-02T01:28:37Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 874 tests, 0 failed, 0 skipped, 144 result files
+- unit tests: not measured — no result file in this run
 - device tests: not measured — no device lane ran in this run
-- static gates: 35 PASS, 0 FAIL, 0 not applicable
+- static gates: 31 PASS, 2 FAIL, 2 not applicable
 
 ## red
 
-- none
+- S10 no_swallowed_failures — swallowed: .github/workflows/outbox-check.yml:23, .github/workflows/outbox-check.yml:30
+- S15 no_locale_or_digit_traps — 1 trap(s) that break on an ar-EG phone: app/src/main/java/com/drbadr/myclinic/core/Outbox.kt:180 .sortedBy { it.removePrefix(SIDE).removePrefix(".").toIntOrNull() ?: 1 }
