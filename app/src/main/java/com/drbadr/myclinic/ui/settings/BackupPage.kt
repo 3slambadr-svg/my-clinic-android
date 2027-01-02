@@ -413,7 +413,9 @@ fun BackupCard(state: AppState) {
             onDismissRequest = { askPending = false },
             title = { Text("فيه عمليات لسه مطلعتش") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // **مفيش مقاس مكتوب بالإيد** (S38): العمود من غير `spacedBy`،
+                // والمسافة من نفس تنسيق النص اللي فوقه.
+                Column {
                     Text(
                         "فيه $pendingNow عملية اتكتبت على التليفون ولسه ماطلعتش للسحابة. " +
                             "النسخة بتاخد اللي على السيرفر بس — الحاجات دي مش هتكون فيها، " +
