@@ -1964,7 +1964,11 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             // الشريط بيتعرض تحت القفل: الضغط على تاب تحت القفل بيسجّل الشاشة
             // المطلوبة وبعد الفتح بيروحلها (SPEC 3.3). الهيدر بس هو اللي
             // بيفضل مخفي — هو اللي شايل الاسم والإيميل.
-            if (!state.locked) ClinicBottomBar(
+            // **الشريط بيختفي وقت الكتابة** (٢ يناير ٢٠٢٧، قرار الأب): الكيبورد
+            // بيفتح والشريط العايم بيقعد فوقه ويغطّي خانة الإدخال أو زرار الحفظ.
+            // `isImeVisible` بيقرا حافة النظام، ومفيش أي حالة مخبّية.
+            val imeUp = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+            if (!state.locked && !imeUp) ClinicBottomBar(
                 state, state.route,
                 // «المزيد» مش Route فمش بتمر من open(): من غير الشرط ده كانت
                 // بتفتح ليستة الشاشات فوق شاشة القفل.
