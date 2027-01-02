@@ -35,13 +35,59 @@ discover() {
 shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; }
 
 set_skin() {
+  # **دمج مش استبدال.** قبل كده كان بيكتب `clinic.xml` كله بـ`theme_skin` وبس،
+  # فأي مفتاح تاني في الملف (منها الجلسة) كان بيتمسح — والتطبيق كان بيرجع
+  # لشاشة «بندخل…» بدل الشاشات.
   adb shell am force-stop "$PKG" >/dev/null 2>&1
   sleep 0.4
-  printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-    <string name=\"theme_skin\">$1</string>
-</map>
-" | adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs && cat > shared_prefs/clinic.xml'" >/dev/null 2>&1
+  local cur
+  cur=$(adb shell "run-as $PKG sh -c 'cat shared_prefs/clinic.xml 2>/dev/null'" | tr -d '\r')
+  case "$cur" in
+    *"<map"*) : ;;
+    *) cur="<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map></map>" ;;
+  esac
+  printf '%s' "$cur" \
+    | sed 's|<string name="theme_skin">[^<]*</string>||' \
+    | sed "s|</map>|    <string name=\"theme_skin\">$1</string>\n</map>|" \
+    | adb shell "run-as $PKG sh -c 'cat > shared_prefs/clinic.xml'" >/dev/null 2>&1
+}
+
+# **الدخول قبل أي صورة.** البيلد التجريبي بياخد أي إيميل مع الباسورد التجريبي
+# (`DEMO_PASSWORD` = test1234 في `build.gradle.kts`, فلڤر demo). من غير الخطوة دي
+# التطبيق بيقف على «بندخل…» وكل الصور تطلع نفس الشاشة.
+signin() {
+  adb shell pm clear "$PKG" >/dev/null 2>&1
+  adb shell am start -n "$ACT" >/dev/null 2>&1
+  sleep 3
+  local f email_x email_y pass_x pass_y
+  f=$(adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r')
+  local b1 b2
+  b1=$(printf '%s' "$f" | grep -o 'class="android.widget.EditText"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | sed -n '1p' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
+  b2=$(printf '%s' "$f" | grep -o 'class="android.widget.EditText"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | sed -n '2p' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
+  if [ -z "${b1:-}" ] || [ -z "${b2:-}" ]; then
+    say "signin: مالقيتش خانات الدخول"
+    return 1
+  fi
+  set -- $b1; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); sleep 0.6
+  adb shell input text 'demo@clinic.local'; sleep 0.6
+  set -- $b2; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); sleep 0.6
+  adb shell input text 'test1234'; sleep 0.6
+  adb shell input keyevent 111 >/dev/null 2>&1   # ESC يقفل الكيبورد
+  sleep 0.6
+  local btn
+  btn=$(adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' \
+        | grep -o 'text="دخول"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1 \
+        | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
+  if [ -z "${btn:-}" ]; then say "signin: مالقيتش زرار دخول"; return 1; fi
+  set -- $btn; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+  sleep 7
+  f=$(adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r')
+  if printf '%s' "$f" | grep -q 'resuming_session'; then
+    say "signin: لسه على شاشة الانتظار"
+    return 1
+  fi
+  say "signin: دخل"
+  return 0
 }
 
 set_night() {
@@ -82,10 +128,12 @@ grid() { # prefix skin mode
   local pre="$1" skin="$2" mode="$3"
   set_skin "$skin"
   set_night "$mode"
-  open home; sleep 2.2; shot "${pre}_home"
-  open payments; sleep 2.4; shot "${pre}_payments"
-  open settings; sleep 2.2; shot "${pre}_settings"
-  open_more; shot "${pre}_more"
+  # **اسم الثيم في اسم الملف**: قبل كده كل الثيمات كانت بتكتب نفس الأسماء على نفس
+  # الجهاز، فآخر ثيم بس هو اللي كان بيفضل في الأرتيفاكت.
+  open home; sleep 2.2; shot "${pre}_${skin}_home"
+  open payments; sleep 2.4; shot "${pre}_${skin}_payments"
+  open settings; sleep 2.2; shot "${pre}_${skin}_settings"
+  open_more; shot "${pre}_${skin}_more"
 }
 
 cold() { # skin
@@ -124,6 +172,7 @@ case "$SLICE" in
   before)
     adb install -r -d /tmp/before.apk >/dev/null 2>&1 || adb install -r /tmp/before.apk >/dev/null 2>&1
     discover
+    signin
     grid before default no
     grid before default yes
     cold default
@@ -132,6 +181,7 @@ case "$SLICE" in
     ;;
   g1)
     install_after
+    signin
     set_night no
     grid after_light royal_gold no; grid after_dark royal_gold yes
     grid after_light glass no;      grid after_dark glass yes
@@ -141,6 +191,7 @@ case "$SLICE" in
     ;;
   g2)
     install_after
+    signin
     set_night no
     grid after_light neon no;    grid after_dark neon yes
     grid after_light minimal no; grid after_dark minimal yes
@@ -149,6 +200,7 @@ case "$SLICE" in
     ;;
   g3)
     install_after
+    signin
     set_night no
     grid after_light default no
     grid after_dark default yes

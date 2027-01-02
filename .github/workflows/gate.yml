@@ -5,6 +5,11 @@ name: gate
 on:
   push:
     branches: [ 'build/2278*' ]
+    # تعديل الهارنس/الشرائح مابيشغّلش البوابة: عشان مايبقاش فيه رن بوابة
+    # ورن إيميوليتور في نفس الوقت (Maven بيرد 429 لما الطلبات تتزاحم).
+    paths-ignore:
+      - '.github/workflows/theme-shots.yml'
+      - '.github/shots/**'
   workflow_dispatch:
 
 jobs:
@@ -19,9 +24,35 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # الفرع مش الفرع الافتراضي، فالأكشن بيسيب الكاش read-only → كل رن
+          # بينزل التبعيات من Maven من الأول، وMaven بيرد 429 (Too Many Requests)
+          # فيقفل الرن قبل ما أي تست يبدأ. الكتابة على الكاش بتخلي الـjar
+          # ينزل مرة واحدة ويتستخدم بعد كده.
+          cache-read-only: false
       - name: Unit tests
+        # **إعادة محاولة عند 429 بس**: لو المشكلة تنزيل تبعيات (429/شبكة) بنعيد
+        # ٣ مرات بفاصل ٩٠ ثانية، ولو الفشل فشل تستات حقيقي مافيش إعادة خالص.
         run: |
-          gradle :app:testDemoUnitTest --no-daemon > /tmp/tests.log 2>&1
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            echo "===== attempt $attempt ====="
+            gradle :app:testDemoUnitTest --no-daemon > /tmp/tests.log 2>&1
+            rc=$?
+            if [ "$rc" -eq 0 ]; then echo "gradle exit=0 على المحاولة $attempt"; exit 0; fi
+            echo "gradle exit=$rc"
+            if grep -qE 'status code 429|Could not (download|GET|resolve all files)' /tmp/tests.log; then
+              if [ "$attempt" -lt 3 ]; then
+                echo "تنزيل تبعيات فشل (429/شبكة) — إعادة محاولة بعد ٩٠ ثانية"
+                sleep 90
+                continue
+              fi
+              echo "INFRA: تنزيل التبعيات فشل ٣ مرات (429) — مش فشل تستات"
+              exit 2
+            fi
+            echo "فشل تستات حقيقي — مافيش إعادة محاولة"
+            exit "$rc"
+          done
       - name: Count and print the results
         if: always()
         run: |

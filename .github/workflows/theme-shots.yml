@@ -29,6 +29,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # نفس سبب البوابة: الفرع مش الافتراضي فالكاش read-only، وكل رن
+          # بينزل التبعيات من جديد وMaven بيرد 429.
+          cache-read-only: false
 
       - name: Enable KVM
         run: |
