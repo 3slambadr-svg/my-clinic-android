@@ -679,7 +679,10 @@ private fun BkBookingRow(
                     BkChip(bk, t, label, tone)
                     // «السعر لسه» ≠ صفر: الحجز اللي اتكتب من جهاز مساعد سعره مش معروف.
                     if (canMoney && booking.pricePending) BkChip(bk, t, "السعر لسه", BkTone.WARN)
-                    if (canMoney && !booking.pricePending) Text(
+                    // **الصفر مايتكتبش** — زي الصفحة بالحرف (`app.js:3029`: السعر بيتعرض
+                    // بس لو أكبر من صفر). حجز المتابعة سعره ٠ أصلاً، وطباعة «٠ ج.م» جنب
+                    // اسم مريض دفع كانت بتقول إنه دفع صفر (٢/١). «السعر لسه» شيبس تانية.
+                    if (canMoney && !booking.pricePending && booking.price > 0.0) Text(
                         Fmt.money(booking.price),
                         style = TextStyle(fontSize = t.money, fontWeight = FontWeight.Bold, color = bk.ink),
                         maxLines = 1,

@@ -1629,6 +1629,31 @@ class FirestoreRepo(
     }
 
     /**
+     * سعر الحجز بعد «خلص» — الحقول التلاتة بس: `price` و`discount` و`serviceGross`.
+     *
+     * الصفحة بتكتب السعر النهائي على الحجز وقت الحساب (`app.js:7655`)، والتطبيق كان
+     * بيسيبه زي ما هو: حجز متابعة بـ٠ بيتحاسب ٩٠٠ والكارت بيفضل يقول ٠ (٢/١).
+     * [updateBooking] مابينفعش هنا — بيكتب `items` من خدمة واحدة ويمسح بنود الصفحة.
+     */
+    override fun settleBookingMoney(id: String, price: Double, discount: Double, gross: Double): WriteReceipt {
+        refuseWrite("تسجيل سعر حجز")
+        val idx = bookingList.indexOfFirst { it.id == id }
+        if (idx < 0) return WriteReceipt("bookings", id, WriteState.FAILED)
+        bookingList[idx] = bookingList[idx].copy(
+            price = price, discount = discount, serviceGross = gross, pricePending = false
+        )
+        val receipt = patchExisting("bookings", id, mapOf(
+            "price" to price, "discount" to discount, "serviceGross" to gross,
+            // السعر بقى معروف: علامة «السعر لسه» كانت بتفضل على الحجز بعد الحساب، والكارت
+            // بيفضل يخبّي الرقم اللي لسه اتكتب.
+            "pricePending" to false,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        )) { bookingList.removeAll { it.id == id } }
+        InstantPoll.ping("booking-settle")
+        return receipt
+    }
+
+    /**
      * نقل حجز للنهاردة (rollover) — **الحقول اللي النقل بيغيّرها بس**.
      *
      * ليه مش [addBooking]: الكتابة الكاملة بتبعت المستند كله، فأي دفعة أو تعديل حد
