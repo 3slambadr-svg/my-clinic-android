@@ -1449,6 +1449,29 @@ def main():
     check("S38", "design_reads_from_the_catalogue", "PASS" if not design_bad else "FAIL",
           design_note if not design_bad else "; ".join(design_bad[:6]))
 
+    # S39 الكتالوج هو اللي الدكتور قرره (٢ يناير ٢٠٢٧): ست تابات في الشريط السفلي،
+    # والتقارير تاب فيها مش جوه «المزيد»، والمالية قبلها.
+    #
+    # C17 بيقيس الشريط اللي على الجهاز مقابل `bottomNavSpec`، و`_tab_cells` بيقسم
+    # الحباية على عدد المواصفة — فالمواصفة الخمسة القديمة كانت بتخلي C17 أخضر على
+    # شريط مش هو اللي بيوصفه، وكل دوسة محسوبة مايلة خانة. الفحص ده بيمسك المواصفة
+    # نفسها قبل أي جهاز.
+    nav_spec_want = ["الرئيسية", "الحجوزات", "المرضى", "المالية", "التقارير", "المزيد"]
+    try:
+        import json as _json2
+        nav_spec = (_json2.loads(_pl.Path(root, "gate", "paths.json").read_text(encoding="utf-8"))
+                    .get("bottomNavSpec") or [])
+    except Exception as e:
+        nav_spec = None
+        nav_note = "the catalogue could not be read: %s" % e
+    if nav_spec is not None:
+        nav_note = ("the bottom bar is the six tabs the doctor chose: %s" % " · ".join(nav_spec)
+                    if nav_spec == nav_spec_want else
+                    "bottomNavSpec is %s, not the six the doctor chose (%s)"
+                    % (nav_spec, nav_spec_want))
+    check("S39", "catalogue_nav_is_the_six_tabs", "PASS" if nav_spec == nav_spec_want else "FAIL",
+          nav_note)
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
