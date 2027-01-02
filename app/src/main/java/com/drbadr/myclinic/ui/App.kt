@@ -63,6 +63,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.SaveableStateHolder
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -1384,6 +1386,12 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     }
     // حاوية واحدة فوق التطبيق كله: اللقطة القديمة بتترسم فوقه طول حركة تبديل الوضع.
     val themeReveal = androidx.compose.runtime.remember { ThemeRevealState() }
+
+    // **حالة التابات بتعيش مع التطبيق كله، مش مع `Box2`.** `Box2` بيتشال من التركيب
+    // وهو مقفول أو و«المزيد» مفتوحة (`if (state.locked) … else if (state.moreOpen) …`)،
+    // ولو الحاوية كانت جواه كانت حالتها هتتمسح كل مرة التطبيق يتقفل أو الدكتور يفتح
+    // «المزيد» — وده بيحصل عشرين مرة في اليوم. الحاوية هنا فبتفضل مع الشاشة الواحدة.
+    val tabStates = rememberSaveableStateHolder()
     // **الشريط اللي فوق بلون التطبيق، من غير ما نعتمد على النافذة.** الدكتور بعت
     // سكرين شوت ٢٩/١٢: شريط الحالة أبيض والتطبيق غامق. التطبيق edge-to-edge، فالشريط
     // بيبان منه اللي *ورا* المحتوى — وخلفية النافذة لوحدها مش كفاية على كل الأجهزة.
@@ -1865,7 +1873,7 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                     // والضغطة تحت القفل بتبقى «الشاشة المطلوبة» وبعد البصمة التطبيق بيفتح عليها.
                     if (state.locked) LockScreen(state)
                     else if (state.moreOpen) MoreScreen(state)
-                    else Box2(state, instantMotion = settle || !motionOn)
+                    else Box2(state, instantMotion = settle || !motionOn, tabStates = tabStates)
                 }
                 // «المزيد» بتفتح ليستة الشاشات زي التطبيق القديم، مش الدرج: الدرج على زرار
                 // القائمة. الاتنين بيعملوا نفس الحاجة بس الليسته هي اللي الدكتور متعوّد عليها.
@@ -1972,7 +1980,7 @@ internal fun screenKindOf(r: Route): ScreenKind = when (r) {
 
 /** توزيع الشاشات — when شامل على sealed، مفيش مسار ميت. */
 @Composable
-fun Box2(state: AppState, instantMotion: Boolean = false) {
+fun Box2(state: AppState, instantMotion: Boolean = false, tabStates: SaveableStateHolder) {
     val r = state.route
     // مسافة الانزلاق بالبكسل مرة واحدة، مش جوه الحركة: `transitionSpec` مش composable
     // فمابيقراش الكثافة.
@@ -1993,6 +2001,13 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
     // `AnimatedContent` بيكوّن الشاشة الجديدة في أول فريم وبيحرّكها فوق القديمة،
     // فالحركة مابتأخّرش أي بيانات: اللي بيتحرك هو الطبقة، مش القراية. القرار كله
     // في `Motion.plan` (أرقام SPEC 2.7) والاختبار بيقيسه من غير جهاز.
+    //
+    // **حالة كل تاب بتفضل معاه** (`TabState.kt`): نفس اللي `NavHost` بيعمله. الشاشة
+    // بتترسم جوه `SaveableStateProvider` بمفتاح ثابت، فـ`rememberSaveable` اللي جواها
+    // (خانة البحث، الفلتر، الشهر، فورم مفتوح) بيرجع زي ما كان بدل ما الشاشة تبدأ من
+    // الأول كل مرة الدكتور يرجع للتاب. الوجهات اللي مالهاش مفتاح (ملف مريض وروشتاته)
+    // بتترسم زي الأول بالحرف — حالتها بتخص عنصر واحد، مش تاب. الحاوية نفسها جاية من
+    // فوق (`MyClinicApp`) عشان تفضل مع القفل و«المزيد».
     androidx.compose.animation.AnimatedContent(
         targetState = r,
         contentKey = { it.id },
@@ -2049,60 +2064,65 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
         },
         label = "screen"
     ) { target ->
-        ScreenHost(target.id, state) {
-            // **بوابة واحدة لكل الشاشات المتثيمة**: الثيم الافتراضي بيروح للشاشات القديمة
-            // بالحرف، وأي ثيم تاني بيروح للنسخة المتثيمة. مفيش شاشة بتعرف نفسها بالاسم.
-            val themed = com.drbadr.myclinic.ui.skins.LocalSkin.current.id !=
-                com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID
-            when (target) {
-                // **الرئيسية المتثيمة** لما فيه ثيم مختار. الافتراضي بيروح للشاشة القديمة
-                // بالحرف — نفس بوابة كل الشاشات المتثيمة التانية (`skin.id != DEFAULT_ID`).
-                Route.Home ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedHomeScreen(state)
-                    else HomeScreen(state)
-                Route.Bookings ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedBookingsScreen(state)
-                    else BookingsScreen(state)
-                Route.Patients ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPatientsScreen(state)
-                    else PatientsScreen(state)
-                is Route.PatientFile ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPatientFileScreen(state, target.patientId)
-                    else PatientScreen(state, target.patientId)
-                Route.Accounts ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedAccountsScreen(state)
-                    else AccountsScreen(state)
-                Route.AccountsToday ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedAccountsScreen(state, todayMode = true)
-                    else AccountsScreen(state, todayMode = true)
-                Route.Payments ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPaymentsScreen(state)
-                    else PaymentsScreen(state)
-                Route.Expenses ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedExpensesScreen(state)
-                    else ExpensesTab(state)
-                // الشاشة المبنية (استورات، رصيد كل استور، الطلب والوصول، رسالة الواتساب،
-                // دفعات الاستور بمصروفها) هي اللي بتفتح — كانت ميتة والقايمة القديمة هي اللي بتظهر.
-                Route.Supplies ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedSuppliesScreen(state)
-                    else SuppliesTab(state)
-                Route.Prescriptions ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPrescriptionScreen(state)
-                    else PrescriptionsTab(state)
-                is Route.PrescriptionsFor ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedPrescriptionScreen(state)
-                    else PrescriptionsTab(state)
-                Route.Reports ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedReportsScreen(state)
-                    else ReportsScreen(state)
-                Route.Settings ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedSettingsScreen(state)
-                    else SettingsPage(state)
-                Route.QrDownload -> QrDownloadPage(state)
-                Route.Notifications -> NotificationsPage(state)
-                Route.DiagnosticsScreen -> DiagnosticsPage(state)
+        // مفتاح حالة التاب (`TabState.keyFor`). `null` = وجهة تفاصيل، بتترسم زي الأول.
+        val kept = TabState.keyFor(target)
+        val screen: @Composable () -> Unit = {
+            ScreenHost(target.id, state) {
+                // **بوابة واحدة لكل الشاشات المتثيمة**: الثيم الافتراضي بيروح للشاشات القديمة
+                // بالحرف، وأي ثيم تاني بيروح للنسخة المتثيمة. مفيش شاشة بتعرف نفسها بالاسم.
+                val themed = com.drbadr.myclinic.ui.skins.LocalSkin.current.id !=
+                    com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID
+                when (target) {
+                    // **الرئيسية المتثيمة** لما فيه ثيم مختار. الافتراضي بيروح للشاشة القديمة
+                    // بالحرف — نفس بوابة كل الشاشات المتثيمة التانية (`skin.id != DEFAULT_ID`).
+                    Route.Home ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedHomeScreen(state)
+                        else HomeScreen(state)
+                    Route.Bookings ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedBookingsScreen(state)
+                        else BookingsScreen(state)
+                    Route.Patients ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedPatientsScreen(state)
+                        else PatientsScreen(state)
+                    is Route.PatientFile ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedPatientFileScreen(state, target.patientId)
+                        else PatientScreen(state, target.patientId)
+                    Route.Accounts ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedAccountsScreen(state)
+                        else AccountsScreen(state)
+                    Route.AccountsToday ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedAccountsScreen(state, todayMode = true)
+                        else AccountsScreen(state, todayMode = true)
+                    Route.Payments ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedPaymentsScreen(state)
+                        else PaymentsScreen(state)
+                    Route.Expenses ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedExpensesScreen(state)
+                        else ExpensesTab(state)
+                    // الشاشة المبنية (استورات، رصيد كل استور، الطلب والوصول، رسالة الواتساب،
+                    // دفعات الاستور بمصروفها) هي اللي بتفتح — كانت ميتة والقايمة القديمة هي اللي بتظهر.
+                    Route.Supplies ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedSuppliesScreen(state)
+                        else SuppliesTab(state)
+                    Route.Prescriptions ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedPrescriptionScreen(state)
+                        else PrescriptionsTab(state)
+                    is Route.PrescriptionsFor ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedPrescriptionScreen(state)
+                        else PrescriptionsTab(state)
+                    Route.Reports ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedReportsScreen(state)
+                        else ReportsScreen(state)
+                    Route.Settings ->
+                        if (themed) com.drbadr.myclinic.ui.themed.ThemedSettingsScreen(state)
+                        else SettingsPage(state)
+                    Route.QrDownload -> QrDownloadPage(state)
+                    Route.Notifications -> NotificationsPage(state)
+                    Route.DiagnosticsScreen -> DiagnosticsPage(state)
+                }
             }
         }
+        if (kept == null) screen() else tabStates.SaveableStateProvider(kept) { screen() }
     }
 }
 

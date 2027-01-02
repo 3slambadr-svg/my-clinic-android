@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,11 +83,13 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
     val money = Money(state.repo)
     val today = rememberToday()
     val context = LocalContext.current
-    var filter by remember { mutableStateOf(AccountsFilter.ALL) }
+    // الفلتر بيفضل مع تاب الحسابات (TabState): اللي بيبص على «لهم رصيد» ويرجع
+    // بيلاقي الفلتر زي ما سابه. `rememberSaveable` بتقبل الـenum (Serializable).
+    var filter by rememberSaveable { mutableStateOf(AccountsFilter.ALL) }
     var payingFor by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
-    var allToday by remember { mutableStateOf(false) }
+    var allToday by rememberSaveable { mutableStateOf(false) }
 
     val ready = state.repo.isReady()
     val failed = state.repo.loadError()

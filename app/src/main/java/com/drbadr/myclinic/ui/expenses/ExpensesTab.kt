@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,7 +114,10 @@ fun ExpensesTab(state: AppState) {
     }
     val canDelete = state.identity.can("delete")
     val today = LocalDate.now()
-    var month by remember { mutableStateOf(YearMonth.of(today.year, today.monthValue)) }
+    // الشهر المفتوح بيفضل مع تاب المصروفات (TabState). `monthText` مش متحوّلة:
+    // هي اللي في خانة الكتابة، وبتتبني من الشهر لما الشاشة ترجع — فالكتابة الناقصة
+    // اللي ماتحفظتش ماتفضلش معلّقة على شهر تاني.
+    var month by rememberSaveable { mutableStateOf(YearMonth.of(today.year, today.monthValue)) }
     var monthText by remember { mutableStateOf(monthTextOf(month)) }
     var monthBad by remember { mutableStateOf(false) }
     // **الدوران مايقفلش الحوار**: `remember` كان بيضيّع «مفتوح» مع إعادة إنشاء الشاشة،

@@ -52,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -1166,7 +1167,9 @@ fun PatientsScreen(state: AppState) {
         }
         return
     }
-    var query by remember { mutableStateOf("") }
+    // `rememberSaveable` مش `remember`: تاب المرضى بيرجع بخانته (TabState)، والكتابة
+    // اللي في خانة البحث جزء من حالته — زي تاب الحجوزات بالحرف.
+    var query by rememberSaveable { mutableStateOf("") }
     var newPatientOpen by remember { mutableStateOf(false) }
     val pal = LocalPalette.current
     // المرآة مش observable: مريض اتسجل من هنا لازم يظهر في الليستة على طول، فالشاشة
@@ -1417,9 +1420,11 @@ fun ReportsScreen(state: AppState) {
         }
         return
     }
-    var period by remember { mutableStateOf("النهاردة") }
-    var fromText by remember { mutableStateOf("") }
-    var toText by remember { mutableStateOf("") }
+    // الفترة المختارة في التقارير بتفضل مع التاب (TabState): الدكتور بيقارن شهر بشهر
+    // وهو بينقل بين التابات، والرجوع كان بيرجّعه لـ«النهاردة».
+    var period by rememberSaveable { mutableStateOf("النهاردة") }
+    var fromText by rememberSaveable { mutableStateOf("") }
+    var toText by rememberSaveable { mutableStateOf("") }
     val periods = listOf("النهاردة", "أسبوع", "شهر", "فترة مخصصة")
     val today = rememberToday()
     // «فترة مخصصة»: التاريخين مطلوبين، والمعكوسين ليهم رسالتهم. قبل كده `من` بعد
