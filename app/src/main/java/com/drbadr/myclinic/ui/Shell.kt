@@ -700,7 +700,12 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                             ) {
                                 LineIcon(
                                     when (action) {
-                                        HeadAction.MOON -> R.drawable.ic_moon
+                                        // **شمس في النهار، قمر في الليل** (قرار الأب ٢/١):
+                                        // الهيدر كان بيرسم قمر الساعة ١٢ الظهر في الثيم
+                                        // الافتراضي. الرسمة واحدة في الاتنين — نفس مسارات
+                                        // SUN في الكتالوج — فمفيش شكلين لنفس الزر.
+                                        HeadAction.MOON ->
+                                            if (state.dark) R.drawable.ic_moon else R.drawable.ic_sun
                                         HeadAction.BELL -> R.drawable.ic_bell
                                         HeadAction.WALLET -> R.drawable.ic_wallet
                                     },
