@@ -24,7 +24,7 @@ NEW_APK=${NEW_APK:-$(ls app/build/outputs/apk/appid/*.apk 2>/dev/null | head -n 
 OLD_PKG=${OLD_PKG:-com.drbadr.myclinic.clinic}
 NEW_PKG=${NEW_PKG:-com.drbadr.myclinic.app}
 ACT=${ACT:-com.drbadr.myclinic.MainActivity}
-WAIT_S=${WAIT_S:-12}
+WAIT_S=${WAIT_S:-30}
 
 mkdir -p "$OUT"
 rm -f "$OUT/reasons.txt" "$OUT/verdict.txt"
@@ -63,15 +63,23 @@ open_and_check() {
   adb logcat -c >/dev/null 2>&1 || true
   adb shell am start -n "$pkg/$ACT" > "$OUT/$tag-start.log" 2>&1
   i=0
+  focus=""
+  # **`mResumedActivity` مش `mCurrentFocus`.** الرن الأول (53306449738) قال
+  # «DID-NOT-OPEN» واللوج بيقول العكس: `START … result code=0`، والعملية اتفتحت،
+  # وشاشة البداية ظهرت، والتطبيق طلب شبكة. `mCurrentFocus` فضل على اللانشر وقت
+  # القياس، والحكم اتكتب على السطر الغلط. اللي بيسأل عنه أندرويد هو الـactivity
+  # اللي في المقدمة فعلًا: `mResumedActivity` (ونفس اللي `install-check` بيقيس بيه).
   while [ "$i" -lt "$WAIT_S" ]; do
-    focus=$(adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -m1 'mCurrentFocus' || true)
+    focus=$(adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' \
+      | grep -E 'mResumedActivity|topResumedActivity' | head -n 1 || true)
     case "$focus" in *"$pkg"*) break ;; esac
     i=$((i + 1)); sleep 1
   done
-  printf '%s\n' "${focus:-<none>}" > "$OUT/$tag-focus.txt"
+  printf '%s\n' "${focus:-<none>}" > "$OUT/$tag-resumed.txt"
+  adb exec-out screencap -p > "$OUT/$tag-screen.png" 2>/dev/null || true
   case "${focus:-}" in
     *"$pkg"*) : ;;
-    *) note "$label-DID-NOT-OPEN" "المقدمة بعد ${WAIT_S}s: ${focus:-<none>} (شوف $tag-start.log)" ;;
+    *) note "$label-DID-NOT-OPEN" "الـactivity في المقدمة بعد ${WAIT_S}s: ${focus:-<none>} (شوف $tag-start.log)" ;;
   esac
   adb logcat -d > "$OUT/$tag-logcat.txt" 2>/dev/null || true
   if grep -q "FATAL EXCEPTION" "$OUT/$tag-logcat.txt" 2>/dev/null; then
