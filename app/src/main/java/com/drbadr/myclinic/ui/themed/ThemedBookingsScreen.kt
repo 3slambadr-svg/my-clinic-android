@@ -894,11 +894,18 @@ fun ThemedBookingsScreen(state: AppState, skin: Skin = LocalSkin.current) {
             // والدوس على السطر سايبه كطريقة تانية مش الطريقة الوحيدة.
             Spacer(Modifier.height(8.dp))
             val today = LocalDate.now()
-            BkGhost(
-                bk, t, "النهاردة",
-                tag = "bookings_today",
-                onClick = { setDay(today) }
-            )
+            // **السابق / النهاردة / التالي** — زي الشاشة الأساسية. شريط الأسبوع
+            // بيتنقّل أسبوع، والدول بيتنقلوا يوم: حد شالهم قبل كده من غير طلب،
+            // والقاعدة إن مفيش حاجة تتشال من غير طلب.
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BkGhost(bk, t, "السابق", tag = "bookings_prev") { setDay(day.minusDays(1)) }
+                BkGhost(bk, t, "النهاردة", tag = "bookings_today_btn") { setDay(today) }
+                BkGhost(bk, t, "التالي", tag = "bookings_next") { setDay(day.plusDays(1)) }
+            }
 
             Spacer(Modifier.height(8.dp))
 

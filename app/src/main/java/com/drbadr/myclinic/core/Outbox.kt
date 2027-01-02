@@ -169,7 +169,7 @@ object Outbox {
      * المفتاح هنا هو **المجموعة**: دفعات بس.
      */
     private fun persist(p: android.content.SharedPreferences, json: String, sync: Boolean): Boolean {
-        val e = EncryptedPrefs.editFor(p, KEY, json, EncryptedPrefs.KeystoreSealer)
+        val e = EncryptedPrefs.editFor(p, KEY, json, sealer)
         // **النتيجة مش بتترمي** (٢٩/١٢): commit() بيرجّع false لما القرص يرفض (ذاكرة
         // مليانة). قبل كده النتيجة كانت بتتشال، فاللي بينادي مايعرفش إن الكتابة
         // ماحصلتش، والشاشة تقول «مستني يتبعت» والدنيا فاضية.
@@ -187,7 +187,26 @@ object Outbox {
      * مش بيفك المشفر، [EncryptedPrefs] بتحتفط بنسخة جانبية **وماتمسحش الأصل**،
      * وبترجّع النص العادي لو موجود.
      */
-    private fun readQueue(p: android.content.SharedPreferences): String {
+    /**
+     * **طابور مشفّر مفتاحه راح مابيتكتبش فوقه ولا بيتمسح أبدًا** (٢/١).
+     *
+     * أول كتابة جديدة بتنقل الأصل لخانة لوحده (`queue.unreadable`, `.2`, …) بـ`commit()`،
+     * وبعدها تبدأ طابور جديد. كل ما المفتاح يرجع يفك خانة، بنودها بتترجع للطابور،
+     * والمشفّر نفسه بيتنقل لـ`queue.restored` بدل ما يتمسح.
+     */
+    private const val SIDE = KEY + EncryptedPrefs.SIDE_SUFFIX
+    private const val RESTORED = "queue.restored"
+    private const val RETRY_MS = 30_000L
+
+    /** المُشفّر — التست بيحط واحد مزيّف. */
+    internal var sealer: EncryptedPrefs.Sealer = EncryptedPrefs.KeystoreSealer
+
+    /** آخر مشفّر ماتفكش ووقتها: المحاولة بتتعاد كل [RETRY_MS]، مش مع كل نداء. */
+    private var failed: Pair<String, Long>? = null
+    private var lastRestoreAt = 0L
+
+    /** الطابور الحالي. `null` = موجود بس مابيتقراش — **مش «فاضي»**. */
+    private fun liveQueue(p: android.content.SharedPreferences): String? {
         // **الكاش هنا، مش في الشاشة** (٢/١): مفتاحه النص المشفّر المخزّن نفسه. لو هو
         // هو، مفيش Keystore خالص — لا `Cipher.getInstance` ولا `init` ولا `doFinal`.
         // أي كتابة (`enqueue`، `enqueueDelete`، `remove`، `clear`) بتغيّر النص، فأول
@@ -198,11 +217,132 @@ object Outbox {
         // نفس الكاش بدل ما كل واحد يفك لوحده.
         val raw = runCatching { p.getString(KEY, null) }.getOrNull() ?: return "[]"
         if (raw == cachedRaw) return cachedText
+        val now = System.currentTimeMillis()
+        failed?.let { if (it.first == raw && now - it.second < RETRY_MS) return null }
         reads.incrementAndGet()
-        val plain = EncryptedPrefs.read(ctx, p, KEY, EncryptedPrefs.KeystoreSealer) ?: "[]"
+        val plain = EncryptedPrefs.read(ctx, p, KEY, sealer)
+        if (plain == null || runCatching { JSONArray(plain) }.isFailure) {
+            // **مش فاضي**: فيه حاجة على القرص مابنقدرش نقراها. بنقولها في السجل
+            // والشاشة بتعرض «بيانات مش مقروءة» بدل ما تقول «مفيش حاجة مستنية».
+            if (failed?.first != raw) report("الطابور مابيتفكش")
+            failed = raw to now
+            cachedRaw = null
+            cachedText = "[]"
+            return null
+        }
+        failed = null
         cachedRaw = raw
         cachedText = plain
         return plain
+    }
+
+    private fun slots(p: android.content.SharedPreferences): List<String> =
+        runCatching { p.all.keys.filter { it == SIDE || it.startsWith("$SIDE.") } }
+            .getOrDefault(emptyList())
+            .sortedBy { it.removePrefix(SIDE).removePrefix(".").toIntOrNull() ?: 1 }
+
+    private fun freeName(p: android.content.SharedPreferences, base: String): String {
+        var name = base
+        var n = 2
+        while (p.contains(name)) name = base + "." + n++
+        return name
+    }
+
+    /** فيه شغل محفوظ على التليفون ومش قادرين نقراه؟ */
+    @Synchronized
+    fun hasUnreadable(): Boolean {
+        val p = prefs() ?: return false
+        return liveQueue(p) == null || slots(p).isNotEmpty()
+    }
+
+    /** قبل أي كتابة. `false` = ماقدرناش نأمّن الأصل، فممنوع نكتب. */
+    private fun secureOriginal(p: android.content.SharedPreferences): Boolean {
+        if (liveQueue(p) != null) return true
+        val raw = runCatching { p.getString(KEY, null) }.getOrNull() ?: return true
+        val e = p.edit().remove(KEY)
+        if (slots(p).none { p.getString(it, null) == raw }) e.putString(freeName(p, SIDE), raw)
+        val ok = e.commit()
+        if (ok) {
+            cachedRaw = null
+            cachedText = "[]"
+        }
+        return ok
+    }
+
+    /**
+     * المفتاح رجع؟ بنود الخانات الجانبية بترجع للطابور.
+     *
+     * **البوابة بتتقفل بعد استرجاع ناجح بس** (٢/١): قبل كده كانت بتتحط قبل المحاولة،
+     * فمحاولة فاشلة كانت بتقفل الاسترجاع ٣٠ ثانية كاملة — والمفتاح لما يرجع لازم
+     * البنود ترجع في نفس القراية، مش بعد نص دقيقة.
+     */
+    private fun restore(p: android.content.SharedPreferences) {
+        if (BuildConfig.READ_ONLY) return
+        val names = slots(p)
+        if (names.isEmpty()) return
+        val now = System.currentTimeMillis()
+        if (now - lastRestoreAt < RETRY_MS) return
+        var live = liveQueue(p) ?: return
+        var restored = false
+        for (name in names) {
+            val raw = p.getString(name, null) ?: continue
+            val old = runCatching { p.getString(name, null) }.getOrNull() ?: continue
+            val plainOld = if (old.startsWith(EncryptedPrefs.PREFIX)) sealer.open(old.removePrefix(EncryptedPrefs.PREFIX)) else old
+            if (plainOld == null || runCatching { JSONArray(plainOld) }.isFailure) continue
+            val merged = merge(JSONArray(plainOld), JSONArray(live)).toString()
+            val ok = EncryptedPrefs.editFor(p, KEY, merged, sealer)
+                .remove(name)
+                .putString(freeName(p, RESTORED), raw)
+                .commit()
+            if (ok) {
+                live = merged
+                restored = true
+            }
+        }
+        if (restored) {
+            lastRestoreAt = now
+            cachedRaw = null
+            cachedText = "[]"
+            runCatching { schedule() }
+            changed()
+        }
+    }
+
+    /** القديم الأول، والأحدث يكسب لو نفس المستند لنفس الحساب. */
+    private fun merge(old: JSONArray, live: JSONArray): JSONArray {
+        fun keyOf(o: JSONObject) =
+            Triple(o.optString("collection"), o.optString("id"), o.optString("uid"))
+        val all = LinkedHashMap<Triple<String, String, String>, JSONObject>()
+        for (i in 0 until old.length()) old.optJSONObject(i)?.let { all[keyOf(it)] = it }
+        for (i in 0 until live.length()) {
+            val new = live.optJSONObject(i) ?: continue
+            val prev = all[keyOf(new)]
+            if (prev != null && !prev.optBoolean(DELETE) && !new.optBoolean(DELETE)) {
+                val fields = JSONObject((prev.optJSONObject("fields") ?: JSONObject()).toString())
+                new.optJSONObject("fields")?.let { f -> for (k in f.keys()) fields.put(k, f.get(k)) }
+                new.put("fields", fields)
+                if (!prev.optBoolean("patch")) new.remove("patch")
+                if (prev.has("at")) new.put("at", prev.optLong("at"))
+            }
+            all[keyOf(new)] = new
+        }
+        return JSONArray(all.values.toList())
+    }
+
+    private fun report(cause: String) {
+        runCatching {
+            Diag.record(
+                guard = "outbox-unreadable",
+                cause = cause,
+                action = "الأصل محفوظ على التليفون — ماتمسحش التطبيق ولا بياناته"
+            )
+        }
+    }
+
+    /** للقراءة بس. اللي هيكتب لازم يعدّي على [secureOriginal] أو يتأكد من [liveQueue]. */
+    private fun readQueue(p: android.content.SharedPreferences): String {
+        restore(p)
+        return liveQueue(p) ?: "[]"
     }
 
     /** آخر نص مشفّر مقروء، وآخر نتيجة مفكوكة — كاش [readQueue]. */
@@ -244,6 +384,13 @@ object Outbox {
         // نسخة القراءة فقط: مفيش طابور ومفيش إرسال، حتى لو حد نادى هنا.
         if (BuildConfig.READ_ONLY) return false
         val p = prefs() ?: return false
+        // **ممنوع نكتب فوق أصل مش قادرين نقراه.** لو تأمينه فشل، الكتابة بترجع false
+        // والشاشة بتعرف إن الحاجة ماتسجلتش (بدل ما تمسح اللي قبلها وتقول تم).
+        if (!secureOriginal(p)) {
+            lastPersistFailed = true
+            onPersistFailed?.invoke()
+            return false
+        }
         val old = JSONArray(readQueue(p))
         val out = JSONArray()
         // بند موجود لنفس المستند: الحقول الجديدة بتتضم فوق القديمة، مش بتحلّ محلها.
@@ -326,6 +473,11 @@ object Outbox {
     fun enqueueDelete(collection: String, id: String, uid: String) {
         if (BuildConfig.READ_ONLY) return
         val p = prefs() ?: return
+        if (!secureOriginal(p)) {
+            lastPersistFailed = true
+            onPersistFailed?.invoke()
+            return
+        }
         val old = JSONArray(readQueue(p))
         val out = JSONArray()
         for (i in 0 until old.length()) {
@@ -460,6 +612,8 @@ object Outbox {
     @Synchronized
     fun removeIfUnchanged(collection: String, id: String, rev: Long) {
         val p = prefs() ?: return
+        // طابور مش مقروء: ممنوع نكتب فوقه — حتى الحذف.
+        if (liveQueue(p) == null) return
         val old = JSONArray(readQueue(p))
         val out = JSONArray()
         for (i in 0 until old.length()) {
@@ -470,7 +624,7 @@ object Outbox {
             out.put(o)
         }
         val before = old.length()
-        EncryptedPrefs.write(ctx, p, KEY, out.toString(), EncryptedPrefs.KeystoreSealer, false)
+        EncryptedPrefs.write(ctx, p, KEY, out.toString(), sealer, false)
         // الشريط بيقفل لما آخر بند يطلع، فلازم يعرف. التنبيه على التغيير الفعلي بس:
         // نداء من غير ما حاجة تتشال بيخلّي الشاشة تعيد الرسم على الفاضي.
         if (out.length() != before) changed()
@@ -502,6 +656,7 @@ object Outbox {
     @Synchronized
     fun remove(collection: String, id: String) {
         val p = prefs() ?: return
+        if (liveQueue(p) == null) return
         val old = JSONArray(readQueue(p))
         val out = JSONArray()
         for (i in 0 until old.length()) {
@@ -509,7 +664,7 @@ object Outbox {
             if (o.optString("collection") == collection && o.optString("id") == id) continue
             out.put(o)
         }
-        EncryptedPrefs.write(ctx, p, KEY, out.toString(), EncryptedPrefs.KeystoreSealer, false)
+        EncryptedPrefs.write(ctx, p, KEY, out.toString(), sealer, false)
     }
 
     /** كاش التحليل: النص المفكوك اللي اتبنى منه، والقايمة الناتجة. */
@@ -603,6 +758,8 @@ object Outbox {
     @Synchronized
     fun clear() {
         val p = prefs() ?: return
+        // المسح بيتمسح: طابور مش مقروء مايتمسحش بالغلط.
+        if (liveQueue(p) == null) return
         val had = JSONArray(readQueue(p)).length() > 0
         p.edit().remove(KEY).apply()
         // الكاش بيتصفّر مع المسح — مش اعتمادًا على تغيّر النص، بالتصريح.

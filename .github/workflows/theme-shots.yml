@@ -35,24 +35,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
-      # **قبل**: الاختبارات على 9490d7da بالحرف.
-      - name: Baseline worktree (2277)
-        run: git worktree add /tmp/base 9490d7da
-
-      - name: Baseline unit tests (reference)
-        continue-on-error: true
-        run: |
-          cd /tmp/base
-          gradle :app:testDemoUnitTest --no-daemon > /tmp/base-tests.log 2>&1 || true
-          echo "===== baseline failing classes ====="
-          grep -hE '^com\.drbadr\.myclinic\.[A-Za-z]+: [0-9]+ test failure' /tmp/base-tests.log | sed 's/ - .*//' || true
-          echo "===== baseline assertion messages ====="
-          grep -h -o 'message="[^"]\{0,220\}"' /tmp/base/app/build/test-results/testDemoUnitTest/TEST-*.xml 2>/dev/null | sort | uniq -c | sort -rn | head -30 || true
-          echo "===== baseline KeystoreOpensTest ====="
-          grep -oE 'testcase name="[^"]+"' /tmp/base/app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml 2>/dev/null || true
-          grep -oE 'tests="[0-9]+" skipped="[0-9]+" failures="[0-9]+" errors="[0-9]+"' /tmp/base/app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml 2>/dev/null | head -1 || true
-          cp -r /tmp/base/app/build/test-results/testDemoUnitTest /tmp/base-results 2>/dev/null || true
-
       - name: Build the baseline demo APK (2277)
         # **مايوقفش الرن**: المطلوب الأساسي هو صور الشجرة الجديدة. المرجع بيتعاد
         # مرة لو فشل (فشل حل الپلوجن بيتكرر ساعات من الشبكة مش من الكود).
@@ -67,20 +49,6 @@ jobs:
           gradle :app:assembleDemo --no-daemon 2>&1 | tail -20 || gradle :app:assembleDemo --no-daemon 2>&1 | tail -20
           cp app/build/outputs/apk/demo/*.apk /tmp/before.apk
           ls -l /tmp/before.apk && md5sum /tmp/before.apk
-
-      # **بعد**: الاختبارات على شجرة التعديل. مابتوقفش الرن.
-      - name: Unit tests (Keystore opens + queue cache)
-        continue-on-error: true
-        run: |
-          gradle :app:testDemoUnitTest --no-daemon > /tmp/after-tests.log 2>&1 || true
-          echo "===== patched failing classes ====="
-          grep -hE '^com\.drbadr\.myclinic\.[A-Za-z]+: [0-9]+ test failure' /tmp/after-tests.log | sed 's/ - .*//' || true
-          echo "===== patched assertion messages ====="
-          grep -h -o 'message="[^"]\{0,220\}"' app/build/test-results/testDemoUnitTest/TEST-*.xml 2>/dev/null | sort | uniq -c | sort -rn | head -30 || true
-          echo "===== patched KeystoreOpensTest ====="
-          grep -oE 'testcase name="[^"]+"' app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml 2>/dev/null || true
-          grep -oE 'tests="[0-9]+" skipped="[0-9]+" failures="[0-9]+" errors="[0-9]+"' app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml 2>/dev/null | head -1 || true
-          cp -r app/build/test-results/testDemoUnitTest /tmp/after-results 2>/dev/null || true
 
       - name: Build the patched demo APK
         env:
@@ -172,10 +140,6 @@ jobs:
             /tmp/shots
             /tmp/after.apk
             /tmp/before.apk
-            /tmp/base-results
-            /tmp/after-results
-            /tmp/base-tests.log
-            /tmp/after-tests.log
             /tmp/build-after.log
 
       - name: Print the numbers in the log

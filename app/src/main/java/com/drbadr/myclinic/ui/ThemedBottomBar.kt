@@ -160,6 +160,9 @@ fun ThemedBottomBar(tabs: List<BarTab>, modifier: Modifier = Modifier) {
         }
         else -> Modifier
             .fillMaxWidth()
+            // الثيمات الملزوقة: الشريط ياخد المساحة المحفوظة (١٠٤dp) كلها. قبل كده
+            // كان بياخد ارتفاع محتواه بس (~٦٤dp) والفرق كان فراغ فوقه.
+            .fillMaxHeight()
             .testTag("bottom-bar-pill")
             .drawBehind {
                 if (id == "neon") {
@@ -194,7 +197,7 @@ fun ThemedBottomBar(tabs: List<BarTab>, modifier: Modifier = Modifier) {
             .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 10.dp)
     }
 
-    Box(modifier.fillMaxWidth()) {
+    Box(modifier.fillMaxWidth().height(104.dp)) {
         // نفس المساحة اللي الشريط القديم كان بياخدها، فمفيش حجز محتوى اتغيّر.
         Box(Modifier.fillMaxWidth().navigationBarsPadding().height(104.dp))
         Box(surface.align(Alignment.BottomCenter)) {
@@ -221,7 +224,7 @@ private fun TabsRow(tabs: List<BarTab>, id: String, look: BarLook, dark: Boolean
             ).size.width <= cellPx
         }
         Row(
-            Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth().align(Alignment.Center),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

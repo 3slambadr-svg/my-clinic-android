@@ -103,7 +103,7 @@ val NeonSkin = Skin(
     ),
     barBg = Color(0xE606060A), barBgDark = Color(0xF0090910),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
-    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 0f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 12f),
     fontKey = "ibmplexsansarabic"
 )
 

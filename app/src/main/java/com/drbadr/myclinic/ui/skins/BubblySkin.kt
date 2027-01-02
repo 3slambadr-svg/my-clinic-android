@@ -106,7 +106,7 @@ val BubblySkin = Skin(
     ),
     barBg = Color(0xEB221627), barBgDark = Color(0xFF2B1C32),
     easing = SkinEasing(0.34f, 1.56f, 0.64f, 1f),
-    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 0f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 10f),
     fontKey = "baloobhaijaan2"
 )
 

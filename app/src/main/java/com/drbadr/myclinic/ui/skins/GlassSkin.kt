@@ -105,7 +105,7 @@ val GlassSkin = Skin(
     ),
     barBg = Color(0x0FFFFFFF), barBgDark = Color(0x1AFFFFFF),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
-    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 0f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = -8f),
     fontKey = "tajawal"
 )
 
