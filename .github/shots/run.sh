@@ -149,6 +149,20 @@ cold default
 cold royal_gold
 cold glass
 
+# **شاشة المواعيد**: ثيم غير الأساسي والأساسي، الوضعين + السحب (اللي كلود قال
+# لازم يتجرّب على جهاز).
+for skin in royal_gold default; do
+  set_skin "$skin"
+  for mode in no yes; do
+    set_night "$mode"
+    open bookings; sleep 2.6; shot "bookings_${skin}_${mode}"
+  done
+done
+set_skin royal_gold; set_night no
+open bookings; sleep 2.6; shot "bookings_swipe_0"
+adb shell input swipe 620 700 140 700 220 >/dev/null 2>&1; sleep 1.2; shot "bookings_swipe_left"
+adb shell input swipe 140 700 620 700 220 >/dev/null 2>&1; sleep 1.2; shot "bookings_swipe_right"
+
 idle default
 idle royal_gold
 idle glass

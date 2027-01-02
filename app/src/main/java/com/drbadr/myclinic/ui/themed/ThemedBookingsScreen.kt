@@ -90,6 +90,16 @@ import com.drbadr.myclinic.ui.skins.SkinShadow
 import com.drbadr.myclinic.ui.skins.mixToward
 import com.drbadr.myclinic.ui.skins.skinClickable
 import java.time.LocalDate
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
+import java.time.DayOfWeek
+import java.time.temporal.TemporalAdjusters
+import kotlin.math.abs
 
 /**
  * شاشة «الحجوزات» المثيمة — نسخة واحدة ترسم ستة ثيمات.
@@ -152,6 +162,7 @@ private class BkType(private val fontScale: Float) {
     val time = s(12f)
     val dayWord = s(9.5f)
     val dayNum = s(11f)
+    val weekNum = s(12.5f)
     val label = s(10.5f)
     val caption = s(10.5f)
     val chip = s(10f)
@@ -428,41 +439,83 @@ private fun BkGhost(
     }
 }
 
+/** أول يوم في الأسبوع المعروض. */
+private val BK_WEEK_START = DayOfWeek.SATURDAY
+
+/** أقل سحبة تتحسب تقليب أسبوع. */
+private val BK_SWIPE_MIN = 48.dp
+
 /**
- * حباية اليوم (`.day`): سطح + حد الكارت + حافة الشيبس، والمختار منها أكسنت كامل
- * وحبره `accentInk` (النموذج: `color-mix(accent-ink 70%, transparent)`).
+ * شريط الأسبوع (`.days` / `.day`): ٧ خانات بفرق ٥، في كل خانة اسم اليوم ورقمه.
+ * المختار أكسنت كامل وحبره `accentInk` (الاسم ٧٠٪).
+ *
+ * السحب بيقلّب أسبوع على نفس يوم الأسبوع، وبينده على نفس `onPick` بتاع اختيار اليوم.
+ * في العربي السحب لليمين = الأسبوع الجاي (الأيام ماشية من اليمين للشمال).
  */
 @Composable
-private fun BkDayPill(
-    bk: Bk,
-    t: BkType,
-    text: String,
-    tag: String,
-    on: Boolean = false,
-    onClick: () -> Unit
-) {
+private fun BkWeekStrip(bk: Bk, t: BkType, day: LocalDate, onPick: (LocalDate) -> Unit) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val pick by rememberUpdatedState(onPick)
+    val shownDay by rememberUpdatedState(day)
+    val first = day.with(TemporalAdjusters.previousOrSame(BK_WEEK_START))
     val shape = RoundedCornerShape(bk.chipRadius)
-    Box(
+    Row(
         Modifier
-            .heightIn(min = 34.dp)
-            .clip(shape)
-            .background(if (on) bk.accent else bk.p.surface)
-            .border(bk.borderWidth, if (on) bk.accent else bk.line, shape)
-            .skinClickable { onClick() }
-            .padding(horizontal = 10.dp, vertical = 6.dp)
-            .testTag(tag),
-        contentAlignment = Alignment.Center
+            .fillMaxWidth()
+            .testTag("bookings_week")
+            .pointerInput(rtl) {
+                var total = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { total = 0f },
+                    onDragEnd = {
+                        if (abs(total) >= BK_SWIPE_MIN.toPx()) {
+                            val forward = (total > 0f) == rtl
+                            pick(shownDay.plusWeeks(if (forward) 1L else -1L))
+                        }
+                    }
+                ) { change, amount ->
+                    change.consume()
+                    total += amount
+                }
+            },
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Text(
-            text,
-            style = TextStyle(
-                fontSize = t.pill,
-                fontWeight = FontWeight.Bold,
-                color = if (on) bk.accentInk else bk.ink2
-            ),
-            maxLines = 1,
-            softWrap = false
-        )
+        repeat(7) { i ->
+            val d = first.plusDays(i.toLong())
+            val on = d == day
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(shape)
+                    .background(if (on) bk.accent else bk.p.surface)
+                    .border(bk.borderWidth, if (on) bk.accent else bk.line, shape)
+                    .skinClickable { onPick(d) }
+                    .semantics { selected = on }
+                    .testTag("bookings_day_$i")
+                    .padding(top = 7.dp, bottom = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
+                Text(
+                    Fmt.weekday(d),
+                    style = TextStyle(
+                        fontSize = t.dayWord,
+                        color = if (on) bk.accentInk.copy(alpha = 0.70f) else bk.ink3
+                    ),
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Text(
+                    d.dayOfMonth.toString(),
+                    style = TextStyle(
+                        fontSize = t.weekNum,
+                        fontWeight = FontWeight.Bold,
+                        color = if (on) bk.accentInk else bk.ink
+                    ),
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 
@@ -805,6 +858,9 @@ fun ThemedBookingsScreen(state: AppState, skin: Skin = LocalSkin.current) {
                         else Fmt.dayAndDate(day, today) + " · " + Ar.count(
                             dayList.size, "مفيش حجوزات", "حجز واحد", "حجزين", "حجوزات", "حجز"
                         ),
+                        modifier = Modifier
+                            .skinClickable { setDay(today) }
+                            .testTag("bookings_today"),
                         style = TextStyle(fontSize = t.screenSub, color = bk.ink3),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -829,46 +885,8 @@ fun ThemedBookingsScreen(state: AppState, skin: Skin = LocalSkin.current) {
 
             Spacer(Modifier.height(bk.bodyGap))
 
-            // ---- شريط اليوم: «اليوم السابق» + التاريخ + «اليوم التالي»، وتحته «النهاردة».
-            BkCard(bk) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    BkDayPill(bk, t, "‹ اليوم السابق", "bookings_prev") {
-                        setDay(day.minusDays(1))
-                    }
-                    Text(
-                        Fmt.date(day),
-                        Modifier.weight(1f).skinClickable { setDay(today) },
-                        style = TextStyle(
-                            fontSize = t.cardTitle,
-                            fontWeight = FontWeight.Bold,
-                            color = bk.ink
-                        ),
-                        textAlign = TextAlign.Center,
-                        maxLines = 1
-                    )
-                    BkDayPill(bk, t, "اليوم التالي ›", "bookings_next") {
-                        setDay(day.plusDays(1))
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    BkDayPill(bk, t, "النهاردة", "bookings_today", on = day == today) {
-                        setDay(today)
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        Fmt.dayAndDate(day, today),
-                        style = TextStyle(fontSize = t.caption, color = bk.ink3),
-                        maxLines = 1
-                    )
-                }
-            }
+            // ---- شريط الأسبوع (`.days`)
+            BkWeekStrip(bk, t, day, setDay)
 
             Spacer(Modifier.height(8.dp))
 
