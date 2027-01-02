@@ -81,7 +81,14 @@ object Cloud {
 
     fun auth(): FirebaseAuth = FirebaseAuth.getInstance()
 
-    fun db(): FirebaseFirestore = FirebaseFirestore.getInstance()
+    /**
+     * المثيل الوحيد. **مش `getInstance()` كل مرة:** الخزنة هي اللي بتقرر إمتى
+     * يتبني مثيل جديد وإمتى لأ (شوف [FirestoreSlot]) — أثناء المسح بترمي
+     * [CloudNotReady] بدل ما تبني مثيل يلمس الكاش اللي بيتنضّف.
+     */
+    private val slot = FirestoreSlot({ FirebaseFirestore.getInstance() })
+
+    fun db(): FirebaseFirestore = slot.get()
 
     /**
      * **بيمسح كاش Firestore من الجهاز** (جرد الخصوصية ١/١ ٥:٠٥ ص).
@@ -90,16 +97,33 @@ object Cloud {
      * دفعات، روشتات — في صندوق التطبيق. `FirestoreRepo.reset()` بيمسح الذاكرة بس،
      * فالبيانات كانت بتفضل على الجهاز بعد الخروج وبعد «امسح البيانات من الجهاز ده».
      *
-     * `terminate()` الأول لأن `clearPersistence()` بيفشل على قاعدة شغالة. أي فشل
-     * بيتسجل ومابيوقفش الخروج: الخروج أهم من مسح الكاش.
+     * **الترتيب اللي SDK بيفرضه:** `terminate()` الأول (بعدها `clearPersistence()`
+     * بترفض على قاعدة شغالة)، وبعدها التنضيف على مثيل **لسه محدش لمسه**.
+     *
+     * **ولو المسح فشل بترمي [CloudNotReady] ومابتكملش** (٢/١): الخروج كان بيقول
+     * «اتنضف» وكاش الحساب اللي قبله لسه على الجهاز، وده تسريب بيانات مش عيب شكلي.
+     * المسح بيتأكد قبل أي حاجة تانية في [com.drbadr.myclinic.ui.AppState.beginAccount].
      */
     suspend fun wipeLocalCache() {
         if (!ready || !configured) return
-        runCatching { db().terminate().await() }
-            .onFailure { Log.w("ClinicCloud", "terminate فشل: " + (it.message ?: "")) }
-        runCatching { db().clearPersistence().await() }
-            .onFailure { Log.w("ClinicCloud", "clearPersistence فشل: " + (it.message ?: "")) }
+        val attempts = slot.wipe(
+            terminate = { it.terminate().await() },
+            clear = { it.clearPersistence().await() },
+        )
+        Log.i("ClinicCloud", "كاش Firestore اتمسح (محاولات: " + attempts + ")")
     }
+
+    /**
+     * نفس المسح من غير بوابة «مربوط بالسحابة ولا لأ».
+     *
+     * البوابة في [wipeLocalCache] بتحمي النسخة التجريبية (مفاتيحها فاضية)، لكنها
+     * بتمنع اختبار المسح على SDK حقيقي من غير مفاتيح الدكتور. التست هو اللي بينادي
+     * الدالة دي، ومفيش كود في التطبيق بيناديها.
+     */
+    internal suspend fun wipeLocalCacheUnguarded(): Int = slot.wipe(
+        terminate = { it.terminate().await() },
+        clear = { it.clearPersistence().await() },
+    )
 
     fun isReady(): Boolean = ready && configured
 }

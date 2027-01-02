@@ -1039,8 +1039,11 @@ private fun DangerCard(state: AppState, ctx: Context, say: (String) -> Unit) {
         confirmButton = {
             TextButton(onClick = {
                 step = 0
-                SettingsStore.clearLocal(ctx, state)
-                say("اتمسح من الجهاز — السحابة زي ما هي")
+                val cleared = SettingsStore.clearLocal(ctx, state)
+                say(
+                    if (cleared) "اتمسح من الجهاز — السحابة زي ما هي"
+                    else "كاش العيادة ممسحش — اقفل التطبيق وافتحه وجرّب تاني"
+                )
             }) { Text("مسح", color = p.danger) }
         },
         dismissButton = { TextButton(onClick = { step = 0 }) { Text("إلغاء") } }

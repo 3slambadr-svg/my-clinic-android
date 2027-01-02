@@ -164,7 +164,9 @@ object NewPasswordGate {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun doc(uid: String) = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+    // **من `Cloud.db()` مش `getInstance()`** (٢/١): أثناء مسح الكاش ممنوع أي حد يلمس
+    // المثيل — الخزنة بترمي `CloudNotReady` بدل ما تكسر المسح.
+    private fun doc(uid: String) = Cloud.db()
         .document(Cloud.CLINIC_PATH).collection("users").document(uid)
 
     /** آخر قيمة معروفة على الجهاز — احتياطي لما السحابة ماتردش. */
