@@ -281,6 +281,21 @@ jobs:
             sleep 20
           done
 
+      # **ملفات نتايج التست كأرتيفاكت.** من غيرها أي فشل تست بيبقى اسم وسطر وبس: الـconsole
+      # بيطبع `AssertionError at X.kt:237` وما بيطبعش المتوقع/الفعلي، فاللي بيصلّح بيفتح
+      # الكود ويخمّن — أو يطلب رن تاني. الـXML فيه الرسالة كاملة.
+      # `if: always()` لأن الأرتيفاكت أهم ما يكون لما التستات تفشل.
+      - name: Keep the unit-test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unit-test-results-${{ github.sha }}
+          path: |
+            app/build/test-results/**
+            app/build/reports/tests/**
+          if-no-files-found: warn
+          retention-days: 14
+
       # الحفظ بقى على أي فرع، لأن المفتاح بقى ثابت: مفتاح واحد = نسخة واحدة مشتركة،
       # فمفيش «نسخة لكل فرع» تزحم الـ10 جيجا. قبل كده كان الحفظ على main بس وإحنا
       # بنشغّل الفروع بس، يعني الكاش كان دايمًا فاضي والتحميل دايمًا من الشبكة.
