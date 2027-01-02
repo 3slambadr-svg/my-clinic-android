@@ -1,0 +1,100 @@
+name: jank
+
+# **قبل/بعد على نفس الجهاز.** الدكتور سأل عن التقطيع: كام فريم janky ونسبتهم،
+# للنسخة اللي عنده (٢٢٧٧) وللنسخة الجديدة، على نفس التنقل.
+#
+# api34 مش api30: api30 مش بيقلع في CI، والرقم اللي يتقاس على جهاز مش بيقلع
+# مش رقم. النسختين بيتقاسوا على نفس الإيموليتور، واحد ورا التاني، عشان الفرق
+# يبقى للكود مش للجهاز.
+#
+# مفيش رقم بيتكتب من غير أمر بيتنفّذ: أي حاجة ماتقاستش بتتكتب `not measured`.
+on:
+  push:
+    branches: [ 'jank/**' ]
+  workflow_dispatch:
+
+jobs:
+  jank:
+    name: jank · 2277 vs now
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+
+      # **نسخة ٢٢٧٧ للمقارنة** — من الكوميت اللي بنى ٢٢٧٧ نفسه. لو ما اتبنتش
+      # (كود قديم على تولتشين جديد)، القياس بيقول `not measured` ومش بيخترع رقم.
+      - name: Build the 2277 demo APK for comparison
+        continue-on-error: true
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -uo pipefail
+          mkdir -p /tmp/jank/old
+          git worktree add /tmp/old2277 9490d7da || { echo "2277: worktree failed"; exit 0; }
+          cd /tmp/old2277
+          gradle :app:assembleDemo --no-daemon > /tmp/jank/old/build.log 2>&1 \
+            || { echo "2277: build failed — the comparison will say not measured"; tail -n 30 /tmp/jank/old/build.log; exit 0; }
+          APK=$(ls app/build/outputs/apk/demo/*.apk 2>/dev/null | head -1)
+          if [ -n "$APK" ]; then cp "$APK" /tmp/jank/old/app-demo.apk; echo "2277 apk: $(stat -c%s /tmp/jank/old/app-demo.apk) bytes"; else echo "2277: no apk"; fi
+
+      - name: Build the demo APK of this tree
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo --no-daemon > /tmp/jank/build.log 2>&1 || { tail -n 60 /tmp/jank/build.log; exit 1; }
+          tail -n 3 /tmp/jank/build.log
+
+      - name: "api34: home → bookings → patients → home, five rounds, both builds"
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          cores: 2
+          ram-size: 2048M
+          emulator-boot-timeout: 1200
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: bash .github/jank/run.sh
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: jank-${{ github.sha }}
+          path: /tmp/jank
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Print the numbers in the log too
+        if: always()
+        run: cat /tmp/jank/numbers.txt || echo "no numbers.txt — nothing was measured"
