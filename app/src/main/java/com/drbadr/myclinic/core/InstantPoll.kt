@@ -103,6 +103,11 @@ object InstantPoll {
     fun ping(reason: String, event: PingEvent? = null) {
         if (app == null) return
         lastReason = reason
+        // **سيرفر الإشعارات الجديد كمان** ([PushAlert]): النداء ده بيحصل على نفس
+        // الكتابات المهمة بالحرف (حجز، دفعة، خصم، تعديل ملف، دخول مساعد)، فمكانه هنا
+        // مش في كل دالة حفظ. `PushAlert` بتعمل `launch` وبترجع، فمفيش شبكة على خيط
+        // المستدعي — نفس قاعدة S30.
+        PushAlert.alert(reason)
         scope.launch { send(event) }
     }
 
