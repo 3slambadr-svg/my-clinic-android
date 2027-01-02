@@ -234,7 +234,12 @@ class BackupContractTest {
         dir.mkdirs()
         val checked = BackupTemp.writeAndReopen(dir, "bk1", text)
         assertNotNull(checked)
-        assertEquals(BackupRegistry.COLLECTIONS.sumOf { c -> if (c == "patients") 3 else 1 }, checked!!.records)
+        // **عدد صريح `Int` مش `sumOf`.**
+        // `sumOf { if (…) 3 else 1 }` بيترجم لـ`Long` في سياق معيّن، والـ`assertEquals`
+        // ساعتها بيقارن `Long 15` بـ`Int 15` بـ`Object.equals` — و`15L != 15`، فالتست
+        // بيفشل وهو صح. الرقم هنا `Int` من الطرفين.
+        val expectedRecords = BackupRegistry.COLLECTIONS.size + 2 // المرضى ٣ بدل ١
+        assertEquals(expectedRecords, checked!!.records)
         assertEquals(BackupCanon.sha256(text.toByteArray(Charsets.UTF_8)), checked.sha256)
         // ملف مقصوص مابيعدّيش: نفس الفحص اللي بيحصل على القرص.
         assertNull(BackupTemp.writeAndReopen(dir, "bk2", text.substring(0, text.length / 2)))

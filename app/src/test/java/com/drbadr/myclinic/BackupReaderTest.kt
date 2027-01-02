@@ -68,8 +68,12 @@ class BackupReaderTest {
         override suspend fun page(after: String?, size: Int): List<JSONObject> {
             refuse?.let { throw PageRefused(it) }
             pages++
+            // **الصفحة الأولى `start = 0` وده مش «آخر الصفحات».** الفحص القديم كان
+            // `start <= 0` فبيرجّع فاضي من أول صفحة، والقراية تخلص بصفر سجل —
+            // وده كان بيخلّي كل تستات القراية تفشل بسبب الفيك مش بسبب الكود.
             val start = if (after == null) 0 else docs.indexOfFirst { it.optString("id") == after } + 1
-            if (start <= 0 || start >= docs.size) return emptyList()
+            if (after != null && start <= 0) return emptyList()   // آخر مستند: مفيش اللي بعده
+            if (start >= docs.size) return emptyList()
             return docs.subList(start, minOf(start + size, docs.size))
         }
     }
@@ -113,7 +117,9 @@ class BackupReaderTest {
 
     @Test
     fun fewer_documents_than_the_server_says_stops_the_read() = runBlocking {
-        val r = BackupReader.readCollection(FakePages("visits", docs(3), countBefore = 5))
+        // السيرفر بيقول ٥ والموجود ٣ — والعدد **قبل وبعد** ٥ (مش ٣)، وإلا الفحص
+        // بيقيس «العدد اتغيّر» مش «العدد مش مطابق».
+        val r = BackupReader.readCollection(FakePages("visits", docs(3), countBefore = 5, countAfter = 5))
         assertTrue(r is CollectionRead.Failed)
         assertTrue((r as CollectionRead.Failed).reason.contains("اتقرا"))
     }
