@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -127,6 +128,11 @@ object NotificationCenter {
                 // **ومهم:** إعدادات القناة بتتقفل بعد إنشائها — التغيير ده بيسري على
                 // التثبيتات الجديدة بس، واللي على أجهزته اتكريت خلاص محتاج معرّف جديد.
                 enableVibration(true)
+                // **قفل الشاشة خاص** (طلب ٢/١): الإشعار اللي النظام بيعرضه والتطبيق
+                // مقفول بياخد إعداد القناة ده، مش إعداد الإشعار المحلي. القيمة
+                // الافتراضية خاصة أصلاً، والقيمة دي بتقولها بالنص عشان أي حد يقرا
+                // الكود مايفترضش إن الفلوس بتتعرض على القفل.
+                lockscreenVisibility = NotificationManager.VISIBILITY_PRIVATE
             }
         )
     }
@@ -135,7 +141,15 @@ object NotificationCenter {
      * حدث حجز أو دفعة. [log] هي سطور السجل المحلي (اسم ومبلغ)، ولو مش موجودة
      * بيتسجل نفس النص المسموح.
      */
-    fun event(ctx: Context, kind: String, by: String, log: Pair<String, String>? = null, route: String = "") {
+    fun event(
+        ctx: Context,
+        kind: String,
+        by: String,
+        log: Pair<String, String>? = null,
+        route: String = "",
+        tag: String = "",
+        openUrl: String = ""
+    ) {
         // **الإشعار بيقول إيه اللي حصل ومين ومتى** (قرار الدكتور 28/12 23:34:
         // «كل الاشعارات عوزها تتعرف»). قبل كده كان `NotifyText.forKind` بيبعت
         // «افتح التطبيق للتفاصيل» والاسم والمبلغ محبوسين في السجل المحلي بس.
@@ -147,28 +161,57 @@ object NotificationCenter {
         AlertLog.record(ctx, title, body)
         // مفيش حاجة تتقال = مفيش إشعار. إشعار فاضي أسوأ من مفيش إشعار.
         if (body.isBlank()) return
-        deliver(ctx, channelFor(kind), title, body, route.ifBlank { routeFor(kind) }, nextId(ctx))
+        // **تنبيهات الفلوس خاصة على شاشة القفل** (طلب ٢/١ ١٥:٥٢): الدفعة والخصم
+        // فيهم مبلغ، والمبلغ ده مش حاجة تبان للي واقف جنب الموبايل. غيرهم (حجز،
+        // حدث) بيتعرض على القفل زي ما هو — قراره ٢٨/١٢.
+        val money = kind == NotifyText.KIND_PAYMENT
+        deliver(
+            ctx, channelFor(kind), title, body, route.ifBlank { routeFor(kind) },
+            nextId(ctx), money, tag, openUrl
+        )
     }
 
     /**
      * تذكير (مستلزمات، مديونية، تقرير، متابعات). [details] سطور السجل المحلي بس،
      * ومابتدخلش في الإشعار. المفتاح [key] ثابت، فإعادة نفس التذكير بتحل محل نفسه.
      */
-    fun reminder(ctx: Context, key: String, title: String, body: String, route: String, details: List<Pair<String, String>> = emptyList()) {
+    fun reminder(
+        ctx: Context,
+        key: String,
+        title: String,
+        body: String,
+        route: String,
+        details: List<Pair<String, String>> = emptyList(),
+        money: Boolean = false
+    ) {
         if (details.isEmpty()) {
             AlertLog.record(ctx, title, body)
         } else {
             for (line in details) AlertLog.record(ctx, line.first, line.second)
         }
-        deliver(ctx, CHANNEL_SYSTEM, title, body, route, stableId(key))
+        deliver(ctx, CHANNEL_SYSTEM, title, body, route, stableId(key), money)
     }
 
-    private fun deliver(ctx: Context, channel: String, title: String, body: String, route: String, id: Int) {
+    private fun deliver(
+        ctx: Context,
+        channel: String,
+        title: String,
+        body: String,
+        route: String,
+        id: Int,
+        money: Boolean = false,
+        tag: String = "",
+        openUrl: String = ""
+    ) {
         if (BuildConfig.READ_ONLY) return
         ensureChannels(ctx)
         if (AlertLog.permissionState(ctx) != 1) return
+        // **تنبيه «فيه تحديث» بيفتح الرابط** اللي جه في الرسالة، ولو مفيش رابط
+        // بيرجع لمسار التطبيق المعتاد. الرابط بيتفلتر في [PushPayload.link]
+        // (`https` بس) قبل ما يوصل هنا.
         val open = PendingIntent.getActivity(
-            ctx, id, intentFor(ctx, route),
+            ctx, id,
+            if (openUrl.isNotBlank()) browserFor(openUrl) else intentFor(ctx, route),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val builder = NotificationCompat.Builder(ctx, channel)
@@ -190,9 +233,17 @@ object NotificationCenter {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setGroup(groupFor(channel))
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
-        if (NotifyGate.isManager(ctx)) builder.setPublicVersion(publicVersion(ctx, channel, title, body))
+        // **النسخة العامة (اللي بتتعرض على شاشة القفل) مابتعملش لتنبيه فيه فلوس.**
+        // غير كده الجهاز بيوري النص التفصيلي على القفل، وده كان قراره ٢٨/١٢ للمدير
+        // بس. للفلوس: `VISIBILITY_PRIVATE` من غير نسخة عامة = النظام بيوري
+        // «محتوى مخفي» بدل الاسم والمبلغ.
+        if (!money && NotifyGate.isManager(ctx)) builder.setPublicVersion(publicVersion(ctx, channel, title, body))
         val n = builder.build()
-        NotificationManagerCompat.from(ctx).notify(id, n)
+        // **الوسم = معرّف الحدث** (طلب ٢/١): لو نفس الحدث وصل مرتين (الخدمة الحية
+        // وFCM)، النظام بيستبدل الإشعار اللي بنفس الوسم بدل ما يكدّس اتنين. الوسم
+        // الفاضي معناه «من غير وسم» زي الأول.
+        val useTag: String? = if (tag.isBlank()) null else tag
+        NotificationManagerCompat.from(ctx).notify(useTag, id, n)
         // الحقيقة اللي الشاشة بتعرضها: إشعار خرج فعلاً.
         NotifyHealth.delivered(ctx)
         summary(ctx, channel, title, body)
@@ -297,6 +348,12 @@ object NotificationCenter {
         open.putExtra(EXTRA_ROUTE, route)
         return open
     }
+
+    /** ضغطة تنبيه التحديث: المتصفح على الرابط، من غير أي مسار جوّه التطبيق. */
+    private fun browserFor(url: String): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
 
     /** معرّف متزايد ومحفوظ: حدثين ورا بعض ما يمسحوش بعض. */
     private fun nextId(ctx: Context): Int {

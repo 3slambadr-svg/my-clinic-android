@@ -26,7 +26,11 @@ data class Push(
     val eventId: String,
     val uid: String,
     val title: String,
-    val body: String
+    val body: String,
+    /** رقم نسخة التطبيق اللي الرسالة اتبعتت له. `0` = الرسالة مالهاش نسخة. */
+    val ver: Int,
+    /** رابط تنبيه «فيه تحديث» — `https` بس، وطويل أو مش https = فاضي. */
+    val url: String = ""
 )
 
 /** نتيجة القرار: تتعرض، ولا تتشال بسبب مكتوب. */
@@ -45,22 +49,96 @@ object PushPayload {
     const val KEY_TITLE = "title"
     const val KEY_BODY = "body"
 
+    /** معرّف الحدث في رسالة الـWorker المنشور (`data.id` = معرّف مستند الـoutbox). */
+    const val KEY_ID = "id"
+
+    /**
+     * رقم النسخة اللي الرسالة اتبعتت لها — `versionCode` بتاع التطبيق.
+     *
+     * ليه: الرسالة ممكن توصل متأخرة (الجهاز كان مقفول، أو الرسالة اتعادت بعد تحديث).
+     * لو التطبيق المثبّت أحدث من النسخة اللي الرسالة اتبعتت لها، التنبيه بيوصف
+     * شاشة مش موجودة — والحدث نفسه اتعرض خلاص على النسخة الجديدة. بيتشال.
+     *
+     * **غيابه مش سبب شيل** (قرار ٢/١): رسالة من غير رقم نسخة بتتعرض عادي. الشيل
+     * بيحتاج دليل، وغياب الحقل مش دليل على نسخة قديمة.
+     */
+    const val KEY_VER = "ver"
+
+    /**
+     * الاسم اللي الـWorker المنشور بيستخدمه (`data.versionCode`) — نص رقمي، وبيتحط
+     * بس لو `^\d{1,10}$` والرقم ≤ ٢٬٠٠٠٬٠٠٠٬٠٠٠. [KEY_VER] فاضل كاسم قديم.
+     */
+    const val KEY_VERSION_CODE = "versionCode"
+
+    /** رابط تنبيه التحديث (`https`، ≤ ٥٠٠ حرف). غير كده بيتشال. */
+    const val KEY_URL = "url"
+
+    /** نوع تنبيه «فيه تحديث» — العلامة الأساسية، والرابط بيتبعت معاه. */
+    const val KIND_UPDATE = "update"
+
     // أسباب الشيل — بتتكتب في سجل الحالة ([NotifyHealth]) عشان الشاشة تقول الحقيقة
     // بدل ما تفترض إن الإشعارات شغالة.
     const val DROP_NOT_SIGNED_IN = "not-signed-in"
     const val DROP_OTHER_ACCOUNT = "other-account"
     const val DROP_DUPLICATE = "duplicate"
     const val DROP_EMPTY = "empty"
+    const val DROP_NEWER_INSTALLED = "newer-installed"
 
-    /** الـpayload كله بيتحول لهنا؛ الحقول اللي مش في القايمة البيضا مش موجودة أصلاً. */
-    fun parse(data: Map<String, String>): Push = Push(
+    /**
+     * الـpayload كله بيتحول لهنا؛ الحقول اللي مش في القايمة البيضا مش موجودة أصلاً.
+     *
+     * [noteTitle] و[noteBody] هما `notification.title` و`notification.body` من الرسالة.
+     * الـWorker المنشور بيبعت **notification + data**: النص في الـnotification،
+     * والمعرّفات في الـdata. لو الرسالة data-only (زي مُرسل السكريبت القديم) النص
+     * بييجي في الـdata زي الأول، والاتنين بيقروا بنفس الترتيب.
+     */
+    fun parse(
+        data: Map<String, String>,
+        noteTitle: String = "",
+        noteBody: String = ""
+    ): Push = Push(
         kind = data[KEY_KIND].orEmpty().trim(),
         by = data[KEY_BY].orEmpty().trim(),
-        eventId = data[KEY_EVENT_ID].orEmpty().trim(),
+        // الـWorker بيسمّي معرّف الحدث `id`، والمُرسل القديم `eventId`. الاتنين
+        // معناهم واحد: مفتاح منع التكرار.
+        eventId = data[KEY_EVENT_ID].orEmpty().trim().ifBlank { data[KEY_ID].orEmpty().trim() },
         uid = data[KEY_UID].orEmpty().trim(),
-        title = data[KEY_TITLE].orEmpty().trim(),
-        body = data[KEY_BODY].orEmpty().trim()
+        title = data[KEY_TITLE].orEmpty().trim().ifBlank { noteTitle.trim() },
+        body = data[KEY_BODY].orEmpty().trim().ifBlank { noteBody.trim() },
+        // مش رقم = صفر: الرسالة بتتعامل كأن مالهاش نسخة، وده «اعرض» مش «شيل».
+        ver = version(data[KEY_VERSION_CODE].orEmpty().ifBlank { data[KEY_VER].orEmpty() }),
+        url = link(data[KEY_URL])
     )
+
+    /**
+     * رقم النسخة: أرقام لاتينية الأول (على موبايل عربي الرقم ممكن يوصل «٢٣٨٩»)،
+     * وبعدين شرطين زي الـWorker بالحرف: `^\d{1,10}$` والرقم ≤ ٢٬٠٠٠٬٠٠٠٬٠٠٠.
+     * أي حاجة تانية = صفر = «مفيش نسخة» = الرسالة بتتعرض.
+     */
+    internal fun version(raw: String): Int {
+        val t = Fmt.latinDigits(raw).trim()
+        if (t.isEmpty() || t.length > 10 || !t.all { it in '0'..'9' }) return 0
+        val v = t.toLongOrNull() ?: return 0
+        return if (v in 0..2_000_000_000L) v.toInt() else 0
+    }
+
+    /**
+     * رابط من الرسالة. **`https` بس، و≤ ٥٠٠ حرف** — نفس شرط الـWorker.
+     *
+     * ليه الشرط هنا كمان: الرابط ده بيتفتح على ضغطة المستخدم، والرسالة جاية من
+     * برّه. `http` أو `intent:` أو `javascript:` في إشعار معناه إن أي حد يمسك مفتاح
+     * الإرسال يقدر يفتح أي حاجة على تليفونه. مش https = مفيش رابط، والتطبيق بيرجع
+     * لرابط التحميل المعتاد.
+     */
+    internal fun link(raw: String): String {
+        val u = raw.trim()
+        if (u.isEmpty() || u.length > 500) return ""
+        if (!u.startsWith("https://")) return ""
+        // `https://` لوحدها أو `https:///x` مش رابط.
+        val host = u.removePrefix("https://").substringBefore('/')
+        if (host.isBlank() || !host.contains('.')) return ""
+        return u
+    }
 
     /**
      * القرار.
@@ -69,12 +147,15 @@ object PushPayload {
      * يعني مفيش حساب داخل، والجهاز ده ممنوع ياخد إشعار.
      * [canSeeMoney] نفس شرط [EventPoster]: المدير دايمًا، والمساعد لو معاه «الحسابات».
      * [seen] بيسأل [EventLog] إذا كان الـ`eventId` ده اتقال قبل كده.
+     * [installedVersionCode] هو `versionCode` بتاع التطبيق المثبّت دلوقتي — بيتقارن
+     * برقم النسخة في الرسالة ([Push.ver])، و`0` معناه «مالهاش نسخة» فمفيش مقارنة.
      */
     fun decide(
         push: Push,
         deviceUid: String,
         canSeeMoney: Boolean,
-        seen: (String) -> Boolean
+        seen: (String) -> Boolean,
+        installedVersionCode: Int = 0
     ): PushDecision {
         if (deviceUid.isBlank()) return PushDecision.Drop(DROP_NOT_SIGNED_IN)
         // `uid` فاضي = المُرسل ماقالش لمين الرسالة. مش بنرميها: الإصدار القديم من
@@ -84,6 +165,10 @@ object PushPayload {
         }
         if (push.eventId.isNotBlank() && seen(push.eventId)) {
             return PushDecision.Drop(DROP_DUPLICATE)
+        }
+        // **النسخة المثبّتة أحدث من الرسالة.** الرسالة بقت بتوصف شاشة عدّت.
+        if (push.ver > 0 && installedVersionCode > push.ver) {
+            return PushDecision.Drop(DROP_NEWER_INSTALLED)
         }
         val (fallbackTitle, fallbackBody) = NotifyText.forKind(push.kind, push.by)
         val (title, body) = if (canSeeMoney && push.title.isNotBlank() && push.body.isNotBlank()) {

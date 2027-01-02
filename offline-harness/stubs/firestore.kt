@@ -305,6 +305,8 @@ class DocumentReference(val path: String) {
     val reference: DocumentReference get() = this
     fun collection(name: String): CollectionReference = CollectionReference("$path/$name")
     fun set(fields: Map<String, Any?>, options: SetOptions): Task<Void?> = FakeServer.set(path, fields)
+    /** الاستبدال الكامل — نفس `set(Object)` في الـSDK الحقيقي (بدون `merge`). */
+    fun set(fields: Map<String, Any?>): Task<Void?> = FakeServer.set(path, fields)
     fun update(fields: Map<String, Any?>): Task<Void?> = FakeServer.update(path, fields)
     /**
      * المجموعة اللي فيها المستند — بيتحسب من المسار نفسه (`a/b/c/d` → `a/b/c`).

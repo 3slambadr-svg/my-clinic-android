@@ -1339,6 +1339,10 @@ class AppState(
     }
 
     fun signOut() {
+        // **توكن الإشعارات بيمشي مع الخروج** (SPEC 12.6، وطلب ٢/١): توكن حي بعد
+        // الخروج معناه «حجز جديد» بيظهر للي ماسك الموبايل بعده. `releaseDevice`
+        // بتعمل `launch` وبترجع، فمفيش شبكة على خيط الواجهة.
+        appContext?.let { c -> runCatching { com.drbadr.myclinic.core.DeviceRegistry.releaseDevice(c) } }
         // مفيش حساب: مفيش مزامنة ولا باكب ولا تذكيرات على الفاضي.
         appContext?.let { c ->
             // الخروج مابيوقفش على WorkManager: لو الجدولة مش متظبطة (أو

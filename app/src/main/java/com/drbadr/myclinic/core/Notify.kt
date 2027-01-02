@@ -38,13 +38,23 @@ class Notify : FirebaseMessagingService() {
         // نسخة القراءة فقط مابتنبّهش: التطبيق اللي على تليفونه هو اللي بيبعت التنبيهات،
         // ولو النسختين نبّهوا هو هيشوف نفس التنبيه مرتين على نفس الحجز.
         if (BuildConfig.READ_ONLY) return
-        val push = PushPayload.parse(message.data)
+        // الـWorker بيبعت `notification` (النص) + `data` (المعرّفات). النص بيتاخد من
+        // الـnotification، والمعرّف من الـdata — والرسالة اللي كلها في الـdata
+        // (المُرسل القديم) بتشتغل زي الأول.
+        val push = PushPayload.parse(
+            message.data,
+            noteTitle = message.notification?.title.orEmpty(),
+            noteBody = message.notification?.body.orEmpty()
+        )
         val canSeeMoney = DeviceRegistry.role(this) == Role.ADMIN || DeviceRegistry.canSeeAccounts(this)
         val verdict = PushPayload.decide(
             push = push,
             deviceUid = DeviceRegistry.cachedUid(this),
             canSeeMoney = canSeeMoney,
-            seen = { EventLog.wasSeen(this, it) }
+            seen = { EventLog.wasSeen(this, it) },
+            // نسخة التطبيق المثبّت على الجهاز ده: رسالة اتبعتت لنسخة أقدم بقت
+            // بتوصف شاشة عدّت، وبتتشال. والرسالة اللي مالهاش رقم نسخة بتتعرض.
+            installedVersionCode = BuildConfig.VERSION_CODE
         )
         when (verdict) {
             is PushDecision.Drop -> {
@@ -57,7 +67,15 @@ class Notify : FirebaseMessagingService() {
                 // مرة واحدة (SPEC 12.1). المفتاح نفسه اللي [EventFeed] بيستعمله.
                 if (push.eventId.isNotBlank()) EventLog.markSeen(this, push.eventId)
                 NotifyHealth.pushReceived(this)
-                NotificationCenter.event(this, push.kind, push.by, verdict.title to verdict.body)
+                // الوسم = معرّف الحدث (`data.id` من الـWorker): نفس الحدث اللي الخدمة
+                // الحية عرضته بيتستبدل بدل ما يظهر مرتين.
+                NotificationCenter.event(
+                    this, push.kind, push.by, verdict.title to verdict.body,
+                    tag = push.eventId,
+                    // تنبيه «فيه تحديث»: الضغطة بتفتح الرابط اللي في الرسالة (لو
+                    // موجود وhttps)، وإلا مسار التطبيق المعتاد.
+                    openUrl = if (push.kind == PushPayload.KIND_UPDATE) push.url else ""
+                )
             }
         }
     }

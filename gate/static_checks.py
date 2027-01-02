@@ -269,7 +269,10 @@ def main():
     # **كل ملف بيبني نص إشعار**، مش اللي بيلامس NotificationCompat بس: النص بيتولد
     # في EventDetails/NotifyText/EventPoster/RolloverNotify، وكانوا كلهم بره الفحص.
     TEXT_BUILDERS = ("EventDetails.kt", "NotifyText.kt", "EventPoster.kt",
-                     "RolloverNotify.kt", "Audit.kt", "PushPayload.kt")
+                     "RolloverNotify.kt", "Audit.kt", "PushPayload.kt",
+                     # نصوص التنبيه اللي بتسافر للسيرفر الجديد (`/alert` → FCM):
+                     # بتعدّي على جوجل وبتتعرض على شاشة القفل، فليها نفس الشرط.
+                     "PushAlert.kt")
     notif = [p for p in src
              if ("FirebaseMessagingService" in read(p)) or ("NotificationCompat" in read(p))
              or os.path.basename(p) in TEXT_BUILDERS]
@@ -284,7 +287,10 @@ def main():
         # `uid` و`eventId` اتضافوا 29/12: [Notify] بقى يرفض push اتبعت لحساب تاني
         # وبيرفض الحدث المكرر — والاتنين معرّفات مش بيانات مريض، فالقايمة البيضا
         # اتسعت ليهم بس. لسه ممنوع: أي مفتاح تاني (اسم، مبلغ، تليفون، خدمة).
-        allowed_keys = {"kind", "by", "title", "body", "uid", "eventId"}
+        # `id` (٢/١): الـWorker المنشور بيسمّي معرّف الحدث `id` في `data`، ومفيش
+        # `uid` ولا `eventId` في رسالته. و`ver` لسه مش موجود في الرسالة — التطبيق
+        # بيقراه لو جه، وغيابه مش سبب شيل.
+        allowed_keys = {"kind", "by", "title", "body", "uid", "eventId", "id", "ver"}
         bad = []
         for p in notif:
             rel = os.path.relpath(p, root)
@@ -1492,6 +1498,46 @@ def main():
           "C29 is the only check whose screenshots are waived (secure window)"
           if waived_ids == ["C29"] else
           "the screenshot waiver is %s — it must be exactly C29" % (waived_ids,))
+
+    # S41 مستند الجهاز على السحابة بيشيل أربع حقول بس
+    #
+    # القواعد على `clinics/main2/devices` بترفض أي حقل زيادة، والرفض بيمسح الكتابة
+    # كلها: التوكن مايتسجلش، والتنبيهات تقف من غير سبب ظاهر على الجهاز. المستند كان
+    # بيشيل تسعة حقول (`uid`, `role`, `appVersion`, `lastSeen`, `accounts`…) قبل ما
+    # القواعد تتقفل. وكمان: `merge` كان بيخلّي الحقول القديمة عايشة في المستند،
+    # و`request.resource.data` بعد الدمج لسه فيها — يعني الرفض بيفضل حتى بعد التنضيف.
+    dev_path = os.path.join(root, "app/src/main/java/com/drbadr/myclinic/core/DeviceRegistry.kt")
+    dev_bad = []
+    want_fields = {"token", "platform", "active", "updatedAt"}
+    if not os.path.exists(dev_path):
+        dev_bad.append("core/DeviceRegistry.kt is gone")
+    else:
+        code = strip_comments(read(dev_path))
+        m = re.search(r"fun deviceDoc\([^)]*\)", code)
+        if not m:
+            dev_bad.append("DeviceRegistry has no deviceDoc(): the doc shape is not in one place")
+        else:
+            # الجسم تعبير (`= mapOf(`) مش بلوك، فبنقرا من إعلان الدالة لحد أول `)` في
+            # أول السطر اللي بيقفل الـmapOf.
+            body = code[m.end():m.end() + 600]
+            keys = set(re.findall(r'"([A-Za-z]+)"\s+to\s', body))
+            if keys != want_fields:
+                dev_bad.append("the device doc carries %s; the rules accept only %s"
+                               % (sorted(keys), sorted(want_fields)))
+        at = code.find('collection("devices")')
+        if at < 0:
+            dev_bad.append("DeviceRegistry no longer writes the devices collection")
+        else:
+            block = code[at:at + 400]
+            if "deviceDoc(" not in block:
+                dev_bad.append("the devices write does not use deviceDoc()")
+            if "merge" in block:
+                dev_bad.append("the devices write merges: the old extra fields survive the write "
+                               "and the rules reject the merged document")
+    check("S41", "device_doc_carries_only_the_four_allowed_fields",
+          "PASS" if not dev_bad else "FAIL",
+          "the device doc is exactly token/platform/active/updatedAt, written by one function"
+          if not dev_bad else "; ".join(dev_bad[:4]))
 
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red

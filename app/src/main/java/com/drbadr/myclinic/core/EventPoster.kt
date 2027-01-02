@@ -150,7 +150,9 @@ object EventPoster {
             title,
             body,
             "accounts",
-            listOf(title to amount)
+            listOf(title to amount),
+            // الخصم فلوس: مابيتعرضش على شاشة القفل (طلب ٢/١ ١٥:٥٢).
+            money = true
         )
         alertWorker(
             AlertText.discount(name, num(doc, "amount"), text(doc, "date")),
