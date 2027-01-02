@@ -1,26 +1,15 @@
-# gate — 7126b38356e8348fe09eea3a29bb38a5390ca2ce
+# gate — d81a23506ebd37d4c8a849da788d2e09e8a16c91
 
-RUN 53221221725  commit 7126b38356e8  written 2027-01-02T00:21:18Z
+RUN 53227361303  commit d81a23506ebd  written 2027-01-02T01:13:02Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 872 tests, 11 failed, 0 skipped, 144 result files
+- unit tests: not measured — no result file in this run
 - device tests: not measured — no device lane ran in this run
-- static gates: 32 PASS, 2 FAIL, 2 not applicable
+- static gates: 31 PASS, 2 FAIL, 2 not applicable
 
 ## red
 
-- S17 assistant_reach_is_gated — SettingsPage.kt:197 MedicinesCard is composed for every account
-- S35 cross_file_visibility_is_sound — 1 an internal declaration exposing a private type
-- unit com.drbadr.myclinic.MembershipSnapshotTest.a_perm_turned_on_in_the_snapshot_unlocks_the_screen_now
-- unit com.drbadr.myclinic.MoreScreenPermissionTest.onlyNotificationsIsOpenToEveryone
-- unit com.drbadr.myclinic.MoreScreenPermissionTest.anAccountWithNoKeysStillSeesNotifications
-- unit com.drbadr.myclinic.MoreScreenPermissionTest.assistantKeepsTheOpenScreens
-- unit com.drbadr.myclinic.MoreScreenPermissionTest.assistantSeesOnlyWhatHeCanOpen
-- unit com.drbadr.myclinic.PermForRouteTest.everyScreenThatNeedsAPermissionNamesIt
-- unit com.drbadr.myclinic.QrDrawerPermTest.an_assistant_with_qr_and_no_settings_reaches_the_qr_screen
-- unit com.drbadr.myclinic.SkinCatalogTest.shapesArePositive
-- unit com.drbadr.myclinic.SkinCatalogTest.everySkinHasItsOwnPalette
-- unit com.drbadr.myclinic.ThemesContractTest.theSevenRequestedThemesAreInTheCatalogAndTheOldFourAreOut
-- unit com.drbadr.myclinic.ThemesContractTest.numbersStayInTheirRange
+- S10 no_swallowed_failures — swallowed: .github/workflows/outbox-check.yml:23, .github/workflows/outbox-check.yml:30
+- S15 no_locale_or_digit_traps — 1 trap(s) that break on an ar-EG phone: app/src/main/java/com/drbadr/myclinic/core/Outbox.kt:180 .sortedBy { it.removePrefix(SIDE).removePrefix(".").toIntOrNull() ?: 1 }
