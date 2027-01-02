@@ -185,6 +185,15 @@ class SkinShotTest {
             state.moreOpen = false
             rule.waitForIdle()
 
+            // **«المالية»** (٢ يناير ٢٠٢٧): تاب واحد جواه تابين فرعيين. اللقطة دي
+            // بتأكد إن التابين ظاهرين وإن الفواتير هي الافتراضية.
+            state.open(com.drbadr.myclinic.ui.Route.Finance)
+            rule.waitForIdle()
+            rule.waitUntil(10_000) {
+                rule.onAllNodesWithText("الفواتير").fetchSemanticsNodes().isNotEmpty()
+            }
+            shot("skin-" + skin.id + "-finance")
+
             state.open(com.drbadr.myclinic.ui.Route.Bookings)
             rule.waitForIdle()
             rule.waitUntil(10_000) {
