@@ -25,55 +25,53 @@ SIZE=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: //p' | head -1
 W=${SIZE%x*}; H=${SIZE#*x}
 [ -n "${W:-}" ] && [ -n "${H:-}" ] || { W=1080; H=2340; }
 
-# **العدّ من ملخّص gfxinfo، مش من framestats.**
+# **زمن النقلة، من الدوسة لحد ما الشاشة تغيّر وتهدى.**
 #
-# أول تشغيل (53262509354) طلع `framestats had no frame rows` في كل نقلة على
-# api34 — القسم ده مش بيطلع على ٣٤ بنفس اللي بيطلع على ٣٠. الملخّص اللي فوقه
-# موجود في كل النسخ: «Total frames rendered» و«Janky frames»، وهما بالظبط
-# الرقمين المطلوبين. العدّ بالفرق (من غير reset، لأن الـreset بيصفّر عدّاد
-# عملية شغّالة).
-counters() {
-  adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | tr -d '\r' | awk '
-    /^Total frames rendered:/ { f=$4 }
-    /^Janky frames:/ { j=$3 }
-    END { printf "%d %d\n", (f==""?0:f), (j==""?0:j) }'
+# الـjank على الإيموليتور ضوضاء (swiftshader بيرسم كل فريم أبطأ من ١٦٫٦٧ms،
+# فالنسختين طلعوا ٩٩٪ و١٠٠٪ ومش بيفرّقوا). اللي بيفرّق هو الزمن.
+#
+# الإشارة مش تسمية الشاشة الجديدة: «حجز جديد» موجودة على الرئيسية كمان، والتسمية
+# اللي في الشريط موجودة في كل الشاشات. فالإشارة هي **تغيّر مجموعة النصوص** عن
+# اللي قبل الدوسة، وبعدها ثبات: قراءتين ورا بعض متساويتين = الشاشة هديت.
+# مفيش تسمية متوقعة من الشجرة، فالقياس واحد في النسختين مهما اختلفت شاشاتهما.
+ui_texts() {
+  local out
+  out=$(adb exec-out uiautomator dump --compressed /dev/tty 2>/dev/null | tr -d '\r')
+  case "$out" in
+    *"<hierarchy"*) printf '%s' "$out" | grep -o 'text="[^"]*"' | sort -u; return ;;
+  esac
+  # احتياطي: بعض النسخ مش بتطبع الشجرة على /dev/tty
+  adb shell uiautomator dump --compressed /sdcard/jank-ui.xml >/dev/null 2>&1
+  adb shell cat /sdcard/jank-ui.xml 2>/dev/null | tr -d '\r' | grep -o 'text="[^"]*"' | sort -u
 }
 
-nav_step() {
-  local label="$1" tab="$2" bf bj af aj df dj
-  read -r bf bj <<< "$(counters)"
+now_ms() { date +%s%3N; }
+
+# nav_time <label> <tab> — يطبع الزمن بالمللي، أو not measured
+nav_time() {
+  local label="$1" tab="$2" before t0 t1 prev cur ms
+  before=$(ui_texts)
+  t0=$(now_ms)
   if ! tap_label "$tab"; then say "  $label: not measured — «$tab» not in the tree"; return; fi
-  sleep 2
-  read -r af aj <<< "$(counters)"
-  df=$(( af - bf )); dj=$(( aj - bj ))
-  if [ "$df" -gt 0 ]; then
-    say "  $label: frames=$df janky=$dj ($(( 100 * dj / df ))%)"
+  prev=""
+  t1=""
+  local deadline=$(( $(now_ms) + 15000 ))
+  while [ "$(now_ms)" -lt "$deadline" ]; do
+    cur=$(ui_texts)
+    if [ -n "$cur" ] && [ "$cur" != "$before" ]; then
+      if [ "$cur" = "$prev" ]; then t1=$(( $(now_ms) - t0 )); break; fi
+      prev="$cur"
+    fi
+  done
+  if [ -n "${t1:-}" ]; then
+    say "  $label: ${t1}ms"
+    printf '%s\n' "$t1" >> "$OUT/times-$LABEL.txt"
   else
-    say "  $label: not measured — gfxinfo counted no new frames (before=$bf after=$af)"
+    say "  $label: not measured — the screen did not settle within 15000ms"
   fi
 }
 
-# tap_label <text>: دوسة على مركز التسمية كما هي في الشجرة، مش إحداثي محسوب.
-tap_label() {
-  local text="$1" xml b x1 y1 x2 y2
-  adb shell uiautomator dump /sdcard/jank-ui.xml >/dev/null 2>&1
-  xml=$(adb shell cat /sdcard/jank-ui.xml 2>/dev/null | tr -d '\r')
-  b=$(printf '%s' "$xml" | tr '<' '\n' \
-      | grep -F "text=\"$text\"" \
-      | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1)
-  if [ -z "${b:-}" ]; then
-    # التسمية ممكن تكون في content-desc بدل text
-    b=$(printf '%s' "$xml" | tr '<' '\n' \
-        | grep -F "content-desc=\"$text\"" \
-        | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1)
-  fi
-  if [ -z "${b:-}" ]; then echo "MISS $text" >&2; return 1; fi
-  x1=$(printf '%s' "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1/')
-  y1=$(printf '%s' "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\2/')
-  x2=$(printf '%s' "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\3/')
-  y2=$(printf '%s' "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\4/')
-  adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 )) >/dev/null 2>&1
-}
+median() { sort -n | awk '{a[NR]=$1} END {if(NR==0) print "none"; else if(NR%2) print a[(NR+1)/2]; else printf "%.0f\n", (a[NR/2]+a[NR/2+1])/2}'; }
 
 measure_apk() {
   local label="$1" apk="$2" round i
@@ -93,28 +91,28 @@ measure_apk() {
   say "  package: $PKG"
   adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 
-  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  # الفتح البارد: من قتل التطبيق لحد ما النشاط يظهر، خمس مرات، والوسيط.
+  local i t times=""
+  for i in 1 2 3 4 5; do
+    adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+    t=$(adb shell am start -W -n "$ACT" 2>/dev/null | tr -d '\r' | sed -n 's/^TotalTime: //p' | head -1)
+    if [ -n "${t:-}" ]; then times="$times $t"; say "  $label cold start $i: ${t}ms"; printf '%s\n' "$t" >> "$OUT/cold-$label.txt"; else say "  $label cold start $i: not measured"; fi
+  done
+  if [ -n "${times// /}" ]; then say "  $label cold start median: $(printf '%s\n' $times | median)ms"; fi
   adb shell am start -W -n "$ACT" >/dev/null 2>&1
   sleep 4
   shot "$label-00-start"
 
   for round in 1 2 3 4 5; do
     say "  -- round $round"
-    nav_step "$label r$round home->bookings" "الحجوزات"
-    nav_step "$label r$round bookings->patients" "المرضى"
-    nav_step "$label r$round patients->home" "الرئيسية"
+    LABEL="$label"
+    nav_time "$label r$round home->bookings" "الحجوزات"
+    nav_time "$label r$round bookings->patients" "المرضى"
+    nav_time "$label r$round patients->home" "الرئيسية"
   done
   shot "$label-99-end"
+  say "  $label navigation median: $(cat "$OUT/times-$label.txt" 2>/dev/null | median)ms over $(cat "$OUT/times-$label.txt" 2>/dev/null | wc -l) moves"
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   say ""
 }
 
-say "device: ${W}x${H}  api $(adb shell getprop ro.build.version.sdk | tr -d '\r')  model $(adb shell getprop ro.product.model | tr -d '\r')"
-say "font_scale $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
-
-measure_apk "old-2277" /tmp/jank/old/app-demo.apk
-measure_apk "new-2344" "$(ls app/build/outputs/apk/demo/*.apk 2>/dev/null | head -1)"
-
-say "=============================================================="
-say "== every number above came from a command that ran; anything printed 'not measured' was not."
-cat "$NUM"
