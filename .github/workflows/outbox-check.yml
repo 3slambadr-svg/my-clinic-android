@@ -19,15 +19,15 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile (demo)
+        # **مفيش `|| true`**: فشل كومبايل = الرن أحمر. الوركفلو مش بيكدب.
         run: |
-          gradle :app:compileDemoKotlin --no-daemon > /tmp/compile.log 2>&1 || true
-          echo "===== compile errors (verbatim) ====="
-          grep -nE '^e: ' /tmp/compile.log | head -40 || true
+          gradle :app:compileDemoKotlin --no-daemon > /tmp/compile.log 2>&1
+          echo "===== compile ok ====="
           tail -5 /tmp/compile.log
       - name: Unit tests
-        continue-on-error: true
+        # **مفيش `continue-on-error`**: أي تست فاشل = الرن أحمر.
         run: |
-          gradle :app:testDemoUnitTest --no-daemon > /tmp/tests.log 2>&1 || true
+          gradle :app:testDemoUnitTest --no-daemon > /tmp/tests.log 2>&1
           echo "===== failing classes ====="
           grep -hE '^com\.drbadr\.myclinic\.[A-Za-z]+: [0-9]+ test failure' /tmp/tests.log | sed 's/ - .*//' || true
           echo "===== assertion messages ====="
