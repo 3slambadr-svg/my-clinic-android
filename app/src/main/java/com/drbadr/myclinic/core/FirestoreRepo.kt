@@ -367,6 +367,8 @@ class FirestoreRepo(
      * لازم تحصل. أكبر من صفر معناها إن المستمع يكفي (شوف [loadFromServer]).
      */
     private val cacheRowsByName = mutableMapOf<String, Int>()
+    /** عدّ كل مجموعة من **السيرفر** في القراية الكاملة — بيتطبع في logcat وبيتقارن بالنسخة. */
+    private val serverRowsByName = mutableMapOf<String, Int>()
 
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
@@ -505,12 +507,26 @@ class FirestoreRepo(
      * الاسترجاع، ومديونية محسوبة من شهر واحد بتقول رقم أقل من الحقيقة في صمت.
      * الاتنين أسوأ من قراية غالية.
      */
-    fun loadFull(onDone: (Boolean, String?) -> Unit) = load(full = true, onDone = onDone)
+    /**
+     * قراية كاملة **من السيرفر**، والنجاح معناه إن كل المجموعات اتقرأت.
+     *
+     * ٢ يناير ٢٠٢٧: كان بينادي نفس `load` بتاعة الشاشة، واللي بيرجّع نجاح عند
+     * **الكاش** قبل ما السيرفر يرد — فالباكب كان بيبني النسخة من اللي على الجهاز
+     * ويقول تم. دلوقتي الإشارة بتيجي من مرحلة السيرفر بس، وأي مجموعة تفشل =
+     * فشل، والنسخة مابتتعملش.
+     */
+    fun loadFull(onDone: (Boolean, String?) -> Unit) =
+        load(full = true, onDone = onDone, reportOnServer = true)
 
-    private fun load(full: Boolean, onDone: (Boolean, String?) -> Unit) {
+    private fun load(
+        full: Boolean,
+        onDone: (Boolean, String?) -> Unit,
+        reportOnServer: Boolean = false
+    ) {
         unreadableDates = 0
         deniedCollections.clear()
         cacheRowsByName.clear()
+        serverRowsByName.clear()
         val collections = readableCollections()
         // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتحدّث لحظياً من `watchClinic`.
         clinic.get().addOnSuccessListener { d -> applyClinic(ClinicSettings.from(d.getData())) }
@@ -542,7 +558,9 @@ class FirestoreRepo(
                         readRows = cacheRows
                         fromCacheOnly = true
                         PENDING_COLLECTIONS.forEach { overlayPending(it) }
-                        onDone(true, null)
+                        // **اللي طالب سيرفر مايتجاوبش من الكاش.** `reported` بيتقفل
+                        // عشان مرحلة السيرفر هي اللي ترد، ومحدش يرد مرتين.
+                        if (!reportOnServer) onDone(true, null)
                         reported = true
                         // ---- ٢) والسحابة في الخلفية، من غير أي مؤشر ظاهر.
                         loadFromServer(collections, cacheRows, full)
@@ -588,7 +606,13 @@ class FirestoreRepo(
             loadQuery(name, full).get()
                 .addOnSuccessListener { snap ->
                     if (!snap.metadata.isFromCache) anyFromServer = true
+                    // **الوصول للسقف معناه إن فيه سجلات ماتقريتش.** النسخة الاحتياطية
+                    // بتبني من اللي اتقرا، فنسخة ناقصة تتحسب كاملة أسوأ من مفيش نسخة.
+                    if (full && snap.documents.size >= FULL_READ_LIMIT && failed == null) {
+                        failed = "$name: أكبر من سقف القراية الكاملة ($FULL_READ_LIMIT) — النسخة مش هتتعمل"
+                    }
                     rows += snap.documents.size
+                    serverRowsByName[name] = snap.documents.size
                     fill(name, snap.documents, snap.metadata.isFromCache)
                     // **النطاق اللي اتقرا هو اللي بيتعلّم محمّل.** القراية الكاملة
                     // بتغطي كل التاريخ؛ قراية الشهر بتغطي من أول الشهر لآخره بس،
@@ -611,6 +635,16 @@ class FirestoreRepo(
                         readRows = rows
                         fromCacheOnly = failed == null && !anyFromServer
                         lastError = failed
+                        if (full) {
+                            // **عدّ كل مجموعة من السيرفر، في logcat** (طلب الأب ٢/١):
+                            // ده اللي بيتقارن بعدّ فايربيج الحقيقي من غير ما حد يدخل
+                            // حسابه. نفس الأعداد بتتخزن في وصف النسخة (`per=`).
+                            val line = readableCollections().joinToString(" ") { n ->
+                                "$n=" + (serverRowsByName[n] ?: 0)
+                            }
+                            android.util.Log.i("MyClinicCounts", "SERVER_COUNTS " + line)
+                        }
+                        if (reportOnServer) onDone(failed == null, failed)
                         if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }
                         if (failed == null) attachLive()
                         // الشاشة تتحدّث بنفسها — مفيش حاجة تبان للمستخدم.
@@ -647,7 +681,8 @@ class FirestoreRepo(
     private fun loadQuery(name: String, full: Boolean): Query {
         val base = clinic.collection(name)
         val field = MONTH_SCOPED_FIELDS[name]
-        if (full || field == null) return base.limit(LOAD_LIMIT)
+        if (full) return base.limit(FULL_READ_LIMIT)
+        if (field == null) return base.limit(LOAD_LIMIT)
         return base.whereGreaterThanOrEqualTo(field, openStart(name).toString()).limit(LOAD_LIMIT)
     }
 
@@ -2855,6 +2890,16 @@ object LiveCost {
 }
 
 internal const val LOAD_LIMIT = 2000L
+
+/**
+ * سقف القراية الكاملة (النسخة الاحتياطية والتذكيرات).
+ *
+ * ٢ يناير ٢٠٢٧: السقف كان ٢٠٠٠ للاتنين، **وصامت** — مجموعة عدّت ٢٠٠٠ كانت بتتقص
+ * والنسخة تتكتب ناقصة وتتحسب كاملة. ده خطر فقد بيانات مش مشكلة أداء.
+ * الرقم ده أعلى بكتير من حجم العيادة (١٠١ مريض / ١٨٤ زيارة / ١٢٠ دفعة)، ولو
+ * اتخطى بنعتبر القراية **فاشلة** بدل ما نبني نسخة ناقصة.
+ */
+internal const val FULL_READ_LIMIT = 20000L
 
 /** المجموعات اللي تنبيهها بيمشي على مسار الدفع (worker + سقّاطة السكريبت). */
 internal val ALERT_COLLECTIONS = setOf("bookings", "payments", "patients", "discounts", "followups")

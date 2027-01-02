@@ -55,7 +55,16 @@ function env(routes) {
     PropertiesService: {
       getScriptProperties: () => ({
         getProperty: (k) => (props.has(k) ? props.get(k) : null),
-        setProperties: (o) => { for (const k of Object.keys(o)) props.set(k, String(o[k])); }
+        setProperty: (k, v) => { props.set(k, String(v)); },
+        setProperties: (o) => { for (const k of Object.keys(o)) props.set(k, String(o[k])); },
+        // **`getProperties` و`deleteProperty` موجودين في Apps Script فعلًا**، والمحاكي
+        // كان ناقصهم — فتنضيف ذاكرة «اتبعت» كان بيقع في الاختبار مش في الإنتاج.
+        getProperties: () => {
+          const o = {};
+          for (const [k, v] of props) o[k] = v;
+          return o;
+        },
+        deleteProperty: (k) => { props.delete(k); }
       })
     },
     UrlFetchApp: { fetch: fetch_ },
@@ -153,8 +162,11 @@ console.log('\n[2] أول تشغيل: المؤشر بيتحط على دلوقت�
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n[3] مستند أقدم من المؤشر مابيتنبّش عنه');
+console.log('\n[3] مستند أقدم من المؤشر: جوه النافذة بيوصل، وبرّاها لأ');
 // ---------------------------------------------------------------------------
+// **ده قلب الباج اللي اتصلح** (٢ يناير ٢٠٢٧): `createdAt` بيتكتب من ساعة التليفون
+// وقت الإنشاء، فحجز اتعمل أوفلاين واترفع بعدين بيكون تاريخه أقدم من المؤشر. الشرط
+// القديم كان بيرميه للأبد. الجديد: بنعيد مسح آخر ساعة، وبنمنع التكرار بمفتاح الحدث.
 {
   const first = env([
     { match: isToken, code: 200, body: { access_token: 'TOK' } },
@@ -165,21 +177,52 @@ console.log('\n[3] مستند أقدم من المؤشر مابيتنبّش عن
   first.props.set('FCM_SERVICE_ACCOUNT', SERVICE_ACCOUNT);
   first.api.sendClinicPush();                       // جولة التأسيس
   const seeded = first.props.get('cursor:bookings:at');
-  const old = new Date(Date.parse(seeded) - 60000).toISOString();
+
+  // (أ) أقدم من المؤشر بس **جوه النافذة** = الحدث اللي اترفع متأخر. لازم يوصل.
+  const late = new Date(Date.parse(seeded) - 5 * 60 * 1000).toISOString();
   const second = env([
     { match: isToken, code: 200, body: { access_token: 'TOK' } },
     { match: isDevices, code: 200, body: DEVICES },
-    { match: isQuery, code: 200, body: rows([{ coll: 'bookings', id: 'old1', createdAt: old }]) },
+    { match: isQuery, code: 200, body: rows([{ coll: 'bookings', id: 'late1', createdAt: late }]) },
     { match: isSend, code: 200, body: { name: 'ok' } }
   ]);
   for (const [k, v] of first.props) second.props.set(k, v);
   second.api.sendClinicPush();
-  check('مفيش إرسال لمستند قبل المؤشر', second.calls.filter((c) => isSend(c.url)).length === 0,
+  check('حدث اترفع متأخر (أقدم من المؤشر، جوه الساعة) بيتبعت',
+    second.calls.filter((c) => isSend(c.url)).length === 2,
     String(second.calls.filter((c) => isSend(c.url)).length));
-  check('المؤشر مارجعش لورا', second.props.get('cursor:bookings:at') === seeded);
+  check('اتسجل في ذاكرة «اتبعت»',
+    !!second.props.get('sent:bookings:late1:' + late),
+    Object.keys(Object.fromEntries(second.props)).filter((k) => k.indexOf('sent:') === 0).join(','));
+
+  // (ب) نفس الحدث في الجولة اللي بعدها: ممنوع يتبعت تاني.
+  const third = env([
+    { match: isToken, code: 200, body: { access_token: 'TOK' } },
+    { match: isDevices, code: 200, body: DEVICES },
+    { match: isQuery, code: 200, body: rows([{ coll: 'bookings', id: 'late1', createdAt: late }]) },
+    { match: isSend, code: 200, body: { name: 'ok' } }
+  ]);
+  for (const [k, v] of second.props) third.props.set(k, v);
+  third.api.sendClinicPush();
+  check('نفس الحدث مابيتكررش', third.calls.filter((c) => isSend(c.url)).length === 0,
+    String(third.calls.filter((c) => isSend(c.url)).length));
+
+  // (ج) أقدم من النافذة = تاريخ العيادة القديم، ممنوع يتبعت.
+  const ancient = new Date(Date.parse(seeded) - 3 * 60 * 60 * 1000).toISOString();
+  const fourth = env([
+    { match: isToken, code: 200, body: { access_token: 'TOK' } },
+    { match: isDevices, code: 200, body: DEVICES },
+    { match: isQuery, code: 200, body: rows([{ coll: 'bookings', id: 'ancient', createdAt: ancient }]) },
+    { match: isSend, code: 200, body: { name: 'ok' } }
+  ]);
+  for (const [k, v] of third.props) fourth.props.set(k, v);
+  fourth.api.sendClinicPush();
+  check('مستند أقدم من النافذة مابيتنبّش عنه', fourth.calls.filter((c) => isSend(c.url)).length === 0,
+    String(fourth.calls.filter((c) => isSend(c.url)).length));
+  check('المؤشر مارجعش لورا', fourth.props.get('cursor:bookings:at') === seeded,
+    fourth.props.get('cursor:bookings:at'));
 }
 
-// ---------------------------------------------------------------------------
 console.log('\n[4] حدث جديد فعلاً: إرسال لكل الأجهزة + payload القايمة البيضا');
 // ---------------------------------------------------------------------------
 {

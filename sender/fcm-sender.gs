@@ -35,6 +35,24 @@ var MAX_EVENTS_PER_RUN = 40;
 var MAX_SENDS_PER_RUN = 120;
 
 /**
+ * **نافذة إعادة المسح** (٢ يناير ٢٠٢٧).
+ *
+ * المؤشر كان بيمشي على `createdAt`، و`createdAt` بيتكتب من ساعة التليفون وقت
+ * الإنشاء — مش وقت الرفع. فحجز اتعمل أوفلاين الساعة ١٠ واترفع ٢، بعد ما حجز
+ * الساعة ١٢ اتعالج والمؤشر عدّى ١٢، كان **بيتخطى للأبد**: `atMs < cursorMs`.
+ * الإشعار بيضيع في صمت، وأخطر حاجة إنه يضيع في العيادة.
+ *
+ * الحل: كل جولة بتعيد مسح آخر ساعة ورا المؤشر، والحدث اللي اتبعت خلاص بيتسجل
+ * بمفتاحه (`sent:<eventId>`) فمابيتبعتش تاني. ساعة كفاية لأي رفع متأخر واقعي،
+ * وأقل من إنها تقرا تاريخ العيادة كله كل دقيقة.
+ */
+var RESCAN_WINDOW_MS = 60 * 60 * 1000;
+
+/** الذاكرة اللي بتمنع التكرار: مفتاح الحدث → وقت الإرسال. بتتنضّف كل جولة. */
+var SENT_PREFIX = 'sent:';
+var SENT_KEEP_MS = 24 * 60 * 60 * 1000;
+
+/**
  * التفاصيل في الـpayload (اسم المريض والمبلغ والخدمة) — **مقفول افتراضيًا**.
  *
  * مقفول لأن SPEC 12.3 بيمنع بيانات المريض في الـpayload: الحجب في المصدر، عشان
@@ -70,13 +88,34 @@ function sendClinicPush() {
   // **أول تشغيل على سكريبت مالوش مؤشر: نبدأ من دلوقتي، مش من أول حجز في العيادة.**
   // الاستعلام بيرجع الأقدم الأول، فمن غير السطر ده أول جولة بعد التركيب كانت هتبعت
   // تنبيهات لحجوزات الشهر اللي فات — وإشعار عن حجز قديم أسوأ من مفيش إشعار.
-  seedCursors(props);
+  var seededNow = seedCursors(props);
+
+  pruneSent(props);
 
   var sent = 0;
   [BOOKINGS, PAYMENTS].forEach(function (collection) {
     if (sent >= MAX_SENDS_PER_RUN) return;
-    sent += drainCollection(collection, token, props, devices, MAX_SENDS_PER_RUN - sent);
+    sent += drainCollection(collection, token, props, devices, MAX_SENDS_PER_RUN - sent, seededNow);
   });
+}
+
+/**
+ * تنضيف ذاكرة «اتبعت»: علامة أقدم من يوم مش محتاجة تفضل.
+ *
+ * النافذة اللي بنعيد مسحها ساعة، فأي علامة أقدم من يوم مالهاش أي فايدة — والخصائص
+ * في Apps Script ليها سقف، فمش بنسيبها تتراكم.
+ */
+function pruneSent(props) {
+  var all = props.getProperties();
+  var cutoff = Date.now() - SENT_KEEP_MS;
+  var dead = {};
+  var n = 0;
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf(SENT_PREFIX) !== 0) return;
+    var at = parseInt(all[k], 10);
+    if (!isFinite(at) || at < cutoff) { dead[k] = null; n++; }
+  });
+  if (n) props.deleteProperty && Object.keys(dead).forEach(function (k) { props.deleteProperty(k); });
 }
 
 // ---------------------------------------------------------------------------
@@ -90,16 +129,19 @@ function sendClinicPush() {
 function seedCursors(props) {
   var now = new Date().toISOString();
   var fresh = {};
+  var seeded = false;
   [BOOKINGS, PAYMENTS].forEach(function (collection) {
     var key = 'cursor:' + collection + ':at';
     if (props.getProperty(key)) return;
     fresh[key] = now;
     fresh['cursor:' + collection + ':id'] = '';
+    seeded = true;
   });
   if (Object.keys(fresh).length) {
     props.setProperties(fresh);
     logLine('first run: cursor seeded at ' + now + ' — only events after this are sent');
   }
+  return seeded;
 }
 
 /**
@@ -109,12 +151,21 @@ function seedCursors(props) {
  * إما بيفوّت واحد أو بيعيد واحد. المقارنة هنا على الزوج، والمكرر اللي بيفضل بيتشال
  * في التطبيق نفسه بـ `eventId` (SPEC 12.1).
  */
-function drainCollection(collection, token, props, devices, budget) {
+function drainCollection(collection, token, props, devices, budget, seededNow) {
   var key = 'cursor:' + collection;
   var cursorAt = props.getProperty(key + ':at') || '';
   var cursorId = props.getProperty(key + ':id') || '';
 
-  var rows = queryNew(collection, cursorAt);
+  // **بنقرا من ورا المؤشر بنافذة، مش من عنده بالظبط** — عشان اللي اترفع متأخر.
+  var nowMs = Date.now();
+  var scanFromMs = cursorAt ? Date.parse(cursorAt) : nowMs;
+  if (!isFinite(scanFromMs)) scanFromMs = nowMs;
+  // **أول تشغيل مابيرجعش لورا**: المؤشر اتزرع «دلوقتي» بالقصد، والرجوع ساعة كان
+  // هيبعت تنبيهات لحجوزات النهاردة كلها مع أول تركيب.
+  if (!seededNow) scanFromMs = Math.min(scanFromMs, nowMs - RESCAN_WINDOW_MS);
+  if (scanFromMs < 0) scanFromMs = 0;
+  var scanFrom = new Date(scanFromMs).toISOString();
+  var rows = queryNew(collection, scanFrom);
   // `null` = الاستعلام نفسه فشل (فايرستور رد بخطأ). ده مش «مفيش جديد»، ولازم يبان في
   // `last_log` — الأول كان بيرجع [] والجولة تعدي كأن مفيش حاجة، وده اللي خلّى العطل
   // يسكت شهور.
@@ -141,10 +192,25 @@ function drainCollection(collection, token, props, devices, budget) {
     if (!createdAt) continue;                       // مستند من غير تاريخ: مش حدث جديد نعرفه
     var atMs = Date.parse(createdAt);
     if (!isFinite(atMs)) continue;
-    if (atMs < cursorMs) continue;
-    if (atMs === cursorMs && docId <= cursorId) continue;
+    // **الحكم: اتبعت قبل كده ولا لأ — مش: أقدم من المؤشر ولا لأ.**
+    // الشرط القديم (`atMs < cursorMs`) كان بيبلع أي حدث اترفع بعد ما المؤشر عدّاه.
+    var eventKey = SENT_PREFIX + collection + ':' + docId + ':' + createdAt;
+    if (props.getProperty(eventKey)) {
+      // اتبعت خلاص: بنقدّم المؤشر عليه من غير ما نبعته تاني.
+      if (atMs > cursorMs || (atMs === cursorMs && docId > cursorId)) {
+        lastAt = new Date(atMs).toISOString();
+        lastId = docId;
+      }
+      continue;
+    }
 
-    sent += sendFor(row, collection, token, devices);
+    var delivered = sendFor(row, collection, token, devices);
+    sent += delivered;
+    // بنسجّل «اتبعت» بس لو خرج لحد فعلًا. لو مفيش أجهزة مفعّلة، الحدث بيفضل
+    // من غير علامة وبيتحاول تاني في الجولة اللي بعدها وهو جوه النافذة.
+    if (delivered > 0) {
+      props.setProperty(eventKey, String(Date.now()));
+    }
     // المؤشر بيتكتب بصيغة موحّدة (٣ كسور) عشان المقارنة النصية في الاستعلام تبقى متسقة.
     lastAt = new Date(atMs).toISOString();
     lastId = docId;
