@@ -2,7 +2,7 @@ package com.drbadr.myclinic.ui
 
 import android.graphics.BlurMaskFilter
 import android.os.Build
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
@@ -51,12 +53,14 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.ui.skins.Bar
@@ -243,10 +247,16 @@ private fun TabsRow(tabs: List<BarTab>, id: String, look: BarLook, dark: Boolean
         val motionOn = LocalMotionOn.current
         var cellH by remember { mutableStateOf(0) }
         val idx = tabs.indexOfFirst { it.active }.coerceAtLeast(0)
-        val animIdx by animateFloatAsState(
-            targetValue = idx.toFloat(),
-            animationSpec = tween(durationMillis = if (motionOn) 260 else 0)
-        )
+        // **القيمة مابتتقراش في الـbody** (٢/١): `animateFloatAsState` كانت بتتقرا أثناء
+        // الـcomposition، فكل فريم بيعمل recomposition للشريط كله ويعيد قياس اللابلات —
+        // ده تقطيع حقيقي. دلوقتي `Animatable` + `graphicsLayer` بترجمها لـtranslationX
+        // جوه طبقة الرسم، فمفيش أي قراية في الـbody.
+        val pos = remember { Animatable(idx.toFloat()) }
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        LaunchedEffect(idx, tabs.size, motionOn) {
+            if (motionOn) pos.animateTo(idx.toFloat(), tween(durationMillis = 260))
+            else pos.snapTo(idx.toFloat())
+        }
         val uniformCell = if (tabs.isEmpty()) 0.dp else (maxWidth - 2.dp * (tabs.size - 1)) / tabs.size
         val useSlider = allFit && cellH > 0 && tabs.size > 1
         if (useSlider) {
@@ -258,12 +268,17 @@ private fun TabsRow(tabs: List<BarTab>, id: String, look: BarLook, dark: Boolean
                 "neon" -> 6.dp
                 else -> 14.dp
             }
+            // المؤشر بعرض خلية واحدة، وبيتحرك بمقدار عرضه هو: مركزه بيطابق مركز أي
+            // تاب مهما كان طول اللابل. الإزاحة جوه `graphicsLayer` — طبقة الرسم بس.
             Box(
                 Modifier
                     .align(Alignment.CenterStart)
-                    .absoluteOffset(x = (uniformCell + 2.dp) * animIdx)
                     .width(uniformCell)
                     .height(with(LocalDensity.current) { cellH.toDp() })
+                    .graphicsLayer {
+                        val dir = if (rtl) -1f else 1f
+                        translationX = dir * pos.value * (size.width + with(density) { 2.dp.toPx() })
+                    }
                     .then(selectedShape(id, cornerSlider, dark))
                     .clip(RoundedCornerShape(if (id == "neon") 0.dp else cornerSlider))
             )
