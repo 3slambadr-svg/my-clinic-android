@@ -26,6 +26,9 @@ object NotifyGate {
 
     private const val PREFS = "clinic_notify_gate"
 
+    /** التشفير: المفاتيح نفسها فيها مبالغ («عليه ٣٠٠»)، فبتتخزن مشفّرة زي الطابور. */
+    internal var sealer: EncryptedPrefs.Sealer = EncryptedPrefs.KeystoreSealer
+
     /**
      * إشعار حالة بيتكرر مع كل جولة (مزامنة فشلت، درايف مش بيرفع، بيانات مستنية):
      * مرة كل [gapMs] لكل مفتاح، والمدير بس.
@@ -45,9 +48,12 @@ object NotifyGate {
         if (!isManager(ctx)) return false
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        val last = p.getLong(key, 0L)
+        // **المفتاح اللي مش بيتفك = «مفيش وقت محفوظ»، مش «مفيش إشعار».**
+        // الاتجاه الآمن هنا إن التنبيه يتقال تاني (مرة زيادة أهون من عطل صامت)،
+        // والأصل المشفّر بيتحفظ جانبًا قبل أي كتابة فوقه ([EncryptedPrefs.planWrite]).
+        val last = EncryptedPrefs.readResult(ctx, p, key, sealer).text?.toLongOrNull() ?: 0L
         if (last > 0L && now - last < gapMs) return false
-        p.edit().putLong(key, now).apply()
+        EncryptedPrefs.write(ctx, p, key, now.toString(), sealer, false)
         NotificationCenter.reminder(ctx, key, title, body, route, details)
         return true
     }

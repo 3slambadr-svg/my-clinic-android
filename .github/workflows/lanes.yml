@@ -54,7 +54,7 @@ permissions:
 jobs:
   plan:
     name: Plan the lanes
-    if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
+    if: ${{ !startsWith(github.event.head_commit.message, 'ci:') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -91,7 +91,7 @@ jobs:
   build:
     name: Build the APK every lane installs
     needs: plan
-    if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
+    if: ${{ !startsWith(github.event.head_commit.message, 'ci:') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -128,7 +128,7 @@ jobs:
   lane:
     name: ${{ matrix.name }} · ${{ matrix.group }}
     needs: [ plan, build ]
-    if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
+    if: ${{ !startsWith(github.event.head_commit.message, 'ci:') }}
     strategy:
       fail-fast: false
       max-parallel: 10
@@ -304,7 +304,7 @@ jobs:
   report:
     name: Collect every lane
     needs: [ plan, lane ]
-    if: ${{ always() && !contains(github.event.head_commit.message, 'ci:') }}
+    if: ${{ always() && !startsWith(github.event.head_commit.message, 'ci:') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

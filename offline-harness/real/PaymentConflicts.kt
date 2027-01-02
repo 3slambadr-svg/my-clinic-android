@@ -54,8 +54,40 @@ object PaymentConflicts {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /** التشفير: نفس مفتاح الطابور. التست بيحط واحد بسيط؛ التنفيذ الحقيقي Keystore. */
+    internal var sealer: EncryptedPrefs.Sealer = EncryptedPrefs.KeystoreSealer
+
+    @Volatile
+    private var reportedUnreadable = false
+
+    /**
+     * **«مفيش تعارض» و«فيه تعارض مابنقدرش نقراه» مش نفس الحاجة.**
+     *
+     * السجل ده فيه أسماء مرضى ومبالغ، فبقى مشفّر عند الراحة زي الطابور. المشفّر اللي
+     * مش بيفك بيتحفظ جانبًا في `conflicts.unreadable` و**مايتمسحش**، بس القارئ لازم
+     * يعرف إن فيه حاجة مش مقروءة بدل ما يقول «مفيش حاجة» — والسطر في السجل بيتقال مرة
+     * واحدة في عمر العملية، مش مع كل قراءة.
+     */
+    private fun noteUnreadable() {
+        if (reportedUnreadable) return
+        reportedUnreadable = true
+        runCatching {
+            Diag.record(
+                guard = "conflicts-unreadable",
+                cause = "سجل تعارضات الدفع مابيتقراش",
+                action = "الأصل محفوظ على التليفون — التعارضات المعلّقة مش ظاهرة لحد ما يتقرا"
+            )
+        }
+    }
+
+    /** فيه سجل على الجهاز مشفّر ومش بيفك؟ (الأصل محفوظ في `conflicts.unreadable`.) */
+    fun unreadable(ctx: Context): Boolean =
+        EncryptedPrefs.readResult(ctx, prefs(ctx), KEY, sealer).unreadable
+
     fun all(ctx: Context): List<PaymentConflict> {
-        val raw = prefs(ctx).getString(KEY, "") ?: ""
+        val got = EncryptedPrefs.readResult(ctx, prefs(ctx), KEY, sealer)
+        if (got.unreadable) noteUnreadable()
+        val raw = got.text ?: ""
         if (raw.isBlank()) return emptyList()
         val out = mutableListOf<PaymentConflict>()
         try {
@@ -110,7 +142,9 @@ object PaymentConflicts {
                 }
             )
         }
-        prefs(ctx).edit().putString(KEY, arr.toString()).apply()
+        // الكتابة بتعدّي على نفس حارس `planWrite`: المشفّر اللي مش بيفك بيتحفظ جانبًا
+        // قبل ما القيمة الجديدة تغطّيه.
+        EncryptedPrefs.write(ctx, prefs(ctx), KEY, arr.toString(), sealer, false)
     }
 
     /** بيتنادى من الـoutbox لحظة ما مستند التعارض بيتكتب في السحابة. */

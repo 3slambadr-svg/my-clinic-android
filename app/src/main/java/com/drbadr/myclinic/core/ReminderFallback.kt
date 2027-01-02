@@ -30,6 +30,34 @@ object ReminderFallback {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /** التشفير: نفس مفتاح الطابور. التست بيحط واحد بسيط؛ التنفيذ الحقيقي Keystore. */
+    internal var sealer: EncryptedPrefs.Sealer = EncryptedPrefs.KeystoreSealer
+
+    @Volatile
+    private var reportedUnreadable = false
+
+    /**
+     * النسخة المحسوبة فيها أسماء مرضى ومبالغ («عليه ٣٠٠»)، فبقت مشفّرة عند الراحة زي
+     * الطابور. المشفّر اللي مش بيفك بيتحفظ جانبًا و**مايتمسحش**، والقراءة بتقول
+     * «مش مقروء» بدل ما تقول «مفيش تذكيرات» — والفرق بينهم هو اللي بيخلّي الدكتور
+     * يعرف إن التذكير النهاردة ضاع بدل ما يفكر إن مفيش حاجة مستحقة.
+     */
+    private fun noteUnreadable(ctx: Context) {
+        if (reportedUnreadable) return
+        reportedUnreadable = true
+        runCatching {
+            AlertLog.record(
+                ctx,
+                "تذكيرات محسوبة مابنقدرش نقراها",
+                "النسخة اللي على التليفون مشفّرة ومفتاحها مش بيفكها — الأصل محفوظ، والتذكير بيتحسب من جديد لما الشبكة ترجع."
+            )
+        }
+    }
+
+    /** فيه نسخة محسوبة على الجهاز مشفّرة ومش بتتفك؟ */
+    fun unreadable(ctx: Context): Boolean =
+        EncryptedPrefs.readResult(ctx, prefs(ctx), K_LIST, sealer).unreadable
+
     /** بعد جولة ناجحة: خزّن اللي هيحتاجه الميعاد الجاي. */
     fun remember(
         ctx: Context,
@@ -46,17 +74,21 @@ object ReminderFallback {
                     .put("route", r.route).put("details", d)
             )
         }
-        prefs(ctx).edit()
-            .putString(K_LIST, arr.toString())
-            .putString(K_AT, computedAt.toString())
-            .apply()
+        val p = prefs(ctx)
+        EncryptedPrefs.write(ctx, p, K_LIST, arr.toString(), sealer, false)
+        EncryptedPrefs.write(ctx, p, K_AT, computedAt.toString(), sealer, false)
     }
 
     /** الجولة فشلت: ابعت المخزّن لو لسه حديث، ومعلّم إنه من آخر تحديث. */
     fun replay(ctx: Context, now: ZonedDateTime): Int {
         val p = prefs(ctx)
-        val raw = p.getString(K_LIST, null) ?: return 0
-        val atText = p.getString(K_AT, null) ?: return 0
+        val list = EncryptedPrefs.readResult(ctx, p, K_LIST, sealer)
+        if (list.unreadable) {
+            noteUnreadable(ctx)
+            return 0
+        }
+        val raw = list.text ?: return 0
+        val atText = EncryptedPrefs.readResult(ctx, p, K_AT, sealer).text ?: return 0
         val at = runCatching { ZonedDateTime.parse(atText) }.getOrNull() ?: return 0
         val age = Duration.between(at, now)
         if (age.toHours() >= MAX_AGE_HOURS) {
