@@ -56,36 +56,36 @@ class PlanCardShotTest {
         }
     }
 
-    /** الكارت تحت خريطة الأسنان، فلازم يتزحلق لجوه قبل اللقطة — وإلا الصورة تطلع فوقه. */
-    private fun scrollToPlan() {
-        runCatching {
-            rule.onNodeWithText("خطة العلاج").performScrollTo()
-            rule.waitForIdle()
+    /**
+     * الكارت تحت خريطة الأسنان، فلازم يتزحلق لجوه قبل اللقطة — وإلا الصورة تطلع فوقه.
+     *
+     * **الساعة بإيدنا** (`autoAdvance = false`): ملف فيه فلوس وزيارات بيرسم أنيميشن
+     * مابيسكنش في المهلة الافتراضية، و`captureToImage` كان بيرمي
+     * `ComposeTimeoutException` (رن 53296227702: الصورة الفاضية طلعت واللي فيها خطوات لأ).
+     * بنقدّم الساعة بمقدار ثابت، بنزحلق، وبنقدّم تاني — واللقطة بتطلع من فريم معروف.
+     */
+    private fun render(patientId: String) {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            MyClinicTheme(dark = true, skin = Skins.byId("royal_gold")) {
+                ThemedPatientFileScreen(doctor(), patientId)
+            }
         }
-        Thread.sleep(400)
+        rule.mainClock.advanceTimeBy(900)
+        runCatching { rule.onNodeWithText("خطة العلاج").performScrollTo() }
+        rule.mainClock.advanceTimeBy(900)
+        rule.waitForIdle()
     }
 
     @Test
     fun planCardWithSteps() {
-        rule.setContent {
-            MyClinicTheme(dark = true, skin = Skins.byId("royal_gold")) {
-                ThemedPatientFileScreen(doctor(), "p1")
-            }
-        }
-        rule.waitForIdle()
-        scrollToPlan()
+        render("p1")
         shot("plan-with-steps")
     }
 
     @Test
     fun planCardEmpty() {
-        rule.setContent {
-            MyClinicTheme(dark = true, skin = Skins.byId("royal_gold")) {
-                ThemedPatientFileScreen(doctor(), "p2")
-            }
-        }
-        rule.waitForIdle()
-        scrollToPlan()
+        render("p2")
         shot("plan-empty")
     }
 }
