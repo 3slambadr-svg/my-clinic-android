@@ -9,6 +9,8 @@ import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.MyClinicApp
 import com.drbadr.myclinic.ui.skins.Skins
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -160,6 +162,68 @@ class SkinShotTest {
                 rule.waitForIdle()
             }
         }
+    }
+
+    /**
+     * **أيقونات شريط النظام بتتبع لون الشريط، مش لون الصفحة** (شكوى الدكتور ٢/١).
+     *
+     * اللي كان بيحصل: العلم بيتحسب من `dark` = سواد **الصفحة**، وستة ثيمات شريطها
+     * غامق في الوضع النهاري كمان. في الذهبي نهارًا: صفحة كريمي، شريط أسود، وأيقونات
+     * غامقة عليه — اللي في صورته بالحرف.
+     *
+     * التست بيقرا العلم من **النافذة** نفسها (مش من الشاشة) في تلات حالات، وبيقيس
+     * إن اللون اللي بيتحط معتم:
+     *   ١. الأساسي نهارًا — الشريط فاتح (0xF4F6F8) → أيقونات غامقة.
+     *   ٢. الأساسي ليلًا — الشريط غامق → أيقونات فاتحة.
+     *   ٣. ذهبي نهارًا — الصفحة كريمي والشريط أسود → أيقونات **فاتحة** (ده اللي كان مكسور).
+     *
+     * والتبديل بيحصل في نفس الـcomposition (بعد `waitForIdle` مباشرة، من غير إعادة
+     * تشغيل التطبيق) — وده اللي بيغطي طلب «لحظيًا».
+     */
+    @Suppress("DEPRECATION")
+    @Test
+    fun theSystemBarIconsFollowTheBarNotThePage() {
+        val state = doctor()
+        var hostView: android.view.View? = null
+        rule.setContent {
+            MyClinicApp(state)
+            val v = androidx.compose.ui.platform.LocalView.current
+            androidx.compose.runtime.SideEffect { hostView = v }
+        }
+        rule.waitForIdle()
+        val view = hostView ?: error("مفيش View من الـcomposition")
+        var ctx: android.content.Context? = view.context
+        while (ctx is android.content.ContextWrapper && ctx !is android.app.Activity) {
+            ctx = ctx.baseContext
+        }
+        val window = (ctx as? android.app.Activity)?.window ?: error("مفيش Activity")
+        fun lightIcons(): Boolean =
+            androidx.core.view.WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars
+
+        // ١) الأساسي نهارًا.
+        state.skinId = Skins.DEFAULT_ID
+        state.dark = false
+        rule.waitForIdle()
+        assertTrue("الأساسي نهارًا: الشريط فاتح فلازم أيقونات غامقة", lightIcons())
+        assertEquals(
+            "الأساسي نهارًا: لون شريط الحالة لازم يكون معتم",
+            255, android.graphics.Color.alpha(window.statusBarColor)
+        )
+
+        // ٢) الأساسي ليلًا — من غير restart، بس بتغيير الوضع.
+        state.dark = true
+        rule.waitForIdle()
+        assertFalse("الأساسي ليلًا: الشريط غامق فلازم أيقونات فاتحة", lightIcons())
+
+        // ٣) ذهبي نهارًا: الشريط غامق والصفحة فاتحة — الأيقونات تتبع الشريط.
+        state.dark = false
+        state.skinId = "royal_gold"
+        rule.waitForIdle()
+        assertFalse("ذهبي نهارًا: الشريط أسود فلازم أيقونات فاتحة", lightIcons())
+        assertEquals(
+            "ذهبي نهارًا: لون شريط الحالة لازم يكون معتم",
+            255, android.graphics.Color.alpha(window.statusBarColor)
+        )
     }
 
 }
