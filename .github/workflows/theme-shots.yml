@@ -1,0 +1,93 @@
+name: theme-shots
+
+# صور كل ثيم (غامق/فاتح) على ٤ شاشات + الفتح البارد قبل/بعد + أرقام الكاش.
+#
+# `workflow_dispatch` محتاج Actions:write والـPAT مالوش، فالتشغيل بالـpush على فرع الشغل.
+on:
+  push:
+    branches: [ 'build/2278*' ]
+  workflow_dispatch:
+
+jobs:
+  shots:
+    name: theme screenshots + cold open before/after
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      # الكاش: `KeystoreOpensTest` هو اللي بيقول عدد فتحات SecretVault. لو التعديل
+      # رجّع `Outbox` قديم، الرقم بيرجع ٧٢٠ والنسخة تترفض.
+      - name: Unit tests (Keystore opens + queue cache)
+        run: |
+          set -o pipefail
+          gradle :app:testDemoUnitTest --no-daemon 2>&1 | tail -40
+          for f in app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml \
+                   app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.OutboxQueueCacheTest.xml; do
+            [ -f "$f" ] && grep -oE 'tests="[0-9]+" skipped="[0-9]+" failures="[0-9]+" errors="[0-9]+"' "$f" | head -1 | sed "s|^|$(basename "$f"): |"
+          done
+          grep -oE 'testcase name="[^"]+"' app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml 2>/dev/null || true
+
+      - name: Build the patched demo APK
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -o pipefail
+          gradle :app:assembleDemo --no-daemon 2>&1 | tail -25
+          cp app/build/outputs/apk/demo/*.apk /tmp/after.apk
+          ls -l /tmp/after.apk && md5sum /tmp/after.apk
+
+      # المرجع: نفس الشجرة عند 2277 بالحرف، عشان مقارنة الأساسي تبقى بكسل-ببكسل.
+      - name: Build the baseline demo APK (2277)
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -o pipefail
+          git worktree add /tmp/base 9490d7da
+          cd /tmp/base
+          gradle :app:assembleDemo --no-daemon 2>&1 | tail -25
+          cp app/build/outputs/apk/demo/*.apk /tmp/before.apk
+          ls -l /tmp/before.apk && md5sum /tmp/before.apk
+
+      - name: 'Emulator: screenshots + cold open'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: Nexus 4
+          cores: 2
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          script: bash .github/shots/run.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: theme-shots
+          path: /tmp/shots
+
+      - name: Print the numbers in the log
+        if: always()
+        run: cat /tmp/shots/numbers.txt || true
