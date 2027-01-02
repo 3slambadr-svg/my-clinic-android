@@ -99,6 +99,17 @@ class SkinShotTest {
      * فلقطة أعلى الليستة بتبان مقصوصة وهي مش عيب. اللقطة دي بتحسم: لو آخر صف طلع فوق
      * الشريط يبقى التصميم شغال؛ لو فضل تحته يبقى عيب حقيقي.
      */
+    /** **مافيش لقطة وشاشة الفتح لسه ظاهرة** (٢ يناير ٢٠٢٧): شاشة الفتح ساكنة،
+     *  وكاشف «فريمين متطابقين» كان بيعتبرها شاشة مستقرة ويكتبها مكان الشاشة. */
+    private fun waitForSplashGone() {
+        runCatching {
+            rule.waitUntil(10_000) {
+                rule.onAllNodes(androidx.compose.ui.test.hasTestTag("splash"))
+                    .fetchSemanticsNodes().isEmpty()
+            }
+        }
+    }
+
     private fun scrollToEndAndShoot(name: String) {
         runCatching {
             repeat(8) {
@@ -134,6 +145,7 @@ class SkinShotTest {
         val state = doctor()
         rule.setContent { MyClinicApp(state) }
         rule.waitForIdle()
+        waitForSplashGone()
         for (skin in skins) {
             state.skinId = skin.id
             // **زمن الرئيسية** — من `open(Home)` لحد ما الشاشة تستقر واللقطة تتكتب.
@@ -141,6 +153,7 @@ class SkinShotTest {
             // الضباب على الكروت تبقى رقم من نفس الهارنس مش إحساس.
             val homeStarted = System.nanoTime()
             state.open(com.drbadr.myclinic.ui.Route.Home)
+            waitForSplashGone()
             rule.waitForIdle()
             // **نتأكد إننا على الرئيسية فعلًا** قبل اللقطة. `open` بيغيّر المسار، بس
             // الشاشة اللي بتترسم بتتأكد من نص موجود فيها — من غير كده الصورة بتطلع

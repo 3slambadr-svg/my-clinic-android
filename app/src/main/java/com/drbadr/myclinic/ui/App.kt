@@ -2420,7 +2420,10 @@ private fun NamePrompt(state: AppState, ready: IdentityState.Ready) {
 fun Splash() {
     val p = LocalPalette.current
     androidx.compose.foundation.layout.Box(
-        Modifier.fillMaxSize().background(p.bg),
+        // **تاج للاختبار**: الصور كانت بتصطاد شاشة الفتح لأن فريمين متطابقين
+        // (شاشة ساكنة) بيخلّوا كاشف «استقرّت الشاشة» يكتبها. الاختبار بقى
+        // بيستنى التاج ده يختفي قبل أي لقطة.
+        Modifier.fillMaxSize().background(p.bg).testTag("splash"),
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
         Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
