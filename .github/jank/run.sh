@@ -71,7 +71,7 @@ nav_time() {
   fi
 }
 
-median() { sort -n | awk '{a[NR]=$1} END {if(NR==0) print "none"; else if(NR%2) print a[(NR+1)/2]; else printf "%.0f\n", (a[NR/2]+a[NR/2+1])/2}'; }
+median() { sort -n | awk '{a[NR]=$1} END {if(NR==0) print "not measured"; else if(NR%2) printf "%dms\n", a[(NR+1)/2]; else printf "%.0fms\n", (a[NR/2]+a[NR/2+1])/2}'; }
 
 measure_apk() {
   local label="$1" apk="$2" round i
@@ -98,7 +98,7 @@ measure_apk() {
     t=$(adb shell am start -W -n "$ACT" 2>/dev/null | tr -d '\r' | sed -n 's/^TotalTime: //p' | head -1)
     if [ -n "${t:-}" ]; then times="$times $t"; say "  $label cold start $i: ${t}ms"; printf '%s\n' "$t" >> "$OUT/cold-$label.txt"; else say "  $label cold start $i: not measured"; fi
   done
-  if [ -n "${times// /}" ]; then say "  $label cold start median: $(printf '%s\n' $times | median)ms"; fi
+  if [ -n "${times// /}" ]; then say "  $label cold start median: $(printf '%s\n' $times | median)"; fi
   adb shell am start -W -n "$ACT" >/dev/null 2>&1
   sleep 4
   shot "$label-00-start"
@@ -111,8 +111,17 @@ measure_apk() {
     nav_time "$label r$round patients->home" "الرئيسية"
   done
   shot "$label-99-end"
-  say "  $label navigation median: $(cat "$OUT/times-$label.txt" 2>/dev/null | median)ms over $(cat "$OUT/times-$label.txt" 2>/dev/null | wc -l) moves"
+  say "  $label navigation median: $(cat "$OUT/times-$label.txt" 2>/dev/null | median) over $(cat "$OUT/times-$label.txt" 2>/dev/null | wc -l) moves"
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   say ""
 }
 
+say "device: ${W}x${H}  api $(adb shell getprop ro.build.version.sdk | tr -d '\r')  model $(adb shell getprop ro.product.model | tr -d '\r')"
+say "font_scale $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
+
+measure_apk "old-2277" /tmp/jank/old/app-demo.apk
+measure_apk "new-2344" "$(ls app/build/outputs/apk/demo/*.apk 2>/dev/null | head -1)"
+
+say "=============================================================="
+say "== every number above came from a command that ran; anything printed 'not measured' was not."
+cat "$NUM"
