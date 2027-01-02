@@ -46,14 +46,21 @@ class MembershipSnapshotTest {
             )
         )
 
+    /**
+     * تعديل مقصود (٢ يناير ٢٠٢٧): الفحص ده كان بيقيس «الإعدادات» كشاشة بمفتاح.
+     * قرار الدكتور ١/١ إن الإعدادات مفتوحة لأي حساب والإخفاء بيحصل على الصفوف جوه
+     * الصفحة (`permForRoute("settings") = null`)، فالمفتاح اللي بيقيسه بقى
+     * «المصروفات»، ومعاه سطر بيتأكد إن الإعدادات فضلت مفتوحة من غير أي مفتاح.
+     */
     @Test
     fun a_perm_turned_on_in_the_snapshot_unlocks_the_screen_now() {
-        val before = stateOf(mapOf("settings" to false))
-        assertTrue("شاشة الإعدادات المفروض تتقفل قبل التفعيل", mustLeave(before, "settings"))
+        val before = stateOf(mapOf("expenses" to false))
+        assertTrue("شاشة المصروفات المفروض تتقفل قبل التفعيل", mustLeave(before, "expenses"))
+        assertFalse("الإعدادات مفتوحة لأي حساب (قرار الدكتور ١/١)", mustLeave(before, "settings"))
 
-        val after = stateOf(mapOf("settings" to true))
-        assertFalse("شاشة الإعدادات لازم تتفتح مع نفس اللقطة", mustLeave(after, "settings"))
-        assertTrue(after.can("settings"))
+        val after = stateOf(mapOf("expenses" to true))
+        assertFalse("شاشة المصروفات لازم تتفتح مع نفس اللقطة", mustLeave(after, "expenses"))
+        assertTrue(after.can("expenses"))
     }
 
     @Test

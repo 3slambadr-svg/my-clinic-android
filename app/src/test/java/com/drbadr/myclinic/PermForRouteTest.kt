@@ -26,7 +26,10 @@ class PermForRouteTest {
     @Test
     fun everyScreenThatNeedsAPermissionNamesIt() {
         assertEquals("reports", permForRoute("reports"))
-        assertEquals("settings", permForRoute("settings"))
+        // تعديل مقصود (٢ يناير ٢٠٢٧): «الإعدادات» مابقتش مفتاح شاشة. قرار الدكتور ١/١
+        // إنها مفتوحة لأي حساب والصفوف اللي للمدير بس هي اللي بتختفي جوه الصفحة،
+        // فالسطر ده اتنقل لـ`screensWithoutAPermissionAreLeftAlone`.
+
         assertEquals("accounts", permForRoute("accounts"))
         assertEquals("accounts", permForRoute("accounts-today"))
         assertEquals("accounts", permForRoute("payments"))
@@ -45,6 +48,9 @@ class PermForRouteTest {
         assertNull(permForRoute("bookings"))
         assertNull(permForRoute("notifications"))
         assertNull(permForRoute("diagnostics"))
+        // تعديل مقصود (٢ يناير ٢٠٢٧): الإعدادات زي سجل الأخطاء — مفتوحة لأي حساب
+        // (قرار الدكتور ١/١)، والحجب بيحصل على الصفوف جوه `SettingsPage`.
+        assertNull(permForRoute("settings"))
         assertFalse(mustLeave(assistant(), "home"))
     }
 

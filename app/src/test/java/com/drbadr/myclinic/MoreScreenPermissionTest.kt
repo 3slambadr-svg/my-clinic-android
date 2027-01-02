@@ -29,9 +29,12 @@ class MoreScreenPermissionTest {
         // الحجوزات والمرضى مش في «المزيد» من ٢٩/١٢ (مكانهم الشريط السفلي)، فالفحص
         // بقيس اللي لسه موجود منها: الروشتات — وبيتأكد إن المحجوب لسه محجوب.
         assertTrue("الروشتات معاه", list.contains(Route.Prescriptions))
+        // تعديل مقصود (٢ يناير ٢٠٢٧): «الإعدادات» و«سجل الأخطاء» اتشالوا من قايمة
+        // المحجوب — قرار الدكتور ١/١ إن الإعدادات مفتوحة لأي حساب (الحجب على الصفوف
+        // جوه الصفحة)، وسجل الأخطاء شاشة مالهاش مفتاح في `permForRoute`.
         listOf(
             Route.Accounts, Route.AccountsToday, Route.Payments, Route.Invoices, Route.Expenses,
-            Route.Supplies, Route.Reports, Route.Settings, Route.DiagnosticsScreen
+            Route.Supplies, Route.Reports
         ).forEach { r ->
             assertFalse("«${r.title}» مش من صلاحياته ومش المفروض تظهر", list.contains(r))
         }
@@ -39,9 +42,13 @@ class MoreScreenPermissionTest {
 
     @Test
     fun assistantKeepsTheOpenScreens() {
-        // «الرئيسية» مش في «المزيد» من ٢٩/١٢ (مكانها الشريط السفلي)، فالمفتوح
-        // للكل بقى «الإشعارات» بس.
-        assertEquals(listOf(Route.Notifications), shown(assistant).filter { it.perm == null })
+        // «الرئيسية» مش في «المزيد» من ٢٩/١٢ (مكانها الشريط السفلي). تعديل مقصود
+        // (٢ يناير ٢٠٢٧): المفتوح للكل بقى تلاتة — الإشعارات، سجل الأخطاء، والإعدادات
+        // (قرار الدكتور ١/١: الإعدادات لأي حساب والحجب على الصفوف جوه الصفحة).
+        assertEquals(
+            listOf(Route.Notifications, Route.DiagnosticsScreen, Route.Settings),
+            shown(assistant).filter { it.perm == null }
+        )
     }
 
     /** الدكتور مدير: كل حاجة، بنفس الترتيب، والإعدادات آخر واحدة (SPEC 130). */
@@ -57,7 +64,12 @@ class MoreScreenPermissionTest {
     /** حساب مالوش أي مفتاح: الرئيسية والإشعارات بس، مش ليستة فاضية. */
     @Test
     fun anAccountWithNoKeysStillSeesNotifications() {
-        assertEquals(listOf(Route.Notifications), shown(emptySet()))
+        // تعديل مقصود (٢ يناير ٢٠٢٧): نفس السبب — الإعدادات وسجل الأخطاء مفتوحين
+        // لأي حساب (قرار الدكتور ١/١)، فالحساب بلا مفاتيح بيشوف التلاتة.
+        assertEquals(
+            listOf(Route.Notifications, Route.DiagnosticsScreen, Route.Settings),
+            shown(emptySet())
+        )
     }
 
     /**
@@ -67,7 +79,9 @@ class MoreScreenPermissionTest {
      */
     @Test
     fun onlyNotificationsIsOpenToEveryone() {
+        // تعديل مقصود (٢ يناير ٢٠٢٧): الاسم فضل زي ما هو للتاريخ، والواقع بقى تلات
+        // شاشات بلا مفتاح: الإشعارات، سجل الأخطاء، والإعدادات (قرار الدكتور ١/١).
         val open = moreScreenRoutes { true }.filter { it.perm == null }
-        assertEquals(listOf(Route.Notifications), open)
+        assertEquals(listOf(Route.Notifications, Route.DiagnosticsScreen, Route.Settings), open)
     }
 }

@@ -44,7 +44,10 @@ class QrDrawerPermTest {
         assertTrue("الدرج بيظهر الصف بـ can(\"qr\")", id.can("qr"))
         assertFalse("الحساب ده مش عليه settings", id.can("settings"))
         assertFalse("شاشة الرمز مش محتاجة settings", mustLeave(id, "qr"))
-        assertTrue("و«الإعدادات» نفسها لسه مقفولة عليه", mustLeave(id, "settings"))
+        // تعديل مقصود (٢ يناير ٢٠٢٧): كان بيتأكد إن «الإعدادات» مقفولة عليه. قرار
+        // الدكتور ١/١ إن الإعدادات مفتوحة لأي حساب، والمفتاح `settings` بقى بيتحكم
+        // في الصفوف جوه الصفحة مش في الشاشة نفسها — فالسطر بقى بيتأكد من ده.
+        assertFalse("«الإعدادات» مفتوحة لأي حساب (قرار ١/١)", mustLeave(id, "settings"))
     }
 
     @Test
