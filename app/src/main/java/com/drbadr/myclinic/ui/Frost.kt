@@ -33,20 +33,21 @@ import kotlin.math.max
  */
 class FrostCapture(val view: View) {
 
-    private var last: Bitmap? = null
+    /**
+     * لقطة جديدة. بتتنادى مرة واحدة لكل فتحة.
+     *
+     * **مفيش `last` ومفيش `recycle()`** (٢ يناير ٢٠٢٧): كان فيه بانل واحد مشترك
+     * (`App.kt` بيعمل `FrostCapture` مرة واحدة)، وكل `capture()` بيفك صورة اللي قبله.
+     * فلما بانل B يتفتح (نافذة خصم فوق شاشة فيها زجاج)، صورة A بتتفك وهو لسه بيرسمها
+     * → `Canvas: trying to use a recycled bitmap` في `Glass.kt` عند `drawImage`.
+     * دلوقتي كل بانل بيملك صورته ويسيبها للـGC: مفيش صورة بتتفك وإيد حد ماسكاها.
+     * التكلفة: صورة ربع المقاس (CAPTURE_SCALE) لكل بانل ظاهر — ميجابايتات قليلة
+     * والـGC بيشيلها لوحدها.
+     */
+    fun capture(): ImageBitmap? = take()?.asImageBitmap()
 
-    /** لقطة جديدة. بتتنادى مرة واحدة لكل فتحة. */
-    fun capture(): ImageBitmap? {
-        release()
-        val shot = take() ?: return null
-        last = shot
-        return shot.asImageBitmap()
-    }
-
-    fun release() {
-        last?.recycle()
-        last = null
-    }
+    /** خلّيت الاسم للتوافق: مفيش صور بنفكها، فمفيش حاجة تتعمل. */
+    fun release() = Unit
 
     private fun take(): Bitmap? {
         // الشروط دي كلها بتخلي الفشل «لوح مصمت» بدل لوح مكسور.
