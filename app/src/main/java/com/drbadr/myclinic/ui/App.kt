@@ -1103,7 +1103,15 @@ class AppState(
             // نفس اللحظة: الدور بيرجع ASSISTANT افتراضي وصلاحية الفلوس false، ومش بيرجعوا
             // غير لما `register()` ينجح وده محتاج نت وتوكن — يعني جهاز المدير كان بيفقد
             // إشعارات المدير وتذكيرات المديونيات بعد تبديل الحساب.
-            beginAccount(ready.uid)
+            // المسح فشل = مفيش جلسة تفتح على كاش حساب قديم. الشاشة بتقول السبب.
+            try {
+                beginAccount(ready.uid)
+            } catch (t: Throwable) {
+                identity = IdentityState.Failed(
+                    "مش قادر أنضّف بيانات الحساب اللي قبله — اقفل التطبيق وافتحه تاني"
+                )
+                return
+            }
             // دور الجهاز من الهوية: الإشعارات اللي للمدير بس ([NotifyGate]) بتسأل عليه،
             // ومن غير قراية زيادة ولا انتظار لتسجيل الإشعارات.
             appContext?.let { DeviceRegistry.rememberRole(it, ready.role) }
@@ -1187,9 +1195,20 @@ class AppState(
      */
     suspend fun beginAccount(uid: String): Boolean {
         val c = appContext ?: return false
+        val previous = SessionWipe.lastAccount(c)
         if (!SessionWipe.onSessionStart(c, uid)) return false
         diag.record(Guards.IDENTITY, "حساب تاني دخل على الجهاز", "اتمسح كاش الحساب اللي قبله")
-        runCatching { com.drbadr.myclinic.core.Cloud.wipeLocalCache() }
+        // **المسح بيتأكد قبل أي حاجة تانية (٢/١ ٢٠٢٧):** `clearPersistence()` بتفشل لو
+        // أي حد لمس المثيل الجديد قبلها، وكان الفشل بيتاكل في `runCatching` والحساب
+        // بيفتح على كاش الحساب اللي قبله — مرضى ودفعات. دلوقتي الفشل بيطلع فوق،
+        // والحساب مايتفتحش، والماركر بيرجع لصاحبه عشان المحاولة الجاية تمسح تاني.
+        try {
+            com.drbadr.myclinic.core.Cloud.wipeLocalCache()
+        } catch (t: Throwable) {
+            SessionWipe.rememberAccount(c, previous)
+            diag.record(Guards.IDENTITY, "كاش الحساب اللي قبله ممسحش", "الحساب ماتفتحش — " + (t.message ?: ""))
+            throw t
+        }
         (repo as? FirestoreRepo)?.reset()
         repo = DemoRepo(canBrowsePatients = true)
         return true

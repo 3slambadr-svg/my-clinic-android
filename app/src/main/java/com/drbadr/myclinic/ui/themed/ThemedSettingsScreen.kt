@@ -948,7 +948,12 @@ private fun DangerCard(state: AppState, skin: Skin, radii: Radii) {
         confirmButton = {
             TextButton(onClick = {
                 step = 0
-                SettingsStore.clearLocal(ctx, state)
+                val cleared = SettingsStore.clearLocal(ctx, state)
+                com.drbadr.myclinic.ui.FloatToast.show(
+                    ctx,
+                    if (cleared) "اتمسح من الجهاز — السحابة زي ما هي"
+                    else "كاش العيادة ممسحش — اقفل التطبيق وافتحه وجرّب تاني"
+                )
             }) { Text("مسح", color = p.danger) }
         },
         dismissButton = { TextButton(onClick = { step = 0 }) { Text("إلغاء") } }
