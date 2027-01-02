@@ -27,6 +27,18 @@ object DeviceRegistry {
     fun canSeeAccounts(ctx: Context): Boolean = accounts
     fun role(ctx: Context): Role = currentRole
     fun rememberRole(ctx: Context, role: Role) { currentRole = role }
+
+    // التلاتة دول توقيعاتهم من `core/DeviceRegistry.kt` بالحرف (٢/١): `MigrateHandoff`
+    // بيناديهم، والهارنس مالوش FCM ولا سيرفر — فبيقولوا اللي بيحصل بدل ما يخمّنوا.
+    /** التوكن المحفوظ على الجهاز. الهارنس مابيسجّلش توكن، فبيرجّع فاضي. */
+    fun cachedToken(ctx: Context): String = token
+    /** نفس صيغة المعرّف الحقيقية `uid_<بصمة>`: ١٦ حرف من التوكن. */
+    fun docId(uid: String, token: String): String = uid + "_" + token.take(16)
+    /** «اتنقل»: التوكن بيتلغى والشغل بيقف. الهارنس بيسجّل إن النداء حصل. */
+    suspend fun unregister(ctx: Context) { unregistered = true }
+
+    @Volatile var token = ""
+    @Volatile var unregistered = false
 }
 
 /** سجل الأخطاء في الهارنس: بنسجّل اللي كان هيتبعت، عشان الفحص يشوفه. */
