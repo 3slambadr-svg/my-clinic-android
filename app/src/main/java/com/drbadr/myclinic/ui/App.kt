@@ -1376,6 +1376,47 @@ class AppState(
         locked = true
     }
 
+    /**
+     * بوابة «انقل للتطبيق الجديد» مفتوحة؟
+     *
+     * الشاشة بترسم بدل التطبيق كله ([MyClinicApp])، والشغل بيتوقّف وقت الفتح مش
+     * وقت الرسم: `openMigrateGate` بتجمّد الأول، فاللي بيوصل للشاشة بيقيس تطبيقًا
+     * واقف فعلاً.
+     */
+    var migrateGate by mutableStateOf(false)
+        private set
+
+    /**
+     * فتح البوابة: التجميد الأول (خدمة ومهام مجدولة)، **والطابور بيفضل شغال**.
+     *
+     * مفيش شرط على `identity` هنا: الشاشة نفسها أول فحص فيها هو «الحساب الصح»،
+     * ولو مفيش حساب بتقولها حمرا بسببها بدل ما البوابة تختفي في صمت.
+     */
+    fun openMigrateGate() {
+        if (migrateGate) return
+        migrateGate = true
+        appContext?.let { c ->
+            runCatching { com.drbadr.myclinic.core.MigrateFreeze.engage(c) }
+                .onFailure { diag.record(Guards.DATA, "بوابة النقل: التجميد فشل", it.message.orEmpty()) }
+        }
+    }
+
+    /**
+     * رجوع من البوابة: الشغل يرجع زي ما كان.
+     *
+     * **مفيش مسح كاش ولا خروج من الحساب في أي مسار هنا** (قاعدة الشاشة): الخروج
+     * بيمسح بيانات الحساب، والمسح هو اللي البوابة موجودة تمنعه.
+     */
+    fun closeMigrateGate() {
+        if (!migrateGate) return
+        migrateGate = false
+        val uid = session.uid
+        appContext?.let { c ->
+            runCatching { com.drbadr.myclinic.core.MigrateFreeze.release(c, uid) }
+                .onFailure { diag.record(Guards.DATA, "بوابة النقل: رجوع الشغل فشل", it.message.orEmpty()) }
+        }
+    }
+
     fun signOut() {
         // **توكن الإشعارات بيمشي مع الخروج** (SPEC 12.6، وطلب ٢/١): توكن حي بعد
         // الخروج معناه «حجز جديد» بيظهر للي ماسك الموبايل بعده. `releaseDevice`
@@ -1778,6 +1819,15 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                     pwdTick++
                 }
             )
+            return@MyClinicTheme
+        }
+
+        // **بوابة «انقل للتطبيق الجديد»** (٢/١): شاشة كاملة بدل التطبيق كله — مش
+        // حوار فوقه. الشغل اتجمّد وقت الفتح ([AppState.openMigrateGate])، والطابور
+        // بيفضل شغال. مفيش خروج من الحساب ولا مسح بيانات جواها، ومقصود: آخر نسخة
+        // من الطابور على التليفون هي اللي بنتأكد منها.
+        if (state.migrateGate) {
+            com.drbadr.myclinic.ui.MigrateGateScreen(state)
             return@MyClinicTheme
         }
 
