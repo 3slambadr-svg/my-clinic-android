@@ -15,7 +15,9 @@ import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Outbox
+import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
+import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.couldNotRead
 import com.drbadr.myclinic.core.loadError
@@ -141,26 +143,33 @@ class QueuedPaymentRestartTest {
 
     private val at: Instant = Instant.parse("2026-12-25T13:05:00Z")
 
-    private fun queueAPayment() {
+    /**
+     * **الدفعة من المسار الحقيقي، مش من الطابور على طول** (طلب الأب ٢/١: «أثبتها
+     * أو انفيها باختبار حقيقي، مش بقراءة كود»).
+     *
+     * قبل كده الفانكشن دي كانت بتنادي `Outbox.enqueue` بنفسها، فالفحص كان بيقول
+     * «الطابور عاش بعد الموت» وهو أصلاً اللي حطّ الدفعة في الطابور — يعني كان
+     * بيعدّي على الكود المكسور برضه. العيب الحقيقي: `writePaymentGuarded` كانت
+     * بتكتب في السحابة الأول وتنادي `Outbox.enqueue` في `addOnFailureListener`
+     * بس. في الأوفلاين فايرستور **مابيفشلش** — بيدبّر الكتابة في الذاكرة وخلاص،
+     * فمفيش فشل، فمفيش طابور، والتطبيق يتقتل = الدفعة تضيع.
+     *
+     * دلوقتي المريض والدفعة بيتكتبوا بالـAPI اللي الشاشة بتنادي عليه بالظبط،
+     * والشبكة مقفولة. اللي بيتقاس بعدها: الدفعة على **القرص** قبل أي قتل.
+     */
+    private fun queueAPaymentThroughTheRealPath() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         Outbox.init(ctx)
         Outbox.clear()
-        // المريض والدفعة بنفس الحقول اللي `addPatient` و`addPayment` بيكتبوها لما
-        // الكتابة تفشل. الطابور هو المدخل هنا؛ مسار الكتابة→الطابور مقيس في الهارنس
-        // (بلوك P) وفي اختبارات الوحدة، واللي بيتقاس هنا هو البقاء بعد موت العملية.
-        Outbox.enqueue(
-            "patients", PATIENT_ID,
-            mapOf("name" to "منى", "phone" to "01000000000", "address" to "", "notes" to ""),
-            UID
+        val repo = FirestoreRepo(
+            UID, readOnly = false, canBrowsePatients = true, injectedDb = testDb()
         )
-        Outbox.enqueue(
-            "payments", PAY_ID,
-            mapOf(
-                "patientId" to PATIENT_ID, "amount" to 150.0, "method" to PayMethod.CASH.label,
-                "date" to LocalDate.now().toString(), "createdAt" to at.toString(),
-                "visitId" to "", "by" to "د/ إسلام"
-            ),
-            UID
+        repo.addPatient(Patient(id = PATIENT_ID, name = "منى", phone = "01000000000"))
+        repo.addPayment(
+            Payment(
+                id = PAY_ID, patientId = PATIENT_ID, amount = 150.0,
+                method = PayMethod.CASH, at = at, recordedBy = "د/ إسلام"
+            )
         )
     }
 
@@ -230,8 +239,16 @@ class QueuedPaymentRestartTest {
     @Test
     fun a_seedPhasePutsAPaymentInTheQueue() {
         assumeTrue("مش مرحلة seed — اللانة لازم تشغّلها بـ -e phase seed", phase() == "seed")
-        queueAPayment()
-        assertTrue("الدفعة لازم تكون في الطابور قبل القتل", Outbox.pendingIds("payments").contains(PAY_ID))
+        queueAPaymentThroughTheRealPath()
+        // **دي الجملة اللي بتفضح العيب القديم.** على الكود اللي كان فيه
+        // `enqueue` في `addOnFailureListener` بس، الجملتين دول كانوا بيفشلوا:
+        // الشبكة مقفولة، فايرستور مابيرجعش فشل، فالطابور بيفضل فاضي — والدفعة
+        // في الذاكرة بس، وأول موت للعملية بيودّيها.
+        assertTrue(
+            "الدفعة مش على القرص بعد `addPayment` والشبكة مقفولة — يعني في الذاكرة " +
+                "بس، وأي موت للعملية بيودّيها (ده العيب ٢/١ بالظبط)",
+            Outbox.pendingIds("payments").contains(PAY_ID)
+        )
         assertTrue("والمريض كمان", Outbox.pendingIds("patients").contains(PATIENT_ID))
         // الـ pid اللي بيتقاس عليه الموت في المرحلة التانية. من غيره «بعد إعادة التشغيل»
         // كلام مش مقيس — وده بالظبط اللي اللانة لقيته أول مرة.

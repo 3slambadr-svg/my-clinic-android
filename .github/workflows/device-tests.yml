@@ -12,6 +12,14 @@ on:
   # Device runs are dispatched on purpose now, not fired by every push. Four pushes in one
   # hour opened twelve device runs on shas that were already superseded, and the queue held
   # nothing but old trees. A measurement branch (lanes/**) or a manual dispatch starts one.
+  #
+  # `lanes/**` كان مكتوب في الكومنت من زمان ومش متنفّذ: الـworkflow كان
+  # `workflow_dispatch` بس، والـPAT مالوش Actions:write، فمفيش طريقة تانية تشغّل
+  # قياس على جهاز غير إن حد بصلاحية يدوس بنفسه. القياس بقى يتشغّل بالدفع على فرع
+  # قياس، زي باقي البروبات (`theme-shots`, `probe-paths`).
+  push:
+    branches:
+      - 'lanes/**'
   workflow_dispatch:
 
 permissions:

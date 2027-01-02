@@ -2703,13 +2703,10 @@ class FirestoreRepo(
                     }
                     lastError = "دفعة متعارضة على نفس المستند — اتسجلت في السجل، والمبلغ الأصلي ما اتغيّرش"
                 }
-                if (outcome == PaymentOutcome.WROTE || outcome == PaymentOutcome.ALREADY || outcome == PaymentOutcome.CONFLICT) {
-                    if (queuedRev >= 0) Outbox.removeIfUnchanged("payments", id, queuedRev)
-                } else {
-                    // **مرفوضة (لا مكتوبة ولا موجودة) = تتشال من الطابور.** إعادة
-                    // إرسالها للأبد مش هتنجح، والطابور بيمتلّي بعناصر ميتة.
-                    if (queuedRev >= 0) Outbox.removeIfUnchanged("payments", id, queuedRev)
-                }
+                // **الحكم انتهى، فالبند بيتشال من الطابور** — سواء اتكتب أو كان
+                // موجود أو اترفض نهائي. الرفض مايتعادش للأبد، والطابور بيمتلّي
+                // بعناصر ميتة بتفضل تلفّ على الفاضي.
+                if (queuedRev >= 0) Outbox.removeIfUnchanged("payments", id, queuedRev)
                 onLiveChange?.invoke()
             }
             .addOnFailureListener { e ->
