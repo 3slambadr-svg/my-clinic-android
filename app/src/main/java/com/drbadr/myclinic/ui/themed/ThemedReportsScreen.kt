@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -202,6 +203,21 @@ fun ThemedReportsScreen(state: AppState, skin: Skin = LocalSkin.current) {
     }
     val months = remember(state.repo, revision, refreshTick, dataOk, monthEnd) {
         if (dataOk) money.monthSeries(today = monthEnd.atDay(1)) else emptyList()
+    }
+    // **الشهور القديمة بتتقرا لما الشاشة تفتح** (٢/١، من لقطة الدكتور): الرسم كان
+    // بيطلع فاضي تمامًا — ولا عمود واحد — لأن الفتح العادي بيقرا الشهر الحالي بس،
+    // فكل شهر قديم بيتعلّم «مش محمّل» والرسم بيرفض يرسمه. النتيجة: الجدول تحته
+    // بيقول ٦١٨٥٠ والرسمة فاضية. هنا بنطلب المدى مرة واحدة، والرد بيزوّد الـrevision
+    // فالشهور تتحمّل والرسم يتعيد لوحده.
+    val monthsNeedData = months.any { !it.loaded }
+    LaunchedEffect(monthsNeedData, monthEnd) {
+        if (monthsNeedData && dataOk) {
+            val oldest = months.minOfOrNull { it.month }
+            if (oldest != null) {
+                (state.repo as? FirestoreRepo)
+                    ?.ensureRange(oldest.atDay(1), monthEnd.atEndOfMonth()) { state.bumpRevision() }
+            }
+        }
     }
     val patientTable = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.periodPatientTable(range.first, range.second) else null
