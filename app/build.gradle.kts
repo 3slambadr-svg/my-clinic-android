@@ -1,3 +1,7 @@
+import org.gradle.api.tasks.Optional
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+
 /** عدد الكوميتات على الفرع — رقم بيتزايد لوحده مع كل كوميت. */
 fun gitCommitCount(): Int = try {
     val p = ProcessBuilder("git", "rev-list", "--count", "HEAD")
@@ -365,3 +369,126 @@ tasks.withType<Test>().configureEach { finalizedBy(robolectricClassesRan) }
 // مراجع مش محلولة في 4ce49b6، والتليفون عمره ما شاف تيست. المهمة دي بتربط ترجمة
 // androidTest على أي Test، فأول ما المصدر يتكسر الـC02 يبقى أحمر مش أخضر.
 tasks.withType<Test>().configureEach { dependsOn("compileDemoAndroidTestKotlin") }
+
+// ---------------------------------------------------------------------------------------
+// **علبة الفحص (`compilekit`)** — العمال ماعندهمش Android SDK ولا Gradle، فمش قادرين
+// يقولوا «الشجرة بتكومبايل» قبل ما يسلّموا. أربع دفعات ورا بعض رجعت من الـCI على import
+// ناقص أو باراميتر ناقص، وكل واحدة كلّفت رن ~٢٠ دقيقة. البوابة الستاتيكية والهارنس
+// بيقيسوا `core/` بس — `ui/` عمره ما اتقيس محليًا.
+//
+// المهمة دي بتطلّع مرة واحدة كل حاجة الكومبايل محتاجها، والفريق بينزّلها ويشغّل
+// `tools/check.sh` عنده في دقيقتين: `android.jar` + مكتبات الكومبايل + `R.jar` بتاع
+// الموارد + الـclasses اللي بتتولّد (زي `BuildConfig`) اللي مش موجودة في `app/src`.
+//
+// **ليه الكلاس ده مش `doLast` بيلمس `project`:** الريبو شغّال بـ
+// `org.gradle.configuration-cache=true`، وأي لمس لـ`project` (أو `tasks.getByName`، أو
+// `android`، أو `layout`) وقت التنفيذ بيوقّع الرن بـ
+// «Cannot read field "$$implicitReceiver_Project" because "$this" is null».
+// فالـclasspath كله بيتجمّع وقت الإعداد وبيوصل للمهمة كـinputs، والـ`@TaskAction`
+// بيتعامل مع ملفات وبس.
+//
+// **مش بديل عن `acceptance`.** دي بتقول «الشجرة مكسورة ولا لأ» وخلاص.
+// ---------------------------------------------------------------------------------------
+abstract class ExportCompileKit : DefaultTask() {
+
+    /** `android.jar` + مكتبات الكومبايل (الـAARs بتوصل هنا كـclasses.jar بعد تحويل AGP) + `R.jar`. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val kitJars: ConfigurableFileCollection
+
+    /** ناتج جافا (`BuildConfig` وغيره) — اللي مش موجود في `app/src`. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val javaClasses: ConfigurableFileCollection
+
+    /** ناتج كوتلن — للوضع السريع (ملف واحد) بس، مش للفحص الكامل. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val kotlinClasses: ConfigurableFileCollection
+
+    @get:Input
+    abstract val kotlinVersion: Property<String>
+
+    @get:Input
+    abstract val compileSdk: Property<Int>
+
+    @get:Input
+    @get:Optional
+    abstract val commit: Property<String>
+
+    /** مسار الريبو — للـgit اللي بيقرا الكوميت لو الـCI مادّهوش في البيئة. */
+    @get:Internal
+    abstract val rootPath: Property<String>
+
+    @get:OutputDirectory
+    abstract val outDir: DirectoryProperty
+
+    @TaskAction
+    fun export() {
+        val out = outDir.get().asFile
+        out.deleteRecursively()
+        val lib = out.resolve("lib").apply { mkdirs() }
+
+        // الفلترة على `jar` بس: الملفات اللي مش jar (مجلدات، .aar خام) مش بتنفع `kotlinc`.
+        val jars = kitJars.files.filter { it.isFile && it.extension == "jar" }
+        jars.forEachIndexed { i, f -> f.copyTo(lib.resolve("$i-${f.name}"), overwrite = true) }
+
+        // **جافا بس في `app/`، وكومبايل الكوتلن في `classes/` منفصل:** لو كل الـclasses
+        // (بما فيها اللي بيتولّد من نفس المصدر) اتحطّت على الـclasspath، فحص الشجرة كلها
+        // بيبقى بيكدب: ملف بينادي على دالة اتشالت من ملف تاني بيلاقيها في النسخة القديمة
+        // ويعدّي. `classes/` بتتستخدم في الوضع السريع بس، و`tools/check.sh` بيقولها صريح.
+        javaClasses.files.filter { it.isDirectory }
+            .forEach { it.copyRecursively(out.resolve("app"), overwrite = true) }
+        kotlinClasses.files.filter { it.isDirectory }
+            .forEach { it.copyRecursively(out.resolve("classes"), overwrite = true) }
+
+        // العلبة بتقول هي مبنية على إيه: اللي بيفحص لازم يعرف إنها من نفس الفرع، وإلا
+        // «بيتجمّع» بيبقى كلام عن كود تاني خالص.
+        out.resolve("kit.txt").writeText(
+            buildString {
+                appendLine("kotlin=" + kotlinVersion.get())
+                appendLine("compileSdk=" + compileSdk.get())
+                appendLine("variant=demo")
+                appendLine("commit=" + (commit.orNull?.takeIf { it.isNotBlank() } ?: gitSha()))
+                appendLine("jars=" + jars.size)
+            }
+        )
+        println("compilekit: ${out.absolutePath} (${jars.size} jars)")
+    }
+
+    // الـgit بيتنفّذ **وقت التنفيذ** مش وقت الإعداد: الـconfiguration cache بيعتبر أي
+    // عملية خارجية وقت الإعداد مشكلة، والريبو ده شغّال بالـcache.
+    private fun gitSha(): String = try {
+        ProcessBuilder("git", "-C", rootPath.get(), "rev-parse", "--short", "HEAD")
+            .redirectErrorStream(true).start().inputStream.bufferedReader().readText()
+            .trim().lineSequence().firstOrNull() ?: "unknown"
+    } catch (e: Exception) {
+        "unknown"
+    }
+}
+
+// **`afterEvaluate` مقصودة:** AGP بتعمل مهام `compileDemoKotlin` و`compileDemoJavaWithJavac`
+// بعد ما السكربت يخلص، فـ`tasks.named` وقت الإعداد بيرمي «Task with name ... not found»
+// (نفس اللي حصل مع `assembleDemo` فوق). الـconfiguration cache بيتعامل معاها عادي.
+afterEvaluate {
+    val kitKotlin = tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>("compileDemoKotlin")
+    val kitJava = tasks.named<JavaCompile>("compileDemoJavaWithJavac")
+    // **`R.jar` بالاسم.** بيظهر جوه `kc.libraries` ساعات وساعات لأ حسب ترتيب حل الـclasspath،
+    // و`R` مستخدم في ٢٣ ملف: علبة من غيره بتفشل على كل حاجة فيها `R.` وتبقى كدب.
+    val kitR = tasks.named("processDemoResources")
+
+    tasks.register<ExportCompileKit>("exportCompileKit") {
+        group = "verification"
+        description = "يطلّع علبة فيها classpath الكومبايل كامل (app/build/compilekit) عشان فحص محلي من غير SDK."
+        dependsOn(kitKotlin, kitJava, kitR)
+        kitJars.from(android.bootClasspath, kitKotlin.map { it.libraries }, kitR.map { it.outputs.files })
+        javaClasses.from(kitJava.map { it.destinationDirectory })
+        kotlinClasses.from(kitKotlin.map { it.destinationDirectory })
+        kotlinVersion.set(libs.versions.kotlin.get())
+        compileSdk.set(android.compileSdk ?: 0)
+        // في الـCI الكوميت بييجي من البيئة؛ محليًا المهمة بتقراه من git وقت التنفيذ.
+        commit.set(System.getenv("GITHUB_SHA")?.take(7) ?: "")
+        rootPath.set(rootDir.absolutePath)
+        outDir.set(layout.buildDirectory.dir("compilekit"))
+    }
+}

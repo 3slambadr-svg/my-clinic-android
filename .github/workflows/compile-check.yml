@@ -85,3 +85,48 @@ jobs:
         run: |
           echo "::error::الشجرة مش بتكومبايل — شوف سطور e: فوق."
           exit 1
+
+      # ---------------------------------------------------------------------------------
+      # **علبة الفحص (`compilekit`).** الـCI عنده SDK وGradle، والعامل مالوش. فبدل ما كل
+      # عامل يحرق رن ~٢٠ دقيقة عشان يعرف إن الشجرة مكسورة، بنطلّع هنا مرة واحدة كل اللي
+      # الكومبايل محتاجه في آرتيفاكت واحد: `android.jar` + مكتبات الكومبايل + `R.jar` +
+      # الـclasses المتولّدة + `kotlinc` + بلاجن كومبوز. العامل بينزّله ويشغّل
+      # `tools/check.sh` عنده في دقيقتين.
+      #
+      # **إصدار Kotlin بيتقرا من `gradle/libs.versions.toml`** مش مكتوب هنا: لو الاتنين
+      # اختلفوا، `kotlinc` بيقول أخطاء مش موجودة أو بيسكت عن أخطاء موجودة — والفحص بيبقى
+      # كدب. ولو التنزيل فشل، الخطوة بتفشل (مش بتكمّل بعلبة ناقصة).
+      - name: Export the compile kit
+        if: steps.compile.outcome == 'success'
+        run: |
+          set -euo pipefail
+          KOTLIN=$(sed -n 's/^kotlin *= *"\([^"]*\)".*/\1/p' gradle/libs.versions.toml | head -1)
+          if [ -z "$KOTLIN" ]; then
+            echo "::error::مش لاقي إصدار kotlin في gradle/libs.versions.toml"
+            exit 1
+          fi
+          echo "kotlin=$KOTLIN"
+          gradle :app:exportCompileKit --no-daemon --console=plain
+          K=app/build/compilekit
+          curl -fsSL -o /tmp/kotlinc.zip \
+            "https://github.com/JetBrains/kotlin/releases/download/v$KOTLIN/kotlin-compiler-$KOTLIN.zip"
+          unzip -q /tmp/kotlinc.zip -d "$K"
+          curl -fsSL -o "$K/compose.jar" \
+            "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-compose-compiler-plugin/$KOTLIN/kotlin-compose-compiler-plugin-$KOTLIN.jar"
+          test -x "$K/kotlinc/bin/kotlinc"
+          cat "$K/kit.txt"
+          {
+            echo "### علبة الفحص جاهزة"
+            echo '```'
+            cat "$K/kit.txt"
+            echo '```'
+            echo "نزّل آرتيفاكت \`compilekit\`، فك ضغطه، وشغّل: \`tools/check.sh <مجلد العلبة>\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the compile kit
+        if: steps.compile.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compilekit
+          path: app/build/compilekit
+          retention-days: 7
