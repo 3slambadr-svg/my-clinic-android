@@ -15,7 +15,14 @@
 # كل سبب فشل ليه اسمه في reasons.txt، والحكم في verdict.txt:
 #   RUN-AS-UNAVAILABLE        مش قادرين نقرا ملف التطبيق — مفيش دليل أصلاً.
 #   SEED-NEVER-STARTED        مفيش seed_pid اتكتب: الـ seed ماشتغلتش أو وقعت قبل الكتابة.
-#   PAYMENT-NOT-ON-DISK       الدفعة مش في ملف الطابور قبل القتل — مفيش حاجة تتقاس.
+#   SEED-WROTE-NO-MARKER      مرحلة seed ماسجلتش اللي شافته في الطابور — مفيش دليل.
+#   PAYMENT-NEVER-QUEUED      الدفعة مش في الطابور بعد addPayment: اتحفظت في الذاكرة بس.
+#   MARKER-LOST-ON-KILL       ملف العلامة نفسه اختفى بعد القتل — القرص مابقاش موثوق.
+#
+# (PAYMENT-NOT-ON-DISK اتشال: كان بيدوّر على معرّف الدفعة كنص في outbox.xml،
+#  والطابور مشفّر بمفتاح Keystore — فالسطر ده كان بيقول «مش على القرص» على كود
+#  سليم. الدليل بقى من فك التشفير نفسه: التست بيكتب on-disk-before/after.txt من
+#  Outbox.pendingIds، والسكربت بيقرا الملفين دول.)
 #   KILL-MEASURED-NOTHING     مفيش عملية حية وقت القتل — القتل ماضربش على حاجة.
 #   KILL-WRONG-PROCESS        العملية الحية مش اللي كتبت الطابور.
 #   KILL-DID-NOT-LAND         العملية لسه عايشة بعد am force-stop.
@@ -112,13 +119,16 @@ if [ "$abort" -eq 0 ] && [ -z "$seed_pid" ]; then
   abort=1; failed=1
 fi
 
-# ---- 4) الدفعة على القرص قبل القتل (دليل من الملف، مش من كلام التست) -------
+# ---- 4) الدفعة على القرص قبل القتل: من فك التشفير، مش من الـXML -------
 if [ "$abort" -eq 0 ]; then
-  adb shell run-as "$Q_PKG" cat shared_prefs/outbox.xml > "$OUT/outbox-before-kill.xml" 2>/dev/null
-  if grep -q "$PAY_ID" "$OUT/outbox-before-kill.xml"; then
+  adb shell run-as "$Q_PKG" cat files/queued/on-disk-before.txt > "$OUT/on-disk-before.txt" 2>/dev/null
+  if [ ! -s "$OUT/on-disk-before.txt" ]; then
+    note SEED-WROTE-NO-MARKER "مرحلة seed ماسجلتش اللي شافته في الطابور (files/queued/on-disk-before.txt) — مفيش دليل على إن الدفعة اتحددت، فمفيش حاجة تتقاس"
+    abort=1; failed=1
+  elif grep -q 'payment=true' "$OUT/on-disk-before.txt"; then
     disk_before=yes
   else
-    note PAYMENT-NOT-ON-DISK "الدفعة $PAY_ID مش في ملف الطابور على القرص قبل القتل — مفيش حاجة تتقاس"
+    note PAYMENT-NEVER-QUEUED "الدفعة مش في الطابور بعد addPayment والشبكة مقفولة (on-disk-before: $(tr -d '\n' < "$OUT/on-disk-before.txt")) — يعني اتحفظت في الذاكرة بس، وأي موت للعملية بيودّيها"
     abort=1; failed=1
   fi
 fi
@@ -150,9 +160,13 @@ fi
 alive_s=0
 if [ "$abort" -eq 0 ]; then
   t0=$(date +%s)
-  adb shell am force-stop "$Q_PKG" > "$OUT/kill.txt" 2>&1
+  # **`am force-stop` مش زي موت العملية العادي**: بيلغي المهام المجدولة (WorkManager)
+  # كمان، فلو الطابور كان بيتزامن من شغل مجدول، القتل بيلغي السبب مش النتيجة.
+  # اللي بنقيسه: العملية اللي كتبت الطابور تموت فجأة وهي شايلاه. `kill -9` من نفس
+  # الـuid بيعمل كده بالظبط، وبيسيب المواعيد المجدولة زي ما هي.
+  adb shell run-as "$Q_PKG" kill -9 "$seed_pid" > "$OUT/kill.txt" 2>&1
   kill_rc=$?
-  printf 'force_stop_rc=%s\n' "$kill_rc" >> "$OUT/kill.txt"
+  printf 'kill_9_pid=%s rc=%s\n' "$seed_pid" "$kill_rc" >> "$OUT/kill.txt"
   i=0
   while [ "$i" -lt "$GONE_TIMEOUT" ]; do
     after=$(adb shell pidof "$Q_PKG" 2>/dev/null | tr -d '\r')
@@ -163,18 +177,20 @@ if [ "$abort" -eq 0 ]; then
   alive_s=$(( $(date +%s) - t0 ))
   printf '%s\n' "$after" > "$OUT/pid-after-kill.txt"
   if [ -n "$after" ]; then
-    note KILL-DID-NOT-LAND "العملية $after لسه عايشة بعد am force-stop (${GONE_TIMEOUT} ثانية) — القتل ماضربش"
+    note KILL-DID-NOT-LAND "العملية $after لسه عايشة بعد kill -9 (${GONE_TIMEOUT} ثانية) — القتل ماضربش"
     failed=1
   fi
 fi
 
-# ---- 7) الطابور لسه على القرص بعد القتل -----------------------------------
+# ---- 7) علامة القرص لسه موجودة بعد القتل ---------------------------------
+# الملف اللي كتبته مرحلة seed قبل القتل: لو اختفى، يبقى مفيش حاجة على القرص
+# تتقاس بعد كده (والقرص نفسه بقى مش موثوق).
 if [ "$abort" -eq 0 ] && [ "$failed" -eq 0 ]; then
-  adb shell run-as "$Q_PKG" cat shared_prefs/outbox.xml > "$OUT/outbox-after-kill.xml" 2>/dev/null
-  if grep -q "$PAY_ID" "$OUT/outbox-after-kill.xml"; then
+  adb shell run-as "$Q_PKG" cat files/queued/on-disk-before.txt > "$OUT/on-disk-after-kill.txt" 2>/dev/null
+  if [ -s "$OUT/on-disk-after-kill.txt" ]; then
     disk_after=yes
   else
-    note QUEUE-FILE-LOST-ON-KILL "الدفعة $PAY_ID اختفت من ملف الطابور بعد القتل — دي دفعة اتاخدت من مريض وضاعت"
+    note MARKER-LOST-ON-KILL "ملف العلامة اللي كتبته مرحلة seed اختفى بعد القتل — مفيش دليل على القرص بعد الموت"
     failed=1
   fi
 fi
@@ -229,6 +245,19 @@ if [ "$abort" -eq 0 ]; then
   elif [ -z "$read_tests" ] || [ "$read_tests" -lt 2 ]; then
     note READ-CONTROL-MISSING "مرحلة read شغّلت ${read_tests:-0} تست — الضابط السلبي ماشتغلش، فالحكم ممكن يعدّي على ثابت"
     failed=1
+  fi
+
+  # ---- 8b) الطابور في العملية الجديدة: من فك التشفير، مش من الـXML ---------
+  # التلات حالات مفصولة: مش اتحدد خالص (اتقاس في الخطوة ٤) · اتحدد على القرص
+  # وضاع بعد الموت (هنا) · اتحدد وموجود (السكوت = الطابور عاش).
+  adb shell run-as "$Q_PKG" cat files/queued/on-disk-after.txt > "$OUT/on-disk-after.txt" 2>/dev/null
+  if [ -s "$OUT/on-disk-after.txt" ]; then
+    if grep -q 'payment=true' "$OUT/on-disk-after.txt"; then
+      printf 'on_disk_after=%s\n' "$(tr -d '\n' < "$OUT/on-disk-after.txt")" >> "$OUT/reasons.txt"
+    else
+      note QUEUE-LOST-ON-KILL "الدفعة كانت على القرص قبل القتل (on-disk-before: payment=true) ومش موجودة في العملية الجديدة (on-disk-after: $(tr -d '\n' < "$OUT/on-disk-after.txt")) — دفعة اتاخدت من مريض وضاعت"
+      failed=1
+    fi
   fi
 fi
 

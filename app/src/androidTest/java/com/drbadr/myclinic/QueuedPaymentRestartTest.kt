@@ -250,6 +250,15 @@ class QueuedPaymentRestartTest {
             Outbox.pendingIds("payments").contains(PAY_ID)
         )
         assertTrue("والمريض كمان", Outbox.pendingIds("patients").contains(PATIENT_ID))
+        // **دليل القرص بيتكتب من فك التشفير، مش بالبحث عن الـid في `outbox.xml`.**
+        // الطابور مشفّر بمفتاح Keystore، فالبحث النصي في الملف كان بيقول «مش على
+        // القرص» على كود سليم. السكربت بيقرا الملف ده بدل ما يخمّن.
+        stage(
+            ctx, "on-disk-before.txt",
+            "payment=" + Outbox.pendingIds("payments").contains(PAY_ID) +
+                " patient=" + Outbox.pendingIds("patients").contains(PATIENT_ID) +
+                " count=" + Outbox.pendingCount(UID)
+        )
         // الـ pid اللي بيتقاس عليه الموت في المرحلة التانية. من غيره «بعد إعادة التشغيل»
         // كلام مش مقيس — وده بالظبط اللي اللانة لقيته أول مرة.
         val me = android.os.Process.myPid()
@@ -309,6 +318,13 @@ class QueuedPaymentRestartTest {
         )
         println("QUEUED-RESTART: موت مقيس — seed pid=$seedPid، read pid=$me")
 
+        // العلامة بتتكتب **قبل** الحكم: لو الحكم فشل، السكربت لازم يعرف الفرق بين
+        // «الدفعة اختفت من الطابور» و«التست ماشتغلتش» — وده اللي الملف ده بيقوله.
+        stage(
+            ctx, "on-disk-after.txt",
+            "payment=" + Outbox.pendingIds("payments").contains(PAY_ID) +
+                " count=" + Outbox.pendingCount(UID)
+        )
         assertTrue(
             "الطابور مافيش فيه الدفعة بعد موت العملية — يا إما العملية ماتت قبل ما تكتب، " +
                 "أو SharedPreferences مابيفضلوش، وده بالظبط اللي التست ده موجود عشانه",
