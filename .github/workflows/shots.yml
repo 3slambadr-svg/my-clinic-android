@@ -15,6 +15,14 @@ name: shots
 # files are (find), then pulls the path the device named, and a run that finds nothing is red.
 on:
   workflow_dispatch:
+    inputs:
+      # **أي كلاس تختبره من غير ما تلمس الوركفلو.** الافتراضي هو اللي كان شغال؛
+      # لقطتين كارت خطة العلاج بيتشغّلوا بـ`test_class=com.drbadr.myclinic.PlanCardShotTest`
+      # لوحدهم — `ShotsTest` بيرمي في نص السويت (Process crashed) فكلاس وراه ماكانش بيوصل.
+      test_class:
+        description: 'instrumentation class (comma separated)'
+        required: false
+        default: 'com.drbadr.myclinic.layout.ShotsTest'
   push:
     branches:
       - fix/patient-name-and-lane-script
@@ -101,7 +109,7 @@ jobs:
           # والسحب لمجلد `files` كله مش `layout-evidence` بس، عشان لقطات
           # `PlanCardShotTest` بتتكتب في جذر `files/`.
           script: >-
-            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest,com.drbadr.myclinic.PlanCardShotTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; echo "=== every PNG written in the last 20 minutes ==="; adb shell 'find /data/user/0 /data/data /sdcard/Android/data /storage/emulated/0 -name "*.png" -newermt "-20 minutes" 2>/dev/null | head -50'; echo "=== wherever layout-evidence actually is ==="; adb shell 'find / -type d -name "layout-evidence" 2>/dev/null | head -20'; echo "=== is the app still installed? ==="; adb shell pm path com.drbadr.myclinic.demo; mkdir -p /tmp/shots; adb pull /data/user/0/com.drbadr.myclinic.demo/files /tmp/shots/files; find /tmp/shots -type f | sed -n '1,60p'; exit $RC
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=${{ inputs.test_class || 'com.drbadr.myclinic.layout.ShotsTest' }} -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; echo "=== every PNG written in the last 20 minutes ==="; adb shell 'find /data/user/0 /data/data /sdcard/Android/data /storage/emulated/0 -name "*.png" -newermt "-20 minutes" 2>/dev/null | head -50'; echo "=== wherever layout-evidence actually is ==="; adb shell 'find / -type d -name "layout-evidence" 2>/dev/null | head -20'; echo "=== is the app still installed? ==="; adb shell pm path com.drbadr.myclinic.demo; mkdir -p /tmp/shots; adb pull /data/user/0/com.drbadr.myclinic.demo/files /tmp/shots/files; find /tmp/shots -type f | sed -n '1,60p'; exit $RC
 
       - name: Count the frames
         if: always()
