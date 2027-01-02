@@ -64,6 +64,9 @@ import com.drbadr.myclinic.ui.UnsavedChangesDialog
 import com.drbadr.myclinic.ui.rememberDirtyGuard
 import com.drbadr.myclinic.ui.screenEdgeInset
 
+/** فراغ الحوارات — رقم واحد مسمّى بدل `6.dp` مكتوب في كل سطر. */
+private val DialogGap = 6.dp
+
 private fun newId(prefix: String): String = com.drbadr.myclinic.core.newId(prefix)
 
 /**
@@ -137,7 +140,7 @@ fun AddVisitDialog(
                     ) { Text((if (on) "✓ " else "") + s.name + " · " + Fmt.money(s.price)) }
                 }
                 // الخدمات · خصم (اختياري) · السعر الإجمالي بعد الخصم — ترتيب الصفحة
-                Text("الخدمات: " + Fmt.money(gross), Modifier.padding(top = 6.dp))
+                Text("الخدمات: " + Fmt.money(gross), Modifier.padding(top = DialogGap))
                 OutlinedTextField(
                     discText,
                     { discText = it },
@@ -255,7 +258,7 @@ fun AddPlanStepDialog(
                     label = { Text("السن (فاضي = عامة)") },
                     singleLine = true,
                     enabled = !general,
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("plan_tooth"),
+                    modifier = Modifier.fillMaxWidth().padding(top = DialogGap).testTag("plan_tooth"),
                     shape = dialogFieldShape()
                 )
                 OutlinedButton(
@@ -267,7 +270,7 @@ fun AddPlanStepDialog(
                     note,
                     { note = it },
                     label = { Text("ملاحظة (اختياري)") },
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("plan_note"),
+                    modifier = Modifier.fillMaxWidth().padding(top = DialogGap).testTag("plan_note"),
                     shape = dialogFieldShape()
                 )
             }
@@ -280,7 +283,7 @@ fun AddPlanStepDialog(
                     onDone("اختار الإجراء من قايمة الخدمات")
                     return@TextButton
                 }
-                val tooth = if (general || toothText.isBlank()) null else toothText.trim().toIntOrNull()
+                val tooth = if (general || toothText.isBlank()) null else Fmt.latinDigits(toothText).trim().toIntOrNull()
                 if (!general && toothText.isNotBlank() && (tooth == null || tooth !in 11..48)) {
                     onDone("رقم السن لازم يبقى من ١١ لـ٤٨، أو سيب الخانة فاضية لخطوة عامة")
                     return@TextButton
@@ -492,7 +495,7 @@ fun AddFollowUpDialog(
                 FlowRow(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(DialogGap)
                 ) {
                     presets.forEach { (d, label) ->
                         OutlinedButton(
@@ -510,7 +513,7 @@ fun AddFollowUpDialog(
                     { manual = it; picked = false },
                     label = { Text("أو تاريخ") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("followup_date"),
+                    modifier = Modifier.fillMaxWidth().padding(top = DialogGap).testTag("followup_date"),
                     shape = dialogFieldShape()
                 )
                 // السطر بيقول الميعاد اللي هيتحفظ فعلًا: التاريخ اللي في الخانة لو
@@ -518,7 +521,7 @@ fun AddFollowUpDialog(
                 Text(
                     "الميعاد: " + Fmt.date(parseDay(manual)?.let { followToday(it, openedOn, today) }
                         ?: today.plusDays(days.toLong())),
-                    Modifier.padding(top = 6.dp)
+                    Modifier.padding(top = DialogGap)
                 )
             }
         },
@@ -701,7 +704,7 @@ fun EditMoneyDialog(
                     }
 
                     // ---- التلات كروت، زي الصفحة بالحرف
-                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(DialogGap)) {
                         Column(Modifier.weight(1f)) {
                             Text("خدمات الزيارة الحالية", style = MaterialTheme.typography.bodySmall)
                             Text(
@@ -794,7 +797,7 @@ fun EditMoneyDialog(
                             TextButton(onClick = { gone = gone + d.id }) { Text("✕") }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DialogGap)) {
                         OutlinedTextField(
                             value = newDiscount,
                             onValueChange = { newDiscount = it; error = null },
@@ -849,7 +852,7 @@ fun EditMoneyDialog(
                             }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DialogGap)) {
                         OutlinedTextField(
                             value = newPayment,
                             onValueChange = { newPayment = it; error = null },
@@ -1208,7 +1211,7 @@ internal fun NewPatientDialog(
 private fun PayMethodList(selected: PayMethod, onPick: (PayMethod) -> Unit) {
     Column(
         Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(DialogGap)
     ) {
         PayMethod.entries.forEach { m ->
             OutlinedButton(onClick = { onPick(m) }, modifier = Modifier.fillMaxWidth()) {
