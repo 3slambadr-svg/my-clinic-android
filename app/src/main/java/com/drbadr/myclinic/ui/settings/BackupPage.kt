@@ -541,7 +541,7 @@ fun BackupCard(state: AppState) {
                         if (gate !is BackupRun.Outcome.Ok) {
                             note = "مفيش استرجاع: لازم نسخة متحققة من الوضع الحالي الأول — " +
                                 (gate as BackupRun.Outcome.Err).cause +
-                                "\n" + BackupRun.lastSyncLine(ctx)
+                                "\n" + BackupRun.lastSyncLine(PrefsStore(ctx, BackupSyncState.PREFS_NAME))
                             return@launch
                         }
                         preRestore = BackupPayload.build(
@@ -554,7 +554,7 @@ fun BackupCard(state: AppState) {
                         // الملف اللي مش متحقق مابيلمسش حاجة، والدكتور لازم يعرف على
                         // طول آخر نسخة متحققة عنده عشان يرجع لها.
                         if (report.error != null) {
-                            msg += "\n" + BackupRun.lastSyncLine(ctx)
+                            msg += "\n" + BackupRun.lastSyncLine(PrefsStore(ctx, BackupSyncState.PREFS_NAME))
                         } else {
                             // التعديل على الموجود: مفيش مسح، ومفيش كتابة فوق أحدث،
                             // والكتابة بشرط الوقت اللي اتقرا من السيرفر.
