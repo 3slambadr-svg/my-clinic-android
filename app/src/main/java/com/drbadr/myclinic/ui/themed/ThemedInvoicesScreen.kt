@@ -103,7 +103,7 @@ import kotlinx.coroutines.launch
  *
  * **الترتيب** زي النموذج بالحرف: رأس (عنوان + عدد الفواتير المستحقة) ← كارت الفلوس
  * (محصل النهاردة + مستحق/إجمالي) ← صفوف الفواتير (رقم · اسم وخدمة · مبلغ · شيبس
- * «مدفوع» أو زرار «تسجيل دفع»).
+ * «مدفوع» · «بدون حساب» أو زرار «تسجيل دفع»).
  *
  * **الحركة:** دخول الشاشة 320ms (شفافية + 8dp من تحت)، وعملة الفاتورة تطير للمحفظة
  * في 460ms على قوس، والمحفظة تنبض 1 ← 1.45 ← 0.92 ← 1. «تقليل الحركة» بيوقف الاتنين.
@@ -535,7 +535,10 @@ private fun MoneyCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             SplitCell("مستحق", Money.numOf(due), p, Modifier.weight(1f))
-            SplitCell("إجمالي", Money.numOf(total), p, Modifier.weight(1f))
+            // الاسم «فواتير النهاردة» مش «إجمالي»: جنبه «محصل النهاردة» و«مستحق» من حسابات
+            // مختلفة (كاش النهاردة / أرصدة المرضى)، فـ«إجمالي» كانت بتقول إن ٧٠٠ + ٩٠٠ = ٩٠٠
+            // (٢/١). الأرقام زي ما هي — الاسم بس.
+            SplitCell("فواتير النهاردة", Money.numOf(total), p, Modifier.weight(1f))
         }
     }
 }
@@ -554,8 +557,8 @@ private fun SplitCell(label: String, value: String, p: Palette, modifier: Modifi
 }
 
 /**
- * صف فاتورة: الرقم/الوقت، الاسم والخدمة، المبلغ، وبعدهم شيبس «مدفوع» أو زرار
- * «تسجيل دفع». الصف كله بيفتح ملف المريض (زي النموذج)، والزرار لوحده بيسجل الدفعة.
+ * صف فاتورة: الرقم/الوقت، الاسم والخدمة، المبلغ، وبعدهم شيبس «مدفوع» أو «بدون حساب»
+ * أو زرار «تسجيل دفع». الصف كله بيفتح ملف المريض (زي النموذج)، والزرار لوحده بيسجل الدفعة.
  */
 @Composable
 private fun InvoiceLine(
@@ -569,6 +572,9 @@ private fun InvoiceLine(
     val p = LocalPalette.current
     // «مدفوع» معناها الحساب كله اتسدد — مش «الزيارة دي صافيها صفر» (٢/١).
     val paid = invoice.due <= 0L
+    // فاتورة النهاردة صفر والحساب مش عليه حاجة: مفيش مبلغ اتقفل، فالسطر «بدون حساب»
+    // بلون محايد مش شارة خضرا (٢/١). «مدفوع» بتفضل لما يكون فيه فاتورة بفلوس اتقفلت.
+    val noBill = paid && invoice.amount <= 0L
     val shape = RoundedCornerShape(skin.shapes.card)
     var payAt by remember { mutableStateOf(Offset.Zero) }
 
@@ -632,7 +638,9 @@ private fun InvoiceLine(
                 )
             }
 
-            if (paid) {
+            if (noBill) {
+                NoBillChip(skin = skin, p = p)
+            } else if (paid) {
                 PaidChip(skin = skin, p = p)
             } else {
                 PayButton(
@@ -647,29 +655,49 @@ private fun InvoiceLine(
     }
 }
 
-/** شيبس «مدفوع»: خلفية good 16%، حد good 35%، ونص good ممزوج بالحبر. */
+/**
+ * شيبس حالة السطر — نفس المقاس بالحرف للحالتين، واللون بس هو اللي بيفرق:
+ * «مدفوع» أخضر (`ok`) بأيقونة صح، و«بدون حساب» محايد (`muted`) من غير أيقونة.
+ *
+ * خلفية 16%، حد 35%، ونص اللون ممزوج بالحبر — نفس أرقام النموذج في الحالتين.
+ */
 @Composable
-private fun PaidChip(skin: Skin, p: Palette) {
-    val ink = lerp(p.ok, p.text, 0.15f)
+private fun MoneyChip(skin: Skin, p: Palette, text: String, tint: Color, icon: Int?) {
+    val ink = lerp(tint, p.text, 0.15f)
     val shape = RoundedCornerShape(skin.shapes.chip)
     Row(
         Modifier
             .clip(shape)
-            .background(p.ok.copy(alpha = 0.16f))
-            .border(skin.shapes.borderWidth, p.ok.copy(alpha = 0.35f), shape)
+            .background(tint.copy(alpha = 0.16f))
+            .border(skin.shapes.borderWidth, tint.copy(alpha = 0.35f), shape)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_check),
-            contentDescription = null,
-            modifier = Modifier.size(CHECK_ICON.dp),
-            tint = ink
-        )
-        Text("مدفوع", fontSize = dpText(CHIP_TEXT), fontWeight = FontWeight.Bold, color = ink, maxLines = 1)
+        if (icon != null) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(CHECK_ICON.dp),
+                tint = ink
+            )
+        }
+        Text(text, fontSize = dpText(CHIP_TEXT), fontWeight = FontWeight.Bold, color = ink, maxLines = 1)
     }
 }
+
+/** شيبس «مدفوع»: فيه مبلغ اتقفل والحساب اتسدد. */
+@Composable
+private fun PaidChip(skin: Skin, p: Palette) =
+    MoneyChip(skin = skin, p = p, text = "مدفوع", tint = p.ok, icon = R.drawable.ic_check)
+
+/**
+ * شيبس «بدون حساب»: زيارة صفر مفيش عليها فلوس. **لون محايد مش أخضر** — «مدفوع» بتوعد
+ * إن فيه مبلغ اتقفل، والسطر ده مفيش فيه مبلغ من الأصل (٢/١).
+ */
+@Composable
+private fun NoBillChip(skin: Skin, p: Palette) =
+    MoneyChip(skin = skin, p = p, text = "بدون حساب", tint = p.muted, icon = null)
 
 /**
  * زرار «تسجيل دفع»: `.btn` في النموذج — حشو 6/10، أيقونة 15.
