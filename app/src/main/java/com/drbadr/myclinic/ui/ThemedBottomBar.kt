@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.ui.skins.Bar
+import com.drbadr.myclinic.ui.skins.BarLook
 import com.drbadr.myclinic.ui.skins.LocalSkin
 import com.drbadr.myclinic.ui.skins.lookOf
 import com.drbadr.myclinic.ui.skins.skinClickable
