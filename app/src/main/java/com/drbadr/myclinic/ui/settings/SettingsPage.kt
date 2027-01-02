@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import com.drbadr.myclinic.ui.FirstRunCard
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
