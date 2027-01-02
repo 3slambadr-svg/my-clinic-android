@@ -1342,7 +1342,19 @@ class AppState(
         // **توكن الإشعارات بيمشي مع الخروج** (SPEC 12.6، وطلب ٢/١): توكن حي بعد
         // الخروج معناه «حجز جديد» بيظهر للي ماسك الموبايل بعده. `releaseDevice`
         // بتعمل `launch` وبترجع، فمفيش شبكة على خيط الواجهة.
-        appContext?.let { c -> runCatching { com.drbadr.myclinic.core.DeviceRegistry.releaseDevice(c) } }
+        // **`releaseDevice` بقت `suspend` وبترجع بعد ما التنضيف يخلص** (مسح مستند
+        // الجهاز والجلسة حية → مسح التوكن → `Cloud.signOut()` في `finally`).
+        // الشغل على `appScope` (IO) عشان الشبكة ما توقفش الواجهة، بس الترتيب مضمون.
+        appContext?.let { c ->
+            appScope.launch {
+                runCatching { com.drbadr.myclinic.core.DeviceRegistry.releaseDevice(c) }
+                    .onFailure { e ->
+                        com.drbadr.myclinic.core.Diag.record(
+                            "SIGNOUT", "تنضيف الجهاز عند الخروج وقع", e.message.orEmpty()
+                        )
+                    }
+            }
+        }
         // مفيش حساب: مفيش مزامنة ولا باكب ولا تذكيرات على الفاضي.
         appContext?.let { c ->
             // الخروج مابيوقفش على WorkManager: لو الجدولة مش متظبطة (أو

@@ -317,9 +317,9 @@ object DeviceRegistry {
      *
      * الشغل على `Dispatchers.IO` و`signOut` مابيستناهوش: الشبكة مش هتوقف واجهة.
      */
-    fun releaseDevice(ctx: Context) {
+    suspend fun releaseDevice(ctx: Context) {
         val app = ctx.applicationContext ?: ctx
-        CoroutineScope(Dispatchers.IO).launch {
+        run {
             try {
                 // **الأول: مستند الجهاز، والجلسة لسه حيّة.** القواعد بتقبل الكتابة
                 // على `devices` لحساب الجلسة بس؛ بعد `auth.signOut()` المستند بيفضل
