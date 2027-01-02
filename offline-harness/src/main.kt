@@ -725,6 +725,12 @@ fun main() {
     // الشاشة مفتوحة، والحجز/الدفعة بيتكتبوا من جهاز تاني (الصفحة). المرآة كانت بتتقري
     // مرة واحدة عند الدخول، فالشاشة تفضل على صورة قديمة لحد «زامن».
     hdr("Q", "a change from another client reaches the mirror while the app is open")
+    // **تاريخ الدفعة في الفحص ده لازم يكون النهاردة، مش تاريخ ثابت.**
+    // نوافذ المستمع بتبدأ من أول الشهر الحالي (زي `loadAll`)، فالدفعة اللي بتاريخ
+    // ٢٥/١٢ بتقع بره النافذة لما الشهر يتغيّر — والفحص كان بيقول «التحديث اللحظي
+    // مابيوصلش» وهو شغال، والغلط في تاريخ الـfixture. الـfixtures التانية سايبينها
+    // بتاريخها الثابت بالقصد: بتقيس حسابات مش نوافذ.
+    val liveDay = LocalDate.now()
     FakeServer.reset(); Outbox.clear()
     seed("patients/p-live", "name" to "منى", "phone" to "0100")
     FakeServer.mode = FakeServer.Mode.ONLINE
@@ -740,7 +746,7 @@ fun main() {
         PENDING_COLLECTIONS.sorted().joinToString(","))
 
     // المساعد بياخد الفلوس على الصفحة
-    seed("payments/pay-live", "patientId" to "p-live", "amount" to 300.0, "method" to "كاش", "date" to day.toString())
+    seed("payments/pay-live", "patientId" to "p-live", "amount" to 300.0, "method" to "كاش", "date" to liveDay.toString())
     FakeServer.notify("$CLINIC/payments")
     println("after the other client took 300: payments=${rq.paymentsOf("p-live").map { it.id }} bumps=$bumps")
     pcheck("live.payment_reaches_the_open_screen", rq.paymentsOf("p-live").map { it.id }.toString(), "[pay-live]")
@@ -748,7 +754,7 @@ fun main() {
 
     // حجز اتعمل على الصفحة، وبعدين اتشال: ممنوع يفضل في الطابور
     seed("bookings/bk-live", "patientId" to "p-live", "patientName" to "منى",
-        "date" to day.toString(), "time" to "17:30", "status" to "booked", "price" to 300.0)
+        "date" to liveDay.toString(), "time" to "17:30", "status" to "booked", "price" to 300.0)
     FakeServer.notify("$CLINIC/bookings")
     println("booking from the page: ${rq.bookings().map { it.id }}")
     pcheck("live.booking_from_the_page_arrives", rq.bookings().map { it.id }.toString(), "[bk-live]")
@@ -759,7 +765,7 @@ fun main() {
 
     // والتحديث اللحظي ممنوع ياكل الشغل اللي في الطابور
     Outbox.enqueue("payments", "pay-off", mapOf("patientId" to "p-live", "amount" to 150.0,
-        "method" to PayMethod.CASH.label, "date" to day.toString()), "uid-doctor")
+        "method" to PayMethod.CASH.label, "date" to liveDay.toString()), "uid-doctor")
     FakeServer.notify("$CLINIC/payments")
     println("live refresh with queued work: payments=${rq.paymentsOf("p-live").map { it.id }} state=${rq.writeState("payments", "pay-off")}")
     pcheck("live.queued_work_survives_a_live_refresh",
