@@ -108,7 +108,7 @@ val RoyalGoldSkin = Skin(
     ),
     barBg = Color(0xE60A0A0C), barBgDark = Color(0xF0121116),
     easing = SkinEasing(0.33f, 1f, 0.68f, 1f),
-    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 6f),
+    icons = SkinIcons(sizeDp = 22, set = IconSet.OUTLINE, selectedRotationDeg = 0f),
     fontKey = "readexpro"
 )
 

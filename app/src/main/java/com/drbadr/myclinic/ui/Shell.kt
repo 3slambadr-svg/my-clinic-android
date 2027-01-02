@@ -368,11 +368,19 @@ fun LineIcon(
     // `IconSet.OUTLINE` هي الافتراضي، و١٧ من ١٨ أيقونة مساراتها مختلفة — يعني
     // شكل التطبيق الحالي اتغيّر من غير ما حد يطلب.
     val drawable = if (skin.id == com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID) id
-    else com.drbadr.myclinic.ui.skins.iconFor(id, icons.set)
+    else com.drbadr.myclinic.ui.skins.iconFor(
+        id,
+        if (skin.id == "bubbly" || skin.id == "brutal") com.drbadr.myclinic.ui.skins.IconSet.FILLED else icons.set
+    )
+    // سُمك الخط والتعبئة من الثيم، بمسارات الكَتلوج (`CatalogIcons.kt`).
+    val catalog = if (skin.id == com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID) null
+    else com.drbadr.myclinic.ui.skins.catalogPainter(
+        id, skin.id, selected, tint, LocalPalette.current.surface
+    )
     Icon(
-        painter = painterResource(id = drawable),
+        painter = catalog ?: painterResource(id = drawable),
         contentDescription = desc,
-        tint = tint,
+        tint = if (catalog != null) Color.Unspecified else tint,
         modifier = Modifier
             .size(size.dp)
             .iconPulse(selected)
@@ -858,6 +866,19 @@ fun ClinicBottomBar(
         Item(Route.Reports, "التقارير", R.drawable.ic_chart, "reports"),
         Item(null, "المزيد", R.drawable.ic_menu)
     ).filter { item -> item.perm?.let { state.identity.can(it) } ?: true }
+    // سبعة ثيمات الكَتلوج ليهم شكلهم. الأساسي بيكمّل تحت زي ما هو بالحرف.
+    if (LocalSkin.current.id != com.drbadr.myclinic.ui.skins.Skins.DEFAULT_ID) {
+        ThemedBottomBar(
+            items.map { item ->
+                BarTab(item.label, item.icon, item.route != null && item.route.id == current.id) {
+                    val route = item.route
+                    if (route == null) onMore() else state.open(route)
+                }
+            },
+            modifier
+        )
+        return
+    }
     // الشريط الزجاجي: نفس الارتفاع ونفس الخمسة عناصر ونفس الترتيب. اللي بيتحرك هو
     // مستطيل خفيف تحت التاب النشط، بينزلق بينهم في ٢٦٠ مللي ثانية بدل ما يقفز —
     // نفس إحساس الفيديو من غير ما الشريط نفسه يتحرك من مكانه.
