@@ -1,15 +1,14 @@
-# gate — 6e260887eb5d57b40ac4d308a742ef3a1fb98f1d
+# gate — 78e5eac248ff123b79d497d1aaba317851319be7
 
-RUN 53307713315  commit 6e260887eb5d  written 2027-01-02T14:11:02Z
+RUN 53307638527  commit 78e5eac248ff  written 2027-01-02T14:13:59Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: not measured — no result file in this run
+- unit tests: 903 tests, 0 failed, 0 skipped, 153 result files
 - device tests: not measured — no device lane ran in this run
-- static gates: 35 PASS, 2 FAIL, 2 not applicable
+- static gates: 39 PASS, 0 FAIL, 0 not applicable
 
 ## red
 
-- S32 every_prefs_file_is_classified — no decision for: clinic_first_run
-- S38 design_reads_from_the_catalogue — app/src/main/java/com/drbadr/myclinic/ui/FirstRunScreen.kt +23 (was 0, now 23)
+- none
