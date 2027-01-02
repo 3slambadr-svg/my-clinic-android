@@ -1386,6 +1386,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         if (allowed("accounts")) DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
         if (allowed("accounts")) DrawerRow(state, Route.AccountsToday, R.drawable.ic_wallet, "حسابات النهاردة", onPick, labelsAlpha = labelsAlpha)
         if (allowed("accounts")) DrawerRow(state, Route.Payments, R.drawable.ic_payments, "المدفوعات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("accounts")) DrawerRow(state, Route.Invoices, R.drawable.ic_payments, "الفواتير", onPick, labelsAlpha = labelsAlpha)
         if (allowed("expenses")) DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
         // شارة النواقص على «مستلزمات العيادة» في يوم الطلب بس — زي `supplyNavBadgeHTML`
         // في الصفحة (app.js:4432). نفس العد اللي الشاشة بتعرضه: اللي حالته «محتاج».

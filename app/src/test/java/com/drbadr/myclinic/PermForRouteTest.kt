@@ -30,6 +30,9 @@ class PermForRouteTest {
         assertEquals("accounts", permForRoute("accounts"))
         assertEquals("accounts", permForRoute("accounts-today"))
         assertEquals("accounts", permForRoute("payments"))
+        // **الفواتير** (٢/١): نفس صلاحية المدفوعات. من غير السطر ده، مساعد واقف على
+        // الفواتير واتشالت منه صلاحية الحسابات كان يفضل عليها (`mustLeave` مش بتعرفها).
+        assertEquals("accounts", permForRoute("invoices"))
         assertEquals("expenses", permForRoute("expenses"))
         assertEquals("patients", permForRoute("patients"))
         assertEquals("patients", permForRoute("patient"))

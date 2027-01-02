@@ -1979,7 +1979,7 @@ fun moreScreenRoutes(can: (String) -> Boolean): List<Route> = listOf(
     // 23:19:47): مكانهم الشريط السفلي، ووجودهم في «المزيد» كان بيلخبطه — قالها تلات
     // مرات. الدرج المنسحب (Shell.kt) اتشالوا منه قبل كده، وصفحة «المزيد» دي هي اللي
     // بيفتحها من تاب «المزيد»، وكانت لسه فيهم.
-    Route.Accounts, Route.AccountsToday, Route.Payments,
+    Route.Accounts, Route.AccountsToday, Route.Payments, Route.Invoices,
     Route.Expenses, Route.Supplies, Route.Prescriptions,
     Route.Notifications, Route.DiagnosticsScreen, Route.Settings
 ).filter { r -> r.perm?.let(can) ?: true }
@@ -2152,11 +2152,11 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 // الحقيقية، والقديمة شغالة عنده من شهور. الملف **مش متمسوح** —
                 // بيتصلّح لما يبقى معانا الـtrace، وساعتها التوجيه يرجع.
                 Route.Payments -> PaymentsScreen(state)
-                Route.Invoices ->
-                    if (themed) com.drbadr.myclinic.ui.themed.ThemedInvoicesScreen(state)
-                    // TODO(الفواتير): **مؤقت** — الثيم الافتراضي لسه على شاشة المدفوعات
-                    //  القديمة لحد ما يبقى له شاشة فواتير. مش بديل دائم.
-                    else PaymentsScreen(state)
+                // **الفواتير على كل الثيمات** (٢/١): الثيم الافتراضي كان بيفتح شاشة
+                // المدفوعات مكانها — يعني تاب «الفواتير» بيودّي لمكان تاني. الشاشة
+                // الوحيدة المكتوبة هي المتثيمة، وبتقرا اللوحة من `LocalSkin`، فبتشتغل
+                // على الأساسي كمان. مفيش TODO هنا: ده السلوك المطلوب.
+                Route.Invoices -> com.drbadr.myclinic.ui.themed.ThemedInvoicesScreen(state)
                 Route.Expenses ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedExpensesScreen(state)
                     else ExpensesTab(state)

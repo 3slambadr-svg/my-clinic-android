@@ -30,7 +30,7 @@ class MoreScreenPermissionTest {
         // بقيس اللي لسه موجود منها: الروشتات — وبيتأكد إن المحجوب لسه محجوب.
         assertTrue("الروشتات معاه", list.contains(Route.Prescriptions))
         listOf(
-            Route.Accounts, Route.AccountsToday, Route.Payments, Route.Expenses,
+            Route.Accounts, Route.AccountsToday, Route.Payments, Route.Invoices, Route.Expenses,
             Route.Supplies, Route.Reports, Route.Settings, Route.DiagnosticsScreen
         ).forEach { r ->
             assertFalse("«${r.title}» مش من صلاحياته ومش المفروض تظهر", list.contains(r))
