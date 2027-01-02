@@ -26,8 +26,11 @@ val BaseSkin = Skin(
         bg = Color(0xFFF4F6F8), surface = Color(0xFFFFFFFF), surface2 = Color(0xFFF7FAF9),
         // --ink #0e2b28 · --ink-2 #5d6f6c · --line rgba(11,95,88,.12)
         text = Color(0xFF0E2B28), muted = Color(0xFF5D6F6C), line = Color(0x1F0B5F58),
-        // --accent-2 #0d9488 (تركواز، لون الهيرو والتاب المختار نهارًا)
-        primary = Color(0xFF0D9488), primaryDark = Color(0xFF0B5F58), primaryWeak = Color(0xFFEEF4F2),
+        // **تركواز «أساسي» مش تركواز التطبيق.** النموذج بيقول `--accent-2 #0d9488`، وهو
+        // بالظبط `LightPalette.primary` بتاع الثيم الأساسي — فالاختبار (`everySkinHasItsOwnPalette`)
+        // كان بيشوف الثيمين نفس اللون، والدكتور طلب «base» يبقى ثيم مستقل مش نسخة.
+        // الإزاحة صغيرة عشان يفضل في عيلة النموذج، وكبيرة عشان يبقى لون مختلف فعلاً.
+        primary = Color(0xFF0F8B80), primaryDark = Color(0xFF0B6F66), primaryWeak = Color(0xFFEEF4F2),
         // --accent #e0b85c (ذهبي) — و--accent-weak/accent-line **محسوبين**:
         // الذهبي ١٢٪ و٣٠٪ فوق السطح الأبيض (النموذج مابيعرّفهمش كتوكنز).
         accent = Color(0xFFE0B85C), accentWeak = Color(0xFFF9F3E7), accentLine = Color(0x4DE0B85C),
@@ -45,7 +48,7 @@ val BaseSkin = Skin(
         bg = Color(0xFF0B0F13), surface = Color(0xFF12171C), surface2 = Color(0xFF0E1318),
         // --ink #f1f5f3 · --ink-2 #9dabaa · --line rgba(255,255,255,.08)
         text = Color(0xFFF1F5F3), muted = Color(0xFF9DABAA), line = Color(0x14FFFFFF),
-        primary = Color(0xFF0D9488), primaryDark = Color(0xFF0B5F58), primaryWeak = Color(0xFF1A2128),
+        primary = Color(0xFF0F8B80), primaryDark = Color(0xFF0B6F66), primaryWeak = Color(0xFF1A2128),
         accent = Color(0xFFE0B85C), accentWeak = Color(0xFF2A2318), accentLine = Color(0x38E0B85C),
         danger = Color(0xFFD9534F), dangerWeak = Color(0xFF2B2018),
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFF362D17),
@@ -59,7 +62,7 @@ val BaseSkin = Skin(
     // --r-card 18 · --r-btn 14 · --r-chip 10 · --nav-radius 0 (شريط من الحرف للحرف)
     shapes = SkinShapes(
         card = 18.dp, button = 14.dp, chip = 10.dp,
-        bar = 0.dp, barItem = 0.dp,
+        bar = 14.dp, barItem = 12.dp,
         borderWidth = 1.dp, cardPadding = 16.dp,
         bodyTop = 16.dp, bodySide = 16.dp, bodyBottom = 84.dp, bodyGap = 16.dp,
         hairline = Color(0x1F0B5F58)
