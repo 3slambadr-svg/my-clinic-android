@@ -563,7 +563,7 @@ class FirestoreRepo(
                         if (!reportOnServer) onDone(true, null)
                         reported = true
                         // ---- ٢) والسحابة في الخلفية، من غير أي مؤشر ظاهر.
-                        loadFromServer(collections, cacheRows, full)
+                        loadFromServer(collections, cacheRows, full, if (reportOnServer) onDone else null)
                     }
                 }
         }
@@ -575,7 +575,12 @@ class FirestoreRepo(
      * مابتناديش `onDone` تاني: الشاشة جاهزة خلاص، واللي بيحصل هنا إن القوايم بتتملّى
      * والـrevision بيزيد، فالشاشة تتحدّث لوحدها من غير ما ترجع لأصفار ولا تعرض «بيحمّل».
      */
-    private fun loadFromServer(collections: List<String>, rowsBefore: Int, full: Boolean) {
+    private fun loadFromServer(
+        collections: List<String>,
+        rowsBefore: Int,
+        full: Boolean,
+        onDone: ((Boolean, String?) -> Unit)? = null
+    ) {
         // **المجموعة اللي ليها مستمع مابتتقراش تاني من السيرفر.**
         //
         // الدكتور ٣٠/١٢: حصة فايرستور خلصت ٠٩:٠٠. السبب الأكبر إن كل فتحة كانت بتقرا
@@ -644,9 +649,8 @@ class FirestoreRepo(
                             }
                             android.util.Log.i("MyClinicCounts", "SERVER_COUNTS " + line)
                         }
-                        if (reportOnServer) onDone(failed == null, failed)
-                        if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }
-                        if (failed == null) attachLive()
+                        onDone?.invoke(failed == null, failed)
+                        if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }                        if (failed == null) attachLive()
                         // الشاشة تتحدّث بنفسها — مفيش حاجة تبان للمستخدم.
                         onLiveChange?.invoke()
                     }
