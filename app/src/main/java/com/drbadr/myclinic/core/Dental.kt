@@ -87,7 +87,7 @@ data class Tooth(
  * اللي بيخلي السن يتملى من تحت لفوق على الشاشة لما الخطوة تخلص. [id] ثابت من لحظة
  * الإنشاء عشان تحديد «خلصت» يروح لنفس الخطوة مهما اتغيّر ترتيبها.
  */
-data class PlanStep(
+data class ToothPlanStep(
     val id: String,
     val title: String,
     val tooth: Int = 0,
@@ -104,7 +104,7 @@ data class PlanStep(
  */
 data class DentalRecord(
     val teeth: Map<Int, Tooth> = emptyMap(),
-    val plan: List<PlanStep> = emptyList(),
+    val plan: List<ToothPlanStep> = emptyList(),
     val updatedAt: Instant? = null,
     val updatedBy: String = "",
     /**
@@ -154,7 +154,7 @@ data class DentalRecord(
         if (clean.isEmpty()) return this
         val number = if (tooth in DentalArch.ALL) tooth else 0
         return copy(
-            plan = plan + PlanStep(id = id, title = clean, tooth = number),
+            plan = plan + ToothPlanStep(id = id, title = clean, tooth = number),
             updatedAt = at
         )
     }
@@ -173,12 +173,12 @@ data class DentalRecord(
      * اتخزنت قبل كده (حتى لو اللي كتبها الدكتور بإيده) بتغطي السن، فمفيش تكرار.
      * والخطوة المولّدة ليها `id` ثابت (`auto-18`) عشان «خلصت» تروح لنفس الخطوة.
      */
-    fun generatedPlan(): List<PlanStep> {
+    fun generatedPlan(): List<ToothPlanStep> {
         val covered = plan.map { it.tooth }.toSet()
         return DentalArch.ALL.mapNotNull { number ->
             val t = teeth[number] ?: return@mapNotNull null
             if (t.state == ToothCondition.HEALTHY || number in covered) return@mapNotNull null
-            PlanStep(id = autoId(number), title = t.state.planTitle(number), tooth = number)
+            ToothPlanStep(id = autoId(number), title = t.state.planTitle(number), tooth = number)
         }
     }
 
@@ -315,7 +315,7 @@ data class DentalRecord(
                 )
             }
 
-            val plan = mutableListOf<PlanStep>()
+            val plan = mutableListOf<ToothPlanStep>()
             (map["plan"] as? List<*>)?.forEach { line ->
                 val row = line as? Map<*, *>
                 val id = (row?.get("id") as? String)?.trim() ?: ""
@@ -326,7 +326,7 @@ data class DentalRecord(
                 }
                 val tooth = (row["tooth"] as? Number)?.toInt() ?: 0
                 plan.add(
-                    PlanStep(
+                    ToothPlanStep(
                         id = id,
                         title = title,
                         tooth = if (tooth in DentalArch.ALL) tooth else 0,

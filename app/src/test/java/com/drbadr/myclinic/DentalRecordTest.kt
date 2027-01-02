@@ -2,7 +2,7 @@ package com.drbadr.myclinic
 
 import com.drbadr.myclinic.core.DentalArch
 import com.drbadr.myclinic.core.DentalRecord
-import com.drbadr.myclinic.core.PlanStep
+import com.drbadr.myclinic.core.ToothPlanStep
 import com.drbadr.myclinic.core.ToothCondition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -311,8 +311,8 @@ class DentalRecordTest {
         val dirty = DentalRecord(
             teeth = mapOf(18 to DentalRecord.EMPTY.tooth(18), 99 to DentalRecord.EMPTY.tooth(18)),
             plan = listOf(
-                PlanStep(id = "a", title = "  حشو  ", tooth = 99),
-                PlanStep(id = "b", title = "   ")
+                ToothPlanStep(id = "a", title = "  حشو  ", tooth = 99),
+                ToothPlanStep(id = "b", title = "   ")
             )
         )
         val clean = dirty.sanitized()

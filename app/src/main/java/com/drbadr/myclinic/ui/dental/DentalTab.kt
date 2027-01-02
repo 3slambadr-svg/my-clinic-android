@@ -65,7 +65,7 @@ import com.drbadr.myclinic.core.DentalStore
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.IdentityState
-import com.drbadr.myclinic.core.PlanStep
+import com.drbadr.myclinic.core.ToothPlanStep
 import com.drbadr.myclinic.core.ToothCondition
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
@@ -682,7 +682,7 @@ private fun NoteField(key: Int?, value: String, enabled: Boolean, onSave: (Strin
 
 /** صف خطوة: مربع الصح، العنوان والتاريخ، وسنة الخطة اللي بتتملى من تحت لفوق. */
 @Composable
-private fun StepRow(step: PlanStep, enabled: Boolean, onToggle: () -> Unit, onRemove: (() -> Unit)?) {
+private fun StepRow(step: ToothPlanStep, enabled: Boolean, onToggle: () -> Unit, onRemove: (() -> Unit)?) {
     val t = ink()
     val shape = RoundedCornerShape(t.sh.chip)
     Row(
