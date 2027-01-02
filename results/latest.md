@@ -1,16 +1,14 @@
-# gate — 65aa7b8cb0572a19814c7f6b3091e7a281077731
+# gate — c29690b88799e94cfa241d31f1590be5f63e8a95
 
-RUN 53238833234  commit 65aa7b8cb057  written 2027-01-02T03:05:09Z
+RUN 53239728576  commit c29690b88799  written 2027-01-02T03:08:33Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 890 tests, 0 failed, 0 skipped, 149 result files
+- unit tests: not measured — no result file in this run
 - device tests: not measured — no device lane ran in this run
-- static gates: 33 PASS, 3 FAIL, 0 not applicable
+- static gates: 32 PASS, 1 FAIL, 2 not applicable
 
 ## red
 
-- S10 no_swallowed_failures — swallowed: .github/workflows/theme-shots.yml:64
-- S17 assistant_reach_is_gated — SettingsPage.kt:196 MedicinesCard is composed for every account
-- S35 cross_file_visibility_is_sound — 1 an internal declaration exposing a private type
+- S15 no_locale_or_digit_traps — 3 trap(s) that break on an ar-EG phone: app/src/main/java/com/drbadr/myclinic/core/BackupWorker.kt:28 if (i <= 0) null else kv.substring(0, i) to (kv.substring(i + 1).toIntOrNull() ?: return@mapNotNull null); app/src/main/java/com/drbadr/myclinic/core/Drive.kt:162 .joinToString("") { "%02x".format(i
