@@ -3,6 +3,11 @@ package com.drbadr.myclinic.core
 import com.drbadr.myclinic.BuildConfig
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.ListenerRegistration
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -158,14 +163,7 @@ object IdentityReader {
                 "${causePrefix(e)} بيانات العيادة: ${e.message ?: "سبب غير معروف"}"
             )
         }
-        val clinic = ClinicDoc(
-            ownerUid = clinicSnap.getString("ownerUid"),
-            name = clinicSnap.getString("name").orEmpty(),
-            subtitle = clinicSnap.getString("subtitle").orEmpty(),
-            phone = clinicSnap.getString("phone").orEmpty(),
-            address = clinicSnap.getString("address").orEmpty(),
-            hours = clinicSnap.getString("hours").orEmpty()
-        )
+        val clinic = clinicOf(clinicSnap)
         val memberSnap = try {
             clinicRef.collection("users").document(uid).get().await()
         } catch (e: Exception) {
@@ -173,7 +171,83 @@ object IdentityReader {
                 "${causePrefix(e)} صلاحيات الحساب: ${e.message ?: "سبب غير معروف"}"
             )
         }
-        if (!memberSnap.exists()) {
+        return stateOf(uid, email, clinic, memberOf(uid, email, memberSnap))
+    }
+
+    /** مستند العيادة من لقطة — نفس الحقول اللي كانت بتتقرا جوه [load]. */
+    fun clinicOf(snap: com.google.firebase.firestore.DocumentSnapshot): ClinicDoc = ClinicDoc(
+        ownerUid = snap.getString("ownerUid"),
+        name = snap.getString("name").orEmpty(),
+        subtitle = snap.getString("subtitle").orEmpty(),
+        phone = snap.getString("phone").orEmpty(),
+        address = snap.getString("address").orEmpty(),
+        hours = snap.getString("hours").orEmpty()
+    )
+
+    /**
+     * الحقول الخام لمستند العضوية → [Membership]. قواعد القراية كلها هنا، في مكان واحد.
+     *
+     * الدالة دي بتتاخد بالقيم مش باللقطة عشان تتفحص باختبار وحدة من غير Firestore،
+     * والمستمع اللحظي بيعدّي عليها هو كمان — مصدرين، محلّل واحد.
+     */
+    fun memberOf(
+        uid: String,
+        email: String,
+        exists: Boolean,
+        role: String?,
+        active: Boolean?,
+        permsRaw: Map<*, *>?,
+        memberEmail: String?,
+        name: String?,
+        label: String?
+    ): Membership? {
+        if (!exists) return null
+        val roleValue = when (role.orEmpty().trim()) {
+            "admin" -> Role.ADMIN
+            "assistant" -> Role.ASSISTANT
+            else -> null            // مش معروف = رفض في Identity.resolve، مش مدير
+        }
+        val perms = permsRaw
+            ?.mapNotNull { (k, v) -> (k as? String)?.let { key -> key to (v == true) } }
+            ?.toMap()
+            ?: emptyMap()
+        return Membership(
+            uid = uid,
+            email = memberEmail ?: email,
+            role = roleValue,
+            active = active ?: false,
+            perms = perms,
+            // نفس اللي شاشة «المستخدمين والصلاحيات» بتقراه (`SettingsStore.Member`):
+            // `name` و`label` بديلين في الصفحة، فبنقرا الاتنين.
+            name = (name ?: label ?: "").trim()
+        )
+    }
+
+    /** نفس [memberOf] من لقطة Firestore — نفس الحقول، ونفس الترتيب، مفيش نسخة تانية. */
+    fun memberOf(
+        uid: String,
+        email: String,
+        snap: com.google.firebase.firestore.DocumentSnapshot
+    ): Membership? = memberOf(
+        uid = uid,
+        email = email,
+        exists = snap.exists(),
+        role = snap.getString("role"),
+        active = snap.getBoolean("active"),
+        permsRaw = snap.get("perms") as? Map<*, *>,
+        memberEmail = snap.getString("email"),
+        name = snap.getString("name"),
+        label = snap.getString("label")
+    )
+
+    /**
+     * الهوية من مستند العيادة ومستند العضوية بعد ما اتقراوا.
+     *
+     * مسار واحد: [load] (قراية شبكة عند الدخول) و[MembershipWatch] (لقطة لحظية)
+     * بيعملوا الحساب من هنا، فمفيش نسخة تانية من قواعد الهوية.
+     */
+    fun stateOf(uid: String, email: String, clinic: ClinicDoc, member: Membership?): IdentityState {
+        if (member == null) {
             // المالك: مستند العيادة بيديله السلطة، فمستند عضويته مش شرط وجوده.
             val owner = clinic.ownerUid
             if (!owner.isNullOrBlank() && owner == uid) {
@@ -181,28 +255,69 @@ object IdentityReader {
             }
             return IdentityState.Failed("الحساب ده متفعّلش في العيادة — كلّم الدكتور يضيفه")
         }
-        val roleText = memberSnap.getString("role").orEmpty().trim()
-        val role = when (roleText) {
-            "admin" -> Role.ADMIN
-            "assistant" -> Role.ASSISTANT
-            else -> null            // مش معروف = رفض في Identity.resolve، مش مدير
-        }
-        val rawPerms = memberSnap.get("perms") as? Map<*, *>
-        val perms = rawPerms
-            ?.mapNotNull { (k, v) -> (k as? String)?.let { key -> key to (v == true) } }
-            ?.toMap()
-            ?: emptyMap()
-        val member = Membership(
-            uid = uid,
-            email = memberSnap.getString("email") ?: email,
-            role = role,
-            active = memberSnap.getBoolean("active") ?: false,
-            perms = perms,
-            // نفس اللي شاشة «المستخدمين والصلاحيات» بتقراه (`SettingsStore.Member`):
-            // `name` و`label` بديلين في الصفحة، فبنقرا الاتنين.
-            name = (memberSnap.getString("name") ?: memberSnap.getString("label") ?: "").trim()
-        )
         return Identity.resolve(clinic, member, uid)
+    }
+}
+
+/**
+ * مستمع لحظي على مستند العضوية: الصلاحية اللي بتتغيّر من جهاز الدكتور بتوصل **وهو فاتح**.
+ *
+ * الدكتور ٣٠/١٢ ٠٢:٣٧: «لما بفعل للمساعد صلاحيه مثلا الإعدادات وهو في التطبيق مش بتشتغل
+ * غير لما يقفله ويفتحه. طيب لو شلتها برضو مش بتتشال غير لما يقفل التطبيق».
+ * السبب: [IdentityReader.load] بتقرا مرة واحدة عند الدخول، ومفيش مستمع على المستند.
+ *
+ * كل تغيير بيتحسب من **نفس اللقطة** اللي وصلت، عن طريق [IdentityReader.stateOf] و
+ * [IdentityReader.memberOf] — نفس الدالة اللي [load] بيستخدمها، فمفيش نسخة تانية
+ * من قواعد القراءة (مصدرين، محلّل واحد).
+ */
+object MembershipWatch {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var reg: ListenerRegistration? = null
+
+    /** مستند العيادة، مقروء مرة واحدة وبعدها بيفضل هنا: اللقطة بتخص مستند العضوية بس. */
+    private var clinic: ClinicDoc? = null
+    private var watchedUid = ""
+
+    fun start(uid: String, email: String, onChange: (IdentityState) -> Unit) {
+        stop()
+        if (uid.isBlank()) return
+        watchedUid = uid
+        reg = runCatching {
+            Cloud.db().document(Cloud.CLINIC_PATH).collection("users").document(uid)
+                .addSnapshotListener { snap, err ->
+                    if (err != null || snap == null) return@addSnapshotListener
+                    val mine = snap
+                    scope.launch {
+                        // اللقطة بتحمل كل حقول العضوية، فالتغيير بيتحسب من غير أي قراية
+                        // شبكة تانية. قبل كده كان كل تغيير بيعيد `load` (قرايتين)،
+                        // والتأخير فيهم هو اللي كان بيخلي الصلاحية تبان مش لحظية.
+                        val c = clinic ?: clinicOnce()
+                        if (c == null) {
+                            // العيادة نفسها مش مقروءة: نفس مسار الدخول بالحرف.
+                            onChange(IdentityReader.load(uid, email))
+                            return@launch
+                        }
+                        if (watchedUid != uid) return@launch
+                        val member = IdentityReader.memberOf(uid, email, mine)
+                        onChange(IdentityReader.stateOf(uid, email, c, member))
+                    }
+                }
+        }.getOrNull()
+    }
+
+    /** قراية العيادة مرة واحدة (أول تغيير بس). فشلها = نرجع لمسار [IdentityReader.load]. */
+    private suspend fun clinicOnce(): ClinicDoc? = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH).get().await()
+        IdentityReader.clinicOf(snap).also { clinic = it }
+    } catch (e: Exception) {
+        null
+    }
+
+    fun stop() {
+        runCatching { reg?.remove() }
+        reg = null
+        clinic = null
+        watchedUid = ""
     }
 }
 
@@ -223,6 +338,26 @@ object IdentityCache {
     private fun prefs(ctx: android.content.Context) =
         ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
 
+    /**
+     * الاسم محفوظ **على الجهاز** كمان.
+     *
+     * `firestore.rules` بتمنع غير الأدمن من تعديل مستنده، فالمساعد بياخد
+     * PERMISSION_DENIED على `setUserName`، والاسم ما بيتحفظش في السحابة — فحوار «اسمك إيه؟»
+     * بيرجع كل فتحة (شكوى الدكتور ٢٠:٠١: «كل ما يدخل يطلب يدخل اسمه»). الاسم بيتحفظ هنا
+     * كمان، والقراءة بتستخدمه لما السحابة ترجع اسم فاضي.
+     */
+    fun saveName(ctx: android.content.Context, uid: String, name: String) {
+        if (uid.isBlank() || name.isBlank()) return
+        // الاسم بيتخزن مشفّر زي باقي الكاش: ده اسم مريض/طبيب ومعرّف حساب، ومفيش سبب
+        // يقع نص عادي جنب باقي الحاجة المشفّرة.
+        EncryptedPrefs.write(ctx, prefs(ctx), "name:" + uid, name.trim(),
+            EncryptedPrefs.KeystoreSealer, false)
+    }
+
+    fun nameOf(ctx: android.content.Context, uid: String): String? =
+        EncryptedPrefs.read(ctx, prefs(ctx), "name:" + uid, EncryptedPrefs.KeystoreSealer)
+            ?.takeIf { it.isNotBlank() }
+
     fun save(ctx: android.content.Context, id: IdentityState.Ready) {
         val perms = org.json.JSONObject()
         id.perms.forEach { (k, v) -> perms.put(k, v) }
@@ -233,11 +368,12 @@ object IdentityCache {
             .put("role", if (id.role == Role.ADMIN) "admin" else "assistant")
             .put("perms", perms)
             .put("at", System.currentTimeMillis())
-        prefs(ctx).edit().putString(id.uid, obj.toString()).apply()
+        EncryptedPrefs.write(ctx, prefs(ctx), id.uid, obj.toString(),
+            EncryptedPrefs.KeystoreSealer, false)
     }
 
     fun load(ctx: android.content.Context, uid: String): IdentityState.Ready? {
-        val raw = prefs(ctx).getString(uid, null) ?: return null
+        val raw = EncryptedPrefs.read(ctx, prefs(ctx), uid, EncryptedPrefs.KeystoreSealer) ?: return null
         return try {
             val obj = org.json.JSONObject(raw)
             val perms = mutableMapOf<String, Boolean>()
@@ -342,6 +478,39 @@ object MembershipGate {
     } catch (e: Exception) {
         false
     }
+}
+
+/**
+ * الصلاحية اللي الشاشة بتحتاجها — **من غير أي كود أندرويد** عشان تتفحص لوحدها.
+ *
+ * الدكتور ٣٠/١٢ ٠٢:٣٧: «لما بفعل للمساعد صلاحيه وهو في التطبيق مش بتشتغل غير لما
+ * يقفله ويفتحه… ولو قفلتها تتلغي وهو فاتح… ممكن يشوف التقارير لو أنا عملتها وعايز
+ * أشيله». الصلاحية كانت بتتقرا **مرة واحدة** عند الدخول، فالتغيير كان بيستنى إعادة
+ * فتح. الدالة دي هي اللي بتقرر: الشاشة اللي هو واقف عليها مسموحة للهوية الجديدة ولا لأ.
+ *
+ * `null` = شاشة مالهاش صلاحية خاصة (الرئيسية، الحجوزات، التنبيهات، سجل الأخطاء).
+ * و`patients` هي صلاحية الأساس: من غيرها مفيش ملف مريض ولا قايمة مرضى.
+ */
+fun permForRoute(routeId: String): String? = when (routeId) {
+    "patients", "patient" -> "patients"
+    "accounts", "accounts-today", "payments" -> "accounts"
+    "expenses" -> "expenses"
+    "reports" -> "reports"
+    "settings" -> "settings"
+    "qr" -> "qr"
+    "prescriptions" -> "prescribe"
+    else -> null
+}
+
+/**
+ * الشاشة دي لازم تتقفل في وشه دلوقتي؟
+ *
+ * بيتسأل لما الهوية تتغيّر (مستند العضوية اتعدّل من جهاز الدكتور). الإلغاء بيقفل
+ * الشاشة **ويرجع للرئيسية**، مش يخبي زرار ويسيب البيانات معروضة.
+ */
+fun mustLeave(identity: IdentityState, routeId: String): Boolean {
+    val perm = permForRoute(routeId) ?: return false
+    return !identity.can(perm)
 }
 
 /** الصلاحية: الدكتور دايماً كامل. المساعد باللي اتحدد له بس. */

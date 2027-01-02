@@ -143,6 +143,12 @@ class DriveBackup(
 
     /** يرفع نسخة واحدة، وبعدين يشيل الأقدم فوق الـ15. */
     fun backupNow(json: String, name: String): Result<BackupFile> {
+        // **نسخة صفر سجلات مابترفعش.** الصفحة بترفضها (`backup.js`: `if (!total) skipped`)،
+        // والتطبيق كان بيرفعها وبعدين [prune] بيقفل أقدم نسخة سليمة عشانها — يعني
+        // ١٥ نسخة فاضية (قراية فشلت في صمت، عيادة اتقرت وهي فاضية) بتمسح تاريخ النسخ كله.
+        // والفحص قبل أي طلب: مفيش فولدر بيتحل، ومفيش ملف بيتكتب، ومفيش حد بيتقفل.
+        val records = BackupPayload.recordsOf(json)
+        if (records <= 0) return Result.Err("النسخة فاضية (٠ سجل) — مش بنرفع نسخة فاضية على درايف")
         val folder = when (val f = folderId()) {
             is Result.Ok -> f.value
             is Result.Err -> return f
@@ -153,7 +159,6 @@ class DriveBackup(
         // بتعدّ النسخة «صالحة» بالعدد اللي في الوصف. نسخة التطبيق كانت بتترفع بلا
         // وصف، فالصفحة كانت بترفضها كمرجع وبتعمل نسخة زيادة كل ١٢ ساعة، ولما
         // تيجي تسترجعها كانت بتخمّن الترميز بدل ما تقراه.
-        val records = runCatching { BackupPayload.inspect(json).values.sum() }.getOrDefault(0)
         val meta = JSONObject()
             .put("name", name)
             .put("parents", JSONArray().put(folder))
@@ -530,4 +535,12 @@ object BackupPayload {
         )
             .associateWith { root.optJSONArray(it)?.length() ?: 0 }
     }
+
+    /**
+     * عدد سجلات النسخة — **الرقم اللي بيقرر إذا كانت تترفع أصلًا**.
+     *
+     * ملف مش مفهوم بيرجع صفر بدل ما يرمي: اللي بينادي ([DriveBackup.backupNow])
+     * بيستخدمه كحارس، والحارس اللي بيرمي هو حارس مابيشتغلش.
+     */
+    fun recordsOf(json: String): Int = runCatching { inspect(json).values.sum() }.getOrDefault(0)
 }

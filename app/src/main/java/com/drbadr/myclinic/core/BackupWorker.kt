@@ -50,7 +50,7 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     diag.record("BACKUP", "الحساب مش المدير", "مفيش نسخة احتياطية — النسخ من تليفون الدكتور بس")
                     return Result.success()
                 }
-                val fs = FirestoreRepo(uid, canBrowsePatients = true)
+                val fs = FirestoreRepo(uid, canBrowsePatients = true, canSeeMoney = true)
                 // **قراية كاملة بالقصد** (`loadFull` مش `loadAll`): الفتح العادي بقى
                 // بيقرا الشهر الحالي، ونسخة احتياطية من شهر واحد بتمسح تاريخ العيادة
                 // عند الاسترجاع — الاسترجاع بيمسح كل مجموعة النسخة فيها. نسخة ناقصة

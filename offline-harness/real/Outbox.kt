@@ -135,6 +135,8 @@ object Outbox {
 
     fun init(context: Context) {
         ctx = context.applicationContext
+        // المفتاح بيتركّب مع أول لمسة للتخزين: الطابور والكاش بيتشفروا بنفس المفتاح.
+        EncryptedPrefs.KeystoreSealer.install(context.applicationContext)
         // السبب بيتقرا من القرص مع الإقلاع: التطبيق اللي اتقفل والسحابة مقفولة لازم
         // يقول الحقيقة لما يفتح تاني، مش يرجع لـ«النت واقف» لمجرد إن العملية جديدة.
         loadLastFailure()
@@ -167,7 +169,7 @@ object Outbox {
      * المفتاح هنا هو **المجموعة**: دفعات بس.
      */
     private fun persist(p: android.content.SharedPreferences, json: String, sync: Boolean): Boolean {
-        val e = p.edit().putString(KEY, json)
+        val e = EncryptedPrefs.editFor(p, KEY, json, EncryptedPrefs.KeystoreSealer)
         // **النتيجة مش بتترمي** (٢٩/١٢): commit() بيرجّع false لما القرص يرفض (ذاكرة
         // مليانة). قبل كده النتيجة كانت بتتشال، فاللي بينادي مايعرفش إن الكتابة
         // ماحصلتش، والشاشة تقول «مستني يتبعت» والدنيا فاضية.
@@ -177,6 +179,16 @@ object Outbox {
             true
         }
     }
+
+    /**
+     * قراءة الطابور من القرص — **بتفك التشفير وبترحّل النص القديم**.
+     *
+     * كل مكان كان بيقرا `p.getString(KEY, "[]")` بقى يمر من هنا. لو المفتاح
+     * مش بيفك المشفر، [EncryptedPrefs] بتحتفط بنسخة جانبية **وماتمسحش الأصل**،
+     * وبترجّع النص العادي لو موجود.
+     */
+    private fun readQueue(p: android.content.SharedPreferences): String =
+        EncryptedPrefs.read(ctx, p, KEY, EncryptedPrefs.KeystoreSealer) ?: "[]"
 
     /** آخر كتابة للطابور: متزامنة ولا لأ. للتست بس — الحقل نفسه مش بيأثر على حاجة. */
     @Volatile
@@ -205,7 +217,7 @@ object Outbox {
         // نسخة القراءة فقط: مفيش طابور ومفيش إرسال، حتى لو حد نادى هنا.
         if (BuildConfig.READ_ONLY) return false
         val p = prefs() ?: return false
-        val old = JSONArray(p.getString(KEY, "[]"))
+        val old = JSONArray(readQueue(p))
         val out = JSONArray()
         // بند موجود لنفس المستند: الحقول الجديدة بتتضم فوق القديمة، مش بتحلّ محلها.
         // قبل كده الكتابة التانية كانت بتمسح الأولى، فالطابور كان ممكن يبعت حالة بلا
@@ -287,7 +299,7 @@ object Outbox {
     fun enqueueDelete(collection: String, id: String, uid: String) {
         if (BuildConfig.READ_ONLY) return
         val p = prefs() ?: return
-        val old = JSONArray(p.getString(KEY, "[]"))
+        val old = JSONArray(readQueue(p))
         val out = JSONArray()
         for (i in 0 until old.length()) {
             val o = old.optJSONObject(i) ?: continue
@@ -421,7 +433,7 @@ object Outbox {
     @Synchronized
     fun removeIfUnchanged(collection: String, id: String, rev: Long) {
         val p = prefs() ?: return
-        val old = JSONArray(p.getString(KEY, "[]"))
+        val old = JSONArray(readQueue(p))
         val out = JSONArray()
         for (i in 0 until old.length()) {
             val o = old.optJSONObject(i) ?: continue
@@ -431,7 +443,7 @@ object Outbox {
             out.put(o)
         }
         val before = old.length()
-        p.edit().putString(KEY, out.toString()).apply()
+        EncryptedPrefs.write(ctx, p, KEY, out.toString(), EncryptedPrefs.KeystoreSealer, false)
         // الشريط بيقفل لما آخر بند يطلع، فلازم يعرف. التنبيه على التغيير الفعلي بس:
         // نداء من غير ما حاجة تتشال بيخلّي الشاشة تعيد الرسم على الفاضي.
         if (out.length() != before) changed()
@@ -463,20 +475,20 @@ object Outbox {
     @Synchronized
     fun remove(collection: String, id: String) {
         val p = prefs() ?: return
-        val old = JSONArray(p.getString(KEY, "[]"))
+        val old = JSONArray(readQueue(p))
         val out = JSONArray()
         for (i in 0 until old.length()) {
             val o = old.optJSONObject(i) ?: continue
             if (o.optString("collection") == collection && o.optString("id") == id) continue
             out.put(o)
         }
-        p.edit().putString(KEY, out.toString()).apply()
+        EncryptedPrefs.write(ctx, p, KEY, out.toString(), EncryptedPrefs.KeystoreSealer, false)
     }
 
     @Synchronized
     fun all(): List<JSONObject> {
         val p = prefs() ?: return emptyList()
-        val arr = JSONArray(p.getString(KEY, "[]"))
+        val arr = JSONArray(readQueue(p))
         val out = mutableListOf<JSONObject>()
         for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { out.add(it) }
         return out
@@ -543,7 +555,7 @@ object Outbox {
     @Synchronized
     fun clear() {
         val p = prefs() ?: return
-        val had = JSONArray(p.getString(KEY, "[]")).length() > 0
+        val had = JSONArray(readQueue(p)).length() > 0
         p.edit().remove(KEY).apply()
         if (had) changed()
     }

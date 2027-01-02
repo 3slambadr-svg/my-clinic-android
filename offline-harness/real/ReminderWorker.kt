@@ -298,7 +298,13 @@ object ReminderSchedule {
         if (!MembershipGate.active(signedIn.uid)) return null
         val fs = FirestoreRepo(
             signedIn.uid,
-            canBrowsePatients = MembershipGate.canBrowsePatients(signedIn.uid)
+            canBrowsePatients = MembershipGate.canBrowsePatients(signedIn.uid),
+            // **الفلوس من مستند العضوية، مش من غياب هوية.** العامل ده بيشتغل على تليفون
+            // المساعد كمان، و`loadFull` بتقرا كل اللي المستودع شايفه — من غير السطر ده
+            // كان بينزّل المدفوعات والمصروفات والخصومات في الكاش على جهاز مساعد مالوش
+            // «الحسابات». الإشعار نفسه كان بيتحرس ([DeviceRegistry.canSeeAccounts])،
+            // بس القراءة كانت بتعدّي — والحد الحقيقي هو اللي بيتقرا.
+            canSeeMoney = MembershipGate.canSeeMoney(signedIn.uid)
         )
         // **قراية كاملة بالقصد**: المديونية = كل الزيارات − كل الدفعات − كل الخصومات،
         // ومحسوبة من الشهر الحالي بس بتطلع رقم أقل من الحقيقة في صمت — وإشعار «عليه

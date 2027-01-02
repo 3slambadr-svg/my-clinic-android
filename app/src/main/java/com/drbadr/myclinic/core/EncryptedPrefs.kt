@@ -105,6 +105,52 @@ object EncryptedPrefs {
     }
 
     /**
+     * قرار الكتابة: إيه اللي يتحفظ جانبًا **قبل** ما القيمة الأصلية تتغطّى، وإيه اللي يتكتب.
+     *
+     * **ليه ده موجود:** [plan] بتحمي القراءة — بتقرا المشفّر اللي مش بيفك، بتحفظه
+     * جانبًا، وبترجّع «مفيش». لكن **الكتابة** كانت بتحط قيمة جديدة فوق المفتاح من غير
+     * ما تقرا اللي عليه أصلًا: `IdentityCache.save` (ومسار حفظ تاني) بيكتب من غير
+     * `read` قبله، فالمشفّر اللي مش بيفك كان بيتغطّى ويفضل منه صفر حاجة — نفس الحاجة
+     * اللي [Plan.sideCopy] موجود عشانها، بس من الباب التاني.
+     *
+     * دالة نقية: نفس المدخلات = نفس المخرجات، ومفيش I/O.
+     */
+    data class WritePlan(
+        /** لو مش null: يتكتب تحت `<key>.unreadable` (مرة واحدة) قبل الكتابة. */
+        val sideCopy: String?,
+        /** القيمة اللي بتتكتب مكان القيمة الأصلية. */
+        val value: String
+    )
+
+    /**
+     * يقرر الكتابة. **دالة نقية.**
+     *
+     * الأصل اللي على القرص بيتحفظ جانبًا في حالة واحدة بس: إنه مشفّر **ومش بيفك** —
+     * يعني الدليل الوحيد على اللي كان مكتوب، وكتابة فوقه = مسح. المشفّر اللي بيفك
+     * مالوش لازمة (نفس النص هيتكتب)، والنص القديم كذلك (هو هو اللي بيتشفّر).
+     */
+    fun planWrite(existing: String?, plain: String, sealer: Sealer?): WritePlan {
+        val sealed = sealer?.seal(plain)
+        val value = if (sealed != null) PREFIX + sealed else plain
+        val sideCopy = if (existing != null && existing.startsWith(PREFIX) &&
+            sealer?.open(existing.substring(PREFIX.length)) == null
+        ) existing else null
+        return WritePlan(sideCopy, value)
+    }
+
+    /** يحط النسخة الجانبية في المحرّر، مرة واحدة بس: اللي موجود بالفعل مايتكتبش فوقه. */
+    private fun keepSideCopy(
+        p: SharedPreferences,
+        e: SharedPreferences.Editor,
+        key: String,
+        side: String?
+    ) {
+        if (side == null) return
+        val present = runCatching { p.contains(key + SIDE_SUFFIX) }.getOrDefault(false)
+        if (!present) e.putString(key + SIDE_SUFFIX, side)
+    }
+
+    /**
      * يكتب نص، مشفّر لو التشفير متاح. بيرجّع false لو الكتابة نفسها فشلت.
      *
      * `sync = true` بيستنى القرص (زي ما `Outbox` بيعمل مع الدفعات).
@@ -118,9 +164,11 @@ object EncryptedPrefs {
         sync: Boolean
     ): Boolean {
         if (p == null) return false
-        val sealed = sealer?.seal(plain)
-        val value = if (sealed != null) PREFIX + sealed else plain
-        val e = p.edit().putString(key, value)
+        val existing = runCatching { p.getString(key, null) }.getOrNull()
+        val plan = planWrite(existing, plain, sealer)
+        val e = p.edit()
+        keepSideCopy(p, e, key, plan.sideCopy)
+        e.putString(key, plan.value)
         return runCatching { if (sync) e.commit() else { e.apply(); true } }.getOrDefault(false)
     }
 
@@ -128,7 +176,7 @@ object EncryptedPrefs {
      * محرّر جاهز على القيمة المشفّرة، للنداءات اللي محتاجة تقرر بنفسها `commit()` من `apply()`.
      *
      * `Outbox.persist` بتستنى القرص للدفعات (`commit`) وماتستناش لغيرها، فالقرار
-     * لازم يفضل عندها — والتشفير يحصل قبله مرة واحدة.
+     * لازم يفضل عندها — والتشفير يحصل قبله مرة واحدة، وبنفس حارس [planWrite].
      */
     fun editFor(
         p: SharedPreferences,
@@ -136,8 +184,11 @@ object EncryptedPrefs {
         plain: String,
         sealer: Sealer?
     ): SharedPreferences.Editor {
-        val sealed = sealer?.seal(plain)
-        return p.edit().putString(key, if (sealed != null) PREFIX + sealed else plain)
+        val existing = runCatching { p.getString(key, null) }.getOrNull()
+        val plan = planWrite(existing, plain, sealer)
+        val e = p.edit()
+        keepSideCopy(p, e, key, plan.sideCopy)
+        return e.putString(key, plan.value)
     }
 
     /** لما مفيش تشفير متاح: كل حاجة تفشل، فالكتابة تبقى نص عادي والقراءة تقرا القديم. */
