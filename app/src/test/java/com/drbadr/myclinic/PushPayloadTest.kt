@@ -135,4 +135,110 @@ class PushPayloadTest {
             assertEquals(PushPayload.DROP_EMPTY, (d as PushDecision.Drop).reason)
         }
     }
+
+    // ---- عقد الـWorker الجديد (٢/١) ----
+
+    @Test
+    fun the_worker_message_carries_its_event_id_as_id() {
+        // رسالة الـWorker: `data = {id, kind}` وبس، والنص في `notification`.
+        val parsed = PushPayload.parse(
+            mapOf("id" to "a1k2j3_1", "kind" to "payment"),
+            noteTitle = "دفعة جديدة",
+            noteBody = "فيه دفعة جديدة في العيادة"
+        )
+        assertEquals("a1k2j3_1", parsed.eventId)
+        assertEquals("payment", parsed.kind)
+        assertEquals("دفعة جديدة", parsed.title)
+        assertEquals("فيه دفعة جديدة في العيادة", parsed.body)
+        // مفيش `uid` في الرسالة: مش بنرميها عشان كده.
+        val d = PushPayload.decide(parsed, "doctor-uid", canSeeMoney = true, seen = { false })
+        assertTrue(d is PushDecision.Show)
+    }
+
+    @Test
+    fun a_repeated_worker_message_is_dropped_by_its_id() {
+        val parsed = PushPayload.parse(mapOf("id" to "a1k2j3_1", "kind" to "booking"))
+        val d = PushPayload.decide(parsed, "doctor-uid", true, { it == "a1k2j3_1" })
+        assertEquals(PushPayload.DROP_DUPLICATE, (d as PushDecision.Drop).reason)
+    }
+
+    @Test
+    fun a_message_for_an_older_install_is_dropped_when_it_names_a_version() {
+        val parsed = PushPayload.parse(mapOf("id" to "x", "kind" to "booking", "ver" to "2388"))
+        val d = PushPayload.decide(
+            parsed, "doctor-uid", true, { false }, installedVersionCode = 2389
+        )
+        assertEquals(PushPayload.DROP_NEWER_INSTALLED, (d as PushDecision.Drop).reason)
+    }
+
+    @Test
+    fun a_message_without_a_version_is_always_shown() {
+        // غياب رقم النسخة مش دليل على نسخة قديمة: بنعرض. (قرار ٢/١)
+        val parsed = PushPayload.parse(mapOf("id" to "x", "kind" to "booking"))
+        val d = PushPayload.decide(parsed, "doctor-uid", true, { false }, installedVersionCode = 9999)
+        assertTrue(d is PushDecision.Show)
+    }
+
+    @Test
+    fun a_message_for_this_exact_install_is_shown() {
+        val parsed = PushPayload.parse(mapOf("id" to "x", "kind" to "booking", "ver" to "2389"))
+        val d = PushPayload.decide(parsed, "doctor-uid", true, { false }, installedVersionCode = 2389)
+        assertTrue(d is PushDecision.Show)
+    }
+
+    @Test
+    fun an_arabic_digit_version_does_not_crash_the_parse() {
+        // موبايل عربي: الرقم ممكن يوصل «٢٣٨٩». مش رقم لاتيني = صفر = «اعرض».
+        val parsed = PushPayload.parse(mapOf("id" to "x", "kind" to "booking", "ver" to "٢٣٨٩"))
+        assertEquals(2389, parsed.ver)
+    }
+
+    // ---- عقد الـWorker المحدّث: versionCode وurl ----
+
+    @Test
+    fun the_worker_version_code_is_read_as_a_number() {
+        val parsed = PushPayload.parse(mapOf("id" to "x", "kind" to "update", "versionCode" to "2390"))
+        assertEquals(2390, parsed.ver)
+        val d = PushPayload.decide(parsed, "doctor-uid", true, { false }, installedVersionCode = 2391)
+        assertEquals(PushPayload.DROP_NEWER_INSTALLED, (d as PushDecision.Drop).reason)
+    }
+
+    @Test
+    fun a_version_code_outside_the_worker_bounds_is_no_version() {
+        // نفس شرط الـWorker: ^\d{1,10}$ والرقم ≤ ٢٬٠٠٠٬٠٠٠٬٠٠٠.
+        for (bad in listOf("", "abc", "12a", "12345678901", "2000000001", "-5", "1.5")) {
+            assertEquals("قبول نسخة غير صالحة: $bad", 0, PushPayload.version(bad))
+        }
+        assertEquals(0, PushPayload.version("0"))
+        assertEquals(2_000_000_000, PushPayload.version("2000000000"))
+    }
+
+    @Test
+    fun only_an_https_link_survives() {
+        assertEquals("https://clinic-bot.3slambadr.workers.dev/dl",
+            PushPayload.link("https://clinic-bot.3slambadr.workers.dev/dl"))
+        for (bad in listOf(
+            "",
+            "http://clinic-bot.3slambadr.workers.dev/dl",
+            "javascript:alert(1)",
+            "intent://x#Intent;scheme=evil;end",
+            "https://",
+            "https://nodot/x",
+            "https://a.com/" + "x".repeat(600)
+        )) {
+            assertEquals("رابط كان المفروض يتشال: $bad", "", PushPayload.link(bad))
+        }
+    }
+
+    @Test
+    fun an_update_alert_carries_its_link_to_the_notification() {
+        val parsed = PushPayload.parse(
+            mapOf(
+                "id" to "up1", "kind" to "update",
+                "versionCode" to "2390", "url" to "https://clinic-bot.3slambadr.workers.dev/dl"
+            )
+        )
+        assertEquals(PushPayload.KIND_UPDATE, parsed.kind)
+        assertEquals("https://clinic-bot.3slambadr.workers.dev/dl", parsed.url)
+    }
 }

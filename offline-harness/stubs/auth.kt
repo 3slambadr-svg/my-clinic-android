@@ -1,6 +1,15 @@
 package com.google.firebase.auth
 
-class FirebaseUser(val uid: String)
+class FirebaseUser(val uid: String) {
+    /** الـID token — بيتحط في هيدر `Authorization` بتاع `/alert`. */
+    fun getIdToken(forceRefresh: Boolean): com.google.android.gms.tasks.Task<GetTokenResult> {
+        val t = com.google.android.gms.tasks.Task<GetTokenResult>()
+        t.succeed(GetTokenResult("id-token-stub"))
+        return t
+    }
+}
+
+class GetTokenResult(val token: String?)
 
 class AuthResult(val user: FirebaseUser?)
 

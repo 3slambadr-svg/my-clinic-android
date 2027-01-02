@@ -10,4 +10,7 @@ object BuildConfig {
     // النسخة الاحتياطية بتكتب إصدار التطبيق ومسار العيادة في المانيفست.
     const val VERSION_NAME = "1.0.0 (test)"
     const val CLINIC_PATH = "clinics/main2"
+    /** نوع البناء: `probe` مابيبعتش تنبيهات للعيادة الحقيقية ([PushAlert]). */
+    const val BUILD_TYPE = "clinic"
+    const val VERSION_CODE = 2389
 }
