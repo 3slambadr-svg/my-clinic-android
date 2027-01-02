@@ -96,7 +96,10 @@ jobs:
           cp app/build/outputs/apk/demo/*.apk /tmp/after.apk
           ls -l /tmp/after.apk && md5sum /tmp/after.apk
 
-      - name: 'Emulator: screenshots + cold open'
+      - name: 'Emulator: 2277 reference'
+        # **دفعة واحدة في كل جهاز**: الجلسة الطويلة بتقع على الـrunner، والشريحة
+        # الصغيرة بتخسّر صورها بس لو وقعت.
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -106,8 +109,60 @@ jobs:
           cores: 2
           ram-size: 2048M
           emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: false
-          script: bash .github/shots/run.sh
+          script: bash .github/shots/run.sh before
+
+      - name: 'Emulator: royal_gold/glass/bubbly'
+        # **دفعة واحدة في كل جهاز**: الجلسة الطويلة بتقع على الـrunner، والشريحة
+        # الصغيرة بتخسّر صورها بس لو وقعت.
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: Nexus 4
+          cores: 2
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: false
+          script: bash .github/shots/run.sh g1
+
+      - name: 'Emulator: neon/minimal/brutal/base'
+        # **دفعة واحدة في كل جهاز**: الجلسة الطويلة بتقع على الـrunner، والشريحة
+        # الصغيرة بتخسّر صورها بس لو وقعت.
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: Nexus 4
+          cores: 2
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: false
+          script: bash .github/shots/run.sh g2
+
+      - name: 'Emulator: default/bookings/swipe/idle'
+        # **دفعة واحدة في كل جهاز**: الجلسة الطويلة بتقع على الـrunner، والشريحة
+        # الصغيرة بتخسّر صورها بس لو وقعت.
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: Nexus 4
+          cores: 2
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: false
+          script: bash .github/shots/run.sh g3
 
       - uses: actions/upload-artifact@v4
         if: always()
