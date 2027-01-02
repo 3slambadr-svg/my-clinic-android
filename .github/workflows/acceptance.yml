@@ -50,8 +50,12 @@ env:
 jobs:
   build:
     name: Compile, unit tests, static checks
-    # our own report commits must not start another run
-    if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
+    # our own report commits must not start another run.
+    # **البادئة مش أي ذكر:** كان `contains(...,'ci:')`، فأي رسالة كوميت فيها «CI:»
+    # في نصها (مش في أولها) كانت بتخلي البوابة تتخطى نفسها — ده اللي حصل مع كوميت
+    # c4b0de7: رسالته «test: ...» وجوّاها «(CI: 882 تست...)»، والبوابة اتخطّت.
+    # الـ`ci:` المقصود هو أول كلمة في كوميتات البوابة نفسها (`ci: gate summary ...`).
+    if: ${{ !startsWith(github.event.head_commit.message, 'ci:') }}
     concurrency:
       # على الفروع: كوميت جديد بيلغي اللي قبله — اللي قبله بيقيس شجرة اتغيّرت، وقعدته
       # في الطابور بتأخّر اللي بيفرق. على main: مفيش إلغاء، لأن إلغاء البناء بيسحب معاه
@@ -590,7 +594,7 @@ jobs:
     # تليفون المساعد قديم، فالنسخة القديمة بتتقاس من أول يوم مش لما حد يفتكرها.
     name: Emulator ${{ matrix.shard.name }} · API ${{ matrix.api }}
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, 'ci:') }}
+    if: ${{ github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'ci:') }}
     # كل شريحة على جهازها ليها مجموعة لوحدها، فمفيش شريحة بتستنى التانية. ولحد ما
     # cancel-in-progress يفضل false: تشغيل إيميوليتور بيتقتل في الدقيقة الاتناشر مابيقيسش حاجة.
     concurrency:
@@ -779,7 +783,7 @@ jobs:
     # الفحص صغير بالقصد — أول مرة الكود اللي بيكلم السحابة بيتنفّذ في أي مكان.
     name: Real build · reaches sign-in
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, 'ci:') }}
+    if: ${{ github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'ci:') }}
     concurrency:
       group: acceptance-real-${{ github.sha }}
       cancel-in-progress: false
@@ -856,7 +860,7 @@ jobs:
     # على نفس الملف في main.
     name: Publish the run report
     needs: [device, real]
-    if: always() && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, 'ci:')
+    if: always() && github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'ci:')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -930,7 +934,7 @@ jobs:
     # صور وخلاص، من غير الـ44 فحص.
     name: C31 · the six eye shots
     needs: build
-    if: ${{ (github.ref == 'refs/heads/fix/all-in-one' || startsWith(github.ref, 'refs/heads/lanes/')) && !contains(github.event.head_commit.message, 'ci:') }}
+    if: ${{ (github.ref == 'refs/heads/fix/all-in-one' || startsWith(github.ref, 'refs/heads/lanes/')) && !startsWith(github.event.head_commit.message, 'ci:') }}
     concurrency:
       group: acceptance-c31-${{ github.sha }}
       cancel-in-progress: false

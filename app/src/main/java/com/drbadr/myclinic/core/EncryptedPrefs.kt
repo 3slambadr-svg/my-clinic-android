@@ -89,9 +89,18 @@ object EncryptedPrefs {
      * ملاحظة: لو القيمة مشفّرة ومش بتفك، بيرجّع null **وبيسيب القيمة مكانها** —
      * اللي بينادي بيتعامل مع «مفيش» زي ما هو متعوّد، والبيانات لسه على الجهاز.
      */
-    fun read(ctx: Context?, p: SharedPreferences?, key: String, sealer: Sealer?): String? {
-        if (p == null) return null
-        val raw = runCatching { p.getString(key, null) }.getOrNull() ?: return null
+    /**
+     * نتيجة قراءة: النص، **وهل اللي على الجهاز مشفّر ومش بيفك**.
+     *
+     * «مفيش قيمة» و«فيه قيمة بس مابنقدرش نقراها» حاجتين مختلفتين، وكل اللي بيقرا
+     * من المخزن ده لازم يفرّق بينهم: الأولانية طبيعية، والتانية معناها إن فيه بيانات
+     * على الجهاز محتاجة حد يبص عليها — مش إن مفيش حاجة.
+     */
+    data class ReadResult(val text: String?, val unreadable: Boolean)
+
+    fun readResult(ctx: Context?, p: SharedPreferences?, key: String, sealer: Sealer?): ReadResult {
+        if (p == null) return ReadResult(null, false)
+        val raw = runCatching { p.getString(key, null) }.getOrNull() ?: return ReadResult(null, false)
         val pl = plan(raw, sealer ?: NoSealer)
         pl.sideCopy?.let { side ->
             runCatching {
@@ -101,8 +110,11 @@ object EncryptedPrefs {
             }
         }
         pl.rewrite?.let { next -> runCatching { p.edit().putString(key, next).apply() } }
-        return pl.text
+        return ReadResult(pl.text, pl.unreadable)
     }
+
+    fun read(ctx: Context?, p: SharedPreferences?, key: String, sealer: Sealer?): String? =
+        readResult(ctx, p, key, sealer).text
 
     /**
      * قرار الكتابة: إيه اللي يتحفظ جانبًا **قبل** ما القيمة الأصلية تتغطّى، وإيه اللي يتكتب.
