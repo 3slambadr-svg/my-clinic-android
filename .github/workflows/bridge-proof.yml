@@ -56,10 +56,26 @@ jobs:
 
       # الـAPK بتاع التطبيق اللي بيطلب التثبيت (demo)، وملف الاختبار، والـAPK بتاع
       # الحزمة التانية (clinic). التلاتة قبل الإيميوليتور.
-      - name: Build the demo APK, the test APK, and the other package
+      # **نداء لكل فلافور، مش نداء واحد للتلاتة.** جرّبناها في رن `53313089948`:
+      # نداء واحد بـ`--no-daemon` بيسلّم الكومبايلر جوه نفس الـJVM، و`gradle.properties`
+      # بتحط `-Xmx2048m`، فالتلات فلافورز بيتزاحموا على ٢ جيجا و`compileClinicKotlin`
+      # وقع بـ`java.lang.OutOfMemoryError: GC overhead limit exceeded`.
+      # `acceptance` بينضّف نفس التلاتة بس كل واحد في خطوة لوحده، وبيعِدّي — فده الشكل
+      # اللي بنمشي عليه هنا. الـ`gradle.properties` نفسها ماتلمستش.
+      - name: Build the demo APK and the test APK
         run: |
           set -euo pipefail
-          gradle :app:assembleDemo :app:assembleDemoAndroidTest :app:assembleClinic --no-daemon
+          gradle :app:assembleDemo --no-daemon
+          gradle :app:assembleDemoAndroidTest --no-daemon
+
+      - name: Build the other package
+        run: |
+          set -euo pipefail
+          gradle :app:assembleClinic --no-daemon
+
+      - name: Check the three APKs are on disk
+        run: |
+          set -euo pipefail
           ls -l app/build/outputs/apk/demo/app-demo.apk \
                 app/build/outputs/apk/clinic/app-clinic.apk \
                 app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk

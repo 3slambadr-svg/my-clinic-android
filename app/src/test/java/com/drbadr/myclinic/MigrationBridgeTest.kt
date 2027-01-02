@@ -5,6 +5,7 @@ import com.drbadr.myclinic.bridge.MigrationBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,7 +45,13 @@ class MigrationBridgeTest {
 
     @Test
     fun thePackageFieldIsOptionalAndDefaultsToTheNewOne() {
-        val noPackage = json.replace(",\n          \"package\": \"com.drbadr.myclinic.app\"", "")
+        // الحقل في `json` بعد `trimIndent()` بقى قدامه مسافتين، مش عشرة.
+        // لو الـreplace مالقاش السطر بيرجع النص زي ما هو، والتست ساعتها بيختبر
+        // النسخة اللي فيها الحقل — عشان كده بنأكد إن الشيل حصل فعلًا قبل أي حكم.
+        val packageLine = ",\n  \"package\": \"com.drbadr.myclinic.app\""
+        assertTrue("السطر اللي بيتشال لازم يكون موجود في json", json.contains(packageLine))
+        val noPackage = json.replace(packageLine, "")
+        assertNotEquals("الـreplace لازم يغيّر النص فعلًا", json, noPackage)
         assertFalse("الملف لازم يتقري من غير حقل package", noPackage.contains("package"))
         val r = MigrationBridge.parse(noPackage)!!
         assertEquals(MigrationBridge.NEW_PACKAGE, r.packageName)
@@ -70,8 +77,24 @@ class MigrationBridgeTest {
     @Test
     fun aBrokenMd5OrSizeIsRefused() {
         assertNull(MigrationBridge.parse(json.replace("0123456789abcdef0123456789abcdef", "xyz")))
-        // ٣٣ حرف — قريب من الصح، وبرضه مرفوض.
-        assertNull(MigrationBridge.parse(json.replace("0123456789abcdef0123456789abcdef", "0123456789abcdef0123456789abcde0")))
+        // ٣٣ حرف — أطول من الصح بحرف واحد، وبرضه مرفوض.
+        assertNull(
+            MigrationBridge.parse(
+                json.replace(
+                    "0123456789abcdef0123456789abcdef",
+                    "0123456789abcdef0123456789abcdef0"
+                )
+            )
+        )
+        // ٣٢ حرف بس فيهم حرف مش hex — الطول صح والمحتوى غلط.
+        assertNull(
+            MigrationBridge.parse(
+                json.replace(
+                    "0123456789abcdef0123456789abcdef",
+                    "0123456789abcdef0123456789abcdeZ"
+                )
+            )
+        )
         assertNull(MigrationBridge.parse(json.replace("\"size\": 15046012", "\"size\": 0")))
         assertNull(MigrationBridge.parse(json.replace("\"size\": 15046012", "")))
         assertNull(MigrationBridge.parse(json.replace("\"versionCode\": 12", "\"versionCode\": 0")))
