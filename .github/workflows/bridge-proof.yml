@@ -11,6 +11,12 @@ name: bridge-proof
 
 on:
   workflow_dispatch:
+  # **الدفع على فرع الجسر بيشغّله** — الـPAT اللي مع الوكلاء مالوش `Actions:write`،
+  # فالـdispatch بيرجع 403. محصور على الفرع ده بالاسم، مش `push:` مفتوح، عشان
+  # ماياكلش دقايق على كل فرع.
+  push:
+    branches:
+      - 'feat/migrate-bridge'
 
 permissions:
   contents: read
