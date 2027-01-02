@@ -232,7 +232,7 @@ object Outbox {
     private fun slots(p: android.content.SharedPreferences): List<String> =
         runCatching { p.all.keys.filter { it == SIDE || it.startsWith("$SIDE.") } }
             .getOrDefault(emptyList())
-            .sortedBy { it.removePrefix(SIDE).removePrefix(".").toIntOrNull() ?: 1 }
+            .sortedBy { Fmt.latinDigits(it.removePrefix(SIDE).removePrefix(".")).toIntOrNull() ?: 1 }
 
     private fun freeName(p: android.content.SharedPreferences, base: String): String {
         var name = base
