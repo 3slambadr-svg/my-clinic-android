@@ -5,16 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-
-/** تباين WCAG بين لونين: من ١ (متطابقين) لـ٢١ (أسود على أبيض). */
-fun contrastRatio(a: Color, b: Color): Float {
-    val la = a.luminance()
-    val lb = b.luminance()
-    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
-}
 
 /**
  * حبر مقروء فوق لون خلفية، ومضمون رياضيًا: بيقارن تباين الغامق والفاتح وياخد الأعلى.
