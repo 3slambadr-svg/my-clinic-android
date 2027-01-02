@@ -91,6 +91,23 @@ class SkinShotTest {
         }
     }
 
+    /**
+     * **لقطة بعد السكرول لآخر الليستة** (٢ يناير ٢٠٢٧): سؤال الأب كان «هل آخر صف بيدخل
+     * تحت الشريط السفلي؟». التصميم بيخلي المحتوى يعدّي تحت الشريط والحجز جوه السكرول،
+     * فلقطة أعلى الليستة بتبان مقصوصة وهي مش عيب. اللقطة دي بتحسم: لو آخر صف طلع فوق
+     * الشريط يبقى التصميم شغال؛ لو فضل تحته يبقى عيب حقيقي.
+     */
+    private fun scrollToEndAndShoot(name: String) {
+        runCatching {
+            repeat(8) {
+                rule.onAllNodes(androidx.compose.ui.test.hasScrollAction())[0]
+                    .performTouchInput { swipeUp() }
+                rule.waitForIdle()
+            }
+        }
+        shot(name)
+    }
+
     @Test
     fun everySkinShootsHomeAndSettings() {
         val skins = Skins.ALL
@@ -142,6 +159,7 @@ class SkinShotTest {
                 rule.onAllNodesWithText("الثيم").fetchSemanticsNodes().isNotEmpty()
             }
             shot("skin-" + skin.id + "-settings")
+            scrollToEndAndShoot("skin-" + skin.id + "-settings-end")
             // **باقي الشاشات الخمس** (٢ يناير ٢٠٢٧): المدفوعات، «المزيد»، والمواعيد.
             // كل واحدة بنص موجود فيها فعلًا، ولو النص مش موجود التست بيفشل بدل ما
             // تطلع صورة لشاشة تانية.
@@ -151,6 +169,7 @@ class SkinShotTest {
                 rule.onAllNodesWithText("+ دفعة").fetchSemanticsNodes().isNotEmpty()
             }
             shot("skin-" + skin.id + "-payments")
+            scrollToEndAndShoot("skin-" + skin.id + "-payments-end")
 
             // «المزيد» مش مسار — بيتفتح بعلم على الحالة (`state.moreOpen`)، والمفتاح
             // اللي بيميّزها عن غيرها هو صف «الفواتير» اللي مابيظهرش في شاشة تانية.
@@ -160,6 +179,7 @@ class SkinShotTest {
                 rule.onAllNodesWithText("الفواتير").fetchSemanticsNodes().isNotEmpty()
             }
             shot("skin-" + skin.id + "-more")
+            scrollToEndAndShoot("skin-" + skin.id + "-more-end")
             state.moreOpen = false
             rule.waitForIdle()
 
@@ -169,6 +189,7 @@ class SkinShotTest {
                 rule.onAllNodesWithText("الحجوزات").fetchSemanticsNodes().isNotEmpty()
             }
             shot("skin-" + skin.id + "-bookings")
+            scrollToEndAndShoot("skin-" + skin.id + "-bookings-end")
 
             // **ليل**: نفس الشاشة بنفس الثيم في الوضع الليلي — الظل الليلي أرقامه
             // مختلفة في النموذج، فالمقارنة بتحتاجه. الأساسي مستثنى بقصد.
