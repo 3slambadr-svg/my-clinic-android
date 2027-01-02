@@ -6,6 +6,9 @@ import com.drbadr.myclinic.core.TokenSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * حارس النسخة الفاضية.
@@ -17,6 +20,8 @@ import org.junit.Test
  *
  * الفحص قبل أي طلب شبكة: مفيش فولدر بيتحل، ومفيش ملف بيتكتب، ومفيش `prune`.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class BackupEmptyGuardTest {
 
     private fun json(vararg pairs: Pair<String, Int>): String {
