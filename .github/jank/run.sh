@@ -25,34 +25,32 @@ SIZE=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*: //p' | head -1
 W=${SIZE%x*}; H=${SIZE#*x}
 [ -n "${W:-}" ] && [ -n "${H:-}" ] || { W=1080; H=2340; }
 
-frame_rows() {
-  adb shell dumpsys gfxinfo "$PKG" framestats 2>/dev/null | tr -d '\r' | grep -c '^[0-9]'
+# **العدّ من ملخّص gfxinfo، مش من framestats.**
+#
+# أول تشغيل (53262509354) طلع `framestats had no frame rows` في كل نقلة على
+# api34 — القسم ده مش بيطلع على ٣٤ بنفس اللي بيطلع على ٣٠. الملخّص اللي فوقه
+# موجود في كل النسخ: «Total frames rendered» و«Janky frames»، وهما بالظبط
+# الرقمين المطلوبين. العدّ بالفرق (من غير reset، لأن الـreset بيصفّر عدّاد
+# عملية شغّالة).
+counters() {
+  adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | tr -d '\r' | awk '
+    /^Total frames rendered:/ { f=$4 }
+    /^Janky frames:/ { j=$3 }
+    END { printf "%d %d\n", (f==""?0:f), (j==""?0:j) }'
 }
 
-read_frames_delta() {
-  local label="$1" before="$2" raw
-  raw=$(adb shell dumpsys gfxinfo "$PKG" framestats 2>/dev/null | tr -d '\r')
-  printf '%s\n' "$raw" > "$OUT/frames-$(echo "$label" | tr ' /()' '____').txt"
-  printf '%s\n' "$raw" | awk -v label="$label" -v skip="$before" '
-    /^Flags,/ {
-      n=split($0, h, ",");
-      for (i=1;i<=n;i++) { if (h[i]=="IntendedVsync") iv=i; if (h[i]=="FrameCompleted") fc=i }
-      inrows=1; next
-    }
-    inrows && /^---/ { inrows=0; next }
-    inrows && NF>5 && $1 ~ /^[0-9-]+$/ {
-      seen++
-      if (seen<=skip) next
-      total++
-      dur=($fc-$iv)/1000000.0
-      if (dur>longest) longest=dur
-      if (dur>16.67) janky++
-      sum+=dur
-    }
-    END {
-      if (total>0) printf "  %s: frames=%d janky=%d (%.0f%%) longest=%.1fms mean=%.1fms\n", label, total, janky, 100*janky/total, longest, sum/total
-      else printf "  %s: not measured — framestats had no frame rows\n", label
-    }'
+nav_step() {
+  local label="$1" tab="$2" bf bj af aj df dj
+  read -r bf bj <<< "$(counters)"
+  if ! tap_label "$tab"; then say "  $label: not measured — «$tab» not in the tree"; return; fi
+  sleep 2
+  read -r af aj <<< "$(counters)"
+  df=$(( af - bf )); dj=$(( aj - bj ))
+  if [ "$df" -gt 0 ]; then
+    say "  $label: frames=$df janky=$dj ($(( 100 * dj / df ))%)"
+  else
+    say "  $label: not measured — gfxinfo counted no new frames (before=$bf after=$af)"
+  fi
 }
 
 # tap_label <text>: دوسة على مركز التسمية كما هي في الشجرة، مش إحداثي محسوب.
@@ -75,15 +73,6 @@ tap_label() {
   x2=$(printf '%s' "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\3/')
   y2=$(printf '%s' "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\4/')
   adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 )) >/dev/null 2>&1
-}
-
-# nav_step <label> <tab-name>: قياس الفرق حوالين نقلة واحدة
-nav_step() {
-  local label="$1" tab="$2" before
-  before=$(frame_rows)
-  if ! tap_label "$tab"; then say "  $label: not measured — «$tab» not in the tree"; return; fi
-  sleep 2
-  read_frames_delta "$label" "$before" | tee -a "$NUM"
 }
 
 measure_apk() {

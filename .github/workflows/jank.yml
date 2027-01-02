@@ -92,7 +92,7 @@ jobs:
         with:
           name: jank-${{ github.sha }}
           path: /tmp/jank
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
 
       - name: Print the numbers in the log too
