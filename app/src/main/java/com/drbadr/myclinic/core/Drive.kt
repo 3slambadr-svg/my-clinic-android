@@ -97,6 +97,36 @@ class DriveBackup(
     fun folderId(): Result<String> = Result.Ok(BackupRegistry.FOLDER_ID)
 
     /**
+     * الفولدر ظاهر للحزمة دي ولا لأ.
+     *
+     * **صلاحية `drive.file` مابتشوفش إلا الملفات اللي التطبيق نفسه عملها.** لو
+     * الفولدر اتعمل من حزمة تانية (التطبيق القديم) بنفس حساب جوجل، الحزمة الجديدة
+     * ممكن تاخد 404 عليه — وكل النسخ الجديدة ترفع في فولدر مش موجود من نظرها.
+     * الفحص ده بيقول الكلام ده **بدري** وبنص واضح، بدل «الرفع فشل: 404» بعد سنة.
+     */
+    fun folderVisible(): Result<String> {
+        if (token() == null) return Result.Err("مفيش صلاحية Drive — محتاج تدخل تاني أو تربط الحساب")
+        val c = conn("$API/files/${BackupRegistry.FOLDER_ID}?fields=id,name", "GET")
+        return try {
+            val code = c.responseCode
+            if (code == 404) {
+                Result.Err(
+                    "فولدر النسخ مش ظاهر للحزمة دي (drive.file مابيشوفش ملفات حزمة تانية) — " +
+                        "لازم الفولدر يتفتح مرة من التطبيق ده أو الصلاحية تتوسّع"
+                )
+            } else if (code in 200..299) {
+                Result.Ok(BackupRegistry.FOLDER_ID)
+            } else {
+                Result.Err("درايف رد $code على فولدر النسخ", authFailed = code == 401)
+            }
+        } catch (e: Exception) {
+            Result.Err("مقدرتش أسأل عن فولدر النسخ: ${e.message ?: e.javaClass.simpleName}", authFailed = rejected(c))
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    /**
      * يرفع نسخة **متحققة** بس — [VerifiedBackup] هو النوع الوحيد اللي بيقبله.
      *
      * الرفع على مرحلتين: الملف بيتكتب باسم `.partial`، وبعدين بنقارن اللي درايف
@@ -123,6 +153,22 @@ class DriveBackup(
             return Result.Err(
                 "اللي وصل درايف مش مطابق (${uploaded.size} من ${backup.bytes.size} بايت) — اتمسح ومش هيتحسب نسخة"
             )
+        }
+        // **نزّل اللي اترفع وتأكد منه قبل ما تعتبره نسخة.**
+        //
+        // الحجم وmd5 بيقولوا إن البايتات وصلت؛ التنزيل والتأكد بيقولوا إن الملف اللي
+        // على درايف هو **نفس النسخة المتحققة** — مش ملف نصّه وصل ولا ملف اتغيّر بعد
+        // الرفع. لحد ما التاني ينجح، اللي في الفولدر اسمه `.partial` ومش بيتحسب نسخة.
+        val back = when (val d = download(uploaded.id)) {
+            is Result.Ok -> d.value
+            is Result.Err -> {
+                discard(uploaded.id)
+                return Result.Err("مقدرتش أنزّل النسخة بعد الرفع: ${d.cause}")
+            }
+        }
+        if (back != backup.fileText || BackupVerify.verified(back) == null) {
+            discard(uploaded.id)
+            return Result.Err("الملف اللي رجع من درايف مش نفس النسخة المتحققة — اتمسح ومش هيتحسب نسخة")
         }
         if (!rename(uploaded.id, finalName)) {
             discard(uploaded.id)

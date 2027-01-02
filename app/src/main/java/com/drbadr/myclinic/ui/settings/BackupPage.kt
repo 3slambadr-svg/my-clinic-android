@@ -35,6 +35,7 @@ import com.drbadr.myclinic.core.BackupRun
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.DriveBackup
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.RestorePlan
 import com.drbadr.myclinic.core.RestoreProgress
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.IdentityState
@@ -366,12 +367,21 @@ fun BackupCard(state: AppState) {
     val target = pending
     if (target != null) {
         val counts = target.records ?: emptyMap()
+        // **التغييرات قبل أي كتابة.** الخطة بتتحسب من الملف نفسه ومن اللي عند الدكتور
+        // دلوقتي: كام هيتضاف، وكام موجود وسايبه، وفين فروق في الفلوس بتسمّى بمسارها.
+        val plan = remember(target.id) { RestorePlan.of(state.repo, target.json.orEmpty()) }
         GlassAlertDialog(
             onDismissRequest = { pending = null },
             title = { Text("استرجاع نسخة " + Fmt.stamp(target.modifiedTime).ifBlank { "من درايف" }) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("هيتم استرجاع: " + recordLine(counts))
+                    plan?.let {
+                        Text(
+                            it.line(),
+                            style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+                        )
+                    }
                     // الجملة القديمة («الزيارات مش هترجع من النسخة دي») كانت شرط SPEC 776
                     // **لحد** ما الحمولة تبقى إصدار 2 وفيه بنود كل زيارة. الشرط ده اتحقق،
                     // والاسترجاع بقى بيضيف اللي في النسخة ومايمسحش حاجة — فالجملة القديمة

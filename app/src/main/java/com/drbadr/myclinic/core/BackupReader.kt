@@ -14,10 +14,35 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Date
 
+/** صفحة مرفوضة بسببها: من الكاش، أو فيها كتابة معلّقة، أو السيرفر رفض. */
+internal class PageRefused(val reason: String) : Exception(reason)
+
+/**
+ * مصدر صفحات مجموعة واحدة — عشان حلقة القراية تبقى قابلة للتست من غير فايربيج.
+ *
+ * اللي بيتستدعى في التطبيق هو [BackupReader.FsPages]؛ التست بيحط مصدر مزيف بيرجّع
+ * آلاف السجلات وبيتأكد إن الحلقة بتقرا الكل، وبتوقف على المعرّف المكرر، وبتفشل
+ * لما العدد على السيرفر مايطابقش.
+ */
+internal interface DocPages {
+    val label: String
+
+    /** عدد المستندات على السيرفر (`AggregateSource.SERVER`) — `null` = مش مقروء. */
+    suspend fun serverCount(): Int?
+
+    /** صفحة من السيرفر بعد [after] (`null` = الأولى). لازم ترمي [PageRefused] لو مش من السيرفر. */
+    suspend fun page(after: String?, size: Int): List<JSONObject>
+}
+
+internal sealed interface CollectionRead {
+    data class Ok(val docs: List<JSONObject>, val count: BackupCollectionCount) : CollectionRead
+    data class Failed(val reason: String) : CollectionRead
+}
+
 /**
  * القراية للنسخة الاحتياطية: **من السيرفر بس، صفحة صفحة، والعدد متأكَّد قبل وبعد.**
  *
- * **المشكلة اللي بيحلها:** القراية القديمة كانت `get()` على المجموعة من غير `Source`،
+ * **المشكلة اللي بيحلها:** القراية القديمة كانت `get()` على المجموعة من من غير `Source`،
  * وفايرستور بترجّع الكاش فورًا وتقول «تم». فالباكب كان بيبني نسخة من اللي على
  * التليفون ويقول نجح — والتليفون اللي لسه مافتحش الشهر ده عنده نص البيانات. وكمان
  * كان في سقف صامت (٢٠٠٠ / ٢٠٠٠٠): مجموعة عدّت السقف كانت بتتقص والنسخة تتكتب ناقصة.
@@ -40,8 +65,6 @@ object BackupReader {
      *
      * بتتقري **قبل** القراية وبعدها. لو اختلفت، يعني حد كتب في العيادة والتليفون
      * بيقرا — والنسخة بتبقى خليط من لحظتين. النسخة دي بتتأجل، مش بتترفع.
-     *
-     * التكلفة: ٢٦ استعلام تجميع/صف واحد (رخيصة جدًا) مش قراية كل المستندات مرتين.
      */
     suspend fun revision(db: FirebaseFirestore, clinicPath: String): String? {
         val parts = ArrayList<String>(BackupRegistry.COLLECTIONS.size)
@@ -60,60 +83,92 @@ object BackupReader {
         return BackupCanon.sha256(parts.joinToString("|"))
     }
 
-    /**
-     * كل مجموعة: `count()` من السيرفر، وبعدين صفحات ٥٠٠ بـ`startAfter(آخر معرّف)`.
-     *
-     * كل صفحة لازم تكون **من السيرفر** (`!isFromCache`) و**مفيهاش كتابة معلّقة**
-     * (`!hasPendingWrites`) — وإلا الصفحة دي مش صورة السيرفر.
-     */
+    /** كل مجموعة من السيرفر. أي مجموعة تفشل = [Read.Failed]. */
     suspend fun read(db: FirebaseFirestore, clinicPath: String): Read {
+        val clinic: DocumentReference = db.document(clinicPath)
         val collections = linkedMapOf<String, List<JSONObject>>()
         val counts = ArrayList<BackupCollectionCount>(BackupRegistry.COLLECTIONS.size)
-        val clinic: DocumentReference = db.document(clinicPath)
         for (name in BackupRegistry.COLLECTIONS) {
-            val ref = clinic.collection(name)
-            val before = serverCount(ref) ?: return Read.Failed("«$name»: عدد السيرفر مش مقروء")
-            val docs = ArrayList<JSONObject>()
-            val ids = HashSet<String>()
-            var last: String? = null
-            while (true) {
-                var q = ref.orderBy(FieldPath.documentId()).limit(BackupRegistry.PAGE.toLong())
-                if (last != null) q = q.startAfter(last)
-                val snap = runCatching { q.get(Source.SERVER).await() }.getOrElse { e ->
-                    return Read.Failed("«$name»: القراية من السيرفر فشلت (${e.message ?: "خطأ"})")
+            when (val r = readCollection(FsPages(clinic.collection(name), name))) {
+                is CollectionRead.Failed -> return Read.Failed(r.reason)
+                is CollectionRead.Ok -> {
+                    collections[name] = r.docs
+                    counts += r.count
                 }
-                if (snap.metadata.isFromCache) {
-                    return Read.Failed("«$name»: الصفحة جاية من الكاش — النسخة مش من السيرفر")
-                }
-                if (snap.metadata.hasPendingWrites) {
-                    return Read.Failed("«$name»: فيه كتابة لسه معلّقة — النسخة مش من السيرفر")
-                }
-                if (snap.isEmpty) break
-                for (d in snap.documents) {
-                    if (!ids.add(d.id)) {
-                        return Read.Failed("«$name»: معرّف مكرر «${d.id}» — القراية لفت على نفسها")
-                    }
-                    docs += documentJson(d)
-                }
-                last = snap.documents.last().id
-                if (snap.documents.size < BackupRegistry.PAGE) break
             }
-            val after = serverCount(ref) ?: return Read.Failed("«$name»: عدد السيرفر مش مقروء بعد القراية")
-            if (before != after) {
-                return Read.Failed("«$name»: العدد على السيرفر اتغيّر أثناء القراية ($before ← $after)")
-            }
-            if (docs.size != before) {
-                return Read.Failed("«$name»: اتقرا ${docs.size} من $before على السيرفر")
-            }
-            collections[name] = docs
-            counts += BackupCollectionCount(name, docs.size, before, after)
         }
         return Read.Ok(collections, counts)
     }
 
-    private suspend fun serverCount(ref: CollectionReference): Int? = runCatching {
-        ref.count().get(AggregateSource.SERVER).await().count.toInt()
-    }.getOrNull()
+    /**
+     * حلقة القراية: `count()` قبل، صفحات بـ`startAfter(آخر معرّف)`، `count()` بعد.
+     *
+     * **مفيش أي سقف غير [BackupRegistry.PAGE] (حجم الصفحة).** المجموعة اللي فيها
+     * ٢٥٠٠ سجل بتتقري ٢٥٠٠ — ده اللي التست بيقيسه.
+     */
+    internal suspend fun readCollection(src: DocPages): CollectionRead {
+        val before = src.serverCount()
+            ?: return CollectionRead.Failed("«${src.label}»: عدد السيرفر مش مقروء")
+        val docs = ArrayList<JSONObject>(before)
+        val ids = HashSet<String>(before * 2)
+        var last: String? = null
+        while (true) {
+            val page = try {
+                src.page(last, BackupRegistry.PAGE)
+            } catch (e: PageRefused) {
+                return CollectionRead.Failed("«${src.label}»: ${e.reason}")
+            } catch (e: Exception) {
+                return CollectionRead.Failed("«${src.label}»: القراية من السيرفر فشلت (${e.message ?: "خطأ"})")
+            }
+            if (page.isEmpty()) break
+            for (d in page) {
+                val id = d.optString("id")
+                if (id.isEmpty()) {
+                    return CollectionRead.Failed("«${src.label}»: سجل من غير معرّف")
+                }
+                if (!ids.add(id)) {
+                    return CollectionRead.Failed("«${src.label}»: معرّف مكرر «$id» — القراية لفت على نفسها")
+                }
+                docs += d
+            }
+            last = page.last().optString("id")
+            // صفحة أقل من الحجم المطلوب = دي آخر صفحة.
+            if (page.size < BackupRegistry.PAGE) break
+        }
+        val after = src.serverCount()
+            ?: return CollectionRead.Failed("«${src.label}»: عدد السيرفر مش مقروء بعد القراية")
+        if (before != after) {
+            return CollectionRead.Failed("«${src.label}»: العدد على السيرفر اتغيّر أثناء القراية ($before ← $after)")
+        }
+        if (docs.size != before) {
+            return CollectionRead.Failed("«${src.label}»: اتقرا ${docs.size} من $before على السيرفر")
+        }
+        return CollectionRead.Ok(docs, BackupCollectionCount(src.label, docs.size, before, after))
+    }
+
+    /** المصدر الحقيقي: مجموعة على السيرفر. */
+    internal class FsPages(
+        private val ref: CollectionReference,
+        override val label: String
+    ) : DocPages {
+
+        override suspend fun serverCount(): Int? = runCatching {
+            ref.count().get(AggregateSource.SERVER).await().count.toInt()
+        }.getOrNull()
+
+        override suspend fun page(after: String?, size: Int): List<JSONObject> {
+            var q = ref.orderBy(FieldPath.documentId()).limit(size.toLong())
+            if (after != null) q = q.startAfter(after)
+            val snap = q.get(Source.SERVER).await()
+            if (snap.metadata.isFromCache) {
+                throw PageRefused("الصفحة جاية من الكاش — النسخة مش من السيرفر")
+            }
+            if (snap.metadata.hasPendingWrites) {
+                throw PageRefused("فيه كتابة لسه معلّقة — النسخة مش من السيرفر")
+            }
+            return snap.documents.map { documentJson(it) }
+        }
+    }
 
     /** مستند السيرفر كـJSON بنفس أسماء حقوله، ومعاه `id`. */
     fun documentJson(d: DocumentSnapshot): JSONObject {

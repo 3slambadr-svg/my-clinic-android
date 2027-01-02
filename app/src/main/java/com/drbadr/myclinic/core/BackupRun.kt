@@ -86,6 +86,13 @@ object BackupRun {
 
         // ---------- ٤) المانيفست السابق ----------
         val drive = DriveBackup(tokens, ctx)
+        // الفولدر لازم يكون **ظاهر للحزمة دي** قبل أي رفع. صلاحية `drive.file`
+        // مابتشوفش ملفات حزمة تانية، ولو الفولدر مش مرئي الرفع كله بيروح في فولدر
+        // مجهول — الفحص هنا بيقولها بنص واضح بدل 404 مبهم بعد ساعات.
+        when (val vis = drive.folderVisible()) {
+            is DriveBackup.Result.Err -> return Outcome.Err(vis.cause, retry = vis.authFailed)
+            is DriveBackup.Result.Ok -> Unit
+        }
         val previous = previousOf(ctx, drive)
         if (previous is Previous.Unreadable) {
             return Outcome.Err("المانيفست السابق مش مقروء — النسخة اتأجلت", retry = true)
@@ -115,6 +122,9 @@ object BackupRun {
             body.put(c.name, arr)
         }
         val bodySha = BackupCanon.sha256(BackupCanon.of(body))
+        // الهاشات والمجاميع بتتحسب من نفس الجسم اللي هيتكتب — مش من المرآة.
+        val docHashes = BackupHashes.ofCollections(ok.collections)
+        val money = BackupMoney.piasters(ok.collections)
         val manifest = BackupManifest(
             schemaVersion = BackupRegistry.SCHEMA_VERSION,
             appVersion = BuildConfig.VERSION_NAME,
@@ -128,6 +138,8 @@ object BackupRun {
             revisionEnd = revAfter,
             collections = counts,
             totalDocs = total,
+            docHashes = docHashes,
+            money = money,
             bodySha256 = bodySha,
             previousBackupId = prev?.backupId ?: BackupSyncState.lastBackupId(ctx),
             previousCounts = prevCounts
@@ -187,7 +199,8 @@ object BackupRun {
     }
 
     fun tokenOf(m: BackupManifest): String =
-        Base64.getUrlEncoder().withoutPadding().encodeToString(m.toJson().toString().toByteArray(Charsets.UTF_8))
+        Base64.getUrlEncoder().withoutPadding()
+            .encodeToString(m.headJson().toString().toByteArray(Charsets.UTF_8))
 
     fun manifestOf(description: String?): BackupManifest? {
         if (description.isNullOrBlank()) return null

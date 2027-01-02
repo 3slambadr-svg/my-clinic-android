@@ -92,6 +92,10 @@ data class BackupManifest(
     val revisionEnd: String,
     val collections: List<BackupCollectionCount>,
     val totalDocs: Int,
+    /** `collection/id` → SHA-256 على الحقول والقيم. الإثبات، مش الملخص. */
+    val docHashes: Map<String, String>,
+    /** المجاميع المالية بالقرش لكل مجموعة (وبند الزيارة باسمه). */
+    val money: Map<String, Long>,
     val bodySha256: String,
     val previousBackupId: String?,
     val previousCounts: Map<String, Int>
@@ -125,12 +129,30 @@ data class BackupManifest(
         }
         o.put("collections", arr)
         o.put("totalDocs", totalDocs)
+        val hashes = JSONObject()
+        docHashes.forEach { (k, v) -> hashes.put(k, v) }
+        o.put("docHashes", hashes)
+        val cash = JSONObject()
+        money.forEach { (k, v) -> cash.put(k, v) }
+        o.put("money", cash)
         o.put("bodySha256", bodySha256)
         if (previousBackupId != null) o.put("previousBackupId", previousBackupId)
         val prev = JSONObject()
         previousCounts.forEach { (k, v) -> prev.put(k, v) }
         o.put("previousCounts", prev)
         return o
+    }
+
+    /**
+     * المانيفست من غير `docHashes` و`money` — ده اللي بيتكتب في وصف الملف على درايف.
+     *
+     * وصف درايف ليه سقف حجم، و٣٠٠٠ مستند = ٣٠٠٠ هاش مش هيدخلوا فيه. اللي محتاجينه
+     * من الوصف هو العدّادات والنسخة السابقة (حارس «العدد قلّ») — والبصمة الكاملة
+     * بتتحسب من الملف نفسه وقت التحقق.
+     */
+    fun headJson(): JSONObject = toJson().apply {
+        remove("docHashes")
+        remove("money")
     }
 
     companion object {
@@ -159,6 +181,16 @@ data class BackupManifest(
             if (prevObj != null) {
                 prevObj.keys().forEach { k -> prev[k] = prevObj.optInt(k, 0) }
             }
+            val hashesObj = o.optJSONObject("docHashes")
+            val hashes = linkedMapOf<String, String>()
+            if (hashesObj != null) {
+                hashesObj.keys().forEach { k -> hashes[k] = hashesObj.optString(k) }
+            }
+            val moneyObj = o.optJSONObject("money")
+            val cash = linkedMapOf<String, Long>()
+            if (moneyObj != null) {
+                moneyObj.keys().forEach { k -> cash[k] = moneyObj.optLong(k, 0L) }
+            }
             val sha = o.optString("bodySha256")
             if (sha.length != 64) return null
             return BackupManifest(
@@ -174,6 +206,8 @@ data class BackupManifest(
                 revisionEnd = o.optString("revisionEnd"),
                 collections = list,
                 totalDocs = o.optInt("totalDocs", -1),
+                docHashes = hashes,
+                money = cash,
                 bodySha256 = sha,
                 previousBackupId = o.optString("previousBackupId").ifBlank { null },
                 previousCounts = prev
@@ -317,6 +351,39 @@ object BackupVerify {
         }
         if (total != manifest.totalDocs) {
             return Check.Failed("إجمالي السجلات ${manifest.totalDocs} مش مطابق للمجموع $total")
+        }
+        // **هاش كل مستند** — الإثبات، مش الملخص. أي مستند اتغيّر بيتسمى بمساره.
+        if (manifest.docHashes.size != total) {
+            return Check.Failed("المانيفست فيه ${manifest.docHashes.size} هاش لـ$total سجل")
+        }
+        val seen = HashSet<String>(total * 2)
+        val colls = LinkedHashMap<String, List<JSONObject>>()
+        BackupRegistry.COLLECTIONS.forEach { name ->
+            val arr = body.optJSONArray(name) ?: return Check.Failed("مجموعة «$name» مش في الملف")
+            val docs = ArrayList<JSONObject>(arr.length())
+            for (i in 0 until arr.length()) {
+                val d = arr.optJSONObject(i)
+                    ?: return Check.Failed("«$name» سجل رقم ${i + 1} مش سجل صالح")
+                val id = d.optString("id")
+                if (id.isEmpty()) return Check.Failed("«$name»: سجل من غير معرّف")
+                val path = BackupHashes.pathOf(name, id)
+                if (!seen.add(path)) return Check.Failed("مسار مكرر في الملف: $path")
+                val want = manifest.docHashes[path]
+                    ?: return Check.Failed("مفيش هاش للمستند $path في المانيفست")
+                if (want != BackupHashes.of(d)) {
+                    return Check.Failed("المستند $path اتغيّر — الهاش مش مطابق للمانيفست")
+                }
+                docs += d
+            }
+            colls[name] = docs
+        }
+        if (seen.size != manifest.docHashes.size) {
+            return Check.Failed("في هاشات في المانيفست من غير مستند في الملف")
+        }
+        // **المجاميع بالقرش** — العدّ والهاش مش كفاية لو مبلغ اتحوّل من سجل لسجل.
+        val moneyDiff = BackupMoney.differences(manifest.money, BackupMoney.piasters(colls))
+        if (moneyDiff.isNotEmpty()) {
+            return Check.Failed("المجاميع المالية مش مطابقة: " + moneyDiff.take(3).joinToString("، "))
         }
         return Check.Ok(manifest, body, text)
     }
