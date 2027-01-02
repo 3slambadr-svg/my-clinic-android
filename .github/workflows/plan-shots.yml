@@ -1,0 +1,83 @@
+name: plan-shots
+
+# لقطتين لكارت «خطة العلاج» (فاضي · فيه خطوات) — دليل بصري إن الكارت بقى بيقرا
+# من ملف المريض مش من قايمة فاضية مكتوبة بالإيد.
+#
+# ليه وركفلو لوحده: `shots.yml` بيثبّت كلاس واحد (`ShotsTest`)، و`theme-shots.yml`
+# بيعمل ٦٤ لقطة لكل الثيمات. هنا كلاس واحد بياخد لقطتين، فالرن قصير ورخيص.
+on:
+  workflow_dispatch:
+
+jobs:
+  plan-shots:
+    name: plan card frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Build the demo APK and the test APK
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon
+
+      - name: Boot the emulator and take the two frames
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: >-
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.PlanCardShotTest; RC=$?;
+            adb root; adb wait-for-device;
+            echo "=== PNGs written in the last 20 minutes ===";
+            adb shell 'find /data/user/0 /data/data -name "plan-*.png" -newermt "-20 minutes" 2>/dev/null';
+            mkdir -p /tmp/shots;
+            adb pull /data/user/0/com.drbadr.myclinic.demo/files /tmp/shots/files;
+            find /tmp/shots -type f | sed -n '1,40p';
+            exit $RC
+
+      - name: Keep only the frames
+        if: always()
+        run: |
+          mkdir -p /tmp/frames
+          find /tmp/shots -type f \( -name 'plan-*.png' -o -name 'plan-*.status.txt' \) -exec cp {} /tmp/frames/ \; || true
+          echo "frames: $(find /tmp/frames -type f | wc -l)"
+          find /tmp/frames -type f | sed -n '1,20p'
+          for f in /tmp/frames/*.status.txt; do [ -f "$f" ] && echo "$f: $(cat "$f")"; done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plan-card-frames
+          path: /tmp/frames
+          if-no-files-found: warn
+          retention-days: 14
