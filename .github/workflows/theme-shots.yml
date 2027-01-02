@@ -61,10 +61,17 @@ jobs:
           MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
         run: |
           set -o pipefail
-          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon > /tmp/build-after.log 2>&1 || true
+          # **مفيش `|| true` هنا** (فحص S10): البناء اللي بيفشل لازم يفشل الخطوة.
+          # الأخطاء بتتطبع بالحرف قبل الخروج، فمحدش بيخسر السبب.
+          rc=0
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon > /tmp/build-after.log 2>&1 || rc=$?
           echo "===== compile errors (verbatim) ====="
-          grep -nE '^e: |^w: .*(error)|error: ' /tmp/build-after.log | head -40 || true
+          grep -nE '^e: |^w: .*(error)|error: ' /tmp/build-after.log | head -40
           tail -6 /tmp/build-after.log
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::assembleDemo/assembleDemoAndroidTest failed rc=$rc — the compile errors above are the reason"
+            exit "$rc"
+          fi
           cp app/build/outputs/apk/demo/*.apk /tmp/after.apk
           ls -l /tmp/after.apk && md5sum /tmp/after.apk
           # **APK الاختبار** — صور الثيمات بتتاخد من `SkinShotTest` (بيحقن حساب مدير
