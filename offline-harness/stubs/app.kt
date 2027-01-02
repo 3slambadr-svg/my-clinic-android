@@ -7,4 +7,7 @@ object BuildConfig {
     const val FB_PROJECT_ID = "test-project"
     const val FB_APP_ID = "1:000:android:abc"
     const val DEMO_PASSWORD = ""
+    // النسخة الاحتياطية بتكتب إصدار التطبيق ومسار العيادة في المانيفست.
+    const val VERSION_NAME = "1.0.0 (test)"
+    const val CLINIC_PATH = "clinics/main2"
 }

@@ -872,6 +872,8 @@ def main():
          "the Drive backup file name, never shown as a clock"),
         ("BackupPage.kt", "yyyyMMddHH",
          "the Drive backup file name, never shown as a clock"),
+        ("BackupContract.kt", "yyyyMMdd-HHmmss",
+         "the verified backup file name (UTC), never read back and never shown as a clock"),
     ]
 
     def scan_clock(text, filename):
@@ -1233,6 +1235,10 @@ def main():
         # مافيهوش أي بيانات عيادة، ومسحه أسوأ حاجة تحصل = البانر يرجع مرة واحدة.
         # **مش** بيتشال مع الحساب: النقل للحزمة الجديدة حاجة بتاعة الجهاز، مش الحساب.
         "migration_bridge": "رقم نسخة البانر اللي اتقفل عليه (جسر الحزمة الجديدة) — جهاز مش حساب",
+        "backup_contract": "معرّف الجهاز وآخر نسخة متحققة (أعداد وبصمة، مش بيانات مرضى) — "
+                           "بيفضل بعد الخروج عشان «آخر نسخة إمتى» يفضل صح على الجهاز ده",
+        "restore_progress": "عدّاد السجلات اللي اتكتبت في استرجاع جاي في النص — رقم واحد، "
+                            "مافيهوش اسم ولا مبلغ ولا أي بيانات مريض",
     }
     wipe_path = os.path.join(root, "app/src/main/java/com/drbadr/myclinic/core/SessionWipe.kt")
     if not os.path.exists(wipe_path):

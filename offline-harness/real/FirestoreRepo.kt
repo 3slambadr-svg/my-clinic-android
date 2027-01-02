@@ -8,6 +8,7 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.WriteBatch
 import org.json.JSONArray
+import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.ui.ClinicInfo
@@ -130,6 +131,20 @@ class FirestoreRepo(
     val deniedCollections = mutableSetOf<String>()
 
     private val patientList = mutableListOf<Patient>()
+
+    /**
+     * **فهرس المرضى** (١/١، عطل «المدفوعات» اللي قفل التطبيق عند الفتح):
+     * `patient(id)` كانت `firstOrNull` — لفة على كل المرضى لكل نداء، وبتتنادى
+     * لكل صف في المدفوعات والرئيسية والتقارير **جوه الرسمة**. مع بيانات سنين ده
+     * O(الصفوف × المرضى) على الـmain thread = التطبيق بيقف قبل أول فريم.
+     *
+     * الفهرس بيتبني أول طلب وبس، وبيتلغى (null) عند أي تعديل على القايمة —
+     * الإلغاء رخيص، وإعادة البناء مرة واحدة بعد كده.
+     */
+    private var patientIndex: Map<String, Patient>? = null
+
+    /** بيتنادى بعد أي تعديل على `patientList` — الفهرس بيتبني تاني عند أول قراية. */
+    private fun invalidatePatientIndex() { patientIndex = null }
     private val bookingList = mutableListOf<Booking>()
     private val visitList = mutableListOf<Visit>()
     private val paymentList = mutableListOf<Payment>()
@@ -193,6 +208,22 @@ class FirestoreRepo(
         stopLive()
     }
 
+    /**
+     * يفتح نوافذ المستمع ويرجّع دالة إغلاق — للـ`callbackFlow` في [ClinicLive].
+     *
+     * الفرق عن [resumeLive]: ده مابيسيبش المستمعين مفتوحين بعد ما الشاشة تقفل.
+     */
+    fun openLive(onChange: () -> Unit): () -> Unit {
+        if (readOnly) return {}
+        onLiveChange = onChange
+        livePaused = false
+        attachLive()
+        return {
+            onLiveChange = null
+            stopLive()
+        }
+    }
+
     /** المستمعين مفتوحين دلوقتي؟ الشاشة بتقرر: تعتمد عليهم ولا تعمل قراية كاملة. */
     fun liveAttached(): Boolean = liveRegistrations.isNotEmpty()
 
@@ -212,6 +243,7 @@ class FirestoreRepo(
         // مفيش مرآة بعد: `loadAll` هتنادي تاني لما تخلص بنجاح.
         if (!loaded) return
         for (w in liveWindows()) {
+            LiveCost.attach(w.name)
             val reg = liveQuery(w).addSnapshotListener { snap, error ->
                 if (error != null || snap == null) return@addSnapshotListener
                 applyLiveWindow(w, snap)
@@ -230,6 +262,16 @@ class FirestoreRepo(
 
     /** الاستعلام اللي بيتفتح للمجموعة: النافذة لو لها تاريخ، وكله لو المجموعة صغيرة. */
     private fun liveQuery(w: LiveWindow): Query {
+        // **النافذة، مش الدلتا.** جربنا `whereGreaterThan(updatedAt, lastSync)` وكان
+        // صح نظريًا وأخف بكتير (١١ قراية بدل ٣٠٩)، لكنه بيسقط مستند واحد مهم:
+        // المستند اللي **مالوش** `updatedAt`. فايرستور مابيرجّعش في استعلام مدى أي
+        // مستند ناقص الحقل — يعني دفعة اتسجلت من الصفحة أو من جهاز قديم قبل الختم
+        // كانت مش هتوصل للشاشة أبدًا، والهيئة أثبتتها: `live.payment_reaches_the_open_screen`
+        // رجع فاضي.
+        //
+        // والنافذة صح في الحالتين: بتغطي اللي اتعمل في المدى مهما كان حقوله. اللي
+        // بيوفّر القراءات هو إن المستمع مابيتفتحش غير والشاشة موجودة ([ClinicLive])،
+        // مش إن الاستعلام أضيق.
         val from = windowStart(w)?.toString()
         return if (w.field != null && from != null) {
             clinic.collection(w.name).whereGreaterThanOrEqualTo(w.field, from).limit(2000)
@@ -260,6 +302,12 @@ class FirestoreRepo(
                 docs.filter { it.id in queued }.associateBy { it.id }
         }
         docs.forEach { d ->
+            // حذف ناعم: المستند موجود بس معلّم `deleted` — الصف بيتشال من الشاشة.
+            if (d.getBoolean("deleted") == true) {
+                removeRows(w.name, setOf(d.id))
+                loadedIds[w.name]?.remove(d.id)
+                return@forEach
+            }
             val key = "${w.name}/${d.id}"
             cloudPending[key] = d.metadata.hasPendingWrites()
             rowOf(w.name, d.id, DocFields(d), onUnreadableDate = { unreadableDates++ })
@@ -294,7 +342,7 @@ class FirestoreRepo(
             }
             "prescriptions" -> rxList.removeAll { it.id !in ids && it.at >= fromInstant }
             "expenses" -> expenseList.removeAll { it.id !in ids && it.at >= fromInstant }
-            "patients" -> patientList.removeAll { it.id !in ids && it.createdAt >= fromInstant }
+            "patients" -> { patientList.removeAll { it.id !in ids && it.createdAt >= fromInstant }; invalidatePatientIndex() }
         }
     }
 
@@ -319,6 +367,8 @@ class FirestoreRepo(
      * لازم تحصل. أكبر من صفر معناها إن المستمع يكفي (شوف [loadFromServer]).
      */
     private val cacheRowsByName = mutableMapOf<String, Int>()
+    /** عدّ كل مجموعة من **السيرفر** في القراية الكاملة — بيتطبع في logcat وبيتقارن بالنسخة. */
+    private val serverRowsByName = mutableMapOf<String, Int>()
 
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
@@ -457,12 +507,35 @@ class FirestoreRepo(
      * الاسترجاع، ومديونية محسوبة من شهر واحد بتقول رقم أقل من الحقيقة في صمت.
      * الاتنين أسوأ من قراية غالية.
      */
-    fun loadFull(onDone: (Boolean, String?) -> Unit) = load(full = true, onDone = onDone)
+    /**
+     * قراية كاملة **من السيرفر**، والنجاح معناه إن كل المجموعات اتقرأت.
+     *
+     * ٢ يناير ٢٠٢٧: كان بينادي نفس `load` بتاعة الشاشة، واللي بيرجّع نجاح عند
+     * **الكاش** قبل ما السيرفر يرد — فالباكب كان بيبني النسخة من اللي على الجهاز
+     * ويقول تم. دلوقتي الإشارة بتيجي من مرحلة السيرفر بس، وأي مجموعة تفشل =
+     * فشل، والنسخة مابتتعملش.
+     */
+    fun loadFull(onDone: (Boolean, String?) -> Unit) =
+        load(full = true, onDone = onDone)
 
-    private fun load(full: Boolean, onDone: (Boolean, String?) -> Unit) {
+    /**
+     * قراية كاملة، والرد **من مرحلة السيرفر بس** — للنسخة الاحتياطية لوحدها.
+     *
+     * التذكيرات (`ReminderWorker`) بتفضل على `loadFull`: تذكير مبني على الكاش
+     * أحسن من تذكير مستني نت وحش في العيادة (قرار الأب ٢/١ ١٣:٢٣).
+     */
+    fun loadFullFromServer(onDone: (Boolean, String?) -> Unit) =
+        load(full = true, onDone = onDone, reportOnServer = true)
+
+    private fun load(
+        full: Boolean,
+        onDone: (Boolean, String?) -> Unit,
+        reportOnServer: Boolean = false
+    ) {
         unreadableDates = 0
         deniedCollections.clear()
         cacheRowsByName.clear()
+        serverRowsByName.clear()
         val collections = readableCollections()
         // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتحدّث لحظياً من `watchClinic`.
         clinic.get().addOnSuccessListener { d -> applyClinic(ClinicSettings.from(d.getData())) }
@@ -494,10 +567,12 @@ class FirestoreRepo(
                         readRows = cacheRows
                         fromCacheOnly = true
                         PENDING_COLLECTIONS.forEach { overlayPending(it) }
-                        onDone(true, null)
+                        // **اللي طالب سيرفر مايتجاوبش من الكاش.** `reported` بيتقفل
+                        // عشان مرحلة السيرفر هي اللي ترد، ومحدش يرد مرتين.
+                        if (!reportOnServer) onDone(true, null)
                         reported = true
                         // ---- ٢) والسحابة في الخلفية، من غير أي مؤشر ظاهر.
-                        loadFromServer(collections, cacheRows, full)
+                        loadFromServer(collections, cacheRows, full, if (reportOnServer) onDone else null)
                     }
                 }
         }
@@ -509,7 +584,12 @@ class FirestoreRepo(
      * مابتناديش `onDone` تاني: الشاشة جاهزة خلاص، واللي بيحصل هنا إن القوايم بتتملّى
      * والـrevision بيزيد، فالشاشة تتحدّث لوحدها من غير ما ترجع لأصفار ولا تعرض «بيحمّل».
      */
-    private fun loadFromServer(collections: List<String>, rowsBefore: Int, full: Boolean) {
+    private fun loadFromServer(
+        collections: List<String>,
+        rowsBefore: Int,
+        full: Boolean,
+        onDone: ((Boolean, String?) -> Unit)? = null
+    ) {
         // **المجموعة اللي ليها مستمع مابتتقراش تاني من السيرفر.**
         //
         // الدكتور ٣٠/١٢: حصة فايرستور خلصت ٠٩:٠٠. السبب الأكبر إن كل فتحة كانت بتقرا
@@ -536,10 +616,17 @@ class FirestoreRepo(
                 remaining--
                 continue
             }
+            LiveCost.fullRead(name)
             loadQuery(name, full).get()
                 .addOnSuccessListener { snap ->
                     if (!snap.metadata.isFromCache) anyFromServer = true
+                    // **الوصول للسقف معناه إن فيه سجلات ماتقريتش.** النسخة الاحتياطية
+                    // بتبني من اللي اتقرا، فنسخة ناقصة تتحسب كاملة أسوأ من مفيش نسخة.
+                    if (full && snap.documents.size >= FULL_READ_LIMIT && failed == null) {
+                        failed = "$name: أكبر من سقف القراية الكاملة ($FULL_READ_LIMIT) — النسخة مش هتتعمل"
+                    }
                     rows += snap.documents.size
+                    serverRowsByName[name] = snap.documents.size
                     fill(name, snap.documents, snap.metadata.isFromCache)
                     // **النطاق اللي اتقرا هو اللي بيتعلّم محمّل.** القراية الكاملة
                     // بتغطي كل التاريخ؛ قراية الشهر بتغطي من أول الشهر لآخره بس،
@@ -562,6 +649,16 @@ class FirestoreRepo(
                         readRows = rows
                         fromCacheOnly = failed == null && !anyFromServer
                         lastError = failed
+                        if (full) {
+                            // **عدّ كل مجموعة من السيرفر، في logcat** (طلب الأب ٢/١):
+                            // ده اللي بيتقارن بعدّ فايربيج الحقيقي من غير ما حد يدخل
+                            // حسابه. نفس الأعداد بتتخزن في وصف النسخة (`per=`).
+                            val line = readableCollections().joinToString(" ") { n ->
+                                "$n=" + (serverRowsByName[n] ?: 0)
+                            }
+                            android.util.Log.i("MyClinicCounts", "SERVER_COUNTS " + line)
+                        }
+                        onDone?.invoke(failed == null, failed)
                         if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }
                         if (failed == null) attachLive()
                         // الشاشة تتحدّث بنفسها — مفيش حاجة تبان للمستخدم.
@@ -598,7 +695,8 @@ class FirestoreRepo(
     private fun loadQuery(name: String, full: Boolean): Query {
         val base = clinic.collection(name)
         val field = MONTH_SCOPED_FIELDS[name]
-        if (full || field == null) return base.limit(LOAD_LIMIT)
+        if (full) return base.limit(FULL_READ_LIMIT)
+        if (field == null) return base.limit(LOAD_LIMIT)
         return base.whereGreaterThanOrEqualTo(field, openStart(name).toString()).limit(LOAD_LIMIT)
     }
 
@@ -863,7 +961,7 @@ class FirestoreRepo(
     /** المرآة بتتصفّر للمجموعة اللي جاية من السحابة، قبل ما تتعبى. */
     private fun clearRows(name: String) {
         when (name) {
-            "patients" -> patientList.clear()
+            "patients" -> { patientList.clear(); invalidatePatientIndex() }
             "bookings", BOOKING_BRIEF -> bookingList.clear()
             "visits" -> visitList.clear()
             "payments" -> paymentList.clear()
@@ -883,7 +981,7 @@ class FirestoreRepo(
     private fun removeRows(name: String, ids: Set<String>) {
         if (ids.isEmpty()) return
         when (name) {
-            "patients" -> patientList.removeAll { it.id in ids }
+            "patients" -> { patientList.removeAll { it.id in ids }; invalidatePatientIndex() }
             "bookings", BOOKING_BRIEF -> bookingList.removeAll { it.id in ids }
             "visits" -> visitList.removeAll { it.id in ids }
             "payments" -> paymentList.removeAll { it.id in ids }
@@ -940,7 +1038,7 @@ class FirestoreRepo(
      */
     private fun mergeRow(name: String, row: Any) {
         when (name) {
-            "patients" -> { val r = row as Patient; patientList.removeAll { it.id == r.id }; patientList.add(r) }
+            "patients" -> { val r = row as Patient; patientList.removeAll { it.id == r.id }; patientList.add(r); invalidatePatientIndex() }
             "bookings", BOOKING_BRIEF -> { val r = row as Booking; bookingList.removeAll { it.id == r.id }; bookingList.add(r) }
             "visits" -> { val r = row as Visit; visitList.removeAll { it.id == r.id }; visitList.add(r) }
             "payments" -> { val r = row as Payment; paymentList.removeAll { it.id == r.id }; paymentList.add(r) }
@@ -999,11 +1097,31 @@ class FirestoreRepo(
      */
 
     // ---------- القراءة ----------
+    /**
+     * عدد المستندات **على السيرفر** (تجميع، مش قراية مستندات).
+     *
+     * الفايرستور بيحاسب التجميع بقراية لكل ١٠٠٠ فهرس، فالسؤال ده رخيص جدًا —
+     * وده اللي بيخلّي «عدد المستندات مايقلّش» حارس عملي في كل نسخة.
+     *
+     * بيرجّع `null` لو الاستعلام فشل: الفشل مش صفر، وماينفعش يوقف نسخة.
+     */
+    suspend fun serverCount(name: String): Int? = runCatching {
+        clinic.collection(name)
+            .count()
+            .get(com.google.firebase.firestore.AggregateSource.SERVER)
+            .await()
+            .count
+            .toInt()
+    }.getOrNull()
+
     override fun patients(): List<Patient> =
         if (canBrowsePatients) patientList.toList() else emptyList()
 
     override fun patientsForLookup(): List<Patient> = patientList.toList()
-    override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
+    override fun patient(id: String): Patient? {
+        val idx = patientIndex ?: patientList.associateBy { it.id }.also { patientIndex = it }
+        return idx[id]
+    }
     override fun bookingsOn(date: LocalDate): List<Booking> = bookingList.filter { it.date == date }
     override fun bookings(): List<Booking> = bookingList.toList()
     override fun followUps(): List<FollowUp> =
@@ -1227,6 +1345,36 @@ class FirestoreRepo(
         return WriteState.QUEUED
     }
 
+    /**
+     * **الطابور مرة واحدة للشاشة كلها.**
+     *
+     * [writeState] بتقرا `Outbox.pendingIds` و`Outbox.pendingDeletes` في كل نداء، وكل
+     * قراية منهم بتفك تشفير الطابور (Keystore). الشاشة اللي بترسم سطر لكل دفعة كانت
+     * بتعمل ٢ × عدد السطور قراية **وانت بتفتحها**، وبتعيدها مع كل رسمة. ١٢٠ دفعة =
+     * ~٢٤٠ قراية و~٤٨٠ فك تشفير على الـmain thread. هنا القراية مرة واحدة، والحكم
+     * لكل سطر بنفس ترتيب [writeState] بالحرف.
+     */
+    override fun writeStatesOf(collection: String, ids: List<String>): Map<String, WriteState> {
+        if (ids.isEmpty()) return emptyMap()
+        val pending = Outbox.pendingIds(collection)
+        val deletes = Outbox.pendingDeletes(collection)
+        val out = HashMap<String, WriteState>(ids.size * 2)
+        for (id in ids) {
+            val key = "$collection/$id"
+            val session = writeStates[key]
+            out[id] = when {
+                pending.contains(id) || deletes.contains(id) -> WriteState.QUEUED
+                pendingWrites.contains(key) -> WriteState.QUEUED
+                session != null -> session
+                cloudPending[key] == true -> WriteState.QUEUED
+                cloudPending[key] == false -> WriteState.ACKED
+                loadedIds[collection]?.contains(id) == true -> WriteState.ACKED
+                else -> WriteState.QUEUED
+            }
+        }
+        return out
+    }
+
     override fun retryWrite(collection: String, id: String) {
         refuseWrite("إعادة إرسال $collection/$id")
         val key = "$collection/$id"
@@ -1236,7 +1384,7 @@ class FirestoreRepo(
 
     /** بيمسح المرآة والطابور — الحساب اللي خرج مابيسيبش كتاباته لحساب تاني. */
     fun reset() {
-        patientList.clear(); bookingList.clear(); visitList.clear(); paymentList.clear()
+        patientList.clear(); bookingList.clear(); visitList.clear(); paymentList.clear(); invalidatePatientIndex()
         followUpList.clear(); serviceList.clear(); expenseList.clear(); supplyList.clear()
         rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
         pendingWrites.clear(); writeStates.clear(); loadedIds.clear()
@@ -1253,6 +1401,7 @@ class FirestoreRepo(
         refuseWrite("إضافة مريض")
         patientList.removeAll { it.id == p.id }
         patientList.add(p)
+        invalidatePatientIndex()
         write("patients", p.id, mapOf(
             // الصفحة بتقرا `notes` — `note` لوحدها ملاحظة طبية بتضيع على الطرفين.
             "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
@@ -1274,11 +1423,12 @@ class FirestoreRepo(
         val idx = patientList.indexOfFirst { it.id == p.id }
         if (idx < 0) return WriteReceipt("patients", p.id, WriteState.FAILED)
         patientList[idx] = p
+        invalidatePatientIndex()
         // `update()` زي الحجز: مريض اتمسح من الصفحة مايرجعش ملف فاضي باسم ورقم تليفون بس.
         val receipt = patchExisting("patients", p.id, mapOf(
             "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        )) { patientList.removeAll { it.id == p.id } }
+        )) { patientList.removeAll { it.id == p.id }; invalidatePatientIndex() }
         InstantPoll.ping("patient-edit")
         return receipt
     }
@@ -2363,6 +2513,7 @@ class FirestoreRepo(
             "followups" to followUpList.filter { it.patientId == id }.map { it.id }
         )
         patientList.removeAll { it.id == id }
+        invalidatePatientIndex()
         visitList.removeAll { it.patientId == id }
         paymentList.removeAll { it.patientId == id }
         bookingList.removeAll { it.patientId == id }
@@ -2449,7 +2600,7 @@ class FirestoreRepo(
     private fun patchExisting(collection: String, id: String, fields: Map<String, Any?>, onMissing: () -> Unit): WriteReceipt {
         refuseWrite("تعديل $collection/$id")
         val key = "$collection/$id"
-        val clean = fields.entries.filter { it.value != null }.associate { it.key to it.value!! }
+        val clean = alertable(collection, fields.entries.filter { it.value != null }.associate { it.key to it.value!! })
         pendingWrites.add(key)
         writeStates[key] = WriteState.QUEUED
         // نسخة البند اللي بنكتب فوقها. لو كتابة أحدث دخلت الطابور قبل ما النجاح ده
@@ -2560,6 +2711,22 @@ class FirestoreRepo(
      * الكتابة: المرآة على طول، وبعدين السحابة.
      * نجحت = ACKED. فشلت = السجل بيتخزن في الطابور الدائم ويتبعت لما النت يرجع.
      */
+    /**
+     * `notified:false` على كل كتابة في مجموعات التنبيه.
+     *
+     * الـworker بيبعت التنبيه ويعلّم `true`. لو النداء فشل (نت مقطوع، الـworker
+     * واقع)، السقّاطة في السكريبت بتلقط المستند لأنه لسه `false`. المستند اللي
+     * مالوش الحقل مابيرجعش في استعلام السقّاطة — وده المقصود: السجلات القديمة
+     * مابتفلّقش تلجرام عند أول تشغيل.
+     */
+    private fun alertable(collection: String, fields: Map<String, Any?>): Map<String, Any?> {
+        // **`updatedAt` على كل كتابة** — هو مفتاح المزامنة التفاضلية. مستند من غير
+        // الختم ده مستحيل يظهر في استعلام `updatedAt > lastSync`، يعني تعديله مايوصلش
+        // لأي جهاز تاني غير بالقراية الكاملة.
+        val stamped = fields + ("updatedAt" to Instant.now().toString())
+        return if (collection in ALERT_COLLECTIONS) stamped + ("notified" to false) else stamped
+    }
+
     private fun write(collection: String, id: String, fields: Map<String, Any?>): WriteReceipt {
         refuseWrite("كتابة $collection/$id")
         val key = "$collection/$id"
@@ -2568,7 +2735,7 @@ class FirestoreRepo(
         writeStates[key] = WriteState.QUEUED
         val queuedRevW = Outbox.revOf(collection, id)
         clinic.collection(collection).document(id)
-            .set(clean, com.google.firebase.firestore.SetOptions.merge())
+            .set(alertable(collection, clean), com.google.firebase.firestore.SetOptions.merge())
             .addOnSuccessListener {
                 pendingWrites.remove(key)
                 writeStates[key] = WriteState.ACKED
@@ -2703,7 +2870,53 @@ internal val MONTH_SCOPED_LOOKBACK = mapOf(
 internal val PATIENT_HISTORY_COLLECTIONS = listOf("prescriptions", "bookings")
 
 /** سقف القراية في الاستعلام الواحد — نفس السقف اللي كان في كل قراية قبل كده. */
+/**
+ * **عدّاد تكلفة القراءة** (٢ يناير ٢٠٢٧، بعد مراجعة الدلتا).
+ *
+ * السؤال اللي محتاج رقم: مين اللي بيكلّف فعلًا — التطبيق ولا الصفحة ولا `SyncWorker`؟
+ * من غير رقم، أي قرار عن الدلتا بيتاخد بالتخمين. العدّاد ده بيسجّل حاجتين لكل مجموعة:
+ * كام مرة فتحنا مستمع (`attach`)، وكام مرة قرينا المجموعة كلها (`full`).
+ *
+ * **اللي بيقيسه ومواطنه:** عدد العمليات اللي التطبيق نفسه عملها، مش عدد المستندات
+ * اللي فايربيج حاسب عليها فلوس. التاني محتاج مقاييس السيرفر، وده مش متاح من هنا.
+ * الرقم ده بيقول «التطبيق بيعيد الاشتراك كام مرة» — وده اللي بيحرّك الفاتورة لما
+ * المستمع بيتفتح على نافذة فيها ٣٠٩ مستندات.
+ */
+object LiveCost {
+    private val attaches = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    private val fulls = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    fun attach(collection: String) { attaches.merge(collection, 1) { a, b -> a + b } }
+    fun fullRead(collection: String) { fulls.merge(collection, 1) { a, b -> a + b } }
+
+    fun reset() { attaches.clear(); fulls.clear() }
+
+    fun line(): String {
+        val names = (attaches.keys + fulls.keys).sorted()
+        if (names.isEmpty()) return "READS none"
+        return "READS " + names.joinToString(" ") { n ->
+            "$n attach=${attaches[n] ?: 0} full=${fulls[n] ?: 0}"
+        }
+    }
+
+    fun attachTotal(): Int = attaches.values.sum()
+    fun fullTotal(): Int = fulls.values.sum()
+}
+
 internal const val LOAD_LIMIT = 2000L
+
+/**
+ * سقف القراية الكاملة (النسخة الاحتياطية والتذكيرات).
+ *
+ * ٢ يناير ٢٠٢٧: السقف كان ٢٠٠٠ للاتنين، **وصامت** — مجموعة عدّت ٢٠٠٠ كانت بتتقص
+ * والنسخة تتكتب ناقصة وتتحسب كاملة. ده خطر فقد بيانات مش مشكلة أداء.
+ * الرقم ده أعلى بكتير من حجم العيادة (١٠١ مريض / ١٨٤ زيارة / ١٢٠ دفعة)، ولو
+ * اتخطى بنعتبر القراية **فاشلة** بدل ما نبني نسخة ناقصة.
+ */
+internal const val FULL_READ_LIMIT = 20000L
+
+/** المجموعات اللي تنبيهها بيمشي على مسار الدفع (worker + سقّاطة السكريبت). */
+internal val ALERT_COLLECTIONS = setOf("bookings", "payments", "patients", "discounts", "followups")
 
 internal val PENDING_COLLECTIONS = listOf(
     "patients", "bookings", "visits", "payments", "followups", "discounts",

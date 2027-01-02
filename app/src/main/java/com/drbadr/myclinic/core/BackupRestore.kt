@@ -73,7 +73,7 @@ object BackupRestore {
         return at to by
     }
 
-    fun apply(repo: ClinicRepo, raw: String): Report {
+    fun apply(repo: ClinicRepo, raw: String, store: KeyValueStore? = null): Report {
         // **أول حاجة: فك التغليف.** نسخة الصفحة على درايف مش JSON — دي base64 لجواه gzip
         // (شوف BackupEnvelope). قبل كده الملف كان بيترفض هنا قبل أي mapping، فنسخة
         // الصفحة مابترجعش خالص.
@@ -92,6 +92,21 @@ object BackupRestore {
         preflight(root)?.let { why ->
             return Report(emptyMap(), emptyMap(), emptyMap(), why)
         }
+        // **الملف المتحقق بيتفحص كله قبل أول كتابة.**
+        //
+        // النسخة اللي فيها مانيفست بتحمل بصمة جسمها وأعدادها؛ لو أي حاجة منها
+        // مش مطابقة، الملف اتغيّر في الطريق (درايف، نسخ ولصق، تحميل ناقص) —
+        // والاسترجاع بيمسحه قبل ما يكتب حرف. النسخ القديمة (من غير مانيفست) لسه
+        // بتتقري بقواعد `preflight` بس، عشان ملفات الصفحة والنسخ اللي قبل العقد.
+        if (root.has("manifest")) {
+            val verdict = BackupVerify.check(json)
+            if (verdict is BackupVerify.Check.Failed) {
+                return Report(emptyMap(), emptyMap(), emptyMap(), "النسخة مش متحققة: " + verdict.reason)
+            }
+        }
+        // ختم التقدّم: استرجاع كبير بيتقتل في النص بيرجع يقول وصل لكام سجل،
+        // وإعادة التشغيل آمنة لأن الموجود بيتخطى بمعرّفه.
+        val progressKey = RestoreProgress.keyOf(raw)
         val version = root.optInt("version", 0)
         // **النسخ اللي على Drive فعلاً هي الحقيقة، مش الكود.** ملف الصفحة مابيحطش
         // `version` خالص، وبيسمي بنود الزيارة `items` وتاريخ المتابعة `date`. النسخة
@@ -104,6 +119,8 @@ object BackupRestore {
         }
 
         val written = linkedMapOf<String, Int>()
+        // بيتنادى بعد كل مجموعة: الختم بيتكتب على القرص كل ٤٠٠ سجل.
+        fun note() = RestoreProgress.tick(store, progressKey, written.values.sum())
         val skipped = linkedMapOf<String, Int>()
         val failed = linkedMapOf<String, Int>()
         var f = 0
@@ -144,6 +161,7 @@ object BackupRestore {
             w++
         }
         written["مرضى"] = w; skipped["مرضى"] = s
+        note()
 
         // **قايمة الأدوية** (مجموعة `drugs`): كانت **مش** في النسخة ولا في الاسترجاع،
         // فالاسترجاع كان بيرجّع المرضى والفلوس ويسيب «قائمة الأدوية» فاضية — وكل جرعة
@@ -176,6 +194,7 @@ object BackupRestore {
             if (ok) { w++; knownDrugs += id } else f++
         }
         written["أدوية"] = w; skipped["أدوية"] = s; failed["أدوية"] = f
+        note()
 
         // **قايمة الخدمات والأسعار** (مجموعة `services`): نفس اللي الصفحة بتكتبها
         // (`saveService`: `name`, `price`, `active`). من غيرها الاسترجاع بيرجّع المرضى
@@ -207,6 +226,7 @@ object BackupRestore {
             if (ok) { w++; knownServices += id } else f++
         }
         written["خدمات"] = w; skipped["خدمات"] = s; failed["خدمات"] = f
+        note()
 
         w = 0; s = 0; f = 0
         val payments = root.optJSONArray("payments") ?: JSONArray()
@@ -255,6 +275,7 @@ object BackupRestore {
             w++
         }
         written["مدفوعات"] = w; skipped["مدفوعات"] = s
+        note()
 
         w = 0; s = 0; f = 0
         var visitsNoLines = 0
@@ -318,6 +339,7 @@ object BackupRestore {
             if (ok) w++ else { f++; seenVisits.remove(id) }
         }
         written["زيارات"] = w; skipped["زيارات"] = s; failed["زيارات"] = f
+        note()
 
         w = 0; s = 0; f = 0
         var fuWithoutClosure = 0
@@ -350,6 +372,7 @@ object BackupRestore {
             if (ok) w++ else { f++; seenDiscounts.remove(id) }
         }
         written["خصومات"] = w; skipped["خصومات"] = s; failed["خصومات"] = f
+        note()
 
         val followups = root.optJSONArray("followups") ?: JSONArray()
         val seenFu = mutableSetOf<String>()
@@ -386,6 +409,7 @@ object BackupRestore {
             if (ok) w++ else { f++; seenFu.remove(id) }
         }
         written["متابعات"] = w; skipped["متابعات"] = s; failed["متابعات"] = f
+        note()
 
         // ---- المصروفات ----
         // **دفعة الاستور مصروفها بيتعمل معاها** ([ClinicRepo.addStorePay] بيكتب
@@ -416,6 +440,7 @@ object BackupRestore {
             if (ok) w++ else f++
         }
         written["مصروفات"] = w; skipped["مصروفات"] = s; failed["مصروفات"] = f
+        note()
 
         // ---- الاستورات ----
         w = 0; s = 0; f = 0
@@ -439,6 +464,7 @@ object BackupRestore {
             if (ok) { w++; knownStores += id } else f++
         }
         written["استورات"] = w; skipped["استورات"] = s; failed["استورات"] = f
+        note()
 
         // ---- المستلزمات ----
         // **آخر مجموعة كانت بتتبلع بصمت.** القسم ده كان بيكتب في «مش قادر أسترجع»
@@ -471,6 +497,7 @@ object BackupRestore {
             if (ok != null && ok.state != WriteState.FAILED) { w++; knownSupplies += id } else f++
         }
         written["مستلزمات"] = w; skipped["مستلزمات"] = s; failed["مستلزمات"] = f
+        note()
 
         // ---- دفعات الاستورات ----
         // `addStorePay(attemptId = معرّف الصفحة)` هو اللي بيخلي الاسترجاع التاني يكتب نفس
@@ -498,6 +525,7 @@ object BackupRestore {
             if (r != null && r.state != WriteState.FAILED) w++ else f++
         }
         written["دفعات استورات"] = w; skipped["دفعات استورات"] = s; failed["دفعات استورات"] = f
+        note()
 
         // ---- الحجوزات ----
         // طابور اليوم. الحجز مالوش معنى من غير مريضه، فالمريض اللي مارجعش بيتخطى الحجز.
@@ -540,6 +568,7 @@ object BackupRestore {
             if (ok) { w++; knownBookingIds += id } else f++
         }
         written["حجوزات"] = w; skipped["حجوزات"] = s; failed["حجوزات"] = f
+        note()
 
         // ---- الروشتات ----
         // بيانات طبية: روشتة من غير بنودها ورقة بيضة، والملاحظات بتتقرا من `notes`.
@@ -578,6 +607,7 @@ object BackupRestore {
             if (ok) { w++; knownRx += id } else f++
         }
         written["روشتات"] = w; skipped["روشتات"] = s; failed["روشتات"] = f
+        note()
 
         // اللي لسه ناقص، بسبب مكتوب — مش رقم مبهم.
         val notRestorable = linkedMapOf<String, String>()
@@ -591,6 +621,7 @@ object BackupRestore {
             notRestorable["متابعات"] = "$fuWithoutClosure رجعت مفتوحة — النسخة القديمة مابتحفظش «خلصت/اتلغت»"
         }
 
+        RestoreProgress.finish(store, progressKey, written.values.sum())
         return Report(written, skipped, notRestorable, failed = failed)
     }
 

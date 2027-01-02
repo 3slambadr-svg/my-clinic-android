@@ -28,15 +28,28 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import com.drbadr.myclinic.core.BackupEnvelope
 import com.drbadr.myclinic.core.BackupFile
 import com.drbadr.myclinic.core.BackupPayload
 import com.drbadr.myclinic.core.BackupRestore
+import com.drbadr.myclinic.core.BackupRun
+import com.drbadr.myclinic.core.BackupSyncState
+import com.drbadr.myclinic.core.BackupVerify
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.DriveBackup
+import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.RestoreMerge
+import com.drbadr.myclinic.core.RestorePlan
+import com.drbadr.myclinic.core.RestoreProgress
 import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.SettingsStore
+import com.drbadr.myclinic.BuildConfig
+import com.drbadr.myclinic.platform.PrefsStore
+import org.json.JSONObject
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
@@ -130,6 +143,60 @@ fun BackupCard(state: AppState) {
     var pendingImport by remember { mutableStateOf<String?>(null) }
     var preRestore by remember { mutableStateOf<String?>(null) }
     var rev by remember { mutableStateOf(0) }
+    var askPending by remember { mutableStateOf(false) }
+    // **اللي اتكتب على التليفون ولسه ماطلعش للسحابة.** النسخة بتاخد من السيرفر بس،
+    // فالسطر ده هو الفرق بين «نسخة كاملة» و«نسخة ناقصة اللي في الطابور».
+    val pendingNow = remember(rev, state.session.uid) {
+        state.session.uid?.let { Outbox.pendingCount(it) } ?: 0
+    }
+
+    // **نفس مسار الباكب التلقائي بالظبط** — مش مسار تاني بيبني حمولة من الذاكرة.
+    // الزرار اليدوي كان بيبني JSON من المرآة ويرفعه من غير مانيفست ولا تحقق.
+    val startBackup: (Boolean) -> Unit = { allowPending ->
+        busy = true
+        scope.launch {
+            val uid = state.session.uid
+            if (uid == null) {
+                busy = false
+                note = "مفيش حساب مسجّل — مفيش نسخة"
+                return@launch
+            }
+            val res = withContext(Dispatchers.IO) {
+                // **تجديد قبل الرفع اليدوي كمان.** التوكن بيعيش ساعة، والزرار
+                // ده بيتداس بعد ما التطبيق يفضل مفتوح ساعات.
+                DriveAuth.ensure(ctx)
+                val store = PrefsStore(ctx, BackupSyncState.PREFS_NAME)
+                val env = BackupRun.Env(
+                    appVersion = BuildConfig.VERSION_NAME,
+                    projectId = BuildConfig.FB_PROJECT_ID,
+                    clinicId = BuildConfig.CLINIC_PATH
+                )
+                val refresher = BackupRun.TokenRefresher {
+                    DriveAuth.invalidate(ctx)
+                    DriveAuth.renew(ctx)
+                }
+                runCatching {
+                    BackupRun.once(
+                        db = Cloud.db(),
+                        store = store,
+                        cacheDir = ctx.cacheDir,
+                        env = env,
+                        tokens = DriveAuth(ctx),
+                        refresher = refresher,
+                        uid = uid,
+                        allowPending = allowPending
+                    )
+                }.getOrElse { BackupRun.Outcome.Err(it.message ?: "فشل غير متوقع", false) }
+            }
+            busy = false
+            note = when (res) {
+                is BackupRun.Outcome.Ok ->
+                    "اتعملت نسخة متحققة: " + Fmt.dateTime(java.time.Instant.ofEpochMilli(res.manifest.createdAtEpochMs))
+                is BackupRun.Outcome.Err -> "النسخة ماحصلتش: " + res.cause
+            }
+            rev++
+        }
+    }
 
     // الحالة بتتقري من الجهاز، وبتتحدّث بعد أي محاولة أو تجديد.
     var driveRev by remember { mutableStateOf(0) }
@@ -227,6 +294,13 @@ fun BackupCard(state: AppState) {
         note?.let { CardHint(it) }
         if (busy) CardHint("بيتصل بجوجل…")
 
+        // **العدد ظاهر، مش مخبّي.** الدكتور بيسأل «النسخة دي فيها كل حاجة؟» — والجواب
+        // الصح إنه يشوف الطابور قبل ما يدوس.
+        CardHint(
+            if (pendingNow > 0) "فيه $pendingNow عملية لسه مطلعتش للسحابة — مش هتدخل في النسخة"
+            else "كل حاجة مطلعة للسحابة ✓"
+        )
+
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GhostBtn(if (connected) "إعادة ربط درايف" else "اربط درايف", enabled = !busy) {
                 if (activity == null) {
@@ -245,27 +319,12 @@ fun BackupCard(state: AppState) {
                 }
             }
             GhostBtn("نسخة دلوقتي", enabled = !busy && connected && !expired) {
-                busy = true
-                scope.launch {
-                    val stamp = ZonedDateTime.now(ZoneId.of("Africa/Cairo"))
-                        .format(DateTimeFormatter.ofPattern("yyyyMMddHH"))
-                    val json = BackupPayload.build(
-                        state.repo,
-                        ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-                    )
-                    val res = withContext(Dispatchers.IO) {
-                        // **تجديد قبل الرفع اليدوي كمان.** التوكن بيعيش ساعة، والزرار
-                        // ده بيتداس بعد ما التطبيق يفضل مفتوح ساعات — كان بيرفض
-                        // «النسخة ماحصلتش» من غير ما يحاول يجيب توكن.
-                        DriveAuth.ensure(ctx)
-                        DriveBackup(DriveAuth(ctx), ctx).backupNow(json, "clinic-backup-$stamp.json")
-                    }
-                    busy = false
-                    note = when (res) {
-                        is DriveBackup.Result.Ok<BackupFile> -> "اتعملت نسخة: " + Fmt.dateTime(java.time.Instant.now())
-                        is DriveBackup.Result.Err -> "النسخة ماحصلتش: " + res.cause
-                    }
-                    rev++
+                if (pendingNow > 0) {
+                    // **مفيش نسخة قبل قرار صريح.** الطابور فيه حاجات مش على السيرفر،
+                    // والنسخة دي مش هتشيلها. الدكتور بيختار: يستنى، أو يوافق.
+                    askPending = true
+                } else {
+                    startBackup(false)
                 }
             }
         }
@@ -292,7 +351,20 @@ fun BackupCard(state: AppState) {
                                         size = f.size,
                                         modifiedTime = f.modifiedTime,
                                         records = json?.let { runCatching { BackupPayload.inspect(it) }.getOrNull() },
-                                        json = json
+                                        json = json,
+                                        // **الملف اللي فيه مانيفست ومش مطابق مايتعرضش كنسخة تتحقق.**
+                                        // النسخة القديمة (من غير مانيفست) لسه بتتعرض وتشتغل —
+                                        // دي ملفات الصفحة والنسخ اللي قبل العقد.
+                                        verified = json?.let { j ->
+                                            runCatching { JSONObject(BackupEnvelope.unwrap(j)) }
+                                                .getOrNull()?.let { root ->
+                                                    if (root.has("manifest")) {
+                                                        BackupVerify.check(j) is BackupVerify.Check.Ok
+                                                    } else {
+                                                        null
+                                                    }
+                                                }
+                                        }
                                     )
                                 }
                                 is DriveBackup.Result.Err -> null
@@ -330,10 +402,15 @@ fun BackupCard(state: AppState) {
                             )
                             CardHint(
                                 (f.size / 1024).toString() + " ك.ب · " +
-                                    if (empty) "فاضية" else recordLine(f.records ?: emptyMap())
+                                    if (empty) "فاضية" else recordLine(f.records ?: emptyMap()) +
+                                    when (f.verified) {
+                                        true -> " · متحققة ✓"
+                                        false -> " · مش متحققة — مش هتترجع"
+                                        null -> ""
+                                    }
                             )
                         }
-                        if (!empty && f.json != null) {
+                        if (!empty && f.json != null && f.verified != false) {
                             GhostBtn("استرجاع") { pending = f }
                         }
                     }
@@ -355,15 +432,55 @@ fun BackupCard(state: AppState) {
 
     }
 
+    if (askPending) {
+        GlassAlertDialog(
+            onDismissRequest = { askPending = false },
+            title = { Text("فيه عمليات لسه مطلعتش") },
+            text = {
+                // **مفيش مقاس مكتوب بالإيد** (S38): العمود من غير `spacedBy`،
+                // والمسافة من نفس تنسيق النص اللي فوقه.
+                Column {
+                    Text(
+                        "فيه $pendingNow عملية اتكتبت على التليفون ولسه ماطلعتش للسحابة. " +
+                            "النسخة بتاخد اللي على السيرفر بس — الحاجات دي مش هتكون فيها، " +
+                            "ولو التليفون ضاع هتضيع."
+                    )
+                    Text(
+                        "الأحسن تستنى لحد ما النت يرجع والطابور يفضى.",
+                        style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    askPending = false
+                    startBackup(true)
+                }) { Text("خد النسخة زي ما هي") }
+            },
+            dismissButton = {
+                TextButton(onClick = { askPending = false }) { Text("استنى") }
+            }
+        )
+    }
+
     val target = pending
     if (target != null) {
         val counts = target.records ?: emptyMap()
+        // **التغييرات قبل أي كتابة.** الخطة بتتحسب من الملف نفسه ومن اللي عند الدكتور
+        // دلوقتي: كام هيتضاف، وكام موجود وسايبه، وفين فروق في الفلوس بتسمّى بمسارها.
+        val plan = remember(target.id) { RestorePlan.of(state.repo, target.json.orEmpty()) }
         GlassAlertDialog(
             onDismissRequest = { pending = null },
             title = { Text("استرجاع نسخة " + Fmt.stamp(target.modifiedTime).ifBlank { "من درايف" }) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("هيتم استرجاع: " + recordLine(counts))
+                    plan?.let {
+                        Text(
+                            it.line(),
+                            style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+                        )
+                    }
                     // الجملة القديمة («الزيارات مش هترجع من النسخة دي») كانت شرط SPEC 776
                     // **لحد** ما الحمولة تبقى إصدار 2 وفيه بنود كل زيارة. الشرط ده اتحقق،
                     // والاسترجاع بقى بيضيف اللي في النسخة ومايمسحش حاجة — فالجملة القديمة
@@ -384,18 +501,78 @@ fun BackupCard(state: AppState) {
                         note = "الملف مش مقروء — مفيش أي تغيير"
                         return@TextButton
                     }
-                    // نسخة قبل الكتابة: بيها بس نقدر نرجع للوضع اللي كان.
-                    preRestore = BackupPayload.build(
-                        state.repo,
-                        ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-                    )
-                    val report = BackupRestore.apply(state.repo, json)
-                    var msg = report.summary()
-                    if (!SettingsStore.syncEnabled(ctx, state.session.uid)) {
-                        msg += "\nالاسترجاع حصل على الجهاز ده، والمزامنة موقوفة، فالصفحة مش هتشوفه لحد ما تشغّلها"
+                    // **نسخة متحققة من الوضع الحالي قبل أي كتابة.**
+                    //
+                    // النسخة اللي في الذاكرة كانت بتتبني من المرآة وبتموت مع العملية —
+                    // يعني الاسترجاع بيبدأ والتليفون مالوش نسخة على درايف للوضع اللي
+                    // كان عليه. دلوقتي لو النسخة دي ماتعملتش، الاسترجاع مايبدأش.
+                    busy = true
+                    scope.launch {
+                        val uid = state.session.uid
+                        val gate = if (uid == null) {
+                            BackupRun.Outcome.Err("مفيش حساب مسجّل", false)
+                        } else {
+                            withContext(Dispatchers.IO) {
+                                DriveAuth.ensure(ctx)
+                                val store = PrefsStore(ctx, BackupSyncState.PREFS_NAME)
+                                val env = BackupRun.Env(
+                                    appVersion = BuildConfig.VERSION_NAME,
+                                    projectId = BuildConfig.FB_PROJECT_ID,
+                                    clinicId = BuildConfig.CLINIC_PATH
+                                )
+                                val refresher = BackupRun.TokenRefresher {
+                                    DriveAuth.invalidate(ctx)
+                                    DriveAuth.renew(ctx)
+                                }
+                                runCatching {
+                                    BackupRun.once(
+                                        db = Cloud.db(),
+                                        store = store,
+                                        cacheDir = ctx.cacheDir,
+                                        env = env,
+                                        tokens = DriveAuth(ctx),
+                                        refresher = refresher,
+                                        uid = uid
+                                    )
+                                }.getOrElse { BackupRun.Outcome.Err(it.message ?: "فشل غير متوقع", false) }
+                            }
+                        }
+                        busy = false
+                        if (gate !is BackupRun.Outcome.Ok) {
+                            note = "مفيش استرجاع: لازم نسخة متحققة من الوضع الحالي الأول — " +
+                                (gate as BackupRun.Outcome.Err).cause +
+                                "\n" + BackupRun.lastSyncLine(PrefsStore(ctx, BackupSyncState.PREFS_NAME))
+                            return@launch
+                        }
+                        preRestore = BackupPayload.build(
+                            state.repo,
+                            ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+                        )
+                        val report = BackupRestore.apply(state.repo, json, PrefsStore(ctx, RestoreProgress.PREFS_NAME))
+                        var msg = report.summary()
+                        // **«مفيش استرجاع» لازم يبقى معاها النسخة اللي قبلها.**
+                        // الملف اللي مش متحقق مابيلمسش حاجة، والدكتور لازم يعرف على
+                        // طول آخر نسخة متحققة عنده عشان يرجع لها.
+                        if (report.error != null) {
+                            msg += "\n" + BackupRun.lastSyncLine(PrefsStore(ctx, BackupSyncState.PREFS_NAME))
+                        } else {
+                            // التعديل على الموجود: مفيش مسح، ومفيش كتابة فوق أحدث،
+                            // والكتابة بشرط الوقت اللي اتقرا من السيرفر.
+                            RestoreMerge.of(state.repo, json, gate.docs, PrefsStore(ctx, RestoreProgress.PREFS_NAME), RestoreProgress.keyOf(json))
+                                ?.let { msg += "\n" + it.line() }
+                            // **المرآة بتتحدّث من السيرفر بعد الاسترجاع.** الكتابة
+                            // بتحصل في السحابة، والشاشات بتقرا من المرآة — من غير
+                            // القراية دي الدكتور بيسيب الشاشة ويرجع يلاقي نفس الأرقام
+                            // القديمة ويحسب إن الاسترجاع ماحصلش.
+                            (state.repo as? FirestoreRepo)?.loadAll { _, _ -> state.bumpRevision() }
+                        }
+                        RestoreProgress.resumeLine(PrefsStore(ctx, RestoreProgress.PREFS_NAME), RestoreProgress.keyOf(json))?.let { msg += "\n" + it }
+                        if (!SettingsStore.syncEnabled(ctx, state.session.uid)) {
+                            msg += "\nالاسترجاع حصل على الجهاز ده، والمزامنة موقوفة، فالصفحة مش هتشوفه لحد ما تشغّلها"
+                        }
+                        note = msg
+                        state.bumpRevision()
                     }
-                    note = msg
-                    state.bumpRevision()
                 }) { Text("استرجع") }
             },
             dismissButton = { TextButton(onClick = { pending = null }) { Text("إلغاء") } }
@@ -425,7 +602,7 @@ fun BackupCard(state: AppState) {
                         state.repo,
                         ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
                     )
-                    val report = BackupRestore.apply(state.repo, imported)
+                    val report = BackupRestore.apply(state.repo, imported, PrefsStore(ctx, RestoreProgress.PREFS_NAME))
                     note = report.summary()
                     state.bumpRevision()
                 }) { Text("استرجع") }
@@ -441,7 +618,9 @@ private data class Restorable(
     val size: Long,
     val modifiedTime: String,
     val records: Map<String, Int>?,
-    val json: String?
+    val json: String?,
+    /** `true` متحققة · `false` فيها مانيفست ومش مطابقة · `null` نسخة قديمة من غير مانيفست. */
+    val verified: Boolean? = null
 )
 
 /** «حالة الربط» بكلام الشاشة — والحالة اللي مش من عند الدكتور بتقولها بصراحة. */

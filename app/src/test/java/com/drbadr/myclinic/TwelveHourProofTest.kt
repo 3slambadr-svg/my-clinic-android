@@ -152,7 +152,10 @@ class TwelveHourProofTest {
         "com/drbadr/myclinic/core/BackupWorker.kt" to
             "اسم ملف النسخة على درايف (`clinic-backup-yyyy-MM-dd-HHmm`) — اسم مش وقت معروض",
         "com/drbadr/myclinic/ui/settings/BackupPage.kt" to
-            "اسم ملف النسخة (`yyyyMMddHH`) — الشاشة بتعرض Fmt.stamp مش الاسم"
+            "اسم ملف النسخة (`yyyyMMddHH`) — الشاشة بتعرض Fmt.stamp مش الاسم",
+        "com/drbadr/myclinic/core/BackupContract.kt" to
+            "اسم ملف النسخة المتحققة (`yyyyMMdd-HHmmss` بـUTC) — الاسم بيتكوّن بس " +
+            "ومابيتقراش ولا بيتعرض؛ الترتيب والقايمة بيعتمدوا على modifiedTime والمانيفست"
     )
 
     private val patterns = listOf(

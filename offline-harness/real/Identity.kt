@@ -493,10 +493,14 @@ object MembershipGate {
  */
 fun permForRoute(routeId: String): String? = when (routeId) {
     "patients", "patient" -> "patients"
-    "accounts", "accounts-today", "payments" -> "accounts"
+    // «الفواتير» صلاحيتها زي المدفوعات والحسابات: من غير `accounts` الشاشة بتتقفل
+    // والمساعد اللي واقف عليها بيرجع للرئيسية زي المدفوعات بالحرف.
+    "accounts", "accounts-today", "payments", "invoices", "finance" -> "accounts"
     "expenses" -> "expenses"
     "reports" -> "reports"
-    "settings" -> "settings"
+    // الإعدادات مفتوحة لأي حساب (١/١) — الإخفاء بقى على الصفوف جوه الشاشة.
+    "settings" -> null
+    "diagnostics" -> null
     "qr" -> "qr"
     "prescriptions" -> "prescribe"
     else -> null
@@ -690,6 +694,9 @@ object Guards {
     const val DATA = "data"
     const val SCREEN = "screen"
 
+    /** كراش اتقفل بيه التطبيق (٢/١). */
+    const val CRASH = "crash"
+
     /**
      * اسم البوابة اللي بيتكتب في سجل الأخطاء — بالعربي.
      *
@@ -699,6 +706,7 @@ object Guards {
      * عشان أي حاجة بتقارن عليه.
      */
     fun label(code: String): String = when (code.trim().lowercase()) {
+        CRASH -> "التطبيق قفل"
         IDENTITY -> "الهوية"
         SYNC -> "المزامنة"
         NETWORK -> "الشبكة"
