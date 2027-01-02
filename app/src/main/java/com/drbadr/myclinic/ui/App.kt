@@ -493,6 +493,33 @@ class AppState(
         get() = com.drbadr.myclinic.ui.skins.Skins.byId(skinIdState)
 
     /**
+     * الحركات شغالة؟ (٢/١، طلب الدكتور: «أنا عايز حركات»).
+     *
+     * قبل كده كان `LocalMotionOn` بياخد `ValueAnimator.areAnimatorsEnabled` بس —
+     * يعني حالة نظام الموبايل، مفيش مفتاح في التطبيق والشاشة كانت بتعرضها كحالة.
+     * دلوقتي: إعداد بيتحفظ، الافتراضي **شغال**، ولو النظام طالب تقليل حركة
+     * (خيارات المطوّر أو إمكانية الوصول) بنبدأ مقفولين — **اقتراح مش قرار**،
+     * وأول ما الدكتور يختار بنمشي على اختياره.
+     */
+    private var motionOnState by mutableStateOf(readMotionOn())
+
+    private fun readMotionOn(): Boolean {
+        val prefs = appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+        prefs?.let { if (it.contains("reduce_motion")) return !it.getBoolean("reduce_motion", false) }
+        return android.animation.ValueAnimator.areAnimatorsEnabled()
+    }
+
+    var motionOn: Boolean
+        get() = motionOnState
+        set(value) {
+            motionOnState = value
+            appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+                ?.edit()
+                ?.putBoolean("reduce_motion", !value)
+                ?.apply()
+        }
+
+    /**
      * آخر قيمة لليل عند الموبايل نفسه — جذر الواجهة بيحدّثها كل رسم من
      * `isSystemInDarkTheme()`. مخزّنة هنا عشان الشاشات اللي بتقرا [dark] (صف الوضع
      * الليلي في الدرج، شيبس الإعدادات) تبقى متطابقة مع اللوحة المرسومة.
@@ -1438,9 +1465,8 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     // «تقليل الحركة» (SPEC 2.7): لو الحركة مقفولة على الجهاز — خيارات المطوّر أو
     // إعدادات إمكانية الوصول — كل حاجة فورية. بتتقري كل مرة التطبيق يرجع للشاشة،
     // لأن الإعداد بيتغيّر والتطبيق شغال.
-    var motionOn by remember {
-        mutableStateOf(android.animation.ValueAnimator.areAnimatorsEnabled())
-    }
+    // الإعداد من `state` (٢/١): بقى مفتاح في الإعدادات، مش حالة النظام بس.
+    val motionOn = state.motionOn
     // حاوية واحدة فوق التطبيق كله: اللقطة القديمة بتترسم فوقه طول حركة تبديل الوضع.
     val themeReveal = androidx.compose.runtime.remember { ThemeRevealState() }
     // **الشريط اللي فوق بلون التطبيق، من غير ما نعتمد على النافذة.** الدكتور بعت

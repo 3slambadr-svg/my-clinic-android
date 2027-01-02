@@ -149,9 +149,9 @@ fun ThemedSettingsScreen(
     val isAdmin = ready?.role == Role.ADMIN
     val canSettings = state.identity.can("settings")
     val canPrices = state.identity.can("prices")
-    // «تقليل الحركة» حقيقية في التطبيق، بس مصدرها إعدادات الموبايل (`App.kt` بيحط
-    // `LocalMotionOn` من `ValueAnimator.areAnimatorsEnabled`) — فبتتعرض كحالة، مش مفتاح.
-    val motionOn = LocalMotionOn.current
+    // «تقليل الحركة» بقت إعداد في التطبيق (٢/١): `state.motionOn`، والافتراضي شغال.
+    // النظام لسه بيقترح (لو طالب تقليل، بنبدأ مقفولين)، والاختيار بتاعه بيلغي الاقتراح.
+    val motionOn = state.motionOn
     // بيانات حقيقية: عدد التنبيهات اللي لسه ما اتقريتش، وعدد اللي في سجل الأخطاء.
     val unread = remember(state.revision) { AlertLog.all(ctx).count { !it.read } }
     val errors = remember(state.revision) { state.diag.all().size }
@@ -240,12 +240,14 @@ fun ThemedSettingsScreen(
                     ) { state.themeMode = ThemeMode.SYSTEM }
                 }
 
-                // تقليل الحركة: حالة، مش مفتاح. مصدرها إعدادات الجهاز.
-                InfoRow(
+                // تقليل الحركة: **مفتاح حقيقي** (٢/١، طلب الدكتور). قبل كده كان صف
+                // معلومات بيعرض حالة النظام ومفيش طريقة تغيّره. الافتراضي: الحركات شغالة.
+                ToggleRow(
                     title = "تقليل الحركة",
-                    hint = "من إعدادات الموبايل",
-                    value = if (motionOn) "شغال" else "مقفول",
-                    valueInk = if (motionOn) p.primary else p.muted
+                    hint = "اقفله عشان الحركات تشتغل",
+                    checked = !motionOn,
+                    onChange = { reduce -> state.motionOn = !reduce },
+                    radii = radii
                 )
 
                 // الإشعارات: صف رابط لشاشة الإشعارات، وبيعرض عدد الجديد.
