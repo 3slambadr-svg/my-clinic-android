@@ -34,15 +34,37 @@ W=${SIZE%x*}; H=${SIZE#*x}
 # اللي في الشريط موجودة في كل الشاشات. فالإشارة هي **تغيّر مجموعة النصوص** عن
 # اللي قبل الدوسة، وبعدها ثبات: قراءتين ورا بعض متساويتين = الشاشة هديت.
 # مفيش تسمية متوقعة من الشجرة، فالقياس واحد في النسختين مهما اختلفت شاشاتهما.
-ui_texts() {
+# قارئ واحد للشجرة، بيستخدمه القياس والدوسة. كان فيه اتنين (واحد في القياس وواحد
+# في الدوسة) وواحد منهم اختفى في تعديل، فكل النقلات طلعت «not in the tree».
+ui_xml() {
   local out
   out=$(adb exec-out uiautomator dump --compressed /dev/tty 2>/dev/null | tr -d '\r')
   case "$out" in
-    *"<hierarchy"*) printf '%s' "$out" | grep -o 'text="[^"]*"' | sort -u; return ;;
+    *"<hierarchy"*) printf '%s' "$out"; return ;;
   esac
   # احتياطي: بعض النسخ مش بتطبع الشجرة على /dev/tty
   adb shell uiautomator dump --compressed /sdcard/jank-ui.xml >/dev/null 2>&1
-  adb shell cat /sdcard/jank-ui.xml 2>/dev/null | tr -d '\r' | grep -o 'text="[^"]*"' | sort -u
+  adb shell cat /sdcard/jank-ui.xml 2>/dev/null | tr -d '\r'
+}
+
+ui_texts() { ui_xml | grep -o 'text="[^"]*"' | sort -u; }
+
+# tap_label <text>: دوسة على مركز التسمية كما هي في الشجرة، مش إحداثي محسوب.
+tap_label() {
+  local text="$1" xml b x1 y1 x2 y2
+  xml=$(ui_xml)
+  b=$(printf '%s' "$xml" | tr '<' '\n' | grep -F "text=\"$text\"" \
+      | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1)
+  if [ -z "${b:-}" ]; then
+    b=$(printf '%s' "$xml" | tr '<' '\n' | grep -F "content-desc=\"$text\"" \
+        | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1)
+  fi
+  if [ -z "${b:-}" ]; then echo "MISS $text" >&2; return 1; fi
+  x1=$(printf '%s' "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1/')
+  y1=$(printf '%s' "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\2/')
+  x2=$(printf '%s' "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\3/')
+  y2=$(printf '%s' "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\4/')
+  adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 )) >/dev/null 2>&1
 }
 
 now_ms() { date +%s%3N; }
