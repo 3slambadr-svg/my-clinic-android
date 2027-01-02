@@ -87,7 +87,10 @@ jobs:
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
           script: >-
-            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; echo "=== every PNG written in the last 20 minutes ==="; adb shell 'find /data/user/0 /data/data /sdcard/Android/data /storage/emulated/0 -name "*.png" -newermt "-20 minutes" 2>/dev/null | head -50'; echo "=== wherever layout-evidence actually is ==="; adb shell 'find / -type d -name "layout-evidence" 2>/dev/null | head -20'; echo "=== is the app still installed? ==="; adb shell pm path com.drbadr.myclinic.demo; mkdir -p /tmp/shots; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/shots/layout-evidence; find /tmp/shots -type f | sed -n '1,60p'; exit $RC
+            # كلاسين: تخطيط الشاشات زي الأول، ومعه لقطتي كارت «خطة العلاج» (فاضي · فيه خطوات).
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest,com.drbadr.myclinic.PlanCardShotTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; RC=$?; adb root; adb wait-for-device; echo "=== every PNG written in the last 20 minutes ==="; adb shell 'find /data/user/0 /data/data /sdcard/Android/data /storage/emulated/0 -name "*.png" -newermt "-20 minutes" 2>/dev/null | head -50'; echo "=== wherever layout-evidence actually is ==="; adb shell 'find / -type d -name "layout-evidence" 2>/dev/null | head -20'; echo "=== is the app still installed? ==="; adb shell pm path com.drbadr.myclinic.demo; mkdir -p /tmp/shots; # **المجلد كله مش `layout-evidence` بس**: لقطات `PlanCardShotTest` بتتكتب في
+            # جذر `files/`، والسحب القديم كان بيجيب مجلد واحد فكانت هتضيع.
+            adb pull /data/user/0/com.drbadr.myclinic.demo/files /tmp/shots/files; find /tmp/shots -type f | sed -n '1,60p'; exit $RC
 
       - name: Count the frames
         if: always()
