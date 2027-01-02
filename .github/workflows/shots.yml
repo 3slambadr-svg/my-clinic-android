@@ -55,6 +55,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # **`adb` على الـPATH قبل الإيميوليتور.** رن 53292992880 وقع قبل أي صورة بـ
+      # «Unable to locate executable file: adb» — صورة الـrunner (ubuntu-26.04) مابتضمنش
+      # platform-tools، والإيميوليتور بيبدأ قبل ما Gradle ينزّل الـSDK. الخطوة دي بتنزّل
+      # أدوات المنصة وبتضيفها للـPATH، فالسكربت بيلاقي `adb`.
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       # pixel_7 is the widest profile we run (1080x2400 @420dpi = 411dp wide). The five bottom-bar
