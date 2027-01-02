@@ -352,18 +352,26 @@ class ThemesContractTest {
     }
 
     /**
-     * السبعة اللي الدكتور طلبهم (١/١): أساسي وذهبي ملكي + الخمسة الجداد.
-     * الأربعة القديمة (clinical_blue · daylight · bold_ink · liquid_glass) اتشالوا بقراره،
-     * فالتست بيتأكد إنهم **خرجوا** وإن السبعة موجودين — بالمعرّف مش بالعدد.
+     * **الثمانية** اللي الدكتور طلبهم — مش سبعة.
+     *
+     * الدكتور ١/١ ٢٢:٣٥: «اعمله ثيم تامن… يبقوا ٨ مش ٧ مع الثيم الأساسي»، و`base`
+     * (اللي هو `[data-theme=base]` في النموذج) اتضاف للسايدة بناءً على القرار ده.
+     * الرقم كان ٧ في الاختبار من قبل القرار، فبقى ٨ — **تغيير متعمد في الاختبار**
+     * عشان يطابق قرار الدكتور، مش إصلاح كود ولا استثناء.
+     *
+     * الأربعة القديمة (clinical_blue · daylight · bold_ink · liquid_glass) اتشالوا
+     * بقراره، فالتست بيتأكد إنهم **خرجوا** وإن الثمانية موجودين — بالمعرّف مش بالعدد.
      */
     @Test
-    fun theSevenRequestedThemesAreInTheCatalogAndTheOldFourAreOut() {
-        val wanted = listOf("default", "royal_gold", "glass", "bubbly", "neon", "minimal", "brutal")
+    fun theEightRequestedThemesAreInTheCatalogAndTheOldFourAreOut() {
+        val wanted = listOf(
+            "default", "royal_gold", "glass", "bubbly", "neon", "minimal", "brutal", "base"
+        )
         val gone = listOf("clinical_blue", "daylight", "bold_ink", "liquid_glass")
         val ids = Skins.ALL.map { it.id }.toSet()
         wanted.forEach { id -> assertTrue("الثيم «$id» ناقص من القايمة", id in ids) }
         gone.forEach { id -> assertTrue("الثيم «$id» لسه في القايمة", id !in ids) }
-        assertEquals("عدد الثيمات", 7, Skins.ALL.size)
+        assertEquals("عدد الثيمات", 8, Skins.ALL.size)
     }
 
     // ---------------------------------------------------------------------------------
