@@ -89,22 +89,8 @@ object EncryptedPrefs {
      * ملاحظة: لو القيمة مشفّرة ومش بتفك، بيرجّع null **وبيسيب القيمة مكانها** —
      * اللي بينادي بيتعامل مع «مفيش» زي ما هو متعوّد، والبيانات لسه على الجهاز.
      */
-    fun read(ctx: Context?, p: SharedPreferences?, key: String, sealer: Sealer?): String? =
-        readState(ctx, p, key, sealer).first
-
-    /**
-     * زي [read] بالظبط، وبترجّع كمان: **هل القيمة المشفّرة كانت موجودة ومش بتفك؟**
-     *
-     * ده مهم للطابور: قيمة مشفّرة مش بتفك معناها إن فيه بيانات على الجهاز مش قادرين
-     * نقراها. أي كتابة بعدها بتكتب فوقها — يعني بتمسح اللي مش قادرين نقراه.
-     */
-    fun readState(
-        ctx: Context?,
-        p: SharedPreferences?,
-        key: String,
-        sealer: Sealer?
-    ): Pair<String?, Boolean> {
-        if (p == null) return null to false
+    fun read(ctx: Context?, p: SharedPreferences?, key: String, sealer: Sealer?): String? {
+        if (p == null) return null
         val raw = runCatching { p.getString(key, null) }.getOrNull() ?: return null
         val pl = plan(raw, sealer ?: NoSealer)
         pl.sideCopy?.let { side ->
@@ -115,7 +101,7 @@ object EncryptedPrefs {
             }
         }
         pl.rewrite?.let { next -> runCatching { p.edit().putString(key, next).apply() } }
-        return pl.text to pl.unreadable
+        return pl.text
     }
 
     /**
