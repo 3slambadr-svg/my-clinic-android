@@ -1579,6 +1579,22 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         }
 
 
+        // **شاشة الفتح المشروطة** (٢ يناير ٢٠٢٧، قرار الأب): مش ثانية ثابتة.
+        // بتختفي أول ما التطبيق يبقى جاهز (الهوية خرجت من `Unknown`)، وبسقف
+        // **١٠٠٠ms** لو التجهيز اتأخر — عشان مفيش انتظار أطول من كده.
+        // الحالة مرفوعة هنا مش جوه الـ`if`، عشان الـ`remember` مايبقاش شرطي.
+        var splashDone by remember { mutableStateOf(false) }
+        val bootReady = state.identity !is IdentityState.Unknown
+        LaunchedEffect(bootReady) { if (bootReady) splashDone = true }
+        LaunchedEffect(Unit) {
+            kotlinx.coroutines.delay(1000)
+            splashDone = true
+        }
+        if (!splashDone) {
+            Splash()
+            return@MyClinicTheme
+        }
+
         val signedIn = shouldStartSession(state.identity)
         if (!signedIn) {
             // **`Unknown` مش «مش داخل»** (صورة المساعد ٢٠:٠١: «كل ما يدخل يطلب يدخل اسمه»).
@@ -2384,6 +2400,37 @@ private fun NamePrompt(state: AppState, ready: IdentityState.Ready) {
  * مفيش فيها ولا خانة: اللي داخل مش محتاج يكتب حاجة، واللي مش داخل هيتحوّل لشاشة الدخول
  * في أول ما القراية تقول `SignedOut`. مفيش بيانات ولا أرقام — الشكل بس.
  */
+/**
+ * **شاشة الفتح** (٢ يناير ٢٠٢٧): الشعار واسم العيادة على خلفية اللوحة.
+ *
+ * مفيش فيها مؤقّت ولا لمس: مدة عرضها بتتحدد من اللي برّا (`App` بيشيلها أول ما
+ * الهوية تتحل، وبسقف ١٠٠٠ms). النسخة القديمة كان فيها `pointerInput` بياكل أول
+ * دوسة، وكانت ثابتة ١١٥٠ms — الاتنين اتشالوا.
+ */
+@Composable
+fun Splash() {
+    val p = LocalPalette.current
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxSize().background(p.bg),
+        contentAlignment = androidx.compose.ui.Alignment.Center
+    ) {
+        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(com.drbadr.myclinic.R.mipmap.ic_fg),
+                contentDescription = null,
+                modifier = Modifier.size(88.dp).clip(RoundedCornerShape(22.dp))
+                    .background(androidx.compose.ui.res.colorResource(com.drbadr.myclinic.R.color.ic_bg))
+                    .padding(8.dp)
+            )
+            Spacer(Modifier.height(14.dp))
+            Text(
+                "عيادة د. محمود بدر",
+                style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
+            )
+        }
+    }
+}
+
 @Composable
 fun ResumingSession() {
     val p = LocalPalette.current
