@@ -110,7 +110,7 @@ object SettingsStore {
      * «مسح البيانات من الجهاز ده» — بتمسح النسخة المحلية والطابور والسجل، ومابتلمسش
      * السحابة. النص ده مكتوب في الشاشة قبل الزرار: «البيانات على السحابة مش هتتمسح».
      */
-    fun clearLocal(ctx: Context, state: com.drbadr.myclinic.ui.AppState) {
+    fun clearLocal(ctx: Context, state: com.drbadr.myclinic.ui.AppState): Boolean {
         Outbox.parkForSignOut()
         state.diag.clear()
         // الزر بيقول «امسح البيانات من الجهاز ده»، وسجل التنبيهات على الجهاز ده.
@@ -119,9 +119,11 @@ object SettingsStore {
         (state.repo as? FirestoreRepo)?.reset()
         // **الكاش على القرص كمان** (جرد ١/١ ٥:٠٥ ص): `reset()` بيمسح الذاكرة بس،
         // والزر بيقول «امسح البيانات من الجهاز ده» — لازم يبقى ده صح.
-        runCatching {
+        // **ونتيجة المسح بتترجع، مش بتتاكل** (٢/١): الزر بيقول «اتمسح» — لو الكاش
+        // ممسحش، الشاشة لازم تقول كده بدل ما توعد بوعد مش صحيح.
+        val cacheCleared = runCatching {
             kotlinx.coroutines.runBlocking { Cloud.wipeLocalCache() }
-        }
+        }.isSuccess
         val p = prefs(ctx)
         // قرار المزامنة بيفضل بعد المسح، لكل حساب — مش لحساب الجلسة بس.
         //
@@ -150,6 +152,7 @@ object SettingsStore {
             e.apply()
         }
         state.bumpRevision()
+        return cacheCleared
     }
 
     /**
