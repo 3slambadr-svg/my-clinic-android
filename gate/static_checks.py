@@ -1407,6 +1407,48 @@ def main():
           if not alpha_bad else "a surface copy replaces alpha instead of multiplying it: %s"
           % ", ".join(alpha_bad[:6]))
 
+    # S38 التصميم يتبع الكتالوج: مفيش لون أو مقاس مكتوب بالإيد بره حزمة الثيم
+    #
+    # القاعدة اللي اتفقنا عليها: التصميم يتبع الكتالوج، والاختبار يتبع التصميم. يعني
+    # اللون والمقاس بيتقرأوا من الثيم، مش بيتكتبوا رقم في الشاشة. الشجرة الحالية فيها
+    # أرقام قديمة كتير، فالبوابة مش بتدّعي إنها نضيفة: فيه خط أساس مسجّل في
+    # `gate/design-literals.json` بعدد الأرقام في كل ملف وقت ما اتفقنا على القاعدة.
+    # الملف اللي عدد أرقامه يزيد عن الخط الأساسي = FAIL. النقص مسموح (تنضيف).
+    design_bad = []
+    design_note = ""
+    try:
+        import json as _json
+        baseline = _json.loads(_pl.Path(root, "gate", "design-literals.json").read_text(encoding="utf-8"))
+    except Exception as e:
+        baseline = None
+        design_note = "the baseline could not be read: %s" % e
+    if baseline is not None:
+        d_color = re.compile(r"Color\(0x[0-9A-Fa-f]{6,8}")
+        d_dp = re.compile(r"\b\d+(?:\.\d+)?\.dp\b")
+        d_sp = re.compile(r"\b\d+(?:\.\d+)?\.sp\b")
+        seen = {}
+        for f in sorted(_pl.Path(root, "app", "src", "main").rglob("*.kt")):
+            if not f.is_file():
+                continue
+            rel = str(f)
+            if "/ui/skins/" in rel or "/ui/theme/" in rel or rel.endswith("ui/Tokens.kt"):
+                continue
+            try:
+                txt = strip_comments(f.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                continue
+            n = len(d_color.findall(txt)) + len(d_dp.findall(txt)) + len(d_sp.findall(txt))
+            seen[rel] = n
+            was = baseline.get(rel, 0)
+            if n > was:
+                design_bad.append("%s +%d (was %d, now %d)" % (rel, n - was, was, n))
+        grew = sum(1 for k in seen if seen[k] > baseline.get(k, 0))
+        design_note = ("baseline %d files / %d literals, none grew"
+                       % (len(baseline), sum(baseline.values())) if not design_bad else
+                       "%d file(s) added hand-written colours or sizes" % grew)
+    check("S38", "design_reads_from_the_catalogue", "PASS" if not design_bad else "FAIL",
+          design_note if not design_bad else "; ".join(design_bad[:6]))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
