@@ -1,0 +1,45 @@
+name: outbox-check
+
+# فرع إصلاح مسح الطابور: كومبايل + اختبارات الوحدة + سيناريو الفقد على الـJVM.
+on:
+  push:
+    branches: [ 'fix/outbox*' ]
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: compile + unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compile (demo)
+        run: |
+          gradle :app:compileDemoKotlin --no-daemon > /tmp/compile.log 2>&1 || true
+          echo "===== compile errors (verbatim) ====="
+          grep -nE '^e: ' /tmp/compile.log | head -40 || true
+          tail -5 /tmp/compile.log
+      - name: Unit tests
+        continue-on-error: true
+        run: |
+          gradle :app:testDemoUnitTest --no-daemon > /tmp/tests.log 2>&1 || true
+          echo "===== failing classes ====="
+          grep -hE '^com\.drbadr\.myclinic\.[A-Za-z]+: [0-9]+ test failure' /tmp/tests.log | sed 's/ - .*//' || true
+          echo "===== assertion messages ====="
+          grep -h -o 'message="[^"]\{0,200\}"' app/build/test-results/testDemoUnitTest/TEST-*.xml 2>/dev/null | sort | uniq -c | sort -rn | head -20 || true
+          echo "===== KeystoreOpensTest ====="
+          grep -oE 'testcase name="[^"]+"' app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.KeystoreOpensTest.xml 2>/dev/null || echo "no KeystoreOpensTest result"
+          echo "===== OutboxQueueCacheTest ====="
+          grep -oE 'tests="[0-9]+" skipped="[0-9]+" failures="[0-9]+" errors="[0-9]+"' app/build/test-results/testDemoUnitTest/TEST-com.drbadr.myclinic.OutboxQueueCacheTest.xml 2>/dev/null || echo "no OutboxQueueCacheTest result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: outbox-check
+          path: |
+            /tmp/compile.log
+            /tmp/tests.log

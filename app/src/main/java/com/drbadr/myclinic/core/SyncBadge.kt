@@ -52,8 +52,15 @@ fun syncBadge(
     enabled: Boolean,
     online: Boolean,
     pending: Int,
-    code: String? = null
+    code: String? = null,
+    unreadable: Boolean = Outbox.hasUnreadable()
 ): SyncBadgeState = when {
+    unreadable -> SyncBadgeState(
+        "⚠️ بيانات مش مقروءة",
+        SyncTone.OFFLINE,
+        "فيه تسجيلات محفوظة على التليفون مش قادرين نقراها ولسه ماطلعتش. " +
+            "ماتمسحش التطبيق ولا بياناته. التطبيق بيحاول يرجّعها لوحده."
+    )
     !cloudReady -> SyncBadgeState(
         "📱 محلي",
         SyncTone.LOCAL,
