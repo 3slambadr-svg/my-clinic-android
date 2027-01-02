@@ -1,16 +1,15 @@
-# gate — 454d2bc1fad49b7bd40be2261c336e30c17393e7
+# gate — 6e260887eb5d57b40ac4d308a742ef3a1fb98f1d
 
-RUN 53307546788  commit 454d2bc1fad4  written 2027-01-02T14:10:09Z
+RUN 53307713315  commit 6e260887eb5d  written 2027-01-02T14:11:02Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 911 tests, 1 failed, 0 skipped, 154 result files
+- unit tests: not measured — no result file in this run
 - device tests: not measured — no device lane ran in this run
 - static gates: 35 PASS, 2 FAIL, 2 not applicable
 
 ## red
 
-- S25 no_twenty_four_hour_clock_in_the_ui — app/src/main/java/com/drbadr/myclinic/core/MigrateFreeze.kt:72 a DateTimeFormatter pattern that prints an hour («private val stamp = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.US)»)
-- S38 design_reads_from_the_catalogue — app/src/main/java/com/drbadr/myclinic/ui/MigrateGateScreen.kt +19 (was 0, now 19)
-- unit com.drbadr.myclinic.TwelveHourProofTest.noSourceBuildsATwentyFourHourClockOfItsOwn
+- S32 every_prefs_file_is_classified — no decision for: clinic_first_run
+- S38 design_reads_from_the_catalogue — app/src/main/java/com/drbadr/myclinic/ui/FirstRunScreen.kt +23 (was 0, now 23)
