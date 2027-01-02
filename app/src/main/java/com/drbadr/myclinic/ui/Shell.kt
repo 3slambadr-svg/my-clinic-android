@@ -495,7 +495,9 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         Column(Modifier.widthIn(max = 148.dp)) {
                             Text(
                                 displayName(state),
-                                style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
+                                // حبر الهيدر من البالِت (`onHeader`) مش `text`: خمس ثيمات شريطها غامق
+                // في النهار، وكان الاسم غامق على غامق.
+                style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.onHeader),
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
@@ -504,7 +506,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                             if (role.isNotBlank()) {
                                 Text(
                                     role,
-                                    style = TextStyle(fontSize = TS.meta, color = p.muted),
+                                    style = TextStyle(fontSize = TS.meta, color = p.onHeader.copy(alpha = 0.78f)),
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis
@@ -1364,7 +1366,9 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         if (labelsAlpha > 0.02f) {
             Text(
                 displayName(state),
-                style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
+                // حبر الهيدر من البالِت (`onHeader`) مش `text`: خمس ثيمات شريطها غامق
+                // في النهار، وكان الاسم غامق على غامق.
+                style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.onHeader),
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
                     .alpha(labelsAlpha)
             )

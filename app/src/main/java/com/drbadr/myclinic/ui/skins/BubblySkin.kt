@@ -23,7 +23,7 @@ val BubblySkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFFFEEED9),
         ok = Color(0xFF2FBF71), okWeak = Color(0xFFE2EFDE),
         info = Color(0xFF4FD1B5), infoWeak = Color(0xFFE6F2E8),
-        onFill = Color(0xFFFFFFFF), glassVeil = Color(0xFFFFFFFF), iconInk = Color(0xFF3A231D),
+        onFill = Color(0xFFFFFFFF), onHeader = Color(0xFFFFF3F0), glassVeil = Color(0xFFFFFFFF), iconInk = Color(0xFF3A231D),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
@@ -36,7 +36,7 @@ val BubblySkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFF402C2C),
         ok = Color(0xFF2FBF71), okWeak = Color(0xFF242E31),
         info = Color(0xFF4FD1B5), infoWeak = Color(0xFF28303B),
-        onFill = Color(0xFFFFFFFF), glassVeil = Color(0xFF2E1F35), iconInk = Color(0xFFFFF3F0),
+        onFill = Color(0xFFFFFFFF), onHeader = Color(0xFFFFF3F0), glassVeil = Color(0xFF2E1F35), iconInk = Color(0xFFFFF3F0),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),

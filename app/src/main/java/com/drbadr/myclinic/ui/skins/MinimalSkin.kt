@@ -23,7 +23,7 @@ val MinimalSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFFF6EAD5),
         ok = Color(0xFF5D7F57), okWeak = Color(0xFFE1E3D7),
         info = Color(0xFFB8A67D), infoWeak = Color(0xFFEDE8DC),
-        onFill = Color(0xFFFFFFFF), glassVeil = Color(0xFFFFFFFF), iconInk = Color(0xFF2B2A26),
+        onFill = Color(0xFFFFFFFF), onHeader = Color(0xFFEFECE2), glassVeil = Color(0xFFFFFFFF), iconInk = Color(0xFF2B2A26),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
@@ -36,7 +36,7 @@ val MinimalSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFF362D17),
         ok = Color(0xFF5D7F57), okWeak = Color(0xFF212619),
         info = Color(0xFFB8A67D), infoWeak = Color(0xFF2E2B1E),
-        onFill = Color(0xFFFFFFFF), glassVeil = Color(0xFF1E1E16), iconInk = Color(0xFFEFECE2),
+        onFill = Color(0xFFFFFFFF), onHeader = Color(0xFFEFECE2), glassVeil = Color(0xFF1E1E16), iconInk = Color(0xFFEFECE2),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),

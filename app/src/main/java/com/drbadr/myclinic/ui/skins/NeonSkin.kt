@@ -23,7 +23,7 @@ val NeonSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFFF4EDE6),
         ok = Color(0xFF2BFF9E), okWeak = Color(0xFFD8F7F1),
         info = Color(0xFFFF3DCB), infoWeak = Color(0xFFF6DCF8),
-        onFill = Color(0xFF04121A), glassVeil = Color(0xFFFFFFFF), iconInk = Color(0xFF0A0D1C),
+        onFill = Color(0xFF04121A), onHeader = Color(0xFFEAFBFF), glassVeil = Color(0xFFFFFFFF), iconInk = Color(0xFF0A0D1C),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
@@ -36,7 +36,7 @@ val NeonSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFF271F13),
         ok = Color(0xFF2BFF9E), okWeak = Color(0xFF0B291F),
         info = Color(0xFFFF3DCB), infoWeak = Color(0xFF290E25),
-        onFill = Color(0xFF04121A), glassVeil = Color(0xFF0D0D14), iconInk = Color(0xFFEAFBFF),
+        onFill = Color(0xFF04121A), onHeader = Color(0xFFEAFBFF), glassVeil = Color(0xFF0D0D14), iconInk = Color(0xFFEAFBFF),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),

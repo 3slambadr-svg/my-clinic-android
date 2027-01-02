@@ -23,7 +23,7 @@ val RoyalGoldSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFFF6E9D1),
         ok = Color(0xFF2FA36B), okWeak = Color(0xFFDAE6D6),
         info = Color(0xFFC79A3F), infoWeak = Color(0xFFEFE5CF),
-        onFill = Color(0xFF14120C), glassVeil = Color(0xFFFFFDF7), iconInk = Color(0xFF201C12),
+        onFill = Color(0xFF14120C), onHeader = Color(0xFFF6F1E7), glassVeil = Color(0xFFFFFDF7), iconInk = Color(0xFF201C12),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
@@ -36,7 +36,7 @@ val RoyalGoldSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFF2B2215),
         ok = Color(0xFF2FA36B), okWeak = Color(0xFF0F1F19),
         info = Color(0xFFC79A3F), infoWeak = Color(0xFF241E13),
-        onFill = Color(0xFF14120C), glassVeil = Color(0xFF121116), iconInk = Color(0xFFF6F1E7),
+        onFill = Color(0xFF14120C), onHeader = Color(0xFFF6F1E7), glassVeil = Color(0xFF121116), iconInk = Color(0xFFF6F1E7),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
