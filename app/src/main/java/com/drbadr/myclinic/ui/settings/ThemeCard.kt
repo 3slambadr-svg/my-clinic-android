@@ -25,6 +25,7 @@ import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.skins.LocalShapes
+import com.drbadr.myclinic.ui.skins.LocalSkin
 import com.drbadr.myclinic.ui.skins.Skin
 import com.drbadr.myclinic.ui.skins.Skins
 import com.drbadr.myclinic.ui.skins.skinClickable
@@ -75,13 +76,23 @@ private fun SkinChoice(
     onClick: () -> Unit
 ) {
     val p = LocalPalette.current
+    val current = LocalSkin.current
+    val themed = current.id != Skins.DEFAULT_ID
     val palette = if (dark) skin.dark else skin.light
     val r = RoundedCornerShape(shape)
+    // أي ثيم غير الافتراضي: سُمك الحد من الثيم (`SkinShapes.borderWidth`) وحلقة
+    // الاختيار بالأكسنت زي منتقي الثيمات المتثيم — الأساسي بيفضل 1 / 1.5 زي ما كان.
+    val edge = if (themed) current.shapes.borderWidth else if (selected) 1.5.dp else 1.dp
+    val edgeColor = when {
+        selected && themed -> p.accent
+        selected -> p.primary
+        else -> p.line
+    }
     Column(
         modifier
             .clip(r)
             .background(if (selected) p.primaryWeak else p.surface2)
-            .border(if (selected) 1.5.dp else 1.dp, if (selected) p.primary else p.line, r)
+            .border(edge, edgeColor, r)
             .skinClickable(onClick = onClick)
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
