@@ -61,6 +61,14 @@ class SkinCatalogTest {
         assertEquals(Skins.DEFAULT_ID, Skins.byId("").id)
     }
 
+    /**
+     * كل ثيم له بالِت نهاري مختلف **كبالِت**، مش في لونه الأساسي بس (٢/١).
+     *
+     * المقارنة كانت على `primary` لوحده، والثامن `base` بيشارك تركواز الأساسي في
+     * `primary` بالظبط (#0D9488) وهو ثيم مستقل: خلفيته وسطوحه وحدوده مختلفة. فالفحص
+     * بقى على البالِت كله — ده اللي اسم التست بيقوله، وده اللي `everyThemeHasItsOwnColors`
+     * بيقيسه في `ThemesContractTest`.
+     */
     @Test
     fun everySkinHasItsOwnPalette() {
         val lights = Skins.ALL.map { it.light }
@@ -68,7 +76,7 @@ class SkinCatalogTest {
             for (j in i + 1 until lights.size) {
                 assertNotEquals(
                     "ثيمين بنفس بالِت النهار: " + Skins.ALL[i].id + " / " + Skins.ALL[j].id,
-                    p.primary, lights[j].primary
+                    p, lights[j]
                 )
             }
         }
@@ -88,7 +96,9 @@ class SkinCatalogTest {
     fun shapesArePositive() {
         Skins.ALL.forEach { s ->
             assertTrue(s.id, s.shapes.card.value > 0f)
-            assertTrue(s.id, s.shapes.bar.value > 0f)
+            // **الشريط المربع مشروع** (٢/١): `minimal` و`base` عندهم `bar = 0.dp` من
+            // النموذج — زوايا قايمة. الممنوع رقم سالب، مش صفر.
+            assertTrue(s.id, s.shapes.bar.value >= 0f)
             assertTrue(s.id, s.shapes.borderWidth.value > 0f)
         }
     }

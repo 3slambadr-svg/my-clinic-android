@@ -205,7 +205,9 @@ class ThemesContractTest {
         val expected = mapOf(
             "default" to (Color(0xFF131C24) to Color(0xFF1A2530)),
             "royal_gold" to (Color(0xFF1B1A22) to Color(0xFF25242C)),
-            "glass" to (Color(0xFFFFFFFF) to Color(0xFFFFFFFF)),
+            // جلاس سطوحه **بيضا شفافة** مش معتمة (0x17 = ٩٪ و0x0D = ٥٪) — ده اللي
+            // بيخلي الزجاج زجاج. الرفع مالمسهاش.
+            "glass" to (Color(0x17FFFFFF) to Color(0x0DFFFFFF)),
             "bubbly" to (Color(0xFF392742) to Color(0xFF382540)),
             "neon" to (Color(0xFF151520) to Color(0xFF141424)),
             "minimal" to (Color(0xFF2A2A1F) to Color(0xFF2C2C20)),
@@ -217,6 +219,8 @@ class ThemesContractTest {
             val (surface, surface2) = expected.getValue(s.id)
             assertEquals("الثيم «${s.id}»: لون الكارت الليلي", surface, s.dark.surface)
             assertEquals("الثيم «${s.id}»: لون السطح٢ الليلي", surface2, s.dark.surface2)
+            // أقل تباين مقيس بعد الرفع ١٫١١ (نيون) — والحد ١٫٠٩ بيسيب هامش للأرقام
+            // المثبّتة فوق، وبيوقع أي نزول لقيم ما قبل الرفع (ذهبي كان ١٫٠٦).
             assertTrue(
                 "الثيم «${s.id}» ليل: الكارت لازم يبان على الخلفية ${contrast(s.dark.surface, s.dark.bg)}",
                 contrast(s.dark.surface, s.dark.bg) >= 1.09f
@@ -324,7 +328,9 @@ class ThemesContractTest {
             assertTrue("الثيم «${s.id}»: تخميد التاب ${s.motion.tabSpringDamping}", s.motion.tabSpringDamping in 0.3f..1f)
             assertTrue("الثيم «${s.id}»: صلابة التاب ${s.motion.tabSpringStiffness}", s.motion.tabSpringStiffness > 0f)
             assertTrue("الثيم «${s.id}»: نصف قطر الكارت", s.shapes.card.value > 0f)
-            assertTrue("الثيم «${s.id}»: نصف قطر الشريط", s.shapes.bar.value > 0f)
+            // **الشريط المربع مشروع** (٢/١): `minimal` و`base` عندهم `bar = 0.dp` من
+            // النموذج نفسه — شريط بزوايا قايمة، مش عطل. اللي ممنوع هو رقم سالب.
+            assertTrue("الثيم «${s.id}»: نصف قطر الشريط", s.shapes.bar.value >= 0f)
             assertTrue("الثيم «${s.id}»: سُمك الحد", s.shapes.borderWidth.value > 0f)
             assertTrue("الثيم «${s.id}»: حشو الكارت", s.shapes.cardPadding.value > 0f)
             assertTrue(
@@ -401,7 +407,10 @@ class ThemesContractTest {
         val ids = Skins.ALL.map { it.id }.toSet()
         wanted.forEach { id -> assertTrue("الثيم «$id» ناقص من القايمة", id in ids) }
         gone.forEach { id -> assertTrue("الثيم «$id» لسه في القايمة", id !in ids) }
-        assertEquals("عدد الثيمات", 7, Skins.ALL.size)
+        // **٨ مش ٧** (٢/١): الثامن `base` («تركواز») جاء بطلب الدكتور ١/١ بنفسه —
+        // «يبقوا ٨ مش ٧ مع الثيم الأساسي» (تعليق `Skins.ALL` في `Skin.kt`). الرقم
+        // هنا عقد على **الكتالوج** مش على الستة، فبيمشي مع القايمة الحقيقية.
+        assertEquals("عدد الثيمات", 8, Skins.ALL.size)
     }
 
     // ---------------------------------------------------------------------------------
