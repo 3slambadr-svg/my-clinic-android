@@ -42,7 +42,7 @@ val BaseSkin = Skin(
     ),
     dark = Palette(
         // --page-bg #08090b · --bg #0b0f13 · --surface #12171c · --surface-2 #0e1318 · --surface-3 #1a2128
-        bg = Color(0xFF0B0F13), surface = Color(0xFF12171C), surface2 = Color(0xFF0E1318),
+        bg = Color(0xFF0B0F13), surface = Color(0xFF1A2128), surface2 = Color(0xFF19222B),
         // --ink #f1f5f3 · --ink-2 #9dabaa · --line rgba(255,255,255,.08)
         text = Color(0xFFF1F5F3), muted = Color(0xFF9DABAA), line = Color(0x14FFFFFF),
         primary = Color(0xFF0D9488), primaryDark = Color(0xFF0B5F58), primaryWeak = Color(0xFF1A2128),

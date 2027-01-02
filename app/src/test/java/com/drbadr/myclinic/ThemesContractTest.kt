@@ -190,6 +190,44 @@ class ThemesContractTest {
         }
     }
 
+    /**
+     * **سطوح الليل بعد الرفع** (الدكتور ٢/١: «حتى الليلي حاسه اللون برضه مش متظبط»).
+     *
+     * كان الفرق بين الخلفية والكارت والسطح٢ من ٢ لـ٧ من الألف في كل الثيمات — الكارت
+     * والحدود مش باينين على الخلفية. الرفع: `surface` +٤٪ و`surface2` +٦٪ إضاءة بنفس
+     * الصبغة (جريء: ٥٪ للكارت عشان مايبقاش نفس لون السطح٢). الأرقام دي مكتوبة عشان أي
+     * نزول يرجع يقع، وأي تغيير مقصود يتكتب هنا معاه.
+     */
+    @Test
+    fun theNightSurfacesKeepTheirLiftedValues() {
+        // (الكارت، السطح٢) لكل ثيم — الافتراضي وجلاس زي ما هما: الأول أرقامه من
+        // `DarkPalette` بالحرف، والتاني سطوحه بيضا أصلاً فمفيش رفع.
+        val expected = mapOf(
+            "default" to (Color(0xFF131C24) to Color(0xFF1A2530)),
+            "royal_gold" to (Color(0xFF1B1A22) to Color(0xFF25242C)),
+            "glass" to (Color(0xFFFFFFFF) to Color(0xFFFFFFFF)),
+            "bubbly" to (Color(0xFF392742) to Color(0xFF382540)),
+            "neon" to (Color(0xFF151520) to Color(0xFF141424)),
+            "minimal" to (Color(0xFF2A2A1F) to Color(0xFF2C2C20)),
+            "brutal" to (Color(0xFF292929) to Color(0xFF262626)),
+            "base" to (Color(0xFF1A2128) to Color(0xFF19222B))
+        )
+        assertEquals("كل الثيمات لازم تكون في الجدول", Skins.ALL.map { it.id }.toSet(), expected.keys)
+        Skins.ALL.forEach { s ->
+            val (surface, surface2) = expected.getValue(s.id)
+            assertEquals("الثيم «${s.id}»: لون الكارت الليلي", surface, s.dark.surface)
+            assertEquals("الثيم «${s.id}»: لون السطح٢ الليلي", surface2, s.dark.surface2)
+            assertTrue(
+                "الثيم «${s.id}» ليل: الكارت لازم يبان على الخلفية ${contrast(s.dark.surface, s.dark.bg)}",
+                contrast(s.dark.surface, s.dark.bg) >= 1.09f
+            )
+            assertTrue(
+                "الثيم «${s.id}» ليل: السطح٢ لازم يبان على الخلفية ${contrast(s.dark.surface2, s.dark.bg)}",
+                contrast(s.dark.surface2, s.dark.bg) >= 1.09f
+            )
+        }
+    }
+
     /** مدة انتقال الشاشة جوه السقف، والحركة اللي الثيم بيطلبها هي اللي بتوصل للانتقال. */
     @Test
     fun screenMotionStaysUnderTheCap() {

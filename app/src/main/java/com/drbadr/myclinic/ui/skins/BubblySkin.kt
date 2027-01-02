@@ -28,7 +28,7 @@ val BubblySkin = Skin(
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
     dark = Palette(
-        bg = Color(0xFF221627), surface = Color(0xFF2E1F35), surface2 = Color(0xFF271A2D),
+        bg = Color(0xFF221627), surface = Color(0xFF392742), surface2 = Color(0xFF382540),
         text = Color(0xFFFFF3F0), muted = Color(0xFFC3A9BD), line = Color(0x2EFFC94A),
         primary = Color(0xFFFF6B57), primaryDark = Color(0xFFD15847), primaryWeak = Color(0xFF41222E),
         accent = Color(0xFFFF6B57), accentWeak = Color(0xFF381E2C), accentLine = Color(0x8CFF9F50),

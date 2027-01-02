@@ -28,7 +28,7 @@ val BrutalSkin = Skin(
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
     dark = Palette(
-        bg = Color(0xFF141414), surface = Color(0xFF1C1C1C), surface2 = Color(0xFF171717),
+        bg = Color(0xFF141414), surface = Color(0xFF292929), surface2 = Color(0xFF262626),
         text = Color(0xFFF7F5EC), muted = Color(0xFFC9C6BA), line = Color(0xFFF7F5EC),
         primary = Color(0xFFFF4D2E), primaryDark = Color(0xFFD13F26), primaryWeak = Color(0xFF351C18),
         accent = Color(0xFFFF4D2E), accentWeak = Color(0xFF2C1A17), accentLine = Color(0xFFFBA996),

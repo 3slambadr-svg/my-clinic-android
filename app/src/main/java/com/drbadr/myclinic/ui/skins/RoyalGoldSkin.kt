@@ -28,7 +28,7 @@ val RoyalGoldSkin = Skin(
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
     dark = Palette(
-        bg = Color(0xFF0A0A0C), surface = Color(0xFF121116), surface2 = Color(0xFF17161B),
+        bg = Color(0xFF0A0A0C), surface = Color(0xFF1B1A22), surface2 = Color(0xFF25242C),
         text = Color(0xFFF6F1E7), muted = Color(0xFFB3ACA1), line = Color(0x38E0B85C),
         primary = Color(0xFFE0B85C), primaryDark = Color(0xFFB8974B), primaryWeak = Color(0xFF282217),
         accent = Color(0xFFE0B85C), accentWeak = Color(0xFF1F1B14), accentLine = Color(0x92E0B85C),
