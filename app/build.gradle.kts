@@ -192,7 +192,11 @@ android {
             buildConfigField("boolean", "READ_ONLY", "false")
             buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
             buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
-            buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
+            // **معرّف تطبيق فايربيز بتاع الحزمة الجديدة، مش القديم** (٢/١).
+            // فايربيز بترفض معرّف تطبيق مسجّل لحزمة تانية: البناء بالمعرّف القديم
+            // بيطلع تطبيق بيفتح ويقول «مش متصل» ومحدش يعرف ليه. الرقم ده مش سر —
+            // هو نفسه اللي في `google-services.json` وبيتشحن جوه أي APK.
+            buildConfigField("String", "FB_APP_ID", "\"1:374596777182:android:12cebabd858b21f984be4f\"")
             buildConfigField("String", "DEMO_PASSWORD", "\"\"")
             buildConfigField("String", "CLINIC_PATH", "\"clinics/main2\"")
             matchingFallbacks += listOf("debug")
