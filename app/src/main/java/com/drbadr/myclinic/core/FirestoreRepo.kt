@@ -1273,6 +1273,58 @@ class FirestoreRepo(
     }
 
     /**
+     * خطة العلاج بتعيش **جوه مستند المريض** في الحقل `dental`، مش في مجموعة لوحدها.
+     *
+     * ده قرار الدكتور (١/١) اللي قواعد السحابة مكتوبة عليه: `dental` هو الحقل اللي
+     * بيحمل خريطة الأسنان وخطة العلاج، وكتابته محتاجة مفتاح `dentalEdit`. وله فايدة
+     * عملية هنا: الخطة بتوصل مع ملف المريض نفسه — نفس القراية، نفس الكاش، نفس
+     * الشغل أوفلاين، ونفس النسخة الاحتياطية. مجموعة جديدة كانت هتحتاج قواعد جديدة
+     * تتنشر على السحابة الأول، وأي كتابة عليها كانت هتترفض قبل كده.
+     */
+    override fun planStepsOf(patientId: String): List<PlanStep> =
+        planOrdered(patient(patientId)?.plan.orEmpty().map { it.copy(patientId = patientId) })
+
+    /**
+     * كتابة الخطة: `dental.plan` بس، بـ`set(merge)`.
+     *
+     * `merge` مقصود — الخريطة بتندمج والـ**مصفوفة بتستبدل**، فحقل `dental.teeth`
+     * (خريطة الأسنان) اللي بيتكتب من مكان تاني بيفضل زي ما هو، والخطة هي اللي بتتغير.
+     * و`update()` كانت هتستبدل الـ`dental` كله وتسيب الأسنان تروح.
+     */
+    private fun writePlan(patientId: String, steps: List<PlanStep>): WriteReceipt {
+        val idx = patientList.indexOfFirst { it.id == patientId }
+        if (idx < 0) return WriteReceipt("patients", patientId, WriteState.FAILED)
+        val ordered = planOrdered(steps)
+        patientList[idx] = patientList[idx].copy(plan = ordered)
+        invalidatePatientIndex()
+        // `alert = false`: تعديل الخطة مش حدث يستاهل تنبيه «ملف المريض اتعدّل» —
+        // الدكتور بيعملها بنفسه على تليفونه، والتنبيه على شغله هو ضوضاء بتبطّل التنبيه
+        // الأصلي قيمته. أي تعديل تاني على الملف بينبّه زي ما هو.
+        return write(
+            "patients", patientId,
+            mapOf("dental" to mapOf("plan" to planFields(ordered))),
+            alert = false
+        )
+    }
+
+    override fun addPlanStep(s: PlanStep): WriteReceipt {
+        refuseWrite("إضافة خطوة خطة")
+        val cur = patient(s.patientId) ?: return WriteReceipt("patients", s.patientId, WriteState.FAILED)
+        // استبدال بالمعرّف: الخطوة اللي في الطابور مايتكررش لما النت يرجع.
+        return writePlan(s.patientId, cur.plan.filter { it.id != s.id } + s)
+    }
+
+    override fun setPlanStepDone(id: String, done: Boolean, at: Instant): WriteReceipt {
+        refuseWrite("تعليم خطوة خطة")
+        val cur = patientList.firstOrNull { p -> p.plan.any { it.id == id } }
+            ?: return WriteReceipt("patients", "", WriteState.FAILED)
+        val next = cur.plan.map {
+            if (it.id == id) it.copy(done = done, doneAt = if (done) at else null) else it
+        }
+        return writePlan(cur.id, next)
+    }
+
+    /**
      * الرصيد بنفس قاعدة الصفحة: الزيارات − المدفوعات − **الخصومات**.
      * والمريض اللي لسه في متابعة مش مديون (زي `inFollowup` عند الصفحة) —
      * من غير القاعدتين دول، شاشتين في نفس العيادة بيقولوا رقمين مختلفين.
@@ -1402,12 +1454,18 @@ class FirestoreRepo(
         patientList.removeAll { it.id == p.id }
         patientList.add(p)
         invalidatePatientIndex()
-        write("patients", p.id, mapOf(
+        val fields = mutableMapOf<String, Any?>(
             // الصفحة بتقرا `notes` — `note` لوحدها ملاحظة طبية بتضيع على الطرفين.
             "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
             "createdAt" to p.createdAt.toString(), "updatedBy" to uid,
             "updatedAt" to Instant.now().toString()
-        ))
+        )
+        // مريض جاي بخطة علاج (استرجاع نسخة احتياطية): الخطة بتتكتب معاه في `dental`
+        // في نفس الإنشاء. من غير السطر ده الاسترجاع بيرجّع الملف فاضي من خطته.
+        if (p.plan.isNotEmpty()) {
+            fields["dental"] = mapOf("plan" to planFields(planOrdered(p.plan)))
+        }
+        write("patients", p.id, fields)
         // النبضة: سكريبت تلجرام يعدّي دلوقتي بدل ما يستنى مؤقته (core/InstantPoll.kt).
         // بعد الحفظ، مش قبله، ومابتستناش رد — الكتابة خلصت خلاص.
         InstantPoll.ping("patient-new")
@@ -2719,88 +2777,28 @@ class FirestoreRepo(
      * مالوش الحقل مابيرجعش في استعلام السقّاطة — وده المقصود: السجلات القديمة
      * مابتفلّقش تلجرام عند أول تشغيل.
      */
-    private fun alertable(collection: String, fields: Map<String, Any?>): Map<String, Any?> {
+    private fun alertable(
+        collection: String,
+        fields: Map<String, Any?>,
+        alert: Boolean = true
+    ): Map<String, Any?> {
         // **`updatedAt` على كل كتابة** — هو مفتاح المزامنة التفاضلية. مستند من غير
         // الختم ده مستحيل يظهر في استعلام `updatedAt > lastSync`، يعني تعديله مايوصلش
         // لأي جهاز تاني غير بالقراية الكاملة.
         val stamped = fields + ("updatedAt" to Instant.now().toString())
-        return if (collection in ALERT_COLLECTIONS) stamped + ("notified" to false) else stamped
+        // `alert = false` للكتابة اللي مش حدث يستاهل تنبيه (تعديل خطة العلاج من الدكتور
+        // نفسه — المساعدين أصلًا مش قادرين يعدّلوها). التنبيه بيتبني على `notified:false`،
+        // فغيابه معناه «مفيش تنبيه» — والمستند بيسيب علامته القديمة زي ما هي.
+        return if (alert && collection in ALERT_COLLECTIONS) stamped + ("notified" to false) else stamped
     }
 
-    /**
-     * **رفع سجل واحد من نسخة احتياطية — بشرط، مش بالعافية.**
-     *
-     * الاسترجاع كان بيكتب فوق أي مستند بنفس المعرّف. النتيجة: نسخة قديمة بتمسح شغل
-     * اتعمل بعدها، ومحدش يعرف. الدالة دي بتاخد «آخر تعديل متوقع» وبترفض تكتب لو
-     * الموجود في السحابة اتغيّر بعده.
-     *
-     * القواعد:
-     *  - مش موجود → بيتعمل.
-     *  - موجود و`expectUpdatedAtBefore` = وقت آخر تعديل اللي في السحابة → بيتحدّث.
-     *  - موجود والقيمة مختلفة → **تعارض**، ومفيش كتابة.
-     *  - موجود و`expectUpdatedAtBefore == null` → **يتخطى**، ومفيش كتابة (مفيش دليل
-     *    إن اللي عندنا أحدث، والموجود في السحابة هو الحقيقة).
-     *
-     * الوقت بالملي ثانية (UTC). `updatedAt` في السحابة مكتوب نص ISO، وبيقبل كمان
-     * `Timestamp` ورقم — عشان النسخ الاحتياطية القديمة والجديدة الاتنين يتقروا.
-     *
-     * **مابيلمسش المرآة في الذاكرة**: بعد الاسترجاع اللي بينادي يعمل `loadAll`
-     * (أو `reload`) — المرايا لكل مجموعة، والدالة دي عامة عن قصد.
-     *
-     * الاستخدام: `val r = repo.upsertRecord("payments", id, fields, expect)`.
-     */
-    override suspend fun upsertRecord(
+    private fun write(
         collection: String,
         id: String,
         fields: Map<String, Any?>,
-        expectUpdatedAtBefore: Long?
-    ): UpsertResult {
-        refuseWrite("استرجاع $collection/$id")
-        val doc = clinic.collection(collection).document(id)
-        val clean = fields.filterValues { it != null }
-        return try {
-            val snap = doc.get().await()
-            if (!snap.exists()) {
-                // مستند جديد: الختمين مع بعض. `createdAt` مفتاح المزامنة التفاضلية،
-                // ومستند مسترجع من غيره مايشوفهوش أي جهاز تاني (نفس عيب المستلزمات).
-                val stamp = Instant.now().toString()
-                val create = alertable(collection, clean + ("createdAt" to (clean["createdAt"] ?: stamp)))
-                doc.set(create, com.google.firebase.firestore.SetOptions.merge()).await()
-                return UpsertResult(UpsertOutcome.CREATED, stampMillis(stamp))
-            }
-            // `get(...)` مش `data[...]`: `data` خاص في `DocumentSnapshot` (والستب بيحترم
-            // ده)، و`get` هي الواجهة العامة في الاتنين.
-            val current = stampMillis(snap.get("updatedAt"))
-            if (expectUpdatedAtBefore == null) {
-                return UpsertResult(
-                    UpsertOutcome.SKIPPED, current,
-                    "المستند موجود في السحابة، ومفيش وقت متوقع — ماتكتبش فوقه"
-                )
-            }
-            if (current != expectUpdatedAtBefore) {
-                return UpsertResult(
-                    UpsertOutcome.CONFLICT, current,
-                    "المستند اتغيّر في السحابة بعد النسخة: المتوقع $expectUpdatedAtBefore والموجود $current"
-                )
-            }
-            doc.set(alertable(collection, clean), com.google.firebase.firestore.SetOptions.merge()).await()
-            UpsertResult(UpsertOutcome.UPDATED, current)
-        } catch (e: Exception) {
-            UpsertResult(UpsertOutcome.FAILED, null, e.message ?: e.javaClass.simpleName)
-        }
-    }
-
-    /** `updatedAt` من أي شكل: نص ISO، أو `Timestamp` بتاع فايرستور، أو رقم ملي ثانية. */
-    private fun stampMillis(v: Any?): Long? = when (v) {
-        null -> null
-        is com.google.firebase.Timestamp -> v.toDate().time
-        is Number -> v.toLong()
-        is String -> runCatching { Instant.parse(v).toEpochMilli() }.getOrNull()
-            ?: runCatching { java.time.OffsetDateTime.parse(v).toInstant().toEpochMilli() }.getOrNull()
-        else -> null
-    }
-
-    private fun write(collection: String, id: String, fields: Map<String, Any?>): WriteReceipt {
+        /** `false` = كتابة مابتعملش تنبيه (شوف [alertable]). */
+        alert: Boolean = true
+    ): WriteReceipt {
         refuseWrite("كتابة $collection/$id")
         val key = "$collection/$id"
         val clean = fields.filterValues { it != null }
@@ -2808,7 +2806,7 @@ class FirestoreRepo(
         writeStates[key] = WriteState.QUEUED
         val queuedRevW = Outbox.revOf(collection, id)
         clinic.collection(collection).document(id)
-            .set(alertable(collection, clean), com.google.firebase.firestore.SetOptions.merge())
+            .set(alertable(collection, clean, alert), com.google.firebase.firestore.SetOptions.merge())
             .addOnSuccessListener {
                 pendingWrites.remove(key)
                 writeStates[key] = WriteState.ACKED
@@ -3181,7 +3179,10 @@ internal fun rowOf(
         // السن من المستند لو موجود (نص أو رقم)، وإلا فاضي — والورقة بتسيب خانته فاضية.
         age = f.str("age").ifBlank {
             if (f.has("age")) f.num("age").toLong().takeIf { it > 0L }?.toString() ?: "" else ""
-        }
+        },
+        // خطة العلاج جوه `dental.plan` (قرار الدكتور ١/١ وقواعد السحابة مكتوبة عليه).
+        // المستند اللي مالوش `dental` (كل المرضى القدام) بيرجع خطة فاضية — مش خطأ.
+        plan = planOf(f.any("dental"))
     )
     "bookings" -> Booking(
         id = id,
@@ -3445,6 +3446,60 @@ internal fun bookingBriefFields(
     "rollFrom" to (b.rollFrom?.toString() ?: ""),
     "updatedAt" to now.toString()
 )
+
+/**
+ * خطوات الخطة بشكلها في مستند المريض (`dental.plan`) — الكاتب والقارئ في مكان واحد،
+ * عشان أسماء الحقول ما تختلفش بين اللي بيكتب واللي بيقرا.
+ *
+ * السن بيتكتب **بس** لو الخطوة على سن: الخطوة العامة مالهاش الحقل خالص، وغياب
+ * الحقل هو اللي بيقول «عامة» — مش صفر، لأن صفر مش رقم سن في نظام FDI.
+ */
+internal fun planFields(steps: List<PlanStep>): List<Map<String, Any?>> = steps.map { s ->
+    val o = mutableMapOf<String, Any?>(
+        "id" to s.id,
+        "serviceId" to s.serviceId,
+        "serviceName" to s.serviceName,
+        "done" to s.done,
+        "date" to s.addedAt.toString(),
+        "doneAt" to (s.doneAt?.toString() ?: ""),
+        "note" to s.note
+    )
+    if (s.tooth != null) o["tooth"] = s.tooth
+    o
+}
+
+/**
+ * `dental` → خطوات الخطة. بتقرا من السحابة (`Map`) ومن الطابور (`JSONObject`)،
+ * وبتتخطى السطر اللي مالوش معرّف أو مالوش اسم إجراء وملاحظة — سطر فاضي في كارت
+ * طبي أسوأ من سطر ناقص.
+ */
+private fun planOf(dental: Any?): List<PlanStep> {
+    val raw = when (dental) {
+        is JSONObject -> dental.opt("plan")
+        is Map<*, *> -> dental["plan"]
+        else -> null
+    }
+    return itemRows(raw).mapNotNull { row ->
+        val m = ItemFields(row)
+        val id = m.str("id")
+        val name = m.str("serviceName").ifBlank { m.str("service") }
+        val note = m.str("note")
+        if (id.isBlank() || (name.isBlank() && note.isBlank())) return@mapNotNull null
+        PlanStep(
+            id = id,
+            patientId = "",
+            // السن لازم يبقى في نطاق FDI (11..48)؛ أي رقم تاني (صفر من حقل null
+            // قديم، أو نص غلط) معناه «مفيش سن» مش سن رقم صفر.
+            tooth = (m.any("tooth") as? Number)?.toInt()?.takeIf { it in 11..48 },
+            serviceId = m.str("serviceId"),
+            serviceName = name,
+            done = m.bool("done"),
+            addedAt = instant(m.str("date")) ?: unknownTime,
+            doneAt = instant(m.str("doneAt")),
+            note = note
+        )
+    }
+}
 
 internal fun bookingFields(
     b: Booking,

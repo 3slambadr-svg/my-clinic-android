@@ -455,14 +455,31 @@ object BackupPayload {
     private fun patientsJson(repo: ClinicRepo): JSONArray {
         val arr = JSONArray()
         repo.patients().forEach { p ->
-            arr.put(
-                JSONObject()
-                    .put("id", p.id).put("name", p.name).put("phone", p.phone)
-                    .put("address", p.address)
-                    // `notes` هو اسم الصفحة (app.js:6124)؛ التطبيق بيقرا `notes` الأول.
-                    .put("notes", p.note)
-                    .put("createdAt", p.createdAt.toString())
-            )
+            val o = JSONObject()
+                .put("id", p.id).put("name", p.name).put("phone", p.phone)
+                .put("address", p.address)
+                // `notes` هو اسم الصفحة (app.js:6124)؛ التطبيق بيقرا `notes` الأول.
+                .put("notes", p.note)
+                .put("createdAt", p.createdAt.toString())
+            // **خطة العلاج جوه ملف المريض** (`dental.plan`): من غيرها الاسترجاع
+            // بيرجّع المرضى والحسابات ويسيب خطط العلاج فاضية — بيانات طبية تضيع
+            // وهي متسجلة. المفتاح بيتكتب بس لما يكون فيه خطة، فالملف مايكبرش بلا داعي.
+            if (p.plan.isNotEmpty()) {
+                val plan = JSONArray()
+                p.plan.forEach { st ->
+                    val e = JSONObject()
+                        .put("id", st.id).put("serviceId", st.serviceId)
+                        .put("serviceName", st.serviceName)
+                        .put("done", st.done)
+                        .put("date", st.addedAt.toString())
+                        .put("doneAt", st.doneAt?.toString() ?: "")
+                        .put("note", st.note)
+                    st.tooth?.let { e.put("tooth", it) }
+                    plan.put(e)
+                }
+                o.put("dental", JSONObject().put("plan", plan))
+            }
+            arr.put(o)
         }
         return arr
     }

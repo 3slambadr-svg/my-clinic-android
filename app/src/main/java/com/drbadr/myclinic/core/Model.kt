@@ -23,7 +23,14 @@ data class Patient(
      * وخانته بتفضل فاضية زي ما هي (SPEC 8.1: ممنوع رقم مخترع). اللي عنده سن في
      * السجل بيطلع في الورقة زي ما الصفحة بتعمله بالظبط (`rx-canvas.js`: `if (patient.age)`).
      */
-    val age: String = ""
+    val age: String = "",
+    /**
+     * خطة علاج المريض — جوه مستند المريض في الحقل `dental` (شوف [PlanStep]).
+     *
+     * مالهاش مجموعة لوحدها بالقصد: قواعد السحابة بتحرس `dental` بمفتاح `dentalEdit`،
+     * والخطة بتوصل مع الملف نفسه في نفس القراية والكاش والنسخة الاحتياطية.
+     */
+    val plan: List<PlanStep> = emptyList()
 )
 
 data class Service(
@@ -357,6 +364,45 @@ data class Discount(
 data class RxLine(val drugEn: String, val doseAr: String, val qty: Int = 1)
 
 /**
+ * خطوة في خطة علاج المريض — مجموعة `planSteps` في السحابة: `clinics/main2/planSteps/{id}`.
+ *
+ * **كانت شاشة ملف المريض بتكتب قايمة فاضية بالإيد** (`val plan: List<PlanStep> = emptyList()`)
+ * وكلاس شكل جوه الشاشة نفسها، فالكارت كان بيقول «مفيش خطة علاج مسجلة» و٠٪ لكل مريض
+ * للأبد — مش لأن الخطة فاضية، لأنها مش موصولة بأي حاجة. ده الموديل الحقيقي.
+ *
+ * [tooth] رقم السن بنظام FDI زي خريطة الأسنان (`18..48`)، و`null` = خطوة عامة على
+ * الفم كله مش على سن. [serviceName] اسم الإجراء من قايمة الخدمات اللي في التطبيق،
+ * و[serviceId] بيتبعت معاه عشان الاسم يتغيّر في القايمة والخطة تفضل مربوطة بالخدمة.
+ * [doneAt] بيتسجّل أول ما الخطوة تتعلّم «تمت» وبيتشال لو اترجعت — والتاريخ ده هو
+ * اللي بيبان في السطر، مش تاريخ الإضافة.
+ */
+data class PlanStep(
+    val id: String,
+    val patientId: String,
+    /** رقم السن FDI (`18..48`)، أو `null` للخطوة العامة. */
+    val tooth: Int? = null,
+    val serviceId: String = "",
+    val serviceName: String = "",
+    val done: Boolean = false,
+    val addedAt: Instant = Instant.now(),
+    val doneAt: Instant? = null,
+    val note: String = ""
+)
+
+/**
+ * نسبة إنجاز الخطة = اللي تمت ÷ الإجمالي، و٠٪ لو مفيش خطوات.
+ *
+ * دالة نقية عشان الشاشة والفحص يقيسوا نفس الرقم: الشاشة كانت بتحسبها من قايمة
+ * فاضية، فأي حساب تاني كان هيدّي نفس الصفر ومحدش يلاحظ الفرق.
+ */
+fun planRatioOf(steps: List<PlanStep>): Float =
+    if (steps.isEmpty()) 0f else steps.count { it.done }.toFloat() / steps.size.toFloat()
+
+/** ترتيب الخطة زي ما بتتعرض: اللي لسه ما تمش الأول (الأقدم أولًا)، وبعدها اللي تمت. */
+fun planOrdered(steps: List<PlanStep>): List<PlanStep> =
+    steps.sortedWith(compareBy({ it.done }, { it.addedAt }))
+
+/**
  * دوا في قايمة الأدوية المحفوظة — مجموعة `drugs` عند الصفحة: `{name, dose, price, active}`.
  *
  * [active] = false يعني «متوقف»: الدوا بيفضل في القايمة ومعاه العلامة، زي الصفحة
@@ -460,6 +506,34 @@ interface ClinicRepo {
      */
     fun deletePrescription(id: String): WriteReceipt =
         WriteReceipt("prescriptions", id, WriteState.FAILED)
+
+    /**
+     * خطوات خطة علاج المريض، مرتّبة زي ما بتتعرض ([planOrdered]).
+     *
+     * الافتراضي بيرجّع قايمة فاضية — بس الشاشة **مش** بتفترض إنها فاضية لما
+     * المستودع مايعرفش الخطة: الكارت بيقول «مفيش خطة علاج مسجلة» على قايمة فاضية
+     * فعلًا، زي باقي المجموعات.
+     */
+    fun planStepsOf(patientId: String): List<PlanStep> = emptyList()
+
+    /**
+     * إضافة خطوة للخطة — استبدال بالمعرّف زي كل كتابة في التطبيق، فاللي في الطابور
+     * مايتكررش لما النت يرجع.
+     *
+     * الافتراضي **بيفشل** مش بينجح: مستودع ماعندهوش كتابة خطة لازم يقول «متحفظتش»
+     * عشان الكارت مايوريش خطوة اتقال إنها اتحفظت وهي راحت مع أول خروج.
+     */
+    fun addPlanStep(s: PlanStep): WriteReceipt =
+        WriteReceipt("planSteps", s.id, WriteState.FAILED)
+
+    /**
+     * تعليم خطوة «تمت» أو ترجيعها. كتابة على الحقلين بس (`done` و`doneAt`) مش
+     * استبدال للمستند: الخطوة اللي بتتعلم من جهاز مش بتمسح ملاحظتها من جهاز تاني.
+     *
+     * الافتراضي بيفشل، زي [addPlanStep].
+     */
+    fun setPlanStepDone(id: String, done: Boolean, at: Instant): WriteReceipt =
+        WriteReceipt("planSteps", id, WriteState.FAILED)
 
     /**
      * إضافة خدمة لقايمة الأسعار. الافتراضي بيفشل، زي كل كتابة مش متعمولة في المستودع —
@@ -879,7 +953,20 @@ class DemoRepo(
     }
 
     private val patientList = mutableListOf(
-        Patient("p1", "أحمد محمود", "01000000001", "ابودره", ""),
+        // p1 عليه خطة علاج حقيقية: خطوة تمت وتلات لسه — عشان الكارت يبان بنسبة
+        // (٢٥٪) في الشاشات واللقطات من غير سحابة، ومحدش يشوف كارت ميت تاني.
+        Patient(
+            "p1", "أحمد محمود", "01000000001", "ابودره", "",
+            plan = listOf(
+                PlanStep("pl1", "p1", 36, "s2", "حشو", false, Instant.now().minusSeconds(86400 * 4)),
+                PlanStep("pl2", "p1", 46, "s5", "إعادة معالجة", false, Instant.now().minusSeconds(86400 * 4)),
+                PlanStep("pl3", "p1", 11, "s3", "تنظيف جير", false, Instant.now().minusSeconds(86400 * 2), note = "بعد ما يخلص الحشو"),
+                PlanStep(
+                    "pl4", "p1", 26, "s1", "كشف", true,
+                    Instant.now().minusSeconds(86400 * 5), Instant.now().minusSeconds(86400 * 5)
+                )
+            )
+        ),
         Patient("p2", "منى سعيد", "01000000002", "دمنهور", ""),
         Patient("p3", "كريم عبد الله", "01000000003", "ابودره", ""),
         Patient("p4", "هدى فتحي", "01000000004", "شبرا", "")
@@ -961,6 +1048,29 @@ class DemoRepo(
         if (!existed) return WriteReceipt("prescriptions", id, WriteState.FAILED)
         queue("prescriptions", id)
         return WriteReceipt("prescriptions", id, WriteState.QUEUED)
+    }
+
+    override fun planStepsOf(patientId: String): List<PlanStep> =
+        planOrdered(patient(patientId)?.plan.orEmpty().map { it.copy(patientId = patientId) })
+
+    override fun addPlanStep(s: PlanStep): WriteReceipt {
+        val idx = patientList.indexOfFirst { it.id == s.patientId }
+        if (idx < 0) return WriteReceipt("patients", s.patientId, WriteState.FAILED)
+        val cur = patientList[idx]
+        patientList[idx] = cur.copy(plan = planOrdered(cur.plan.filter { it.id != s.id } + s))
+        queue("patients", s.patientId)
+        return WriteReceipt("patients", s.patientId, WriteState.QUEUED)
+    }
+
+    override fun setPlanStepDone(id: String, done: Boolean, at: Instant): WriteReceipt {
+        val idx = patientList.indexOfFirst { p -> p.plan.any { it.id == id } }
+        if (idx < 0) return WriteReceipt("patients", "", WriteState.FAILED)
+        val cur = patientList[idx]
+        patientList[idx] = cur.copy(
+            plan = cur.plan.map { if (it.id == id) it.copy(done = done, doneAt = if (done) at else null) else it }
+        )
+        queue("patients", cur.id)
+        return WriteReceipt("patients", cur.id, WriteState.QUEUED)
     }
 
     /**
