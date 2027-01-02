@@ -4,16 +4,10 @@ import android.content.Context
 import org.json.JSONObject
 import java.time.Instant
 
-/** نتيجة محاولة كتابة سجل واحد — نفس عقد `FirestoreRepo.upsertRecord`. */
-enum class UpsertOutcome { CREATED, UPDATED, CONFLICT, SKIPPED, FAILED }
-
-data class UpsertResult(
-    val outcome: UpsertOutcome,
-    val currentUpdatedAt: Long? = null,
-    val message: String = ""
-) {
-    val wrote: Boolean get() = outcome == UpsertOutcome.CREATED || outcome == UpsertOutcome.UPDATED
-}
+// **الأنواع `UpsertOutcome` و`UpsertResult` مش معرّفة هنا.**
+// مصدرها الوحيد `FirestoreRepo.kt` (نفس الباكدج)، وتعريف تاني لنفس الاسم =
+// تعارض كومبايل. اللي في الملف ده هو الواجهة [RecordUpsert] بس، والليد بيضيفها
+// لقايمة واجهات الكلاس عنده بسطر واحد.
 
 /**
  * المستودع اللي بيعرف يكتب سجل بشرط «الوقت اللي شفته هو اللي في السحابة».
@@ -147,7 +141,7 @@ object RestoreMerge {
                     val fields = fieldsOf(d.fields)
                     val r = runCatching {
                         upsert.upsertRecord(d.collection, d.id, fields, d.expectUpdatedAt)
-                    }.getOrElse { UpsertResult(UpsertOutcome.FAILED, message = it.message.orEmpty()) }
+                    }.getOrElse { UpsertResult(UpsertOutcome.FAILED, null, it.message.orEmpty()) }
                     when (r.outcome) {
                         UpsertOutcome.UPDATED, UpsertOutcome.CREATED -> updated++
                         UpsertOutcome.CONFLICT -> conflicts++
