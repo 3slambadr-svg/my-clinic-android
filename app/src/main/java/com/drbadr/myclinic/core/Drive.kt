@@ -34,7 +34,12 @@ class DriveBackup(
 
     companion object {
         const val FOLDER_NAME = "Clinic App Backups"
+        /** أرضية الحفظ: أقل من كده مفيش تنضيف خالص. */
         const val KEEP = 15
+        const val DAILY = 14
+        const val WEEKLY = 8
+        const val MONTHLY = 12
+        const val MAX_LIST = 200
         const val SHOW_ON_RESTORE = 3
         private const val PREFS = "drive_backup"
         private const val K_FOLDER = "folder_id"
@@ -142,7 +147,12 @@ class DriveBackup(
     }
 
     /** يرفع نسخة واحدة، وبعدين يشيل الأقدم فوق الـ15. */
-    fun backupNow(json: String, name: String): Result<BackupFile> {
+    fun backupNow(
+        json: String,
+        name: String,
+        perCollection: Map<String, Int> = emptyMap(),
+        serverCounts: Map<String, Int> = emptyMap()
+    ): Result<BackupFile> {
         val folder = when (val f = folderId()) {
             is Result.Ok -> f.value
             is Result.Err -> return f
@@ -166,8 +176,19 @@ class DriveBackup(
             .put("name", name)
             .put("parents", JSONArray().put(folder))
             .put("mimeType", "application/json")
-            .put("description", "نسخة احتياطية من التطبيق — $records سجل · enc=json" +
-                (if (digest.isNotEmpty()) " · sha256=$digest" else ""))
+            .put(
+                "description",
+                "نسخة احتياطية من التطبيق — $records سجل · enc=json" +
+                    (if (digest.isNotEmpty()) " · sha256=$digest" else "") +
+                    // عدد كل مجموعة من المرآة، وعددها على السيرفر (تجميع). الاتنين
+                    // بيخلّوا النسخة قابلة للتحقق، والثاني هو أساس حارس «مايقلّش».
+                    (if (perCollection.isNotEmpty())
+                        " · per=" + perCollection.entries.joinToString(",") { "${it.key}:${it.value}" }
+                    else "") +
+                    (if (serverCounts.isNotEmpty())
+                        " · srv=" + serverCounts.entries.joinToString(",") { "${it.key}:${it.value}" }
+                    else "")
+            )
             .toString()
         val c = conn("$UPLOAD/files?uploadType=multipart&fields=id,name,modifiedTime,size", "POST")
         c.doOutput = true
@@ -250,15 +271,61 @@ class DriveBackup(
      *  - أي نسخة اسمها فيه `-keep` **مابتتمسحش أبدًا** — دي النسخة المعروفة السليمة.
      *  - **أقدم نسخة عندنا كمان مابتتمسحش**: خط أساس بيرجع له لو الجديدة كلها باظت.
      */
+    /**
+     * **سياسة متدرّجة، مش «آخر ١٥»** (قرار الدكتور ١/١):
+     * ١٤ يومي (أحدث نسخة في كل يوم) + ٨ أسبوعي + ١٢ شهري، وبعدهم **أقدم نسخة**
+     * (خط أساس) وأي نسخة اسمها فيه `-keep` — دول مابيتحذفوش أبدًا.
+     *
+     * ليه: سلسلة نسخ غلط (كلها فاضية أو كلها من نفس اللحظة الغلط) كانت بتقفل مكان
+     * كل نسخة سليمة. التدرّج بيسيب نسخة من كل أسبوع وشهر، فالفقد الأقصى يوم مش شهر.
+     */
     private fun prune() {
-        val all = (list(KEEP + 20) as? Result.Ok)?.value ?: return
+        val all = (list(MAX_LIST) as? Result.Ok)?.value ?: return
         if (all.size <= KEEP) return
-        val oldest = all.lastOrNull()?.id
-        all.drop(KEEP).forEach { old ->
-            if (old.id == oldest) return@forEach
-            if (old.name.contains("-keep")) return@forEach
+        val sorted = all.sortedByDescending { it.modifiedTime }
+        val keep = linkedSetOf<String>()
+
+        fun byTier(key: (BackupFile) -> String, tier: Int) {
+            val keys = sorted.map(key).distinct()
+            if (keys.isEmpty()) return
+            val allowed = keys.take(tier).toSet()
+            sorted.forEach { if (key(it) in allowed) keep.add(it.id) }
+        }
+        byTier({ it.modifiedTime.take(10) }, DAILY)
+        byTier({ isoWeekOf(it.modifiedTime) }, WEEKLY)
+        byTier({ it.modifiedTime.take(7) }, MONTHLY)
+
+        sorted.lastOrNull()?.let { keep.add(it.id) }                    // خط الأساس
+        sorted.filter { it.name.contains("-keep") }.forEach { keep.add(it.id) }
+
+        sorted.filter { it.id !in keep }.forEach { old ->
             val c = conn("$API/files/${old.id}", "DELETE")
             runCatching { c.responseCode }.also { c.disconnect() }
+        }
+    }
+
+    /** أسبوع ISO كسلسلة (`2027-W01`) — مفتاح التجميع الأسبوعي. */
+    private fun isoWeekOf(modifiedTime: String): String = runCatching {
+        val d = java.time.LocalDate.parse(modifiedTime.take(10))
+        val w = d.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear())
+        val y = d.get(java.time.temporal.WeekFields.ISO.weekBasedYear())
+        "%04d-W%02d".format(y, w)
+    }.getOrDefault(modifiedTime.take(7))
+
+    /**
+     * وصف أحدث نسخة — الحارس بيقارن عدد السيرفر الجديد بالعدد المسجّل فيها.
+     * `null` = مفيش نسخة سابقة أو الوصف مش مقروء، فالحارس بيتخطى (مش يفشل).
+     */
+    fun newestDescription(): String? {
+        val newest = (list(1) as? Result.Ok)?.value?.firstOrNull() ?: return null
+        val c = conn("$API/files/${newest.id}?fields=description", "GET")
+        return try {
+            val body = c.inputStream.bufferedReader().use { it.readText() }
+            JSONObject(body).optString("description", "").ifBlank { null }
+        } catch (e: Exception) {
+            null
+        } finally {
+            c.disconnect()
         }
     }
 }

@@ -8,6 +8,7 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.WriteBatch
 import org.json.JSONArray
+import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.ui.ClinicInfo
@@ -1057,6 +1058,23 @@ class FirestoreRepo(
      */
 
     // ---------- القراءة ----------
+    /**
+     * عدد المستندات **على السيرفر** (تجميع، مش قراية مستندات).
+     *
+     * الفايرستور بيحاسب التجميع بقراية لكل ١٠٠٠ فهرس، فالسؤال ده رخيص جدًا —
+     * وده اللي بيخلّي «عدد المستندات مايقلّش» حارس عملي في كل نسخة.
+     *
+     * بيرجّع `null` لو الاستعلام فشل: الفشل مش صفر، وماينفعش يوقف نسخة.
+     */
+    suspend fun serverCount(name: String): Int? = runCatching {
+        clinic.collection(name)
+            .count()
+            .get(com.google.firebase.firestore.AggregateSource.SERVER)
+            .await()
+            .count
+            .toInt()
+    }.getOrNull()
+
     override fun patients(): List<Patient> =
         if (canBrowsePatients) patientList.toList() else emptyList()
 
