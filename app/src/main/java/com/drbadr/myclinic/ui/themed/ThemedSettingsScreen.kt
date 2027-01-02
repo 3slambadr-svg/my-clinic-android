@@ -263,6 +263,11 @@ fun ThemedSettingsScreen(
             // نفس الكارت القديم (المنتقي) — الشكل جواه بيتظبط من `SettingsCard`.
             ThemeCard(state)
 
+            // ---------- ٢ب) الإعداد الأولي ----------
+            // نفس الصف بتاع الشاشة الافتراضية (`ui/FirstRunScreen.kt`) — دالة واحدة
+            // للاتنين، فالشكلين مايختلفوش في المحتوى.
+            FirstRunCard(state)
+
             // ---------- ٣) حسابي ----------
             AccountCard(state, skin, radii)
 
