@@ -1529,21 +1529,21 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                 // **«الإعداد الأولي» قبل أي حوار إذن** (٢ يناير ٢٠٢٧: «أول ما التطبيق
                 // يفتح يطلب ده»). الشاشة فيها خطوة الإشعارات نفسها بزر وشرح، فسؤال
                 // النظام بيطلع من هناك — مش حوار فوق شاشة لسه بتشرح.
-                val frEv = com.drbadr.myclinic.core.FirstRunSystem.evidence(
+                val frEv = com.drbadr.myclinic.ui.FirstRunSystem.evidence(
                     notifCtx, lockOn = state.bioMode != null
                 )
                 val frSkipped = { s: com.drbadr.myclinic.core.FirstRunStep ->
-                    com.drbadr.myclinic.core.FirstRunStore.skipped(notifCtx, s)
+                    com.drbadr.myclinic.ui.FirstRunStore.skipped(notifCtx, s)
                 }
                 if (com.drbadr.myclinic.core.FirstRunPlan.shouldOpenOnLaunch(
                         frEv, frSkipped,
-                        com.drbadr.myclinic.core.FirstRunStore.seen(notifCtx),
+                        com.drbadr.myclinic.ui.FirstRunStore.seen(notifCtx),
                         state.demo, state.locked
                     )
                 ) {
                     // العلامة قبل الفتح: لو التطبيق قفل قبل ما الشاشة تترسم، ما
                     // تتفتحش كل مرة من غير ما حد يشوفها.
-                    com.drbadr.myclinic.core.FirstRunStore.markSeen(notifCtx)
+                    com.drbadr.myclinic.ui.FirstRunStore.markSeen(notifCtx)
                     state.open(Route.FirstRun)
                     return@LaunchedEffect
                 }

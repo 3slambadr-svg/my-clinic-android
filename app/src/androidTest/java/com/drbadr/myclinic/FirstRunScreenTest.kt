@@ -12,7 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.FirstRunPlan
 import com.drbadr.myclinic.core.FirstRunStep
-import com.drbadr.myclinic.core.FirstRunStore
+import com.drbadr.myclinic.ui.FirstRunStore
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.ui.AppState

@@ -43,8 +43,6 @@ import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.FirstRunEvidence
 import com.drbadr.myclinic.core.FirstRunPlan
 import com.drbadr.myclinic.core.FirstRunStep
-import com.drbadr.myclinic.core.FirstRunStore
-import com.drbadr.myclinic.core.FirstRunSystem
 import com.drbadr.myclinic.core.NotifyAsk
 import com.drbadr.myclinic.core.PushProbe
 import com.drbadr.myclinic.core.StepStatus
