@@ -2,6 +2,8 @@ package com.drbadr.myclinic.ui
 
 import android.graphics.BlurMaskFilter
 import android.os.Build
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -20,8 +22,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.drbadr.myclinic.ui.LocalMotionOn
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -29,6 +36,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
@@ -224,6 +232,41 @@ private fun TabsRow(tabs: List<BarTab>, id: String, look: BarLook, dark: Boolean
                 maxLines = 1, softWrap = false
             ).size.width <= cellPx
         }
+        // **مؤشر واحد بيتحرك بين التابات** (طلب الدكتور ٢/١: «الزجاج بيتحرك مش بيختفي
+        // ويظهر»). الخلفية كانت بتترسم جوه كل تاب (`selectedShape`)، فبتقطع. دلوقتي
+        // بتترسم مرة واحدة ورا الصف وبتتزحزح بالـoffset، بنفس شكل الثيم بالحرف —
+        // التصميم ماتغيّرش، الحركة بس.
+        //
+        // في حالة الخط الكبير (التاب المختار بياخد وزن ٢ والكلام بيبان) الخلايا مش
+        // متساوية، فالزحزحة مش هتبقى صح — بنرجع لرسم الخلفية جوه التاب زي الأول.
+        val motionOn = LocalMotionOn.current
+        var cellH by remember { mutableStateOf(0) }
+        val idx = tabs.indexOfFirst { it.active }.coerceAtLeast(0)
+        val animIdx by animateFloatAsState(
+            targetValue = idx.toFloat(),
+            animationSpec = tween(durationMillis = if (motionOn) 260 else 0)
+        )
+        val uniformCell = if (tabs.isEmpty()) 0.dp else (maxWidth - 2.dp * (tabs.size - 1)) / tabs.size
+        val useSlider = allFit && cellH > 0 && tabs.size > 1
+        if (useSlider) {
+            val cornerSlider: Dp = when (id) {
+                "royal_gold", "bubbly" -> 99.dp
+                "glass" -> 16.dp
+                "brutal" -> 2.dp
+                "minimal" -> 10.dp
+                "neon" -> 6.dp
+                else -> 14.dp
+            }
+            Box(
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .absoluteOffset(x = (uniformCell + 2.dp) * animIdx)
+                    .width(uniformCell)
+                    .height(with(LocalDensity.current) { cellH.toDp() })
+                    .then(selectedShape(id, cornerSlider, dark))
+                    .clip(RoundedCornerShape(if (id == "neon") 0.dp else cornerSlider))
+            )
+        }
         Row(
             Modifier.fillMaxWidth().align(Alignment.Center),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -249,7 +292,8 @@ private fun TabsRow(tabs: List<BarTab>, id: String, look: BarLook, dark: Boolean
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .then(if (on) selectedShape(id, corner, dark) else Modifier)
+                            .onSizeChanged { if (cellH == 0) cellH = it.height }
+                            .then(if (on && !useSlider) selectedShape(id, corner, dark) else Modifier)
                             .clip(RoundedCornerShape(if (id == "neon") 0.dp else corner))
                             .skinClickable { tab.onClick() }
                             .padding(start = 2.dp, end = 2.dp, top = 6.dp, bottom = 4.dp),
