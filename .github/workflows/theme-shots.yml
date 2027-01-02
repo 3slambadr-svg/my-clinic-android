@@ -89,7 +89,10 @@ jobs:
           MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
         run: |
           set -o pipefail
-          gradle :app:assembleDemo --no-daemon 2>&1 | tail -20
+          gradle :app:assembleDemo --no-daemon > /tmp/build-after.log 2>&1 || true
+          echo "===== compile errors (verbatim) ====="
+          grep -nE '^e: |^w: .*(error)|error: ' /tmp/build-after.log | head -40 || true
+          tail -6 /tmp/build-after.log
           cp app/build/outputs/apk/demo/*.apk /tmp/after.apk
           ls -l /tmp/after.apk && md5sum /tmp/after.apk
 
@@ -118,6 +121,7 @@ jobs:
             /tmp/after-results
             /tmp/base-tests.log
             /tmp/after-tests.log
+            /tmp/build-after.log
 
       - name: Print the numbers in the log
         if: always()
