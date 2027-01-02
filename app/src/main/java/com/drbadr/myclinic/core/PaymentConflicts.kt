@@ -61,6 +61,17 @@ object PaymentConflicts {
     private var reportedUnreadable = false
 
     /**
+     * آخر نص اتقرا وآخر قايمة اتفكت منه.
+     *
+     * `all()` بتتنادى من الشاشة (المبلغ المتنازع عليه، وصف الزيارة) — وفك التشفير
+     * عملية Keystore مش مجانية. المفتاح هنا هو **النص نفسه**: لو مااتغيرش، اللي في
+     * الذاكرة هو الصح؛ وأول ما يتكتب حاجة جديدة النص بيتغير فالقراءة اللي بعدها
+     * بتفك من جديد. مفيش حالة بترجع قايمة قديمة بعد كتابة.
+     */
+    @Volatile
+    private var cached: Pair<String, List<PaymentConflict>>? = null
+
+    /**
      * **«مفيش تعارض» و«فيه تعارض مابنقدرش نقراه» مش نفس الحاجة.**
      *
      * السجل ده فيه أسماء مرضى ومبالغ، فبقى مشفّر عند الراحة زي الطابور. المشفّر اللي
@@ -89,6 +100,7 @@ object PaymentConflicts {
         if (got.unreadable) noteUnreadable()
         val raw = got.text ?: ""
         if (raw.isBlank()) return emptyList()
+        cached?.let { if (it.first == raw) return it.second }
         val out = mutableListOf<PaymentConflict>()
         try {
             val arr = JSONArray(raw)
@@ -118,7 +130,9 @@ object PaymentConflicts {
             // سجل اتخرب (كتابة اتقطعت): بنسيبه فاضي بدل ما الشاشة تقع.
             return emptyList()
         }
-        return out.sortedByDescending { it.atB }
+        val sorted = out.sortedByDescending { it.atB }
+        cached = raw to sorted
+        return sorted
     }
 
     private fun save(ctx: Context, list: List<PaymentConflict>) {
