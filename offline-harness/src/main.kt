@@ -742,8 +742,18 @@ fun main() {
     // المساعد بياخد الفلوس على الصفحة
     seed("payments/pay-live", "patientId" to "p-live", "amount" to 300.0, "method" to "كاش", "date" to day.toString())
     FakeServer.notify("$CLINIC/payments")
-    println("after the other client took 300: payments=${rq.paymentsOf("p-live").map { it.id }} bumps=$bumps")
-    pcheck("live.payment_reaches_the_open_screen", rq.paymentsOf("p-live").map { it.id }.toString(), "[pay-live]")
+    // **الفحص كان بيسأل في نفس السطر** بعد `notify`، والدمج ممكن يتأجل (post/كوروتين)
+    // → الفحص بيسأل قبل ما الشغل يخلص، وبيعدّي أو يفشل حسب التوقيت. بنستنى لحد ٢٠٠
+    // مللي، واللي بيتقاس هو **الوصول في الآخر** مش سرعة أول قراية.
+    var liveSeen = rq.paymentsOf("p-live").map { it.id }
+    var liveWaited = 0L
+    while (liveSeen.isEmpty() && liveWaited < 200) {
+        Thread.sleep(20)
+        liveWaited += 20
+        liveSeen = rq.paymentsOf("p-live").map { it.id }
+    }
+    println("after the other client took 300: payments=$liveSeen bumps=$bumps waited=${liveWaited}ms")
+    pcheck("live.payment_reaches_the_open_screen", liveSeen.toString(), "[pay-live]")
     pcheck("live.the_screen_is_told", if (bumps > 0) "bumped" else "silent", "bumped")
 
     // حجز اتعمل على الصفحة، وبعدين اتشال: ممنوع يفضل في الطابور
