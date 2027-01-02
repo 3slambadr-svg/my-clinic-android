@@ -54,6 +54,9 @@ jobs:
           cp -r /tmp/base/app/build/test-results/testDemoUnitTest /tmp/base-results 2>/dev/null || true
 
       - name: Build the baseline demo APK (2277)
+        # **مايوقفش الرن**: المطلوب الأساسي هو صور الشجرة الجديدة. المرجع بيتعاد
+        # مرة لو فشل (فشل حل الپلوجن بيتكرر ساعات من الشبكة مش من الكود).
+        continue-on-error: true
         env:
           MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
           MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
@@ -61,7 +64,7 @@ jobs:
         run: |
           set -o pipefail
           cd /tmp/base
-          gradle :app:assembleDemo --no-daemon 2>&1 | tail -20
+          gradle :app:assembleDemo --no-daemon 2>&1 | tail -20 || gradle :app:assembleDemo --no-daemon 2>&1 | tail -20
           cp app/build/outputs/apk/demo/*.apk /tmp/before.apk
           ls -l /tmp/before.apk && md5sum /tmp/before.apk
 
@@ -109,6 +112,8 @@ jobs:
           name: theme-shots
           path: |
             /tmp/shots
+            /tmp/after.apk
+            /tmp/before.apk
             /tmp/base-results
             /tmp/after-results
             /tmp/base-tests.log
