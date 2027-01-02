@@ -59,6 +59,20 @@ class FirestoreRepo(
      */
     private val actor: IdentityState.Ready? = null,
     /**
+     * «فلوس للقراية» لما المستودع بيتبني **من غير هوية في الذاكرة** — الشغل الخلفي
+     * (`ReminderWorker`، `BackupWorker`) اللي بيشتغل والتطبيق مقفول.
+     *
+     * **ليه ده موجود:** [readableCollections] كانت بتفهم `actor == null` على إنه
+     * «شغل خلفي، والاتنين للمدير أصلًا» — وده كان غلط في حالة التذكيرات: العامل
+     * بيشتغل على تليفون المساعد كمان (شرطه عضوية مفعّلة بس)، فكان بينزّل
+     * `payments` و`expenses` و`discounts` و`visits` في كاش فايرستور على جهاز مساعد
+     * مالوش «الحسابات». نفس الثغرة اللي اتقفلت في الشاشات، راجعة من باب الشغل الخلفي.
+     *
+     * `null` = السلوك القديم (مسموح)، عشان المستودعات اللي بتتبني في التستات
+     * والهارنس ماتتغيّرش. أي نداء جديد من غير `actor` **لازم** يحددها.
+     */
+    private val canSeeMoney: Boolean? = null,
+    /**
      * سياق التطبيق — عشان سجل التعارض يتكتب على القرص (`PaymentConflicts`) والتنبيه
      * يطلع من جهاز المدير. بيتحط من `AppState`؛ الاختبارات اللي بتبني المستودع لوحدها
      * بتسيبه فاضي، وساعتها التعارض بيتسجل في `lastConflict` بس.
@@ -403,22 +417,7 @@ class FirestoreRepo(
      * و`actor == null` معناها شغل خلفي (نسخة احتياطية أو تذكيرات)، والاتنين للمدير
      * أصلًا، فبياخدوا القايمة كلها.
      */
-    private fun readableCollections(): List<String> {
-        val who = actor ?: return PENDING_COLLECTIONS
-        if (who.canSeeMoney()) return PENDING_COLLECTIONS
-        // **جهاز من غير «الحسابات» مابيقراش الحجز نفسه.** مستند الحجز فيه `price` و
-        // `items[].price`، وفايرستور مابيقدرش يخفي حقل — فالحل مستند تاني بلا فلوس.
-        return PENDING_COLLECTIONS.filter {
-            it !in setOf("visits", "payments", "discounts", "expenses")
-        }.map {
-            when (it) {
-                "bookings" -> BOOKING_BRIEF
-                "services" -> SERVICE_BRIEF
-                "drugs" -> DRUG_BRIEF
-                else -> it
-            }
-        }
-    }
+    private fun readableCollections(): List<String> = collectionsForMoney(moneyAllowed())
 
     /**
      * نوافذ المستمع اللحظي للحساب اللي فاتح دلوقتي.
@@ -426,20 +425,10 @@ class FirestoreRepo(
      * نفس قاعدة [readableCollections]: من غير «الحسابات» مفيش مستمع على `bookings`
      * ولا على المجموعات المالية — المستمع بيسحب المستندات نفسها، مش بيعرض رقم.
      */
-    private fun liveWindows(): List<LiveWindow> {
-        val canMoney = actor?.canSeeMoney() ?: true
-        if (canMoney) return LIVE_WINDOWS
-        return LIVE_WINDOWS
-            .filter { it.name !in setOf("visits", "payments", "discounts", "expenses") }
-            .map {
-                when (it.name) {
-                    "bookings" -> LiveWindow(BOOKING_BRIEF, it.field, it.days)
-                    "services" -> LiveWindow(SERVICE_BRIEF, it.field, it.days)
-                    "drugs" -> LiveWindow(DRUG_BRIEF, it.field, it.days)
-                    else -> it
-                }
-            }
-    }
+    private fun liveWindows(): List<LiveWindow> = windowsForMoney(moneyAllowed())
+
+    /** الفلوس للقراية: الهوية الحيّة الأول، وبعدها اللي الشغل الخلفي قاله. */
+    private fun moneyAllowed(): Boolean = moneyAllowedFor(actor, canSeeMoney)
 
     /**
      * الفتح العادي: **الشهر الحالي بس** من الجداول اللي ليها تاريخ.
@@ -1402,7 +1391,18 @@ class FirestoreRepo(
         // (أو من الصفحة بس)، فيه وقت بيبقى فيه حجز بلا brief — والمساعد على الشاشة
         // اللي بتقرا الـbrief بس بيشوف طابور ناقص من غير ما يعرف ليه.
         write(BOOKING_BRIEF, b.id, bookingBriefFields(b, phone, hhmm(b.at), now))
-        InstantPoll.ping("booking-new")
+        InstantPoll.ping(
+            "booking-new",
+            InstantPollEvent.booking(
+                id = b.id,
+                at = now.toString(),
+                by = uid,
+                patient = patient(b.patientId)?.name ?: b.patientName,
+                service = b.serviceName,
+                amount = b.price,
+                time = hhmm(b.at)
+            )
+        )
     }
 
     /**
@@ -1705,7 +1705,17 @@ class FirestoreRepo(
             "visitId" to p.visitId,
             "by" to p.recordedBy, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
-        InstantPoll.ping("payment-new")
+        InstantPoll.ping(
+            "payment-new",
+            InstantPollEvent.payment(
+                id = p.id,
+                at = p.at.toString(),
+                by = p.recordedBy,
+                patient = patient(p.patientId)?.name ?: "",
+                amount = p.amount,
+                method = p.method.label
+            )
+        )
         return receipt
     }
 
@@ -1814,7 +1824,7 @@ class FirestoreRepo(
             // بتاع الخدمة، والسحابة كانت بترفض الزيارة كلها — يعني المساعد مايقدرش
             // يسجّل متابعة. الاسم والسعر بيفضلوا، اللي بيتشال هو معرّف الخدمة بس.
             "items" to v.services.map {
-                val keepId = v.total > 0.0 || actor?.canSeeMoney() == true
+                val keepId = v.total > 0.0 || moneyAllowed()
                 mapOf(
                     "serviceId" to (if (keepId) it.serviceId else ""),
                     "name" to it.name, "price" to it.price, "qty" to it.qty
@@ -2699,6 +2709,43 @@ internal val PENDING_COLLECTIONS = listOf(
     "patients", "bookings", "visits", "payments", "followups", "discounts",
     "services", "expenses", "supplies", "prescriptions", "drugs"
 )
+
+/**
+ * المجموعات اللي فيها فلوس. اللي مالوش «الحسابات» مايقراهاش — ولا هوية في الذاكرة
+ * ولا مفيش: نفس المجموعات اللي الشاشات بتخفيها.
+ */
+internal val MONEY_COLLECTIONS = setOf("visits", "payments", "discounts", "expenses")
+
+/**
+ * قرار «فلوس للقراية» لمستودع: الهوية الحيّة الأول (هي الحقيقة)، وبعدها اللي الشغل
+ * الخلفي قاله، وبعدها السلوك القديم (مسموح) — عشان مفيش مستودع قديم يتغيّر تحته.
+ */
+internal fun moneyAllowedFor(actor: IdentityState.Ready?, explicit: Boolean?): Boolean =
+    actor?.canSeeMoney() ?: explicit ?: true
+
+/** المجموعات اللي المستودع بيقراها، بالفلوس أو من غيرها (نسخ بلا أسعار). */
+internal fun collectionsForMoney(money: Boolean): List<String> =
+    if (money) PENDING_COLLECTIONS
+    else PENDING_COLLECTIONS.filter { it !in MONEY_COLLECTIONS }.map {
+        when (it) {
+            "bookings" -> BOOKING_BRIEF
+            "services" -> SERVICE_BRIEF
+            "drugs" -> DRUG_BRIEF
+            else -> it
+        }
+    }
+
+/** نوافذ المستمع اللحظي، بنفس قاعدة [collectionsForMoney]. */
+internal fun windowsForMoney(money: Boolean): List<LiveWindow> =
+    if (money) LIVE_WINDOWS
+    else LIVE_WINDOWS.filter { it.name !in MONEY_COLLECTIONS }.map {
+        when (it.name) {
+            "bookings" -> LiveWindow(BOOKING_BRIEF, it.field, it.days)
+            "services" -> LiveWindow(SERVICE_BRIEF, it.field, it.days)
+            "drugs" -> LiveWindow(DRUG_BRIEF, it.field, it.days)
+            else -> it
+        }
+    }
 
 /** خصم كما هو في مجموعة `discounts` — بالتاريخ والملاحظة، مش المبلغ بس. */
 internal data class DiscountRec(

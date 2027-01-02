@@ -7,6 +7,9 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
 
@@ -105,6 +108,28 @@ object EventFeed {
     private var running = false
 
     /**
+     * آخر حساب ربطنا عليه — إعادة الربط بعد أي خطأ بتحتاجه من غير ما نستنى `onResume`.
+     */
+    @Volatile
+    private var lastUid: String = ""
+
+    /**
+     * **المستمع واقع دلوقتي** (خطأ من فايرستور، أو صلاحية اتسحبت، أو نت وقع).
+     *
+     * ليه ده موجود: كان الخطأ بيرجع من الكولباك بـ`return` و`running` بيفضل `true`،
+     * فـ[isLive] بتقول «شغال» و[SyncWorker] بيتخطى جولته كلها — المستمع ميت، وشبكة
+     * الأمان مقفولة، والدكتور شايف «آخر مزامنة» قديمة ومش فاهم ليه. دلوقتي الواقع
+     * هو اللي بيتقال: واقع = `isLive()` false = الجولة ترجع تشتغل.
+     */
+    @Volatile
+    private var degraded = false
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @Volatile
+    private var retryJob: Job? = null
+
+    /**
      * آخر حساب اتأكدت عضويته في العملية دي. الفحص بيتكرر مرة لكل تشغيل، مش مع كل
      * رجوع للمقدمة — `start` بتتنادى من `onResume`، وقراية مستند عضوية كل مرة
      * بتبقى قراءات على الفاضي. ولما التطبيق يتقفل ويتفتح، الهوية بتتقرا من جديد
@@ -126,9 +151,10 @@ object EventFeed {
         if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         if (!Cloud.isReady() || uid.isBlank()) return
         val app = ctx.applicationContext ?: ctx
+        lastUid = uid
         CoroutineScope(Dispatchers.IO).launch {
             if (verifiedUid != uid) {
-                if (!MembershipGate.active(uid)) return@launch
+                if (!gateWithRetry(app, uid)) return@launch
                 verifiedUid = uid
             }
             if (running) return@launch
@@ -180,12 +206,60 @@ object EventFeed {
         start(ctx, uid)
     }
 
+    /** المستمعين شغالين دلوقتي؟ (بيسأل `SyncWorker`: الجولة مالهاش لازمة وهم شغالين.) */
+    fun isLive(): Boolean = running && !degraded
+
+    /**
+     * العضوية اتأكدت؟ بمهلة قصيرة ومحاولتين كمان قبل ما نسيب المستمع ما يتربطش.
+     *
+     * قبل كده كانت محاولة واحدة: نت وقع في اللحظة دي = مفيش مستمع لحد `onResume`
+     * اللي بعده، واللي ممكن يكون بعد ساعات. والحساب الموقوف بيرجع `false` برضه،
+     * فالمحاولتين الزيادة مش بيكلفوا غير قراءة واحدة كل مرة.
+     */
+    private suspend fun gateWithRetry(ctx: Context, uid: String): Boolean {
+        for (waitMs in GATE_RETRY_MS) {
+            if (waitMs > 0L) delay(waitMs)
+            if (MembershipGate.active(uid)) return true
+            if (running) return false
+        }
+        NotifyHealth.listenerError(ctx, "العضوية ما اتأكدتش — المستمع مش مربوط")
+        return false
+    }
+
+    /**
+     * خطأ من المستمع: بنسجّل، وبنحاول نربط تاني بعد شوية بدل ما نفضل «شغالين» وإحنا واقعين.
+     *
+     * إعادة الربط واحدة في المرة (`retryJob`) عشان خمس مستمعين واقعين مايعملوش خمس
+     * محاولات متزامنة، والمحاولة نفسها بتنادي `stop()` الأول فنمسح أي مستمع فاضل.
+     */
+    private fun markDegraded(ctx: Context, what: String) {
+        degraded = true
+        NotifyHealth.listenerError(ctx, what)
+        if (retryJob?.isActive == true) return
+        retryJob = scope.launch {
+            delay(RETRY_MS)
+            val uid = lastUid
+            if (uid.isBlank()) return@launch
+            stop()
+            start(ctx, uid)
+        }
+    }
+
     fun stop() {
         for (r in registrations) r.remove()
         registrations.clear()
         AuditFeed.stop()
         running = false
     }
+
+    /**
+     * مهلة تأكيد العضوية: صفر (محاولة فورًا)، وبعدها ٨ ثواني، وبعدها ٢٥.
+     * أطول من كده يعني المستمع قاعد ساكت والتطبيق شغال — أسوأ من محاولة زيادة.
+     */
+    private val GATE_RETRY_MS = longArrayOf(0L, 8_000L, 25_000L)
+
+    /** إعادة الربط بعد خطأ. ٣٠ ثانية: أقل من دورة المزامنة (١٥ دقيقة) بكثير. */
+    private const val RETRY_MS = 30_000L
 
     /** نقطة البداية: علامة المزامنة، ومعاها هامش الأمان. */
     internal fun sinceFrom(mark: String?): String {
@@ -218,7 +292,16 @@ object EventFeed {
             .orderBy(field, Query.Direction.ASCENDING)
             .limit(50)
             .addSnapshotListener { snap, error ->
-                if (error != null || snap == null) return@addSnapshotListener
+                if (error != null || snap == null) {
+                    // **الخطأ مابيسكتش** (١/١): قبل كده كان `return` وخلاص — `running`
+                    // يفضل true، و`isLive()` تكدب، و`SyncWorker` يتخطى جولته.
+                    if (error != null) {
+                        markDegraded(ctx, collection + ": " + (error.javaClass.simpleName))
+                    }
+                    return@addSnapshotListener
+                }
+                // قراية وصلت: المسار سليم تاني، والجولة مالهاش لازمة وهو شغال.
+                degraded = false
                 // أول لقطة = اللي موجود خلاص. مفيش إشعار عليها، وإلا كل فتحة تطبيق
                 // كانت هتفجّر كل حجوزات النهاردة.
                 //

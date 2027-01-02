@@ -149,4 +149,39 @@ class EncryptedPrefsTest {
             }
         }
     }
+
+    // ---- الكتابة فوق قيمة موجودة ----
+
+    @Test
+    fun a_write_over_a_cipher_the_key_cannot_open_keeps_it_aside() {
+        val old = EncryptedPrefs.PREFIX + FakeSealer('k').seal("دفعة ٣٠٠")!!
+        val w = EncryptedPrefs.planWrite(old, "دفعة ٤٠٠", WrongKeySealer)
+        // الأصل بيتحفظ جانبًا، والجديد هو اللي بيتكتب.
+        assertEquals(old, w.sideCopy)
+        assertTrue(w.value.startsWith(EncryptedPrefs.PREFIX))
+    }
+
+    @Test
+    fun a_write_over_a_readable_cipher_keeps_nothing_aside() {
+        val sealer = FakeSealer()
+        val old = EncryptedPrefs.PREFIX + sealer.seal("قديم")!!
+        val w = EncryptedPrefs.planWrite(old, "جديد", sealer)
+        assertNull(w.sideCopy)
+        assertEquals("جديد", sealer.open(w.value.removePrefix(EncryptedPrefs.PREFIX)))
+    }
+
+    @Test
+    fun a_write_over_plain_text_keeps_nothing_aside() {
+        assertNull(EncryptedPrefs.planWrite("نص قديم", "جديد", FakeSealer()).sideCopy)
+        assertNull(EncryptedPrefs.planWrite(null, "جديد", FakeSealer()).sideCopy)
+    }
+
+    @Test
+    fun when_encryption_is_unavailable_a_cipher_on_disk_is_still_kept() {
+        // مفيش Keystore: الجديد بيتكتب نص عادي، **والقديم المشفّر مايتلغي‌ش**.
+        val old = EncryptedPrefs.PREFIX + FakeSealer().seal("مشفّر")!!
+        val w = EncryptedPrefs.planWrite(old, "نص جديد", DeadSealer)
+        assertEquals(old, w.sideCopy)
+        assertEquals("نص جديد", w.value)
+    }
 }
