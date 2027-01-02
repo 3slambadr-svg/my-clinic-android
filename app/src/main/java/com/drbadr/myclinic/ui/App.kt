@@ -1494,6 +1494,9 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         // تحديث من جوّه التطبيق: حوار واحد، للدكتور والمساعد، مش مربوط بصلاحية.
         // بيقرا `download/app-version.json` عند الإقلاع وعند كل رجوع للمقدمة.
         com.drbadr.myclinic.ui.AppUpdateHost()
+        // جسر الحزمة الجديدة (`com.drbadr.myclinic.app`): بانر مرة واحدة، مسار منفصل
+        // تمامًا عن حوار التحديث — ده بينقل المستخدم لتطبيق تاني مركّب جنب القديم.
+        com.drbadr.myclinic.ui.MigrationBannerHost()
         // التوست العائم (ui/FloatToast.kt): الرسائل القصيرة بتطلع جوه التطبيق بثيمه،
         // مش توست النظام اللي بيطلع تحت خالص ومابيتبعش ألوان التطبيق ولا خطه.
         // والتطبيق مقفول = مفيش توست على الشاشة خالص.

@@ -104,6 +104,11 @@
              وقف بـ`unexpected element <receiver>`. -->
         <receiver android:name=".core.UpdateInstallReceiver" android:exported="false" />
 
+        <!-- نتيجة جلسة تثبيت **الحزمة الجديدة** (`MigrationBridge`): النظام بيبعت الحالة
+             هنا. ريسيفر منفصل عن اللي فوق بقصد — ده مش تحديث ذاتي، والحزمة اللي
+             بتتثبّت حزمة تانية. -->
+        <receiver android:name=".bridge.BridgeInstallReceiver" android:exported="false" />
+
         <!-- تقرير الإشعارات: ملف واحد بيتطلع من الكاش لما التنبيهات توقف. -->
         <provider
             android:name="androidx.core.content.FileProvider"
