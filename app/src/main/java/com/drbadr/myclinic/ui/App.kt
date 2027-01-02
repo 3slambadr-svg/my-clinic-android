@@ -2420,7 +2420,7 @@ fun Splash() {
                 painter = androidx.compose.ui.res.painterResource(com.drbadr.myclinic.R.mipmap.ic_fg),
                 contentDescription = null,
                 modifier = Modifier.size(88.dp)
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+                    .let { androidx.compose.ui.draw.clip(it, androidx.compose.foundation.shape.RoundedCornerShape(22.dp)) }
                     .background(androidx.compose.ui.res.colorResource(com.drbadr.myclinic.R.color.ic_bg))
                     .padding(8.dp)
             )
