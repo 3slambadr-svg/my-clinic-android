@@ -322,7 +322,7 @@ fun BackupCard(state: AppState) {
                             // فمابيتعرضش للدكتور. اللي بيتعرض وقت النسخة نفسه بـ ص/م.
                             Text(
                                 Fmt.stamp(f.modifiedTime).ifBlank { "نسخة على درايف" },
-                                style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+                                style = TextStyle(fontSize = cardText(TS.body), fontWeight = WeightBold, color = p.text)
                             )
                             CardHint(
                                 (f.size / 1024).toString() + " ك.ب · " +
@@ -367,7 +367,7 @@ fun BackupCard(state: AppState) {
                     // بيتكتب بالـid، والموجود بيتخطى، ومفيش أي مسح في `BackupRestore`.
                     Text(
                         "اللي في النسخة بيتضاف عندك، واللي موجود بالفعل بيتخطى. مفيش حاجة بتتمسح.",
-                        style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+                        style = TextStyle(fontSize = cardText(TS.body), fontWeight = WeightBold, color = p.text)
                     )
                     Text("الحسابات والصلاحيات مش بتتلمس.")
                 }
@@ -410,7 +410,7 @@ fun BackupCard(state: AppState) {
                     // نفس جملة الاسترجاع من درايف: إضافة وتخطي، ومفيش مسح.
                     Text(
                         "اللي في النسخة بيتضاف عندك، واللي موجود بالفعل بيتخطى. مفيش حاجة بتتمسح.",
-                        style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+                        style = TextStyle(fontSize = cardText(TS.body), fontWeight = WeightBold, color = p.text)
                     )
                 }
             },

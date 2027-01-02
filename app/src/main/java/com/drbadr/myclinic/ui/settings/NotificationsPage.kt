@@ -107,14 +107,14 @@ fun NotificationsPage(state: AppState) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(a.title, style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                        Text(a.title, style = TextStyle(fontSize = cardText(TS.body), fontWeight = WeightBold, color = p.text))
                         // الصفوف اللي اتكتبت قبل الإصلاح جوّاها «16:30» — التحويل وقت
                         // العرض بيصلّحها هي كمان، مش الجداد بس.
                         CardHint(Fmt.timeInText(a.body))
                     }
                     Text(
                         Fmt.date(Instant.ofEpochMilli(a.at)) + " · " + Fmt.time(Instant.ofEpochMilli(a.at)),
-                        style = TextStyle(fontSize = TS.meta, color = p.muted)
+                        style = TextStyle(fontSize = cardText(TS.meta), color = p.muted)
                     )
                 }
             }
@@ -126,7 +126,7 @@ fun NotificationsPage(state: AppState) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(o.name, style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                        Text(o.name, style = TextStyle(fontSize = cardText(TS.body), fontWeight = WeightBold, color = p.text))
                         CardHint(
                             Fmt.money(o.balance) + " · متأخر " + o.days + " يوم" +
                                 if (o.lastActivity != null) " · آخر حركة " + o.lastActivity else ""
@@ -194,7 +194,7 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("فوري طول ما التطبيق مقفول", style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                Text("فوري طول ما التطبيق مقفول", style = TextStyle(fontSize = cardText(TS.body), fontWeight = WeightBold, color = p.text))
                 CardHint(
                     if (liveOn) "شغال. إشعار دايم في الشريط مكتوب فيه «العيادة شغالة» وبس. أندرويد بيديه ٦ ساعات، وكل مرة تفتح التطبيق العدّاد يرجع."
                     else "مقفول. الإشعارات بتوصل كل ربع ساعة."
@@ -243,7 +243,7 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("الفيبريشن", style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                Text("الفيبريشن", style = TextStyle(fontSize = cardText(TS.body), fontWeight = WeightBold, color = p.text))
                 CardHint(
                     when (vib) {
                         true -> "مفعّل. على الصامت الإشعار بيهز لو «اهتزاز في الصامت» مفعّل في إعدادات الموبايل."
@@ -255,7 +255,7 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
             if (vib != null) {
                 Text(
                     if (vib) "مفعّل" else "مقفول",
-                    style = TextStyle(fontSize = TS.meta, color = if (vib) p.ok else p.danger)
+                    style = TextStyle(fontSize = cardText(TS.meta), color = if (vib) p.ok else p.danger)
                 )
             }
         }
@@ -272,7 +272,7 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("إشعارات السيرفر", style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                Text("إشعارات السيرفر", style = TextStyle(fontSize = cardText(TS.body), fontWeight = WeightBold, color = p.text))
                 CardHint(NotifyHealth.serverLine(pushAt, pushDrop, pushDropAt, System.currentTimeMillis()))
             }
             Text(
@@ -281,7 +281,7 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
                     pushAt <= 0L && pushDropAt <= 0L -> "لسه"
                     else -> "واقف"
                 },
-                style = TextStyle(fontSize = TS.meta, color = if (pushOk) p.ok else p.danger)
+                style = TextStyle(fontSize = cardText(TS.meta), color = if (pushOk) p.ok else p.danger)
             )
         }
 

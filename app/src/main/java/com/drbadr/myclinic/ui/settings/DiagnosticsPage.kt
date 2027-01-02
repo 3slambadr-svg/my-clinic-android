@@ -67,16 +67,16 @@ fun DiagnosticsPage(state: AppState) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 Fmt.dateTime(Instant.ofEpochMilli(e.at)),
-                                style = TextStyle(fontSize = TS.meta, color = p.muted)
+                                style = TextStyle(fontSize = cardText(TS.meta), color = p.muted)
                             )
                             Text(
                                 Guards.label(e.guard),
-                                style = TextStyle(fontSize = TS.meta, fontWeight = WeightBold, color = p.primaryDark)
+                                style = TextStyle(fontSize = cardText(TS.meta), fontWeight = WeightBold, color = p.primaryDark)
                             )
                         }
                         Text(
                             e.cause,
-                            style = TextStyle(fontSize = TS.body, color = p.text)
+                            style = TextStyle(fontSize = cardText(TS.body), color = p.text)
                         )
                         CardHint(e.action + " · " + e.account)
                     }

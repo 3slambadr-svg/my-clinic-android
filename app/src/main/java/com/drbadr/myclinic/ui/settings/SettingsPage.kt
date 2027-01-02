@@ -211,7 +211,7 @@ fun SettingsPage(state: AppState) {
         // اتنقل، ماتشالش: الإصدار لسه معروض زي ما هو.
         Text(
             (state.repo.clinicName() ?: "My clinic") + " · الإصدار " + BuildConfig.VERSION_NAME,
-            style = TextStyle(fontSize = TS.secondary, color = p.muted),
+            style = TextStyle(fontSize = cardText(TS.secondary), color = p.muted),
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
         )
 
@@ -581,7 +581,7 @@ internal fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (Strin
                         Column(Modifier.weight(1f)) {
                             Text(
                                 (m.name.ifBlank { m.email }).ifBlank { m.uid },
-                                style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+                                style = TextStyle(fontSize = cardText(TS.body), fontWeight = WeightBold, color = p.text)
                             )
                             CardHint(m.email.ifBlank { m.uid })
                             // تحت الاسم بس — قراره ٢٧/١٢: «علامه تبين فاتح او لا واخر
@@ -600,7 +600,7 @@ internal fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (Strin
                                 Text(
                                     PresenceText.label(info, nowMs),
                                     style = TextStyle(
-                                        fontSize = TS.secondary,
+                                        fontSize = cardText(TS.secondary),
                                         color = if (live) p.ok else p.muted
                                     )
                                 )
@@ -670,7 +670,7 @@ internal fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (Strin
                                 checked = checked[key] == true,
                                 onCheckedChange = { on -> checked = checked + (key to on) }
                             )
-                            Text(label, style = TextStyle(fontSize = TS.body))
+                            Text(label, style = TextStyle(fontSize = cardText(TS.body)))
                         }
                     }
                 }
@@ -738,7 +738,7 @@ internal fun ServicesCard(
                 ) {
                     Text(
                         s.name,
-                        style = TextStyle(fontSize = TS.body, color = p.text),
+                        style = TextStyle(fontSize = cardText(TS.body), color = p.text),
                         modifier = Modifier.weight(1f)
                     )
                     if (!s.active) {
@@ -747,7 +747,7 @@ internal fun ServicesCard(
                     }
                     Text(
                         Fmt.money(s.price),
-                        style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+                        style = TextStyle(fontSize = cardText(TS.body), fontWeight = WeightBold, color = p.text)
                     )
                 }
             }
@@ -775,7 +775,7 @@ internal fun ServicesCard(
                     Field("السعر", price, { price = it }, KeyboardType.Decimal)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = active, onCheckedChange = { active = it })
-                        Text("شغالة", style = TextStyle(fontSize = TS.body))
+                        Text("شغالة", style = TextStyle(fontSize = cardText(TS.body)))
                     }
                     CardHint("الخدمة «المتوقفة» بتفضل في تاريخ المرضى، وبتختفي من القوايم الجديدة.")
                 }
@@ -847,7 +847,7 @@ fun MedicinesCard(state: AppState, rev: Int, say: (String) -> Unit) {
                     val label = if (m.dose.isBlank()) m.name else m.name + " · " + m.dose
                     Text(
                         label,
-                        style = TextStyle(fontSize = TS.secondary, color = p.primaryDark),
+                        style = TextStyle(fontSize = cardText(TS.secondary), color = p.primaryDark),
                         modifier = Modifier
                             .background(p.primaryWeak, RoundedCornerShape(20.dp))
                             .clickable { edit = m }
@@ -1060,7 +1060,7 @@ fun QrCard(ctx: Context, say: (String) -> Unit) {
         }
         Text(
             DownloadLink.URL,
-            style = TextStyle(fontSize = TS.secondary, color = p.muted),
+            style = TextStyle(fontSize = cardText(TS.secondary), color = p.muted),
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
         )
     }

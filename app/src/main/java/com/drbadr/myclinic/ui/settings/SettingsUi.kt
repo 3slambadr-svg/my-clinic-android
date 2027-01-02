@@ -16,8 +16,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,10 +29,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import com.drbadr.myclinic.ui.LocalPalette
@@ -79,6 +83,26 @@ private fun Modifier.cardTopLine(skin: Skin): Modifier {
 /** أي ثيم غير الافتراضي = الشكل المتثيم. الأساسي مابيتلمسش. */
 private fun themedNow(skin: Skin): Boolean = skin.id != Skins.DEFAULT_ID
 
+/**
+ * مقاس نص جوه كروت الإعدادات.
+ *
+ * الثيم الافتراضي بيفضل على [TS] بالحرف (sp، بيتكبّر مع خط الموبايل زي الشاشات القديمة
+ * اللي حواليه). أي ثيم تاني بيقيس بالـdp زي الشاشات المتثيمة (`dpText` في
+ * `ThemedSettingsScreen` وغيره): 1dp = 1px على 390dp، والخط مايكبرش لوحده — وإلا نص
+ * الإعدادات بيكبر ونص الرئيسية لأ على نفس الموبايل، وده بيبان مكسور.
+ *
+ * **على fontScale = 1 مفيش فرق ولا بكسل**: `dp.toSp()` بيقسم على `fontScale`،
+ * فـ14dp = 14sp بالظبط (الاختبار `SettingsTextScaleTest` بيثبت الرقم ده).
+ */
+@Composable
+internal fun cardText(size: TextUnit): TextUnit =
+    if (LocalSkin.current.id == Skins.DEFAULT_ID) size
+    else with(LocalDensity.current) { size.value.dp.toSp() }
+
+/** مقاس بالـdp كنص — نفس قاعدة الشاشات المتثيمة. */
+@Composable
+private fun dpText(px: Float): TextUnit = with(LocalDensity.current) { px.dp.toSp() }
+
 @Composable
 fun SettingsCard(
     border: Color? = null,
@@ -114,7 +138,7 @@ fun SettingsCard(
     val hard = sh != null && skin.cardStyle == CardStyle.HARD
     // الحشو الخارجي صفر: الشاشة المتثيمة بتحط حشو جسمها بنفسها (`SkinShapes.body*`)،
     // فحشو زيادة هنا بيخلي الكارت أضيق من كروت الرئيسية والمدفوعات.
-    val body: @Composable () -> Unit = {
+    val card: @Composable () -> Unit = {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -125,6 +149,15 @@ fun SettingsCard(
                 .padding(skin.shapes.cardPadding),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) { content() }
+    }
+    // **النص اللي مالوش مقاس صريح كمان بالـdp تحت الثيم.** أي `Text` من غير `style`
+    // بياخد `LocalTextStyle` (المتن 14sp) — فلو سبناه sp كان هيكبر لوحده وسط كارت
+    // كل نصه بالـdp. الأساسي مابيتغيّرش.
+    val body: @Composable () -> Unit = {
+        CompositionLocalProvider(
+            LocalTextStyle provides LocalTextStyle.current.copy(fontSize = dpText(14f)),
+            content = card
+        )
     }
     if (hard && sh != null) {
         // ظل صلب بإزاحة (زي «جريء»): مستطيل بلون الظل متزح بمقدار الثيم، من غير تمويه.
@@ -153,14 +186,14 @@ fun SettingsCard(
 
 @Composable
 fun SectionTitle(text: String) {
-    Text(text, style = TextStyle(fontSize = TS.cardHeading, fontWeight = WeightBold, color = LocalPalette.current.text))
+    Text(text, style = TextStyle(fontSize = cardText(TS.cardHeading), fontWeight = WeightBold, color = LocalPalette.current.text))
 }
 
 @Composable
 fun CardHint(text: String) {
     Text(
         text,
-        style = TextStyle(fontSize = TS.secondary, color = LocalPalette.current.muted)
+        style = TextStyle(fontSize = cardText(TS.secondary), color = LocalPalette.current.muted)
     )
 }
 
@@ -168,7 +201,7 @@ fun CardHint(text: String) {
 fun CardBody(text: String) {
     Text(
         text,
-        style = TextStyle(fontSize = TS.body, color = LocalPalette.current.text)
+        style = TextStyle(fontSize = cardText(TS.body), color = LocalPalette.current.text)
     )
 }
 
@@ -178,7 +211,7 @@ fun Pill(text: String, bg: Color, fg: Color) {
     val radius = if (themedNow(skin)) skin.shapes.chip else 20.dp
     Text(
         text,
-        style = TextStyle(fontSize = TS.pill, fontWeight = FontWeight.Bold, color = fg),
+        style = TextStyle(fontSize = cardText(TS.pill), fontWeight = FontWeight.Bold, color = fg),
         modifier = Modifier
             .background(bg, RoundedCornerShape(radius))
             .padding(horizontal = 10.dp, vertical = 3.dp)
@@ -193,7 +226,7 @@ fun PrimaryBtn(text: String, enabled: Boolean = true, onClick: () -> Unit) {
     if (!themedNow(skin)) {
         Text(
             text,
-            style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = p.onFill),
+            style = TextStyle(fontSize = cardText(TS.button), fontWeight = FontWeight.Bold, color = p.onFill),
             modifier = Modifier
                 .background(if (enabled) p.primary else p.line, RoundedCornerShape(12.dp))
                 .skinClickable(enabled = enabled, onClick = onClick)
@@ -210,7 +243,7 @@ fun PrimaryBtn(text: String, enabled: Boolean = true, onClick: () -> Unit) {
     val edge = btn?.border ?: if (hard) p.text else Color.Transparent
     Text(
         text,
-        style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = ink),
+        style = TextStyle(fontSize = cardText(TS.button), fontWeight = FontWeight.Bold, color = ink),
         modifier = Modifier
             .skinButtonShadow(if (enabled) btn else null, shape)
             .clip(shape)
@@ -230,7 +263,7 @@ fun GhostBtn(text: String, enabled: Boolean = true, onClick: () -> Unit) {
         Text(
             text,
             style = TextStyle(
-                fontSize = TS.button,
+                fontSize = cardText(TS.button),
                 fontWeight = FontWeight.Bold,
                 color = if (enabled) p.primaryDark else p.muted
             ),
@@ -250,7 +283,7 @@ fun GhostBtn(text: String, enabled: Boolean = true, onClick: () -> Unit) {
     val edge = ghost?.border ?: p.line
     Text(
         text,
-        style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = ink),
+        style = TextStyle(fontSize = cardText(TS.button), fontWeight = FontWeight.Bold, color = ink),
         modifier = Modifier
             .clip(shape)
             .background(fill)
@@ -268,7 +301,7 @@ fun DangerBtn(text: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(if (themedNow(skin)) skin.shapes.button else 12.dp)
     Text(
         text,
-        style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = p.onFill),
+        style = TextStyle(fontSize = cardText(TS.button), fontWeight = FontWeight.Bold, color = p.onFill),
         modifier = Modifier
             .clip(shape)
             .background(p.danger, shape)
@@ -288,7 +321,7 @@ fun SegBtn(text: String, selected: Boolean, enabled: Boolean = true, onClick: ()
     Text(
         text,
         style = TextStyle(
-            fontSize = TS.secondary,
+            fontSize = cardText(TS.secondary),
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
             color = if (enabled && selected) p.primaryDark else p.muted
         ),
@@ -312,7 +345,7 @@ fun Field(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, style = TextStyle(fontSize = TS.fieldLabel)) },
+        label = { Text(label, style = TextStyle(fontSize = cardText(TS.fieldLabel))) },
         singleLine = singleLine,
         visualTransformation = if (password) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
@@ -344,7 +377,7 @@ fun HeadRow(title: String, trailing: @Composable (() -> Unit)? = null) {
     ) {
         Text(
             title,
-            style = TextStyle(fontSize = TS.cardHeading, fontWeight = WeightBold, color = LocalPalette.current.text),
+            style = TextStyle(fontSize = cardText(TS.cardHeading), fontWeight = WeightBold, color = LocalPalette.current.text),
             modifier = Modifier.weight(1f)
         )
         trailing?.invoke()
@@ -354,15 +387,21 @@ fun HeadRow(title: String, trailing: @Composable (() -> Unit)? = null) {
 @Composable
 fun Line(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = TextStyle(fontSize = TS.secondary, color = LocalPalette.current.muted))
+        Text(label, style = TextStyle(fontSize = cardText(TS.secondary), color = LocalPalette.current.muted))
         Text(
             value,
-            style = TextStyle(fontSize = TS.secondary, fontWeight = WeightBold, color = LocalPalette.current.text)
+            style = TextStyle(fontSize = cardText(TS.secondary), fontWeight = WeightBold, color = LocalPalette.current.text)
         )
     }
 }
 
 @Composable
 fun BodyText(text: String, color: Color = LocalPalette.current.text) {
-    Text(text, style = MaterialTheme.typography.bodyMedium.copy(color = color))
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium.copy(
+            fontSize = cardText(MaterialTheme.typography.bodyMedium.fontSize),
+            color = color
+        )
+    )
 }

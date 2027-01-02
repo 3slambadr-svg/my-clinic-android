@@ -111,7 +111,7 @@ private fun SkinChoice(
         Text(
             skin.label,
             style = TextStyle(
-                fontSize = TS.secondary,
+                fontSize = cardText(TS.secondary),
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                 color = if (selected) p.primaryDark else p.text
             ),
