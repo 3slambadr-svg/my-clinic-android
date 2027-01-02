@@ -2792,6 +2792,79 @@ class FirestoreRepo(
         return if (alert && collection in ALERT_COLLECTIONS) stamped + ("notified" to false) else stamped
     }
 
+    /**
+     * **رفع سجل واحد من نسخة احتياطية — بشرط، مش بالعافية.**
+     *
+     * الاسترجاع كان بيكتب فوق أي مستند بنفس المعرّف. النتيجة: نسخة قديمة بتمسح شغل
+     * اتعمل بعدها، ومحدش يعرف. الدالة دي بتاخد «آخر تعديل متوقع» وبترفض تكتب لو
+     * الموجود في السحابة اتغيّر بعده.
+     *
+     * القواعد:
+     *  - مش موجود → بيتعمل.
+     *  - موجود و`expectUpdatedAtBefore` = وقت آخر تعديل اللي في السحابة → بيتحدّث.
+     *  - موجود والقيمة مختلفة → **تعارض**، ومفيش كتابة.
+     *  - موجود و`expectUpdatedAtBefore == null` → **يتخطى**، ومفيش كتابة (مفيش دليل
+     *    إن اللي عندنا أحدث، والموجود في السحابة هو الحقيقة).
+     *
+     * الوقت بالملي ثانية (UTC). `updatedAt` في السحابة مكتوب نص ISO، وبيقبل كمان
+     * `Timestamp` ورقم — عشان النسخ الاحتياطية القديمة والجديدة الاتنين يتقروا.
+     *
+     * **مابيلمسش المرآة في الذاكرة**: بعد الاسترجاع اللي بينادي يعمل `loadAll`
+     * (أو `reload`) — المرايا لكل مجموعة، والدالة دي عامة عن قصد.
+     *
+     * الاستخدام: `val r = repo.upsertRecord("payments", id, fields, expect)`.
+     */
+    override suspend fun upsertRecord(
+        collection: String,
+        id: String,
+        fields: Map<String, Any?>,
+        expectUpdatedAtBefore: Long?
+    ): UpsertResult {
+        refuseWrite("استرجاع $collection/$id")
+        val doc = clinic.collection(collection).document(id)
+        val clean = fields.filterValues { it != null }
+        return try {
+            val snap = doc.get().await()
+            if (!snap.exists()) {
+                // مستند جديد: الختمين مع بعض. `createdAt` مفتاح المزامنة التفاضلية،
+                // ومستند مسترجع من غيره مايشوفهوش أي جهاز تاني (نفس عيب المستلزمات).
+                val stamp = Instant.now().toString()
+                val create = alertable(collection, clean + ("createdAt" to (clean["createdAt"] ?: stamp)))
+                doc.set(create, com.google.firebase.firestore.SetOptions.merge()).await()
+                return UpsertResult(UpsertOutcome.CREATED, stampMillis(stamp))
+            }
+            // `get(...)` مش `data[...]`: `data` خاص في `DocumentSnapshot` (والستب بيحترم
+            // ده)، و`get` هي الواجهة العامة في الاتنين.
+            val current = stampMillis(snap.get("updatedAt"))
+            if (expectUpdatedAtBefore == null) {
+                return UpsertResult(
+                    UpsertOutcome.SKIPPED, current,
+                    "المستند موجود في السحابة، ومفيش وقت متوقع — ماتكتبش فوقه"
+                )
+            }
+            if (current != expectUpdatedAtBefore) {
+                return UpsertResult(
+                    UpsertOutcome.CONFLICT, current,
+                    "المستند اتغيّر في السحابة بعد النسخة: المتوقع $expectUpdatedAtBefore والموجود $current"
+                )
+            }
+            doc.set(alertable(collection, clean), com.google.firebase.firestore.SetOptions.merge()).await()
+            UpsertResult(UpsertOutcome.UPDATED, current)
+        } catch (e: Exception) {
+            UpsertResult(UpsertOutcome.FAILED, null, e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    /** `updatedAt` من أي شكل: نص ISO، أو `Timestamp` بتاع فايرستور، أو رقم ملي ثانية. */
+    private fun stampMillis(v: Any?): Long? = when (v) {
+        null -> null
+        is com.google.firebase.Timestamp -> v.toDate().time
+        is Number -> v.toLong()
+        is String -> runCatching { Instant.parse(v).toEpochMilli() }.getOrNull()
+            ?: runCatching { java.time.OffsetDateTime.parse(v).toInstant().toEpochMilli() }.getOrNull()
+        else -> null
+    }
+
     private fun write(
         collection: String,
         id: String,
