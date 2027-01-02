@@ -1,6 +1,12 @@
 package android.content
 
 interface SharedPreferences {
+    /**
+     * `getAll()` الحقيقي. `Outbox.slots` بيمر على `p.all.keys` عشان يلاقي الخانات
+     * الجانبية — من غير الخاصية دي الهارنس مابيتجمّعش خالص (٣ يناير: ١٧ خطأ
+     * `unresolved reference 'all'` في `real/Outbox.kt:253`).
+     */
+    val all: Map<String, Any?>
     fun getString(key: String, def: String?): String?
     fun getBoolean(key: String, def: Boolean): Boolean
     fun getLong(key: String, def: Long): Long
@@ -21,6 +27,7 @@ interface SharedPreferences {
 
 class MemPrefs : SharedPreferences {
     val map = linkedMapOf<String, Any?>()
+    override val all: Map<String, Any?> get() = map.toMap()
     override fun getString(key: String, def: String?): String? = map[key] as? String ?: def
     override fun getBoolean(key: String, def: Boolean): Boolean = map[key] as? Boolean ?: def
     override fun getLong(key: String, def: Long): Long = map[key] as? Long ?: def
