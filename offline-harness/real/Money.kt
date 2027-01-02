@@ -55,6 +55,15 @@ data class VisitMoney(
     val remaining: Long get() = if (state == VisitState.REMAINING) net - paid else 0L
 }
 
+/**
+ * كارت «الفواتير»: إجمالي فواتير النهاردة، وكل اللي لسه على مرضى النهاردة.
+ *
+ * **الباقي مش `charged − collected`**: ده فرق بين حاجتين مختلفين (زيارات اليوم، وكل فلوس
+ * اليوم)، فدفعة على الحساب أو على زيارة قديمة بتخليه صفر والصفوف لسه عليها فلوس (٢/١).
+ * [due] هو مجموع [Money.dueOf] لمرضى النهاردة — يعني بيشمل الدين القديم.
+ */
+data class InvoiceDayTotals(val total: Long, val due: Long)
+
 /** مجاميع فترة: قيمة الخدمات ≠ المحصّل، وصافي الكاش ممكن يبقى سالب (SPEC 5.7). */
 data class PeriodTotals(
     val charged: Long,
@@ -431,6 +440,11 @@ class Money(private val repo: ClinicRepo) {
     // ---------- الشاشات ----------
 
     /** صف لكل مريض عنده حركة فلوس. المريض اللي لسه محصلش عليه حساب مش بيظهر. */
+    // **الكاش اتشال** (٢/١): `MoneyRulesTest` أثبت إنه بيرجّع بيانات قديمة. الاختبار
+    // بيعدّل متابعة على نفس المستودع وبيسأل نفس نسخة `Money` تاني — والكاش رجّع
+    // الليستة القديمة. الكاش جوه نسخة عمرها رسمة واحدة **مش مضمون** لأن المستودع
+    // ممكن يتغيّر في نفس الرسمة (كتابة، تحديث من السحابة). الأداء بيتحسّن من مكان
+    // تاني (خريطة المرضى في الشاشات)، مش من كاش على بيانات بتتغيّر.
     fun rows(today: LocalDate = LocalDate.now()): List<AccountRow> {
         val out = mutableListOf<AccountRow>()
         for (p in repo.patients()) {
@@ -514,6 +528,46 @@ class Money(private val repo: ClinicRepo) {
         }
         return PeriodTotals(charged, collected, expenses, count)
     }
+
+    /**
+     * كارت «الفواتير» ليوم واحد: إجمالي فواتير النهاردة، وكل اللي لسه على مرضى النهاردة.
+     * مفيش جمع في الشاشة (SPEC 5.1 / M13).
+     *
+     * **مش `charged − collected`:** `charged` زيارات اليوم و`collected` **كل** فلوس اليوم.
+     * دفعة على الحساب أو على زيارة قديمة كانت بتخلي الفرق صفر والصفوف لسه عليها فلوس —
+     * الدكتور شافها كده (٢/١): «فاتورة واحدة مستحقة» و«مستحق ٠» في نفس الكارت.
+     */
+    fun invoiceDayTotals(day: LocalDate): InvoiceDayTotals {
+        var total = 0L
+        var due = 0L
+        for (p in repo.patients()) {
+            var seen = false
+            for (v in repo.visitsOf(p.id)) {
+                if (v.at.atZone(zone).toLocalDate() != day) continue
+                seen = true
+                total += visitNet(v)
+            }
+            if (seen) due += dueOf(p.id)
+        }
+        return InvoiceDayTotals(total, due)
+    }
+
+    /** مجموع صافي زيارات يوم واحد لمريض — «فاتورة النهاردة» في سطره. */
+    fun dayNet(patientId: String, day: LocalDate): Long {
+        var sum = 0L
+        for (v in repo.visitsOf(patientId)) {
+            if (v.at.atZone(zone).toLocalDate() != day) continue
+            sum += visitNet(v)
+        }
+        return sum
+    }
+
+    /**
+     * اللي لسه على المريض في **حسابه كله** (فواتيره − مدفوعاته − خصومات حسابه، وبالحد
+     * الأدنى صفر). ده رقم سطر «الفواتير»: الدكتور بيحصّل على أساسه، مش على صافي الزيارة
+     * لوحدها — «عليه ٧٠٠ قديم + ٩٠٠ جديد − دفع ٧٠٠ = ٩٠٠» (٢/١). صفر = «مدفوع».
+     */
+    fun dueOf(patientId: String): Long = balance(patientId).coerceAtLeast(0L)
 
     fun monthStart(today: LocalDate = LocalDate.now()): LocalDate = today.withDayOfMonth(1)
 

@@ -58,7 +58,6 @@ import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Patient
-import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.couldNotRead
 import com.drbadr.myclinic.core.isReady
@@ -144,8 +143,8 @@ fun ThemedInvoicesScreen(
     val failed = state.repo.loadError()
     val unreadable = state.repo.couldNotRead()
 
-    // الفواتير = زيارات النهاردة. القراية من `patients()` زي شاشة الحسابات بالحرف،
-    // ومربوطة بـ`revision` عشان أي دفعة تتسجل تعيد حساب الصف.
+    // الفواتير = سطر لكل مريض دخل النهاردة. القراية من `patients()` زي شاشة الحسابات
+    // بالحرف، ومربوطة بـ`revision` عشان أي دفعة تتسجل تعيد حساب الصف.
     val invoices = remember(state.revision, refresh, ready, today) {
         if (ready) todaysInvoices(state, money, today) else emptyList()
     }
@@ -154,11 +153,15 @@ fun ThemedInvoicesScreen(
         if (ready) money.periodTotals(today, today) else null
     }
     val collected = totals?.collected ?: 0L
-    // «مستحق» في النموذج = اللي لسه ماتحصّلش من فواتير النهاردة، و«إجمالي» = محصل + مستحق.
-    // الاتنين مشتقين من رقمين من `Money`، فالتلاتة بيتكلموا عن نفس الفواتير.
-    val due = totals?.let { (it.charged - it.collected).coerceAtLeast(0L) } ?: 0L
-    val total = collected + due
-    val dueCount = invoices.count { it.remaining > 0L }
+    // «مستحق» = اللي لسه على مرضى النهاردة في حساباتهم، و«إجمالي» = فواتير النهاردة —
+    // الاتنين من `Money`، ومش `charged − collected` (اللي كان بيطلع صفر والصفوف لسه عليها
+    // فلوس، ٢/١).
+    val dayTotals = remember(state.revision, refresh, ready, today) {
+        if (ready) money.invoiceDayTotals(today) else null
+    }
+    val due = dayTotals?.due ?: 0L
+    val total = dayTotals?.total ?: 0L
+    val dueCount = invoices.count { it.due > 0L }
 
     // ---- حركة العملة: من الزرار اللي اتداس للمحفظة ----
     val fly = remember { Animatable(0f) }
@@ -389,46 +392,45 @@ private const val CHECK_ICON = 13
 private const val PAY_ICON = 15
 private const val TOAST_FROM_BOTTOM = 100
 
-/** فاتورة واحدة على الشاشة: زيارة + صاحبها + أرقامها. */
+/**
+ * فاتورة النهاردة لمريض واحد: فاتورة اليوم + اللي لسه على حسابه كله.
+ *
+ * **سطر لكل مريض، مش لكل زيارة** (٢/١): الدكتور بيحصّل من الشاشة دي، والرقم اللي بيهمّه
+ * هو اللي لسه على المريض — «عليه ٧٠٠ قديم + ٩٠٠ النهاردة − دفع ٧٠٠ = ٩٠٠» — مش صافي
+ * الزيارة لوحدها. الحساب كله في `Money` (`dayNet` و`dueOf`)، والشاشة بتعرض.
+ */
 private data class Invoice(
-    val visit: Visit,
     val patient: Patient,
-    /** صافي الزيارة بالقروش. */
+    /** مجموع صافي زيارات النهاردة بالقروش — «فاتورة النهاردة». */
     val amount: Long,
-    /** اللي اتدفع عليها بالقروش. */
-    val paid: Long,
-    /** اللي لسه عليها بالقروش — صفر معناها «مدفوع». */
-    val remaining: Long,
-    /** أسماء الخدمات، و«خدمة» لو الزيارة من غير بنود. */
+    /** اللي لسه على المريض في حسابه كله بالقروش — صفر معناها «مدفوع». */
+    val due: Long,
+    /** أسماء خدمات النهاردة، و«خدمة» لو مفيش بنود. */
     val service: String,
     val at: Instant
 )
 
 /**
- * فواتير النهاردة من بيانات التطبيق: زيارة = فاتورة.
+ * فواتير النهاردة من بيانات التطبيق: سطر لكل مريض دخل النهاردة.
  *
- * **مفيش رقم فاتورة في التطبيق** (النموذج بيعرض `#1042`). الخانة بتعرض **وقت الزيارة**
+ * **مفيش رقم فاتورة في التطبيق** (النموذج بيعرض `#1042`). الخانة بتعرض **وقت أول زيارة**
  * بدل الرقم: هو معرّف حقيقي وموجود، والنهاردة كلها في نفس اليوم فالتاريخ مايفرّقش.
  */
 private fun todaysInvoices(state: AppState, money: Money, today: LocalDate): List<Invoice> {
     val day = Fmt.date(today)
-    return state.repo.patients()
-        .flatMap { patient -> state.repo.visitsOf(patient.id).map { patient to it } }
-        .filter { (_, visit) -> Fmt.date(visit.at) == day }
-        .map { (patient, visit) ->
-            Invoice(
-                visit = visit,
-                patient = patient,
-                amount = money.visitNet(visit),
-                paid = money.visitPaid(visit),
-                remaining = money.visitRemaining(visit),
-                service = visit.services
-                    .joinToString(" + ") { it.name }
-                    .ifBlank { "خدمة" },
-                at = visit.at
-            )
-        }
-        .sortedByDescending { it.at }
+    return state.repo.patients().mapNotNull { patient ->
+        val visits = state.repo.visitsOf(patient.id).filter { Fmt.date(it.at) == day }
+        if (visits.isEmpty()) return@mapNotNull null
+        Invoice(
+            patient = patient,
+            amount = money.dayNet(patient.id, today),
+            due = money.dueOf(patient.id),
+            service = visits.flatMap { it.services }
+                .joinToString(" + ") { it.name }
+                .ifBlank { "خدمة" },
+            at = visits.minOf { it.at }
+        )
+    }.sortedByDescending { it.at }
 }
 
 // ---------------------------------------------------------------------------
@@ -565,7 +567,8 @@ private fun InvoiceLine(
     onPay: (Offset) -> Unit
 ) {
     val p = LocalPalette.current
-    val paid = invoice.remaining <= 0L
+    // «مدفوع» معناها الحساب كله اتسدد — مش «الزيارة دي صافيها صفر» (٢/١).
+    val paid = invoice.due <= 0L
     val shape = RoundedCornerShape(skin.shapes.card)
     var payAt by remember { mutableStateOf(Offset.Zero) }
 
@@ -607,6 +610,17 @@ private fun InvoiceLine(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    // اللي لسه على المريض لما يختلف عن فاتورة النهاردة (دين قديم أو دفعة
+                    // جزئية): الرقم اللي بيتحصّل عليه لازم يبان في السطر (٢/١).
+                    if (invoice.due > 0L && invoice.due != invoice.amount) {
+                        Text(
+                            "عليه " + Money.numOf(invoice.due) + " ج.م",
+                            fontSize = dpText(INV_SERVICE),
+                            color = p.danger,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
                 Text(
                     Money.numOf(invoice.amount) + " ج.م",
