@@ -226,12 +226,29 @@ class FirestoreRepo(
         }
     }
 
+    /**
+     * آخر قراية كاملة — بداية نافذة المزامنة التفاضلية.
+     *
+     * المستمع بيسأل «إيه اللي اتغيّر بعد اللحظة دي؟» بدل ما يقرا نافذة تاريخ كاملة
+     * كل ما يشترك. الفاضي = قراية واحدة لكل مجموعة (١١ قراية بدل ٣٠٩ مستند).
+     */
+    @Volatile
+    private var deltaSince: Instant = Instant.EPOCH
+
     /** بداية نافذة المستمع: أول الشهر لو النافذة شهرية، وإلا «النهاردة − الأيام». */
     private fun windowStart(w: LiveWindow): LocalDate? =
         if (w.fromMonthStart) openStart(w.name) else w.days?.let { LocalDate.now().minusDays(it) }
 
     /** الاستعلام اللي بيتفتح للمجموعة: النافذة لو لها تاريخ، وكله لو المجموعة صغيرة. */
     private fun liveQuery(w: LiveWindow): Query {
+        if (w.name in DELTA_COLLECTIONS) {
+            // **تفاضلي:** اللي اتغيّر بعد آخر قراية كاملة، بهامش للساعة بين الأجهزة.
+            val since = deltaSince.minusSeconds(DELTA_MARGIN_SECONDS).toString()
+            return clinic.collection(w.name)
+                .whereGreaterThan(DELTA_FIELD, since)
+                .orderBy(DELTA_FIELD, Query.Direction.ASCENDING)
+                .limit(DELTA_LIMIT)
+        }
         val from = windowStart(w)?.toString()
         return if (w.field != null && from != null) {
             clinic.collection(w.name).whereGreaterThanOrEqualTo(w.field, from).limit(2000)
@@ -251,9 +268,14 @@ class FirestoreRepo(
      */
     private fun applyLiveWindow(w: LiveWindow, snap: com.google.firebase.firestore.QuerySnapshot) {
         val docs = snap.documents
+        val delta = w.name in DELTA_COLLECTIONS
         // لقطة من الكاش المحلي ممكن تكون ناقصة: الشيل بيتأجل لحد ما السحابة ترد،
         // وإلا صف حقيقي يختفي من الشاشة ثانية ويرجع — واللي بيشوفه الدكتور غلط.
-        if (!snap.metadata.isFromCache) pruneWindow(w, docs.map { it.id }.toHashSet())
+        //
+        // **الاستعلام التفاضلي مابيشيلش:** نتيجته «اللي اتغيّر» مش «كل اللي جوه
+        // النافذة»، فالشيل على أساسها كان هيمسح الشاشة كلها. الحذف بقى بيوصل
+        // كـ`deleted:true` (شوف تحت).
+        if (!delta && !snap.metadata.isFromCache) pruneWindow(w, docs.map { it.id }.toHashSet())
         val queued = Outbox.pendingIds(w.name)
         if (queued.isNotEmpty()) {
             // أساس الدمج للي في الطابور: أحدث مستند شافته السحابة، عشان بند الطابور
@@ -262,6 +284,12 @@ class FirestoreRepo(
                 docs.filter { it.id in queued }.associateBy { it.id }
         }
         docs.forEach { d ->
+            // حذف ناعم: المستند موجود بس معلّم `deleted` — الصف بيتشال من الشاشة.
+            if (d.getBoolean("deleted") == true) {
+                removeRows(w.name, setOf(d.id))
+                loadedIds[w.name]?.remove(d.id)
+                return@forEach
+            }
             val key = "${w.name}/${d.id}"
             cloudPending[key] = d.metadata.hasPendingWrites()
             rowOf(w.name, d.id, DocFields(d), onUnreadableDate = { unreadableDates++ })
@@ -487,6 +515,9 @@ class FirestoreRepo(
     fun loadFull(onDone: (Boolean, String?) -> Unit) = load(full = true, onDone = onDone)
 
     private fun load(full: Boolean, onDone: (Boolean, String?) -> Unit) {
+        // نقطة بداية المزامنة التفاضلية: أي حاجة اتكتبت بعد اللحظة دي هي «الجديد».
+        // بتتحط قبل الاستعلامات، فأي كتابة بتحصل أثناء التحميل بتيجي في الدلتا كمان.
+        deltaSince = Instant.now()
         unreadableDates = 0
         deniedCollections.clear()
         cacheRowsByName.clear()
@@ -2595,8 +2626,13 @@ class FirestoreRepo(
      * مالوش الحقل مابيرجعش في استعلام السقّاطة — وده المقصود: السجلات القديمة
      * مابتفلّقش تلجرام عند أول تشغيل.
      */
-    private fun alertable(collection: String, fields: Map<String, Any?>): Map<String, Any?> =
-        if (collection in ALERT_COLLECTIONS) fields + ("notified" to false) else fields
+    private fun alertable(collection: String, fields: Map<String, Any?>): Map<String, Any?> {
+        // **`updatedAt` على كل كتابة** — هو مفتاح المزامنة التفاضلية. مستند من غير
+        // الختم ده مستحيل يظهر في استعلام `updatedAt > lastSync`، يعني تعديله مايوصلش
+        // لأي جهاز تاني غير بالقراية الكاملة.
+        val stamped = fields + ("updatedAt" to Instant.now().toString())
+        return if (collection in ALERT_COLLECTIONS) stamped + ("notified" to false) else stamped
+    }
 
     private fun write(collection: String, id: String, fields: Map<String, Any?>): WriteReceipt {
         refuseWrite("كتابة $collection/$id")
@@ -2742,6 +2778,27 @@ internal val PATIENT_HISTORY_COLLECTIONS = listOf("prescriptions", "bookings")
 
 /** سقف القراية في الاستعلام الواحد — نفس السقف اللي كان في كل قراية قبل كده. */
 internal const val LOAD_LIMIT = 2000L
+
+/** حقل المزامنة التفاضلية — كل كتابة في التطبيق والصفحة بتختمه. */
+internal const val DELTA_FIELD = "updatedAt"
+
+/** سقف استعلام الدلتا. اللي يعدّي السقف بينتظر القراية الكاملة الجاية. */
+internal const val DELTA_LIMIT = 50L
+
+/** هامش بين ساعة الجهاز وساعة السيرفر (التواريخ بتتكتب من الأجهزة). */
+internal const val DELTA_MARGIN_SECONDS = 300L
+
+/**
+ * المجموعات اللي المستمع بيسألها تفاضليًا.
+ *
+ * المجموعات المصغّرة (`bookingBrief` وأخواتها) **مش** هنا: مش كل مستنداتها
+ * مختومة بـ`updatedAt`، فالاستعلام التفاضلي عليها كان بيرجع فاضي ويموّت الشاشة
+ * بصمت. بتفضل بنافذتها لحد ما تتأكد.
+ */
+internal val DELTA_COLLECTIONS = setOf(
+    "bookings", "payments", "patients", "discounts", "followups",
+    "visits", "expenses", "prescriptions", "services", "drugs", "supplies"
+)
 
 /** المجموعات اللي تنبيهها بيمشي على مسار الدفع (worker + سقّاطة السكريبت). */
 internal val ALERT_COLLECTIONS = setOf("bookings", "payments", "patients", "discounts", "followups")
