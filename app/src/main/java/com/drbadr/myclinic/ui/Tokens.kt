@@ -5,8 +5,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+
+/** تباين WCAG بين لونين: من ١ (متطابقين) لـ٢١ (أسود على أبيض). */
+fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance()
+    val lb = b.luminance()
+    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
+}
+
+/**
+ * حبر مقروء فوق لون خلفية، ومضمون رياضيًا: بيقارن تباين الغامق والفاتح وياخد الأعلى.
+ * بديل عن اختيار حبر بالإيد لكل ثيم — الاختيار بالإيد هو اللي ساب رقم اليوم مش باين.
+ */
+fun inkOn(bg: Color): Color {
+    val dark = Color(0xFF14120C)
+    val light = Color(0xFFFFFFFF)
+    return if (contrastRatio(bg, dark) >= contrastRatio(bg, light)) dark else light
+}
 
 /**
  * لوحة التطبيق القديم (Skin.java) بالهيكس، نهار وليل.
@@ -41,7 +59,15 @@ data class Palette(
      * زي ما هو بالحرف.
      */
     val onHeader: Color = text,
-    val accentInk: Color = accent,
+    /**
+     * حبر الأكسنت — **مشتق من لون الأكسنت بالأرقام**، مش لون مختار بالإيد.
+     *
+     * ٢ يناير ٢٠٢٧: كان الافتراضي `= accent`، يعني النص فوق الأكسنت بنفس لون
+     * الخلفية — رقم اليوم المختار في شريط الأيام كان ذهبي على ذهبي في royal_gold
+     * ومش باين خالص. والأسوأ: **مفيش ثيم واحد بيحدد `accentInk`**، فالعيب كان في
+     * الثمانية كلهم. دلوقتي بيتحسب بالتباين (WCAG) فمستحيل يتساوى مع الخلفية.
+     */
+    val accentInk: Color = inkOn(accent),
     val accentWeak: Color,
     val accentLine: Color,
     val danger: Color,
