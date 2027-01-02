@@ -2667,7 +2667,19 @@ class FirestoreRepo(
         val key = "payments/$id"
         pendingWrites.add(key)
         writeStates[key] = WriteState.QUEUED
-        val queuedRev = Outbox.revOf("payments", id)
+        // **الدفعة على القرص قبل ما تتبعت** (٢/١، أخطر عيب في مسار الفلوس): قبل كده
+        // `Outbox.enqueue` كانت بتتنادى في `addOnFailureListener` بس — يعني الدفعة
+        // كانت بتعيش في الذاكرة لحد ما الكتابة تفشل. لو التطبيق اتقتل أو اتقفل في
+        // النص، الدفعة تضيع والفلوس تختفي من الحساب. دلوقتي: تتحط في الطابور الأول،
+        // وتتشال لما الكتابة تنجح (`removeIfUnchanged` تحت).
+        val queuedRev = if (Outbox.enqueue("payments", id, fields, uid)) {
+            Outbox.revOf("payments", id)
+        } else {
+            // مفيش طابور (نسخة قراءة فقط، أو تأمين الطابور فشل): بنكمل الكتابة عادي،
+            // بس مفيش شبكة أمان — والفشل بيظهر في `writeState` والشاشة بتقول
+            // إنها ماتسجلتش (`lastPersistFailed` بتتبلّغ من `Outbox` نفسها).
+            -1L
+        }
         writePaymentOnce(db, clinic.collection("payments").document(id), id, fields)
             .addOnSuccessListener { result ->
                 pendingWrites.remove(key)
@@ -2693,14 +2705,18 @@ class FirestoreRepo(
                 }
                 if (outcome == PaymentOutcome.WROTE || outcome == PaymentOutcome.ALREADY || outcome == PaymentOutcome.CONFLICT) {
                     if (queuedRev >= 0) Outbox.removeIfUnchanged("payments", id, queuedRev)
+                } else {
+                    // **مرفوضة (لا مكتوبة ولا موجودة) = تتشال من الطابور.** إعادة
+                    // إرسالها للأبد مش هتنجح، والطابور بيمتلّي بعناصر ميتة.
+                    if (queuedRev >= 0) Outbox.removeIfUnchanged("payments", id, queuedRev)
                 }
                 onLiveChange?.invoke()
             }
             .addOnFailureListener { e ->
                 pendingWrites.remove(key)
                 if (refusedForGood(key, e)) return@addOnFailureListener
+                // الدفعة في الطابور خلاص من قبل الكتابة — مش محتاجين نضيفها تاني.
                 writeStates[key] = WriteState.QUEUED
-                Outbox.enqueue("payments", id, fields, uid)
                 Outbox.schedule()
                 lastError = "كتابة payments/$id فشلت — اتحفظت في الطابور: ${e.message}"
             }
