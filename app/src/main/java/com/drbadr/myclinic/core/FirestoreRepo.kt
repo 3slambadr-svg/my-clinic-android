@@ -516,6 +516,15 @@ class FirestoreRepo(
      * فشل، والنسخة مابتتعملش.
      */
     fun loadFull(onDone: (Boolean, String?) -> Unit) =
+        load(full = true, onDone = onDone)
+
+    /**
+     * قراية كاملة، والرد **من مرحلة السيرفر بس** — للنسخة الاحتياطية لوحدها.
+     *
+     * التذكيرات (`ReminderWorker`) بتفضل على `loadFull`: تذكير مبني على الكاش
+     * أحسن من تذكير مستني نت وحش في العيادة (قرار الأب ٢/١ ١٣:٢٣).
+     */
+    fun loadFullFromServer(onDone: (Boolean, String?) -> Unit) =
         load(full = true, onDone = onDone, reportOnServer = true)
 
     private fun load(

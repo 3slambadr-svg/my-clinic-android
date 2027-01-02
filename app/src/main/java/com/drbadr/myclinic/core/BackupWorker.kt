@@ -66,7 +66,7 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 // عند الاسترجاع — الاسترجاع بيمسح كل مجموعة النسخة فيها. نسخة ناقصة
                 // في صمت أسوأ من مفيش نسخة.
                 val loaded = suspendCancellableCoroutine { cont ->
-                    fs.loadFull { ok, _ -> if (cont.isActive) cont.resume(ok) }
+                    fs.loadFullFromServer { ok, _ -> if (cont.isActive) cont.resume(ok) }
                 }
                 if (!loaded) {
                     diag.record("BACKUP", "قراية السحابة فشلت", "مفيش نسخة احتياطية — الباكب بيحاول تاني")
