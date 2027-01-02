@@ -1,5 +1,8 @@
 package com.drbadr.myclinic.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -147,25 +150,31 @@ val LocalPalette = staticCompositionLocalOf { LightPalette }
  * القديم هو المرجع.
  */
 object TS {
-    val pageTitle = 17.6.sp
-    val h2 = 16.sp
-    val cardHeading = 16.sp
+    /**
+     * `true` لما فيه ثيم غير الأساسي: المقاسات بتيجي من الكَتلوج. الأساسي زي ما هو.
+     * `MyClinicTheme` هو الوحيد اللي بيكتبها.
+     */
+    var catalog by mutableStateOf(false)
+
+    val pageTitle get() = if (catalog) 19.sp else 17.6.sp
+    val h2 get() = if (catalog) 13.5.sp else 16.sp
+    val cardHeading get() = if (catalog) 13.5.sp else 16.sp
     val hero = 19.sp
     val heroDate = 12.5.sp
     val statValue = 16.sp
     val bigMoney = 20.sp
     val statLabel = 10.5.sp
-    val body = 14.sp
+    val body get() = if (catalog) 13.5.sp else 14.sp
     val secondary = 12.sp
     val meta = 11.sp
     val fieldLabel = 12.5.sp
-    val input = 15.sp
-    val button = 14.5.sp
+    val input get() = if (catalog) 13.5.sp else 15.sp
+    val button get() = if (catalog) 12.5.sp else 14.5.sp
     val pill = 12.sp
     val navLabel = 10.2.sp
-    val brand = 15.6.sp
+    val brand get() = if (catalog) 15.sp else 15.6.sp
     val brandFloor = 11.5.sp
-    val drawerItem = 16.5.sp
+    val drawerItem get() = if (catalog) 13.sp else 16.5.sp
 }
 
 val WeightBold = FontWeight.Bold

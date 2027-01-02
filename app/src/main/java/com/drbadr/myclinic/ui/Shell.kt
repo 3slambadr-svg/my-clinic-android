@@ -93,6 +93,7 @@ import com.drbadr.myclinic.ui.skins.CardStyle
 import com.drbadr.myclinic.ui.skins.LocalMotion
 import com.drbadr.myclinic.ui.skins.LocalShapes
 import com.drbadr.myclinic.ui.skins.LocalSkin
+import com.drbadr.myclinic.ui.skins.iconPulse
 import com.drbadr.myclinic.ui.skins.skinClickable
 
 /**
@@ -374,6 +375,7 @@ fun LineIcon(
         tint = tint,
         modifier = Modifier
             .size(size.dp)
+            .iconPulse(selected)
             .graphicsLayer {
                 rotationZ = if (selected) icons.selectedRotationDeg else 0f
             }

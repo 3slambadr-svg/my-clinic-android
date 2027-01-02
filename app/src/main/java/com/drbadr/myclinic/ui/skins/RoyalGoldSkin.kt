@@ -23,7 +23,7 @@ val RoyalGoldSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFFF6E9D1),
         ok = Color(0xFF2FA36B), okWeak = Color(0xFFDAE6D6),
         info = Color(0xFFC79A3F), infoWeak = Color(0xFFEFE5CF),
-        onFill = Color(0xFF121116), glassVeil = Color(0xFFFFFDF7), iconInk = Color(0xFF201C12),
+        onFill = Color(0xFF14120C), glassVeil = Color(0xFFFFFDF7), iconInk = Color(0xFF201C12),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
@@ -36,7 +36,7 @@ val RoyalGoldSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFF2B2215),
         ok = Color(0xFF2FA36B), okWeak = Color(0xFF0F1F19),
         info = Color(0xFFC79A3F), infoWeak = Color(0xFF241E13),
-        onFill = Color(0xFF121116), glassVeil = Color(0xFF121116), iconInk = Color(0xFFF6F1E7),
+        onFill = Color(0xFF14120C), glassVeil = Color(0xFF121116), iconInk = Color(0xFFF6F1E7),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
@@ -98,7 +98,7 @@ val RoyalGoldSkin = Skin(
         okFill = Color.Transparent, okLine = Color(0x73E0B85C), okInk = Color(0xFFE0B85C),
         waitFill = Color.Transparent, waitLine = Color(0x73E0B85C), waitInk = Color(0xFFE0B85C)
     ),
-    ghostButton = SkinButton(bg = Color(0x1FE0B85C), ink = Color(0xFF14120C), border = Color(0x4DE0B85C), shadow = null),
+    ghostButton = SkinButton(bg = Color(0x1FE0B85C), ink = Color(0xFFE0B85C), border = Color(0x4DE0B85C), shadow = null),
     // النموذج: `at 50% -20%`, rx 120% ry 60%, وقفة ٦٢٪. كان `at 50% 12%` بنسبة
     // ٧٠٪/٧٠٪ وخفوت ١٠٠٪ — يعني توهج دايرة في وسط الشاشة مش موجود في النموذج.
     bgGlow = SkinGlow(

@@ -23,7 +23,7 @@ val GlassSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFFEFE9E6),
         ok = Color(0xFF34D399), okWeak = Color(0xFFD4EEF1),
         info = Color(0xFFB07CFF), infoWeak = Color(0xFFE5E1FF),
-        onFill = Color(0xF2FFFFFF), glassVeil = Color(0x9EFFFFFF), iconInk = Color(0xFF1B1F3B),
+        onFill = Color(0xFF161A3C), glassVeil = Color(0x9EFFFFFF), iconInk = Color(0xFF1B1F3B),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
@@ -36,7 +36,7 @@ val GlassSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFF30303C),
         ok = Color(0xFF34D399), okWeak = Color(0xFF153447),
         info = Color(0xFFB07CFF), infoWeak = Color(0xFF262856),
-        onFill = Color(0xE6FFFFFF), glassVeil = Color(0x17FFFFFF), iconInk = Color(0xFFF2F5FF),
+        onFill = Color(0xFF161A3C), glassVeil = Color(0x17FFFFFF), iconInk = Color(0xFFF2F5FF),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
@@ -96,7 +96,7 @@ val GlassSkin = Skin(
     cardShadowDark = SkinShadow(0, 20, 40, -32, Color(0xE6080A28)),
     button = SkinButton(bg = Color(0xFF8FA8FF), ink = Color(0xFF161A3C), border = Color(0x73FFFFFF), shadow = null, shadowKind = ButtonShadowKind.NONE, shadowDp = 0),
     cardFillAlpha = 1f,
-    ghostButton = SkinButton(bg = Color(0x1F8FA8FF), ink = Color(0xFF161A3C), border = Color(0x4D8FA8FF), shadow = null),
+    ghostButton = SkinButton(bg = Color(0x1F8FA8FF), ink = Color(0xFF8FA8FF), border = Color(0x4D8FA8FF), shadow = null),
     // النموذج: `at 15% 0%`, rx 80% ry 50%, وقفة ٦٠٪ (كان at 50% 12% بنسبة ٧٠٪).
     bgGlow = SkinGlow(
         colorLight = Color(0x407896FF), colorDark = Color(0x597896FF),

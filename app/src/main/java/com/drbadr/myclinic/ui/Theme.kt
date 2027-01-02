@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import com.drbadr.myclinic.ui.skins.DefaultSkin
 import com.drbadr.myclinic.ui.skins.LocalMotion
 import com.drbadr.myclinic.ui.skins.LocalShapes
@@ -126,6 +127,19 @@ private val ClinicType = Typography(
     labelSmall = TextStyle(fontSize = 10.2.sp)
 )
 
+/** مقاسات الكَتلوج لأي ثيم غير الأساسي. */
+private val CatalogType = Typography(
+    titleLarge = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.Bold),
+    titleMedium = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.Bold),
+    titleSmall = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(fontSize = 13.5.sp),
+    bodyMedium = TextStyle(fontSize = 12.sp),
+    bodySmall = TextStyle(fontSize = 11.sp),
+    labelLarge = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold),
+    labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold),
+    labelSmall = TextStyle(fontSize = 10.sp)
+)
+
 @Composable
 fun MyClinicTheme(
     dark: Boolean = isSystemInDarkTheme(),
@@ -138,6 +152,9 @@ fun MyClinicTheme(
     // الموبايل: من غير السطر ده، على موبايل لغته إنجليزي الشريط السفلي بيتقلب (الرئيسية
     // تبقى على الشمال بدل اليمين) وكل صف فيه عربي ورقم بيتقلب معاه.
     val palette = if (dark) skin.dark else skin.light
+    val themed = skin.id != DefaultSkin.id
+    SideEffect { TS.catalog = themed }
+    val type = if (themed) CatalogType else ClinicType
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
         LocalPalette provides palette,
@@ -152,7 +169,7 @@ fun MyClinicTheme(
             // **الخط من الثيم** (`Skin.fontKey`). `null` = خط التطبيق الحالي،
             // فالأساسي مايتغيّرش.
             typography = com.drbadr.myclinic.ui.skins.SkinFonts.text(skin)
-                ?.let { ClinicType.withFamily(it) } ?: ClinicType
+                ?.let { type.withFamily(it) } ?: type
         ) {
             // لون النص الافتراضي جوه أي Surface. Surface بيحسب contentColorFor
             // من اللون اللي اتبنى بيه، وألواننا فيها شفافية فمش بتلاقي تطابق

@@ -23,7 +23,7 @@ val NeonSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFFF4EDE6),
         ok = Color(0xFF2BFF9E), okWeak = Color(0xFFD8F7F1),
         info = Color(0xFFFF3DCB), infoWeak = Color(0xFFF6DCF8),
-        onFill = Color(0xFF0A0D1C), glassVeil = Color(0xFFFFFFFF), iconInk = Color(0xFF0A0D1C),
+        onFill = Color(0xFF04121A), glassVeil = Color(0xFFFFFFFF), iconInk = Color(0xFF0A0D1C),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
@@ -36,7 +36,7 @@ val NeonSkin = Skin(
         warn = Color(0xFFF5B54A), warnWeak = Color(0xFF271F13),
         ok = Color(0xFF2BFF9E), okWeak = Color(0xFF0B291F),
         info = Color(0xFFFF3DCB), infoWeak = Color(0xFF290E25),
-        onFill = Color(0x1F22E1FF), glassVeil = Color(0xFF0D0D14), iconInk = Color(0xFFEAFBFF),
+        onFill = Color(0xFF04121A), glassVeil = Color(0xFF0D0D14), iconInk = Color(0xFFEAFBFF),
         glassSheen = Color(0xFFFFFFFF), glassEdge = Color(0xFFFFFFFF),
         glassFoot = Color(0xFFFFFFFF), glassShadow = Color(0xFF000000)
     ),
@@ -91,7 +91,7 @@ val NeonSkin = Skin(
     cardShadowDark = SkinShadow(0, 0, 30, -18, Color(0x99FF3DCB), ring = Color(0x2422E1FF)),
     button = SkinButton(bg = Color(0xFF22E1FF), ink = Color(0xFF04121A), border = Color(0xFF22E1FF), shadow = Color(0x9922E1FF), shadowKind = ButtonShadowKind.GLOW, shadowDp = 16),
     cardFillAlpha = 1f, cardFillMixAccent = 0.08f,
-    ghostButton = SkinButton(bg = Color(0x1F22E1FF), ink = Color(0xFF04121A), border = Color(0x4D22E1FF), shadow = null),
+    ghostButton = SkinButton(bg = Color(0x1F22E1FF), ink = Color(0xFF22E1FF), border = Color(0x4D22E1FF), shadow = null),
     // التوهج التاني من البروتوتايب (نيون غامق بس): `50% 35% at 10% 100%` بمبي `#FF3DCB`
     // بشفافية ٠٫١٤. الفاتح عنده توهج واحد، فـ`secondLight` فاضي.
     bgGlow = SkinGlow(
