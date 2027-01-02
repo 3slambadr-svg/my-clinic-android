@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +40,8 @@ import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.NotifyAsk
+import com.drbadr.myclinic.core.PushProbe
+import kotlinx.coroutines.launch
 import com.drbadr.myclinic.core.NotificationCenter
 import com.drbadr.myclinic.core.NotifyHealth
 import com.drbadr.myclinic.core.NotifyReport
@@ -283,6 +287,48 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
                 },
                 style = TextStyle(fontSize = TS.meta, color = if (pushOk) p.ok else p.danger)
             )
+        }
+
+        // **جرّب إشعار حقيقي** (عقد `/test-push`): مش استنتاج من «آخر إشعار وصل»،
+        // تجربة بتوقيت معروف ومستند في السحابة بيقول وصل ولا لأ. «وصل» بتتقال بس
+        // لما الـ`delivered` يتأكد — أي حالة تانية «مش متأكد»، مش «واقف».
+        val probeScope = rememberCoroutineScope()
+        var probeTick by remember { mutableStateOf(0) }
+        var probeBusy by remember { mutableStateOf(false) }
+        var probeError by remember { mutableStateOf(PushProbe.lastError(ctx)) }
+        val probe = remember(rev, probeTick) { PushProbe.state(ctx) }
+        // أول ما الشاشة تظهر (وكمان بعد ما الاختبار يبدأ): نقرا المستند من السحابة،
+        // لأن الإشعار ساعتها بيكون وصل والتطبيق مقفول.
+        LaunchedEffect(probeTick) { if (PushProbe.refresh(ctx)) probeTick++ }
+        RowDivider()
+        Column(Modifier.fillMaxWidth()) {
+            Text(
+                "جرّب إشعار حقيقي",
+                style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+            )
+            CardHint(
+                when (probe) {
+                    is PushProbe.State.Delivered ->
+                        "وصل — الرسالة عدّت على سيرفر الإشعارات ووصلت التليفون ده."
+                    is PushProbe.State.Waiting ->
+                        "مستنيين… اقفل التطبيق (اسحبه من قائمة التطبيقات) واستنى دقيقتين."
+                    is PushProbe.State.Unsure ->
+                        "مش متأكد — مفيش تأكيد وصول في دقيقتين. التليفون ده محتاج إعداد زيادة."
+                    else -> "بيبعت إشعار واحد من السيرفر للتليفون ده، وبيتأكد إنه وصل فعلاً."
+                }
+            )
+            if (probeError.isNotBlank()) CardHint(probeError)
+            GhostBtn(if (probeBusy) "بيجرّب…" else "جرّب الآن") {
+                if (!probeBusy) {
+                    probeBusy = true
+                    probeError = ""
+                    probeScope.launch {
+                        probeError = PushProbe.start(ctx).orEmpty()
+                        probeBusy = false
+                        probeTick++
+                    }
+                }
+            }
         }
 
         // **قياس «الكتابة → الإشعار ظهر»** (طلب الدكتور ١/١: أرقام مش كلام). آخر ٣
