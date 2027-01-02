@@ -1,12 +1,12 @@
-# gate — 97e3434b68d281a5bf0e88de9e25b604bec08f0b
+# gate — 2187384f73eb6e6893e27a84418b5b016e223007
 
-## gate-evidence-97e3434b68d281a5bf0e88de9e25b604bec08f0b-api29-flow
-RUN 53311053272  commit 97e3434b68d2  gate 2abb411545
+## gate-evidence-2187384f73eb6e6893e27a84418b5b016e223007-api29-flow
+RUN 53316168599  commit 2187384f73eb  gate 2abb411545
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 97e3434b68d2  apk md5 04378719b8b33651f5ac7d46d57160ca  versionName 1.0.0  package com.drbadr.myclinic.demo
+commit 2187384f73eb  apk md5 b2d70381b1a1615f79ebda573182873b  versionName 1.0.0  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 29  profile pixel_5  google_apis x86_64
 gate files sha256 2abb411545 (drive.py, paths.json, static_checks.py)
 shard nav,rx — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
@@ -16,8 +16,8 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=04378719b8b33651f5ac7d46d57160ca installed_md5=04378719b8b33651f5ac7d46d57160ca |
-| C17 | bottom_nav_matches_spec | PASS | all 6 spec tabs present and in order; extra labels ignored: ['4:43\xa0م', 'هدى فتحي', 'محجوز', 'وصل', 'واتساب', 'مسح'] |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=b2d70381b1a1615f79ebda573182873b installed_md5=b2d70381b1a1615f79ebda573182873b |
+| C17 | bottom_nav_matches_spec | PASS | all 6 spec tabs present and in order; extra labels ignored: ['5:25\xa0م', 'هدى فتحي', 'محجوز', 'وصل', 'واتساب', 'مسح'] |
 | C19 | prescription_screen | PASS | the paper renders 1024x1281 px with طباعة, نسخ, إغلاق around it |
 | C19b | prescription_prints_to_pdf | PASS | «حفظ PDF» wrote /storage/emulated/0/Download/My clinic/روشتة-2027-01-02-1baab.pdf on the device and it reads as 1 page(s); the app writes the file itself, so no print sheet was involved |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
@@ -30,15 +30,15 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 2.0 |
-| C17 | 32.3 |
-| C19 | 28.2 |
-| C19b | 12.6 |
-| C14 | 0.4 |
-| C18 | 1.1 |
-| C31 | 593.3 |
+| C06 | 4.9 |
+| C17 | 41.3 |
+| C19 | 31.5 |
+| C19b | 12.8 |
+| C14 | 0.3 |
+| C18 | 0.9 |
+| C31 | 588.5 |
 | C15 | 0.7 |
-| total in the walk | 670.6 |
+| total in the walk | 680.9 |
 
 ## Evidence
 
@@ -52,13 +52,13 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 
 driver exit 
 
-## gate-evidence-97e3434b68d281a5bf0e88de9e25b604bec08f0b-api29-money
-RUN 53311053272  commit 97e3434b68d2  gate 2abb411545
+## gate-evidence-2187384f73eb6e6893e27a84418b5b016e223007-api29-money
+RUN 53316168599  commit 2187384f73eb  gate 2abb411545
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 97e3434b68d2  apk md5 04378719b8b33651f5ac7d46d57160ca  versionName 1.0.0  package com.drbadr.myclinic.demo
+commit 2187384f73eb  apk md5 b2d70381b1a1615f79ebda573182873b  versionName 1.0.0  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 29  profile pixel_5  google_apis x86_64
 gate files sha256 2abb411545 (drive.py, paths.json, static_checks.py)
 shard money,lock — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
@@ -68,12 +68,12 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=04378719b8b33651f5ac7d46d57160ca installed_md5=04378719b8b33651f5ac7d46d57160ca |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=b2d70381b1a1615f79ebda573182873b installed_md5=b2d70381b1a1615f79ebda573182873b |
 | C20a | save_tap_pressed | PASS | pressed «احفظ»; «احفظ»<android.view.View> hops=1 at (364,1938) keyboard_up=False screen_changed=yes; amount field «50» read back from payment_amount; patient «أحمد محمود» picked from the list the field offers («أحمد محمود · 01000000001 · عليه 200 ج.م»<android.view.View> hops=1 at (540,507) keyboard_up=False screen_changed=yes); method «فودافون كاش» pressed («فودافون كاش»<android.view.View> hops=1 at (888,1170) keyboard_up=False screen_changed=no); no keyboard panel up |
 | C20b | dialog_closed | PASS | the dialog closed after «احفظ» |
 | C20c | row_added_once | PASS | rows carrying «فودافون كاش» went 0 -> 1 after walking the list (1 swipe(s)) |
 | C20d | balance_moved_by_amount | PASS | balance 200.0 -> 150.0, moved -50.0, expected -50.0 (a payment against a debt lowers it), recorded 50.0 |
-| C20e | row_reads_acked | PASS | the row reads «اتحفظ» (on the payments screen, after 1228 ms) |
+| C20e | row_reads_acked | PASS | the row reads «اتحفظ» (on the payments screen, after 1207 ms) |
 | C20f | shows_in_accounts_today | PASS | the payments screen lists a row with أحمد محمود, فودافون كاش and 50 |
 | C20g | delete_restores_balance | PASS | the row is gone from the payments list and the balance is back to 200.0 |
 | C20h | zero_amount_refused | PASS | a zero amount wrote no row and said why |
@@ -98,29 +98,29 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 5.9 |
-| C20a | 164.6 |
-| C20b | 1.5 |
-| C20c | 12.4 |
-| C20d | 21.3 |
-| C20e | 29.6 |
-| C20f | 23.4 |
-| C20g | 73.1 |
-| C20h | 108.1 |
-| C21a | 41.7 |
-| C21b | 13.7 |
-| C21c | 8.2 |
-| C21d | 12.8 |
-| C21e | 20.1 |
-| C21f | 17.9 |
-| C12 | 167.8 |
+| C06 | 2.8 |
+| C20a | 141.4 |
+| C20b | 1.4 |
+| C20c | 12.2 |
+| C20d | 20.8 |
+| C20e | 29.1 |
+| C20f | 23.0 |
+| C20g | 72.6 |
+| C20h | 106.5 |
+| C21a | 40.0 |
+| C21b | 13.5 |
+| C21c | 7.4 |
+| C21d | 12.7 |
+| C21e | 19.7 |
+| C21f | 17.4 |
+| C12 | 165.4 |
 | C12c | 0.4 |
 | C12d | 0.0 |
-| C14 | 72.7 |
+| C14 | 72.1 |
 | C18 | 0.7 |
-| C31 | 601.9 |
+| C31 | 609.4 |
 | C15 | 0.8 |
-| total in the walk | 1398.6 |
+| total in the walk | 1369.3 |
 
 ## Evidence
 
@@ -148,13 +148,13 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 
 driver exit 
 
-## gate-evidence-97e3434b68d281a5bf0e88de9e25b604bec08f0b-api29-paths
-RUN 53311053272  commit 97e3434b68d2  gate 2abb411545
+## gate-evidence-2187384f73eb6e6893e27a84418b5b016e223007-api29-paths
+RUN 53316168599  commit 2187384f73eb  gate 2abb411545
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 97e3434b68d2  apk md5 04378719b8b33651f5ac7d46d57160ca  versionName 1.0.0  package com.drbadr.myclinic.demo
+commit 2187384f73eb  apk md5 b2d70381b1a1615f79ebda573182873b  versionName 1.0.0  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 29  profile pixel_5  google_apis x86_64
 gate files sha256 2abb411545 (drive.py, paths.json, static_checks.py)
 shard paths,round2 — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
@@ -164,23 +164,23 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=04378719b8b33651f5ac7d46d57160ca installed_md5=04378719b8b33651f5ac7d46d57160ca |
-| C08 | icon_to_first_screen | PASS | OPENED in 1448 ms; START lines: 2 |
-| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 1409 ms |
-| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 2411 ms |
-| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 1199 ms |
-| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 1231 ms |
-| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 1218 ms |
-| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 1201 ms |
-| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 1184 ms |
-| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 1210 ms; START lines: 4 |
-| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 1221 ms |
-| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 1234 ms |
-| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 1201 ms |
-| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1195 ms |
-| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1210 ms |
-| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1191 ms |
-| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 1192 ms |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=b2d70381b1a1615f79ebda573182873b installed_md5=b2d70381b1a1615f79ebda573182873b |
+| C08 | icon_to_first_screen | PASS | OPENED in 1851 ms; START lines: 2 |
+| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 1928 ms |
+| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 2251 ms |
+| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 1315 ms |
+| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 1349 ms |
+| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 1340 ms |
+| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 1328 ms |
+| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 1357 ms |
+| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 1382 ms; START lines: 6 |
+| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 1362 ms |
+| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 1453 ms |
+| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 1317 ms |
+| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1312 ms |
+| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1402 ms |
+| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1323 ms |
+| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 1344 ms |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
 | C31 | eye_shots | PASS | ست صور: الرئيسية عند «متابعات قريبة» نهار موجودة · نفس المكان في الوضع الليلي موجودة · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار موجودة · شاشة القفل في الوضع الليلي موجودة · شاشة القفل نهار موجودة |
@@ -191,28 +191,28 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 5.2 |
-| C08 | 30.8 |
-| C09 | 35.3 |
-| C10 | 28.8 |
-| C11 | 23.9 |
-| C22 | 24.3 |
-| C23 | 24.2 |
-| C24 | 24.2 |
-| C25 | 24.8 |
-| C08r2 | 36.3 |
-| C09r2 | 26.7 |
-| C10r2 | 25.7 |
-| C11r2 | 22.0 |
-| C22r2 | 24.2 |
-| C23r2 | 24.3 |
-| C24r2 | 24.2 |
-| C25r2 | 24.5 |
-| C14 | 0.2 |
-| C18 | 0.6 |
-| C31 | 589.2 |
-| C15 | 0.7 |
-| total in the walk | 1020.1 |
+| C06 | 5.8 |
+| C08 | 48.3 |
+| C09 | 42.3 |
+| C10 | 36.5 |
+| C11 | 28.6 |
+| C22 | 27.0 |
+| C23 | 27.2 |
+| C24 | 27.1 |
+| C25 | 28.0 |
+| C08r2 | 58.6 |
+| C09r2 | 29.7 |
+| C10r2 | 29.7 |
+| C11r2 | 24.6 |
+| C22r2 | 26.6 |
+| C23r2 | 27.1 |
+| C24r2 | 26.9 |
+| C25r2 | 27.3 |
+| C14 | 0.3 |
+| C18 | 0.9 |
+| C31 | 606.9 |
+| C15 | 0.9 |
+| total in the walk | 1130.3 |
 
 ## Evidence
 
@@ -239,13 +239,13 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 
 driver exit 
 
-## gate-evidence-97e3434b68d281a5bf0e88de9e25b604bec08f0b-api30-flow
-RUN 53311053272  commit 97e3434b68d2  gate 2abb411545
+## gate-evidence-2187384f73eb6e6893e27a84418b5b016e223007-api30-flow
+RUN 53316168599  commit 2187384f73eb  gate 2abb411545
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 97e3434b68d2  apk md5 04378719b8b33651f5ac7d46d57160ca  versionName 1.0.0  package com.drbadr.myclinic.demo
+commit 2187384f73eb  apk md5 b2d70381b1a1615f79ebda573182873b  versionName 1.0.0  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 30  profile pixel_5  google_apis x86_64
 gate files sha256 2abb411545 (drive.py, paths.json, static_checks.py)
 shard nav,rx — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
@@ -255,8 +255,8 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=04378719b8b33651f5ac7d46d57160ca installed_md5=04378719b8b33651f5ac7d46d57160ca |
-| C17 | bottom_nav_matches_spec | PASS | all 6 spec tabs present and in order; extra labels ignored: ['4:06\xa0م', 'كريم عبد الله'] |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=b2d70381b1a1615f79ebda573182873b installed_md5=b2d70381b1a1615f79ebda573182873b |
+| C17 | bottom_nav_matches_spec | PASS | all 6 spec tabs present and in order; extra labels ignored: ['4:48\xa0م', 'كريم عبد الله'] |
 | C19 | prescription_screen | PASS | the paper renders 1024x1202 px with طباعة, نسخ, إغلاق around it |
 | C19b | prescription_prints_to_pdf | PASS | «حفظ PDF» wrote /storage/emulated/0/Download/My clinic/روشتة-2027-01-02-1baab.pdf on the device and it reads as 1 page(s); the app writes the file itself, so no print sheet was involved |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
@@ -269,13 +269,13 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 4.5 |
-| C17 | 39.6 |
+| C06 | 4.3 |
+| C17 | 42.2 |
 | C19 | 34.7 |
-| C19b | 16.2 |
+| C19b | 16.1 |
 | C14 | 0.3 |
 | C18 | 0.9 |
-| C31 | 653.5 |
+| C31 | 651.2 |
 | C15 | 0.7 |
 | total in the walk | 750.4 |
 
@@ -291,13 +291,13 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 
 driver exit 
 
-## gate-evidence-97e3434b68d281a5bf0e88de9e25b604bec08f0b-api30-money
-RUN 53311053272  commit 97e3434b68d2  gate 2abb411545
+## gate-evidence-2187384f73eb6e6893e27a84418b5b016e223007-api30-money
+RUN 53316168599  commit 2187384f73eb  gate 2abb411545
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 97e3434b68d2  apk md5 04378719b8b33651f5ac7d46d57160ca  versionName 1.0.0  package com.drbadr.myclinic.demo
+commit 2187384f73eb  apk md5 b2d70381b1a1615f79ebda573182873b  versionName 1.0.0  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 30  profile pixel_5  google_apis x86_64
 gate files sha256 2abb411545 (drive.py, paths.json, static_checks.py)
 shard money,lock — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
@@ -307,12 +307,12 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=04378719b8b33651f5ac7d46d57160ca installed_md5=04378719b8b33651f5ac7d46d57160ca |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=b2d70381b1a1615f79ebda573182873b installed_md5=b2d70381b1a1615f79ebda573182873b |
 | C20a | save_tap_pressed | PASS | pressed «احفظ»; «احفظ»<android.view.View> hops=1 at (364,1938) keyboard_up=False screen_changed=yes; amount field «50» read back from payment_amount; patient «أحمد محمود» picked from the list the field offers («أحمد محمود · 01000000001 · عليه 200 ج.م»<android.view.View> hops=1 at (540,585) keyboard_up=False screen_changed=yes); method «فودافون كاش» pressed («فودافون كاش»<android.view.View> hops=1 at (888,1248) keyboard_up=False screen_changed=no); no keyboard panel up |
 | C20b | dialog_closed | PASS | the dialog closed after «احفظ» |
 | C20c | row_added_once | PASS | rows carrying «فودافون كاش» went 0 -> 1 after walking the list (1 swipe(s)) |
 | C20d | balance_moved_by_amount | PASS | balance 200.0 -> 150.0, moved -50.0, expected -50.0 (a payment against a debt lowers it), recorded 50.0 |
-| C20e | row_reads_acked | PASS | the row reads «اتحفظ» (on the payments screen, after 1519 ms) |
+| C20e | row_reads_acked | PASS | the row reads «اتحفظ» (on the payments screen, after 1611 ms) |
 | C20f | shows_in_accounts_today | PASS | the payments screen lists a row with أحمد محمود, فودافون كاش and 50 |
 | C20g | delete_restores_balance | PASS | the row is gone from the payments list and the balance is back to 200.0 |
 | C20h | zero_amount_refused | PASS | a zero amount wrote no row and said why |
@@ -337,29 +337,29 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 6.7 |
-| C20a | 165.0 |
-| C20b | 1.7 |
-| C20c | 14.7 |
-| C20d | 25.8 |
-| C20e | 35.9 |
-| C20f | 28.3 |
-| C20g | 88.2 |
-| C20h | 133.4 |
-| C21a | 46.7 |
-| C21b | 16.5 |
-| C21c | 9.4 |
-| C21d | 15.1 |
-| C21e | 24.8 |
-| C21f | 19.2 |
-| C12 | 193.0 |
-| C12c | 0.3 |
+| C06 | 3.0 |
+| C20a | 180.9 |
+| C20b | 1.9 |
+| C20c | 16.1 |
+| C20d | 27.6 |
+| C20e | 38.1 |
+| C20f | 30.1 |
+| C20g | 94.3 |
+| C20h | 144.5 |
+| C21a | 50.5 |
+| C21b | 17.9 |
+| C21c | 10.5 |
+| C21d | 16.3 |
+| C21e | 26.5 |
+| C21f | 20.4 |
+| C12 | 204.6 |
+| C12c | 0.4 |
 | C12d | 0.0 |
-| C14 | 88.9 |
-| C18 | 0.5 |
-| C31 | 670.8 |
+| C14 | 94.5 |
+| C18 | 0.8 |
+| C31 | 696.3 |
 | C15 | 0.0 |
-| total in the walk | 1584.9 |
+| total in the walk | 1675.2 |
 
 ## Evidence
 
@@ -387,13 +387,13 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 
 driver exit 
 
-## gate-evidence-97e3434b68d281a5bf0e88de9e25b604bec08f0b-api30-paths
-RUN 53311053272  commit 97e3434b68d2  gate 2abb411545
+## gate-evidence-2187384f73eb6e6893e27a84418b5b016e223007-api30-paths
+RUN 53316168599  commit 2187384f73eb  gate 2abb411545
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 97e3434b68d2  apk md5 04378719b8b33651f5ac7d46d57160ca  versionName 1.0.0  package com.drbadr.myclinic.demo
+commit 2187384f73eb  apk md5 b2d70381b1a1615f79ebda573182873b  versionName 1.0.0  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 30  profile pixel_5  google_apis x86_64
 gate files sha256 2abb411545 (drive.py, paths.json, static_checks.py)
 shard paths,round2 — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
@@ -403,23 +403,23 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=04378719b8b33651f5ac7d46d57160ca installed_md5=04378719b8b33651f5ac7d46d57160ca |
-| C08 | icon_to_first_screen | PASS | OPENED in 1679 ms; START lines: 2 |
-| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 1558 ms |
-| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 1614 ms |
-| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 1535 ms |
-| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 1543 ms |
-| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 1547 ms |
-| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 1538 ms |
-| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 1542 ms |
-| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 1541 ms; START lines: 2 |
-| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 1537 ms |
-| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 1524 ms |
-| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 1546 ms |
-| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1548 ms |
-| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1542 ms |
-| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1527 ms |
-| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 1522 ms |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=b2d70381b1a1615f79ebda573182873b installed_md5=b2d70381b1a1615f79ebda573182873b |
+| C08 | icon_to_first_screen | PASS | OPENED in 1879 ms; START lines: 2 |
+| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 1686 ms |
+| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 1770 ms |
+| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 1610 ms |
+| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 1606 ms |
+| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 1622 ms |
+| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 1611 ms |
+| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 1586 ms |
+| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 1619 ms; START lines: 2 |
+| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 1630 ms |
+| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 1605 ms |
+| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 1607 ms |
+| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1644 ms |
+| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1624 ms |
+| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1604 ms |
+| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 1587 ms |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
 | C31 | eye_shots | PASS | ست صور: الرئيسية عند «متابعات قريبة» نهار موجودة · نفس المكان في الوضع الليلي موجودة · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار موجودة · شاشة القفل في الوضع الليلي موجودة · شاشة القفل نهار موجودة |
@@ -430,28 +430,28 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 4.0 |
-| C08 | 29.2 |
-| C09 | 33.9 |
-| C10 | 33.0 |
-| C11 | 36.3 |
-| C22 | 31.0 |
-| C23 | 31.0 |
-| C24 | 31.0 |
-| C25 | 31.2 |
-| C08r2 | 21.4 |
-| C09r2 | 33.5 |
-| C10r2 | 31.9 |
-| C11r2 | 36.2 |
-| C22r2 | 31.0 |
-| C23r2 | 31.0 |
-| C24r2 | 31.0 |
-| C25r2 | 31.2 |
-| C14 | 0.2 |
-| C18 | 0.7 |
-| C31 | 659.1 |
-| C15 | 0.7 |
-| total in the walk | 1168.5 |
+| C06 | 6.1 |
+| C08 | 36.1 |
+| C09 | 36.6 |
+| C10 | 36.6 |
+| C11 | 39.7 |
+| C22 | 32.7 |
+| C23 | 32.7 |
+| C24 | 32.6 |
+| C25 | 33.2 |
+| C08r2 | 23.4 |
+| C09r2 | 35.8 |
+| C10r2 | 34.3 |
+| C11r2 | 39.0 |
+| C22r2 | 32.7 |
+| C23r2 | 32.7 |
+| C24r2 | 32.7 |
+| C25r2 | 33.0 |
+| C14 | 0.3 |
+| C18 | 0.8 |
+| C31 | 674.9 |
+| C15 | 0.8 |
+| total in the walk | 1226.7 |
 
 ## Evidence
 
@@ -478,7 +478,7 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 
 driver exit 
 
-## gate-evidence-97e3434b68d281a5bf0e88de9e25b604bec08f0b-api34-flow
+## gate-evidence-2187384f73eb6e6893e27a84418b5b016e223007-api34-flow
 # gate — dbfd5b89abe2eb38c8e104a9d961b8659603c938
 
 ## gate-evidence-dbfd5b89abe2eb38c8e104a9d961b8659603c938-api29-flow
@@ -1843,13 +1843,13 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 ::notice::gate: 22 checks, 0 failed, 1 not tested (1 of them unmeasurable here: C31), 0 gaps
 ::notice::gate: 8 checks, 1 failed, 1 not tested (1 of them unmeasurable here: C31), 0 gaps
 
-## gate-evidence-97e3434b68d281a5bf0e88de9e25b604bec08f0b-api34-money
-RUN 53311053272  commit 97e3434b68d2  gate 2abb411545
+## gate-evidence-2187384f73eb6e6893e27a84418b5b016e223007-api34-money
+RUN 53316168599  commit 2187384f73eb  gate 2abb411545
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 97e3434b68d2  apk md5 04378719b8b33651f5ac7d46d57160ca  versionName 1.0.0  package com.drbadr.myclinic.demo
+commit 2187384f73eb  apk md5 b2d70381b1a1615f79ebda573182873b  versionName 1.0.0  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
 gate files sha256 2abb411545 (drive.py, paths.json, static_checks.py)
 shard money,lock — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
@@ -1859,12 +1859,12 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=04378719b8b33651f5ac7d46d57160ca installed_md5=04378719b8b33651f5ac7d46d57160ca |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=b2d70381b1a1615f79ebda573182873b installed_md5=b2d70381b1a1615f79ebda573182873b |
 | C20a | save_tap_pressed | PASS | pressed «احفظ»; «احفظ»<android.view.View> hops=1 at (364,2086) keyboard_up=False screen_changed=yes; amount field «50» read back from payment_amount; patient «أحمد محمود» picked from the list the field offers («أحمد محمود · 01000000001 · عليه 200 ج.م»<android.view.View> hops=1 at (540,576) keyboard_up=False screen_changed=yes); method «فودافون كاش» pressed («فودافون كاش»<android.view.View> hops=1 at (890,1239) keyboard_up=False screen_changed=no); no keyboard panel up |
 | C20b | dialog_closed | PASS | the dialog closed after «احفظ» |
 | C20c | row_added_once | PASS | rows carrying «فودافون كاش» went 0 -> 1 after walking the list (1 swipe(s)) |
 | C20d | balance_moved_by_amount | PASS | balance 200.0 -> 150.0, moved -50.0, expected -50.0 (a payment against a debt lowers it), recorded 50.0 |
-| C20e | row_reads_acked | PASS | the row reads «اتحفظ» (on the payments screen, after 2117 ms) |
+| C20e | row_reads_acked | PASS | the row reads «اتحفظ» (on the payments screen, after 2031 ms) |
 | C20f | shows_in_accounts_today | PASS | the payments screen lists a row with أحمد محمود, فودافون كاش and 50 |
 | C20g | delete_restores_balance | PASS | the row is gone from the payments list and the balance is back to 200.0 |
 | C20h | zero_amount_refused | PASS | a zero amount wrote no row and said why |
@@ -1889,29 +1889,29 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 5.6 |
-| C20a | 219.5 |
-| C20b | 2.5 |
-| C20c | 16.3 |
-| C20d | 33.0 |
-| C20e | 42.6 |
-| C20f | 35.7 |
-| C20g | 108.8 |
-| C20h | 152.3 |
-| C21a | 63.0 |
-| C21b | 21.8 |
-| C21c | 11.0 |
-| C21d | 19.7 |
-| C21e | 32.7 |
-| C21f | 22.3 |
-| C12 | 202.4 |
-| C12c | 0.5 |
+| C06 | 3.0 |
+| C20a | 200.9 |
+| C20b | 2.4 |
+| C20c | 15.5 |
+| C20d | 32.1 |
+| C20e | 41.8 |
+| C20f | 34.4 |
+| C20g | 105.5 |
+| C20h | 145.0 |
+| C21a | 57.9 |
+| C21b | 20.7 |
+| C21c | 11.3 |
+| C21d | 18.6 |
+| C21e | 31.6 |
+| C21f | 24.2 |
+| C12 | 194.3 |
+| C12c | 0.4 |
 | C12d | 0.0 |
-| C14 | 98.9 |
-| C18 | 1.3 |
-| C31 | 676.3 |
+| C14 | 95.8 |
+| C18 | 1.0 |
+| C31 | 671.7 |
 | C15 | 0.0 |
-| total in the walk | 1766.2 |
+| total in the walk | 1708.1 |
 
 ## Evidence
 
@@ -1939,13 +1939,13 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 
 driver exit 
 
-## gate-evidence-97e3434b68d281a5bf0e88de9e25b604bec08f0b-api34-paths
-RUN 53311053272  commit 97e3434b68d2  gate 2abb411545
+## gate-evidence-2187384f73eb6e6893e27a84418b5b016e223007-api34-paths
+RUN 53316168599  commit 2187384f73eb  gate 2abb411545
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 97e3434b68d2  apk md5 04378719b8b33651f5ac7d46d57160ca  versionName 1.0.0  package com.drbadr.myclinic.demo
+commit 2187384f73eb  apk md5 b2d70381b1a1615f79ebda573182873b  versionName 1.0.0  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
 gate files sha256 2abb411545 (drive.py, paths.json, static_checks.py)
 shard paths,round2 — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
@@ -1955,23 +1955,23 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=04378719b8b33651f5ac7d46d57160ca installed_md5=04378719b8b33651f5ac7d46d57160ca |
-| C08 | icon_to_first_screen | PASS | OPENED in 2212 ms; START lines: 2 |
-| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 2056 ms |
-| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 2844 ms |
-| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 2030 ms |
-| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 2065 ms |
-| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 2062 ms |
-| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 2028 ms |
-| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 2014 ms |
-| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 2079 ms; START lines: 2 |
-| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 2077 ms |
-| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 2020 ms |
-| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 2036 ms |
-| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2058 ms |
-| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2081 ms |
-| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2052 ms |
-| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 1993 ms |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0 md5=b2d70381b1a1615f79ebda573182873b installed_md5=b2d70381b1a1615f79ebda573182873b |
+| C08 | icon_to_first_screen | PASS | OPENED in 2020 ms; START lines: 2 |
+| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 2137 ms |
+| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 2563 ms |
+| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 2018 ms |
+| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 2018 ms |
+| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 2094 ms |
+| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 2003 ms |
+| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 1995 ms |
+| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 2022 ms; START lines: 2 |
+| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 2004 ms |
+| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 2095 ms |
+| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 1989 ms |
+| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2013 ms |
+| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2014 ms |
+| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1972 ms |
+| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 1961 ms |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
 | C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · نفس المكان في الوضع الليلي مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار موجودة · شاشة القفل في الوضع الليلي موجودة · شاشة القفل نهار موجودة — ناقص: home-followups-day.png, home-followups-night.png |
@@ -1984,28 +1984,28 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 5.3 |
-| C08 | 33.9 |
-| C09 | 43.4 |
-| C10 | 42.0 |
-| C11 | 34.0 |
-| C22 | 38.9 |
-| C23 | 39.2 |
-| C24 | 38.9 |
-| C25 | 39.6 |
-| C08r2 | 23.8 |
-| C09r2 | 40.6 |
-| C10r2 | 42.2 |
-| C11r2 | 34.1 |
-| C22r2 | 38.6 |
-| C23r2 | 38.9 |
-| C24r2 | 38.4 |
-| C25r2 | 39.5 |
-| C14 | 0.4 |
-| C18 | 1.1 |
-| C31 | 757.6 |
+| C06 | 3.6 |
+| C08 | 167.9 |
+| C09 | 39.9 |
+| C10 | 40.4 |
+| C11 | 33.9 |
+| C22 | 38.5 |
+| C23 | 38.4 |
+| C24 | 38.0 |
+| C25 | 38.7 |
+| C08r2 | 24.7 |
+| C09r2 | 39.5 |
+| C10r2 | 40.8 |
+| C11r2 | 33.9 |
+| C22r2 | 37.9 |
+| C23r2 | 38.1 |
+| C24r2 | 37.3 |
+| C25r2 | 38.4 |
+| C14 | 0.3 |
+| C18 | 1.0 |
+| C31 | 744.7 |
 | C15 | 0.0 |
-| total in the walk | 1370.4 |
+| total in the walk | 1475.9 |
 
 ## Evidence
 
@@ -2032,13 +2032,13 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 
 driver exit 
 
-## gate-evidence-97e3434b68d281a5bf0e88de9e25b604bec08f0b-real
-RUN 53311053272  commit 97e3434b68d2  gate 2abb411545
+## gate-evidence-2187384f73eb6e6893e27a84418b5b016e223007-real
+RUN 53316168599  commit 2187384f73eb  gate 2abb411545
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 97e3434b68d2  apk md5 8b0ebfc66b3d0d10db00000dfcc6bacc  versionName 1.0.0  package com.drbadr.myclinic.readonly
+commit 2187384f73eb  apk md5 cd2f44f5826cb7112c01120882fdf94f  versionName 1.0.0  package com.drbadr.myclinic.readonly
 runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
 gate files sha256 2abb411545 (drive.py, paths.json, static_checks.py)
 shard real — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
@@ -2048,9 +2048,9 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.readonly versionName=1.0.0 md5=8b0ebfc66b3d0d10db00000dfcc6bacc installed_md5=8b0ebfc66b3d0d10db00000dfcc6bacc |
-| C30a | real_build_opens | PASS | opened: icon tapped (drawer_scrolled, try 1 attempt 3) |
-| C30b | real_build_reaches_signin | PASS | reached sign-in in 9556 ms; cloud: no cloud-config problem logged |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.readonly versionName=1.0.0 md5=cd2f44f5826cb7112c01120882fdf94f installed_md5=cd2f44f5826cb7112c01120882fdf94f |
+| C30a | real_build_opens | PASS | opened: icon tapped (drawer, try 1 attempt 1) |
+| C30b | real_build_reaches_signin | PASS | reached sign-in in 7228 ms; cloud: no cloud-config problem logged |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.readonly |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
 | C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — the app was not in the theme this picture is named after · نفس المكان في الوضع الليلي مرفوضة — the app was not in the theme this picture is named after · شاشة المصروفات في الوضع الليلي مرفوضة — the app was not in the night theme · شاشة المصروفات نهار مرفوضة — the app was not in the day theme · شاشة القفل في الوضع الليلي مرفوضة — no control labelled «اقفل الآن»: not on screen, not in the drawer after «القائمة», not in Settings, and not after 12 swipes of the container it lives in · شاشة القفل نهار مرفوضة — no control labelled «اقفل الآن»: not on screen, not in the drawer after «القائمة», not in Settings, and not after 12 swipes of the container it lives in — ناقص: home-followups-day.png, home-followups-night.png, expenses-screen-night.png, expenses-screen-day.png, lock-screen-night.png, lock-screen-day.png |
@@ -2063,14 +2063,14 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 7.2 |
-| C30a | 37.6 |
+| C06 | 5.3 |
+| C30a | 30.8 |
 | C30b | 0.0 |
-| C14 | 0.3 |
-| C18 | 1.1 |
-| C31 | 1101.5 |
+| C14 | 0.5 |
+| C18 | 1.6 |
+| C31 | 1078.0 |
 | C15 | 0.0 |
-| total in the walk | 1147.7 |
+| total in the walk | 1116.2 |
 
 ## Evidence
 
