@@ -243,6 +243,7 @@ class FirestoreRepo(
         // مفيش مرآة بعد: `loadAll` هتنادي تاني لما تخلص بنجاح.
         if (!loaded) return
         for (w in liveWindows()) {
+            LiveCost.attach(w.name)
             val reg = liveQuery(w).addSnapshotListener { snap, error ->
                 if (error != null || snap == null) return@addSnapshotListener
                 applyLiveWindow(w, snap)
@@ -583,6 +584,7 @@ class FirestoreRepo(
                 remaining--
                 continue
             }
+            LiveCost.fullRead(name)
             loadQuery(name, full).get()
                 .addOnSuccessListener { snap ->
                     if (!snap.metadata.isFromCache) anyFromServer = true
@@ -2819,6 +2821,39 @@ internal val MONTH_SCOPED_LOOKBACK = mapOf(
 internal val PATIENT_HISTORY_COLLECTIONS = listOf("prescriptions", "bookings")
 
 /** سقف القراية في الاستعلام الواحد — نفس السقف اللي كان في كل قراية قبل كده. */
+/**
+ * **عدّاد تكلفة القراءة** (٢ يناير ٢٠٢٧، بعد مراجعة الدلتا).
+ *
+ * السؤال اللي محتاج رقم: مين اللي بيكلّف فعلًا — التطبيق ولا الصفحة ولا `SyncWorker`؟
+ * من غير رقم، أي قرار عن الدلتا بيتاخد بالتخمين. العدّاد ده بيسجّل حاجتين لكل مجموعة:
+ * كام مرة فتحنا مستمع (`attach`)، وكام مرة قرينا المجموعة كلها (`full`).
+ *
+ * **اللي بيقيسه ومواطنه:** عدد العمليات اللي التطبيق نفسه عملها، مش عدد المستندات
+ * اللي فايربيج حاسب عليها فلوس. التاني محتاج مقاييس السيرفر، وده مش متاح من هنا.
+ * الرقم ده بيقول «التطبيق بيعيد الاشتراك كام مرة» — وده اللي بيحرّك الفاتورة لما
+ * المستمع بيتفتح على نافذة فيها ٣٠٩ مستندات.
+ */
+object LiveCost {
+    private val attaches = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    private val fulls = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    fun attach(collection: String) { attaches.merge(collection, 1) { a, b -> a + b } }
+    fun fullRead(collection: String) { fulls.merge(collection, 1) { a, b -> a + b } }
+
+    fun reset() { attaches.clear(); fulls.clear() }
+
+    fun line(): String {
+        val names = (attaches.keys + fulls.keys).sorted()
+        if (names.isEmpty()) return "READS none"
+        return "READS " + names.joinToString(" ") { n ->
+            "$n attach=${attaches[n] ?: 0} full=${fulls[n] ?: 0}"
+        }
+    }
+
+    fun attachTotal(): Int = attaches.values.sum()
+    fun fullTotal(): Int = fulls.values.sum()
+}
+
 internal const val LOAD_LIMIT = 2000L
 
 /** المجموعات اللي تنبيهها بيمشي على مسار الدفع (worker + سقّاطة السكريبت). */

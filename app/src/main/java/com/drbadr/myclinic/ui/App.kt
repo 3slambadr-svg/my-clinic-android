@@ -1574,6 +1574,10 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                         // أصلية (~١٠٠ كيلو للصورة)، وكانت بتفضل محجوزة لحد ما الـGC
                         // يقرر — والضغط بيوصل قبل القرار. هنا مفيش شاشة بترسم.
                         com.drbadr.myclinic.ui.themed.releaseCardShadowCache()
+                        // **تسجيل تكلفة القراءة** وقت الخلفية: سطر واحد في logcat فيه
+                        // كام مستمع اتفتح وكام قراية كاملة لكل مجموعة. الرقم ده هو
+                        // أساس أي نقاش عن الدلتا — من غيره القرار بالتخمين.
+                        android.util.Log.i("MyClinicReads", com.drbadr.myclinic.core.LiveCost.line())
                         // المستمعين بيتقفلوا من `ClinicLive` (الـflow بيتلغى مع
                         // `repeatOnLifecycle`) — مفيش إغلاق بالإيد هنا.
                     }
