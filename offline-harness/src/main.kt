@@ -739,12 +739,27 @@ fun main() {
         FakeServer.listeners.filter { it.active }.map { it.path.removePrefix("$CLINIC/") }.sorted().joinToString(","),
         PENDING_COLLECTIONS.sorted().joinToString(","))
 
-    // المساعد بياخد الفلوس على الصفحة
-    seed("payments/pay-live", "patientId" to "p-live", "amount" to 300.0, "method" to "كاش", "date" to day.toString())
+    // المساعد بياخد الفلوس على الصفحة.
+    // **تاريخ الدفعة لازم يكون النهاردة.** نافذة مستمع الدفعات ٧ أيام (`LIVE_WINDOWS`:
+    // `LiveWindow("payments", "date", 7)`)، والفحص كان بياخد `day` الثابت (٢٥/١٢) —
+    // فعدّى يوم ١ يناير (بداية النافذة ٢٥/١٢) وفشل من ٢ يناير (بدايتها ٢٦/١٢) على
+    // نفس الكود بالحرف. تاريخ ثابت خلّى الفحص يعتمد على يوم تشغيله.
+    val liveDay = LocalDate.now().toString()
+    seed("payments/pay-live", "patientId" to "p-live", "amount" to 300.0, "method" to "كاش", "date" to liveDay)
     FakeServer.notify("$CLINIC/payments")
     println("after the other client took 300: payments=${rq.paymentsOf("p-live").map { it.id }} bumps=$bumps")
     pcheck("live.payment_reaches_the_open_screen", rq.paymentsOf("p-live").map { it.id }.toString(), "[pay-live]")
     pcheck("live.the_screen_is_told", if (bumps > 0) "bumped" else "silent", "bumped")
+
+    // دفعة أقدم من النافذة: **مش المفروض** توصل لحظيًا. ده مش عطل، ده الحد المقصود
+    // (تعليق `LIVE_WINDOWS`: «التاريخ القديم بيتحدّث في القراية الكاملة»). الفحص
+    // بيثبّته عشان محدش يوسّع النافذة ويحرق حصة فايرستور من غير ما ياخد باله.
+    seed("payments/pay-old", "patientId" to "p-live", "amount" to 50.0, "method" to "كاش",
+        "date" to LocalDate.now().minusDays(30).toString())
+    FakeServer.notify("$CLINIC/payments")
+    println("payment from 30 days ago (outside the window): payments=${rq.paymentsOf("p-live").map { it.id }}")
+    pcheck("live.payment_outside_the_window_waits", rq.paymentsOf("p-live").map { it.id }.toString(), "[pay-live]")
+    FakeServer.docs.remove("$CLINIC/payments/pay-old")
 
     // حجز اتعمل على الصفحة، وبعدين اتشال: ممنوع يفضل في الطابور
     seed("bookings/bk-live", "patientId" to "p-live", "patientName" to "منى",
