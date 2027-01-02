@@ -322,4 +322,37 @@ class ShotsTest : LayoutTestBase() {
         settleScreen(name)
         return shot(name) != null
     }
+
+    /**
+     * إطار التوست العائم — الرسالة القصيرة اللي بتطلع بدل توست النظام.
+     */
+    @Test
+    fun toastFrame() {
+        // السبلاش بيغطي التطبيق ٩٠٠ms من أول فريم، والتوست بيترسم تحته — فبنستنى
+        // السبلاش يخلص الأول، وبعد كده بنطلع الرسالة.
+        Thread.sleep(1500)
+        runCatching {
+            rule.onNodeWithText("بعدين", substring = true).performClick()
+            rule.waitForIdle()
+            Thread.sleep(300)
+        }.onFailure { log("SHOTS update dialog not present: ${it.message}") }
+        rule.activity.runOnUiThread {
+            com.drbadr.myclinic.ui.FloatToast.show(rule.activity, "اتنسخ")
+        }
+        Thread.sleep(500)
+        log("SHOTS toast frame texts=" + allTexts().take(10).joinToString(" | "))
+        rawShot("toast")
+    }
+
+    /** صورة من الجهاز نفسه، من غير أي انتظار لسكون الكومبوزيشن. */
+    private fun rawShot(name: String) {
+        val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        val bmp = inst.uiAutomation.takeScreenshot()
+        val dir = java.io.File(inst.targetContext.filesDir, "layout-evidence/layout-shots")
+        dir.mkdirs()
+        java.io.FileOutputStream(java.io.File(dir, "$name.png")).use {
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        log("SHOTS raw $name ${bmp.width}x${bmp.height}")
+    }
 }
