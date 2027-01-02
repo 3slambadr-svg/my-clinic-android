@@ -1297,9 +1297,14 @@ class FirestoreRepo(
         val ordered = planOrdered(steps)
         patientList[idx] = patientList[idx].copy(plan = ordered)
         invalidatePatientIndex()
-        return write("patients", patientId, mapOf(
-            "dental" to mapOf("plan" to planFields(ordered))
-        ))
+        // `alert = false`: تعديل الخطة مش حدث يستاهل تنبيه «ملف المريض اتعدّل» —
+        // الدكتور بيعملها بنفسه على تليفونه، والتنبيه على شغله هو ضوضاء بتبطّل التنبيه
+        // الأصلي قيمته. أي تعديل تاني على الملف بينبّه زي ما هو.
+        return write(
+            "patients", patientId,
+            mapOf("dental" to mapOf("plan" to planFields(ordered))),
+            alert = false
+        )
     }
 
     override fun addPlanStep(s: PlanStep): WriteReceipt {
@@ -2772,15 +2777,28 @@ class FirestoreRepo(
      * مالوش الحقل مابيرجعش في استعلام السقّاطة — وده المقصود: السجلات القديمة
      * مابتفلّقش تلجرام عند أول تشغيل.
      */
-    private fun alertable(collection: String, fields: Map<String, Any?>): Map<String, Any?> {
+    private fun alertable(
+        collection: String,
+        fields: Map<String, Any?>,
+        alert: Boolean = true
+    ): Map<String, Any?> {
         // **`updatedAt` على كل كتابة** — هو مفتاح المزامنة التفاضلية. مستند من غير
         // الختم ده مستحيل يظهر في استعلام `updatedAt > lastSync`، يعني تعديله مايوصلش
         // لأي جهاز تاني غير بالقراية الكاملة.
         val stamped = fields + ("updatedAt" to Instant.now().toString())
-        return if (collection in ALERT_COLLECTIONS) stamped + ("notified" to false) else stamped
+        // `alert = false` للكتابة اللي مش حدث يستاهل تنبيه (تعديل خطة العلاج من الدكتور
+        // نفسه — المساعدين أصلًا مش قادرين يعدّلوها). التنبيه بيتبني على `notified:false`،
+        // فغيابه معناه «مفيش تنبيه» — والمستند بيسيب علامته القديمة زي ما هي.
+        return if (alert && collection in ALERT_COLLECTIONS) stamped + ("notified" to false) else stamped
     }
 
-    private fun write(collection: String, id: String, fields: Map<String, Any?>): WriteReceipt {
+    private fun write(
+        collection: String,
+        id: String,
+        fields: Map<String, Any?>,
+        /** `false` = كتابة مابتعملش تنبيه (شوف [alertable]). */
+        alert: Boolean = true
+    ): WriteReceipt {
         refuseWrite("كتابة $collection/$id")
         val key = "$collection/$id"
         val clean = fields.filterValues { it != null }
@@ -2788,7 +2806,7 @@ class FirestoreRepo(
         writeStates[key] = WriteState.QUEUED
         val queuedRevW = Outbox.revOf(collection, id)
         clinic.collection(collection).document(id)
-            .set(alertable(collection, clean), com.google.firebase.firestore.SetOptions.merge())
+            .set(alertable(collection, clean, alert), com.google.firebase.firestore.SetOptions.merge())
             .addOnSuccessListener {
                 pendingWrites.remove(key)
                 writeStates[key] = WriteState.ACKED

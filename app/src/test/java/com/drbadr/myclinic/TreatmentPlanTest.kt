@@ -148,6 +148,17 @@ class TreatmentPlanTest {
             repo.contains("\"dental\" to mapOf(\"plan\" to planFields(")
         )
         assertTrue("والقراءة من نفس الحقل", repo.contains("plan = planOf(f.any(\"dental\"))"))
+        // **تعديل الخطة مابيطلعش تنبيه** (قرار ٢/١): الكتابة بتعدّي بـ`alert = false`،
+        // وأي تعديل تاني على ملف المريض بيفضل ينبّه زي ما هو.
+        assertTrue(
+            "كتابة الخطة لازم تكون من غير تنبيه تعديل ملف",
+            repo.contains("alert = false")
+        )
+        val writeFn = repo.substringAfter("private fun alertable(").substringBefore("private fun write(")
+        assertTrue(
+            "التنبيه بيتشال لما alert=false مش لما المجموعة تختلف",
+            writeFn.contains("if (alert && collection in ALERT_COLLECTIONS)")
+        )
     }
 
     @Test
