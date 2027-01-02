@@ -495,7 +495,7 @@ fun permForRoute(routeId: String): String? = when (routeId) {
     "patients", "patient" -> "patients"
     // «الفواتير» صلاحيتها زي المدفوعات والحسابات: من غير `accounts` الشاشة بتتقفل
     // والمساعد اللي واقف عليها بيرجع للرئيسية زي المدفوعات بالحرف.
-    "accounts", "accounts-today", "payments", "invoices" -> "accounts"
+    "accounts", "accounts-today", "payments", "invoices", "finance" -> "accounts"
     "expenses" -> "expenses"
     "reports" -> "reports"
     // الإعدادات مفتوحة لأي حساب (١/١) — الإخفاء بقى على الصفوف جوه الشاشة.

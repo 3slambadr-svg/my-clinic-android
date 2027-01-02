@@ -175,6 +175,14 @@ sealed interface Route {
     data object Invoices : Route {
         override val id = "invoices"; override val title = "الفواتير"
     }
+    /**
+     * **«المالية»** (٢ يناير ٢٠٢٧، قرار الأب): تاب واحد في الشريط السفلي، جواه تابين
+     * فرعيين: الفواتير والمدفوعات. قبل كده كان تاب «الفواتير» لوحده، والمدفوعات
+     * مدفونة في «المزيد».
+     */
+    data object Finance : Route {
+        override val id = "finance"; override val title = "المالية"
+    }
     data object Expenses : Route {
         override val id = "expenses"; override val title = "المصروفات"
     }
@@ -242,7 +250,7 @@ val Route.perm: String?
         Route.Home, Route.Notifications -> null
         Route.Bookings -> "book"
         Route.Patients, is Route.PatientFile -> "patients"
-        Route.Accounts, Route.AccountsToday, Route.Payments, Route.Invoices -> "accounts"
+        Route.Accounts, Route.AccountsToday, Route.Payments, Route.Invoices, Route.Finance -> "accounts"
         Route.Expenses, Route.Supplies -> "expenses"
         Route.Prescriptions, is Route.PrescriptionsFor -> "prescribe"
         Route.Reports -> "reports"
@@ -694,6 +702,7 @@ class AppState(
         Route.AccountsToday -> "accounts-today"
         Route.Payments -> "payments"
         Route.Invoices -> "invoices"
+        Route.Finance -> "finance"
         Route.Expenses -> "expenses"
         Route.Supplies -> "supplies"
         Route.Prescriptions -> "prescriptions"
@@ -716,6 +725,7 @@ class AppState(
             "accounts-today" -> Route.AccountsToday
             "payments" -> Route.Payments
             "invoices" -> Route.Invoices
+            "finance" -> Route.Finance
             "expenses" -> Route.Expenses
             "supplies" -> Route.Supplies
             "prescriptions" -> Route.Prescriptions
@@ -2161,6 +2171,8 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                 // الوحيدة المكتوبة هي المتثيمة، وبتقرا اللوحة من `LocalSkin`، فبتشتغل
                 // على الأساسي كمان. مفيش TODO هنا: ده السلوك المطلوب.
                 Route.Invoices -> com.drbadr.myclinic.ui.themed.ThemedInvoicesScreen(state)
+                // «المالية»: تابين فرعيين جوه شاشة واحدة.
+                Route.Finance -> com.drbadr.myclinic.ui.FinanceScreen(state)
                 Route.Expenses ->
                     if (themed) com.drbadr.myclinic.ui.themed.ThemedExpensesScreen(state)
                     else ExpensesTab(state)

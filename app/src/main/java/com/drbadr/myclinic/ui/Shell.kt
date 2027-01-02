@@ -872,7 +872,8 @@ fun ClinicBottomBar(
     // .filter(can)) — تاب «التقارير» مش بيظهر للي مالوش «reports».
     val items = listOf(
         Item(Route.Home, "الرئيسية", R.drawable.ic_home),
-        Item(Route.Invoices, "الفواتير", R.drawable.ic_payments, "accounts"),
+        // **«المالية»** بدل «الفواتير» (٢ يناير ٢٠٢٧): تاب واحد جواه الفواتير والمدفوعات.
+        Item(Route.Finance, "المالية", R.drawable.ic_payments, "accounts"),
         Item(Route.Bookings, "الحجوزات", R.drawable.ic_bookings, "book"),
         Item(Route.Patients, "المرضى", R.drawable.ic_patients, "patients"),
         Item(Route.Reports, "التقارير", R.drawable.ic_chart, "reports"),
