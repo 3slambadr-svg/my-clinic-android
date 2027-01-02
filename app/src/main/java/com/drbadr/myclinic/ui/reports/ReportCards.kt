@@ -1,5 +1,7 @@
 package com.drbadr.myclinic.ui.reports
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -52,6 +56,7 @@ import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.PeriodPatientRow
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.dialogButtonShape
+import com.drbadr.myclinic.ui.LocalMotionOn
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
 import java.time.LocalDate
@@ -443,6 +448,14 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
     // وإلا العمود يطلع بره الرسمة. الخسارة (ربح سالب) مابترسمش عمود — بتفضل «خسارة»
     // حمرا في الجدول تحتها، وعمودها بصفر.
     val maxValue = max(1L, rows.maxOf { max(max(it.collected, it.expenses), max(0L, it.profit)) })
+    // **الأعمدة بتطلع من تحت** (طلب الدكتور ٢/١). الحركة على قناة الرسم نفسها: رقم
+    // واحد بيتحرك (0→1) والارتفاعات بتتضرب فيه — مفيش recomposition لكل عمود،
+    // و«تقليل الحركات» بيخليها فورية بدل ما تشيلها.
+    val motionOn = LocalMotionOn.current
+    val rise = remember(rows) { Animatable(if (motionOn) 0f else 1f) }
+    LaunchedEffect(rows, motionOn) {
+        if (motionOn) rise.animateTo(1f, tween(durationMillis = 420)) else rise.snapTo(1f)
+    }
     Row(Modifier.fillMaxWidth()) {
         // محور النسب — نفس فكرة الصفحة (0/25/50/75/100%) بدل مبالغ على المحور.
         Column(Modifier.height(120.dp), verticalArrangement = Arrangement.SpaceBetween) {
@@ -469,10 +482,10 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
                         // فلوس معناه «مفيش شغل»، والحقيقة إن الشهر ماتقراش.
                         if (m.loaded) {
                             val x = i * slotPx + slotPx * 0.10f
-                            val revH = (m.collected.toFloat() / maxValue.toFloat()) * size.height
-                            val expH = (m.expenses.toFloat() / maxValue.toFloat()) * size.height
+                            val revH = (m.collected.toFloat() / maxValue.toFloat()) * size.height * rise.value
+                            val expH = (m.expenses.toFloat() / maxValue.toFloat()) * size.height * rise.value
                             val profit = if (m.profit > 0L) m.profit else 0L
-                            val proH = (profit.toFloat() / maxValue.toFloat()) * size.height
+                            val proH = (profit.toFloat() / maxValue.toFloat()) * size.height * rise.value
                             if (revH > 0f) drawRect(p.primary, topLeft = Offset(x, size.height - revH), size = Size(barW, revH))
                             if (expH > 0f) drawRect(p.accent, topLeft = Offset(x + barW + gap, size.height - expH), size = Size(barW, expH))
                             // **عمود الربح أحمر** (طلب الدكتور ٣١/١٢ ٨:٥٧) — تالت عمود في نفس
