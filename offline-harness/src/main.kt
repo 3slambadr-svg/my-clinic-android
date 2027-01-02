@@ -740,10 +740,7 @@ fun main() {
         PENDING_COLLECTIONS.sorted().joinToString(","))
 
     // المساعد بياخد الفلوس على الصفحة
-    // **تاريخ الدفعة لازم يكون النهاردة**: نافذة مستمع الدفعات ٧ أيام (`LIVE_WINDOWS`)،
-    // فتاريخ ثابت بيخلّي الفحص يعدّي يوم ويفشل اليوم اللي بعده على نفس الكود.
-    val liveDay = LocalDate.now().toString()
-    seed("payments/pay-live", "patientId" to "p-live", "amount" to 300.0, "method" to "كاش", "date" to liveDay)
+    seed("payments/pay-live", "patientId" to "p-live", "amount" to 300.0, "method" to "كاش", "date" to day.toString())
     FakeServer.notify("$CLINIC/payments")
     println("after the other client took 300: payments=${rq.paymentsOf("p-live").map { it.id }} bumps=$bumps")
     pcheck("live.payment_reaches_the_open_screen", rq.paymentsOf("p-live").map { it.id }.toString(), "[pay-live]")
